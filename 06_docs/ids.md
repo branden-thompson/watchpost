@@ -1674,6 +1674,7 @@ each one's best mention (0.19.6 D-50).
 | D-93 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | F-182, HUM LEAD direction to enable the Temperature overlay for UAT ("Now it's time enable the Temperature ma… |
 | D-93 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | UAT targets (D-49), graded against watchpost's own answer (D-92); intake proposed M2 only (8 of 10, each with… |
 | D-94 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:40` | Mentioned: D-93/D-94 the console is told the station's pool; the running order becomes a table through Observ… |
+| D-94 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B5's scoped sweep (make mutant-scoped BATCH_BASE=31bca85f SCOPED_PATHS=06_docs/mutants/scoped-paths-B5.tsv SC… |
 | D-94 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | F-182, asked how the listener chooses Current / Tomorrow / Days 3-7; the HUM LEAD reframed it around radar. A… |
 | D-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | How often an open Propagation mode refreshes (no requirement said): GloTEC grids about 2.5 MB (compression un… |
 | D-95 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:41` | Mentioned: D-95..D-98 the air box; Observer's three-column left margin; UP NEXT and the takeover level with e… |
@@ -3050,11 +3051,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:171` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:171` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:171` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

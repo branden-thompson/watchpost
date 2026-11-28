@@ -1833,3 +1833,23 @@ re-pointed keep their functions and their killers (A-69).
 
 **B5 in commits.** 3, the plan's 2: the close took one of its own, as B4's did (A-68); the batch map
 says so. B5 closes on this commit's `make verify-full` and the scoped sweep.
+
+## B5's sweep: 35 of 35 CAUGHT, its one report (D-94)
+
+**The close's gate.** `make verify-full` on the closing tree, committed as `826b681a`: every gate
+green, the whole corpus judged, 6,355 s. `make p10` on it: 0 live, 0 unmatched, 0 unratified.
+
+**The sweep.** `make mutant-scoped BATCH_BASE=31bca85f SCOPED_PATHS=06_docs/mutants/scoped-paths-B5.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `826b681a`, 2,258 s: its baseline green; 35 of 35 CAUGHT,
+none SURVIVED, none NO EVIDENCE. One report, against A-72's expectation of none:
+- **The compiler's baselines, 1:** mAA4, one of A-3's kept equivalents, "was SURVIVED, now CAUGHT",
+  caught only against `./...` by `TestTheTreesKeepWhatTheCompilerDecided` (`tools/gcprobe`). A-69
+  re-pointed it, so the sweep derived it again. The whole suite run on mAA4 in a scratch worktree
+  fails exactly two tests, the union, which the sweep leaves out (D-84), and that one: "FAIL inlining
+  modes/tty | Dashboard.firstRowOfTab | Dashboard.shownOnSurface: 0, against 1 at baseline", the
+  call the mutant deletes. mAA3's shape under D-85.
+
+**The compiler's baselines catch it (D-94).** mAA4 is CAUGHT by gcprobe's tree test, no longer a kept
+equivalent that survives; five do. Its header, the comment on `TestTheKeyboardNeverFocusesAHiddenRow`,
+the `Makefile`'s note on the scoped sweep and the tooling backlog say so. The note's edit derives the
+`Makefile`'s mutants, so the sweep runs again on the fix.

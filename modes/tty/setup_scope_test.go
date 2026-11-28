@@ -145,7 +145,8 @@ func TestTheWindowOpensOnARowThisSurfaceDraws(t *testing.T) {
 // THE KEYBOARD NEVER LANDS ON A ROW NOBODY CAN SEE — not on ↓, not on ↑, not on
 // tab. A focus on a hidden row is a window whose keys appear dead. Tab's own
 // surface check cannot fail while every surface draws every row (0.18.0 D-70):
-// mAA4 survives as an equivalent mutant (0.19.5 A-24).
+// mAA4 is equivalent in behaviour (0.19.5 A-24), caught only by the compiler's
+// baselines (0.19.6 D-94), and becomes catchable here then.
 //
 // EVERY KEY IS PRESSED, NOT CALLED. Walking `stepRow` directly lets a mutant
 // that breaks the CALL SITE survive — the helper can be right and the wiring not,

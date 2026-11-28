@@ -83,7 +83,7 @@ The project moved from shell to Go after defects in the shell. The reviewer's sp
   Both leave a window, between a batch and SHIP, in which a change elsewhere can weaken a mutant's detector unseen. The full sweep at SHIP closes it. 0.19.5 built the cuts that lose nothing: the last killer first, and parallel workers. With them the full sweep takes 57 minutes on four workers (0.19.5 batch 49).
 - **The sweep's record, held to the corpus (0.19.5 REVIEW, GT M-2, M-3, M-4, M-7).**
   - Nothing checks that the record names the commit and the mutant count at HEAD, so a stale record can ship unseen. A release check could compare them.
-  - The sweep exits 1 on every run while the seven kept equivalents survive, so a new survivor changes nothing in the exit code. A ratified-equivalents file the sweep subtracts, failing on a row that matches nothing (as `tools/dupes` does), would let it pass.
+  - The sweep exits 1 on every run while the five kept equivalents survive (0.19.6 D-85, D-94), so a new survivor changes nothing in the exit code. A ratified-equivalents file the sweep subtracts, failing on a row that matches nothing (as `tools/dupes` does), would let it pass.
   - `scripts/quality/mutant-verdicts.sh` has no test of its own beyond the promote refusals (`TestPromoteRefusesASweepThatDidNotFinish`); its queue, worktrees and killer parsing are exercised only by a run. It is a port candidate (F-156).
   - Step 1 vets only the last killer's package, so a mutant that breaks vet in its own package reads CAUGHT there where an unscoped run reads INVALID. `TestEveryMutantAppliesAndCompiles` in `mutant-check` holds the compile half.
 

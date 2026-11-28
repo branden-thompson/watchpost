@@ -345,3 +345,4 @@ says exactly what passed.
 | 2026-11-28T15:43:20Z | f72ac355 | 43e95ea9be8f | verify | FAILED (exit 2) | 1440 |
 | 2026-11-28T16:26:53Z | f72ac355 | b4f5daadf3aa | verify | green | 2477 |
 | 2026-11-28T18:41:25Z | b6df7e17 | 5e1b95f3acdf | verify-full | green | 6355 |
+| 2026-11-28T21:06:42Z | 826b681a | a4fa85bf9fb2 | verify | green | 5316 |
