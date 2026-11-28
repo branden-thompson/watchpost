@@ -271,11 +271,11 @@ func TestAPanickingExecutorDoesNotKillThePump(t *testing.T) {
 
 	// THE SCHEDULE CONTINUES. The failed card leaves the air and the next one is
 	// built — which is the whole claim, and it is about what happens AFTER the
-	// panic, not merely that nothing crashed.
-	seen := awaitContains(t, r, fx("release", "a1"))
-	if !slices.Contains(seen, fx("build", "b1")) {
-		t.Errorf("the pump saw %v; the schedule stopped at the panic", seen)
-	}
+	// panic, not merely that nothing crashed. Each is waited for by name: the
+	// build runs off the lane, so it reaches the executor before the release or
+	// after it, and a snapshot taken at the release can miss it (0.19.6 A-73).
+	awaitContains(t, r, fx("release", "a1"))
+	seen := awaitContains(t, r, fx("build", "b1"))
 
 	// And the pump still answers.
 	before := len(seen)

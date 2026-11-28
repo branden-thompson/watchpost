@@ -1853,3 +1853,14 @@ none SURVIVED, none NO EVIDENCE. One report, against A-72's expectation of none:
 equivalent that survives; five do. Its header, the comment on `TestTheKeyboardNeverFocusesAHiddenRow`,
 the `Makefile`'s note on the scoped sweep and the tooling backlog say so. The note's edit derives the
 `Makefile`'s mutants, so the sweep runs again on the fix.
+
+**The fix's gate.** `make verify` green, 5,316 s; committed as `8455434c`. `make p10` on it: 0 live,
+0 unmatched, 0 unratified.
+
+**The sweep again, on the fix: its baseline red (A-73).** On `8455434c` it judged nothing: its
+baseline `./...` failed `TestAPanickingExecutorDoesNotKillThePump` (`app`) in 0.00 s. Run alone at
+`GOMAXPROCS=4`, it fails 1 in 3,000 on `8455434c` and 8 in 9,000 on `e57afeaf`, none at
+`GOMAXPROCS=1`; neither the pump nor its test changed on the branch. The test took the log when
+`release(burst:a1)` arrived and asked it for `build(burst:b1)`, which runs off the lane and reaches
+the executor before the release or after it. It now waits for each by name. 0 in 9,000 on the fix;
+mB4 and mB7, its recorded kills, still fail it, each in 5.00 s.

@@ -2455,6 +2455,7 @@ each one's best mention (0.19.6 D-50).
 | A-71 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The BUILD exit's remaining code findings (batch 42; BUILD red team L-F9, C-6, C-12, H-9, I-8): (1) one horizo… |
 | A-72 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B5's close and its sweep's inputs (A-55, A-68). BATCH_BASE=31bca85f, B4's closed commit, so the sweep also ju… |
 | A-72 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The answers' figures (batch 43; BUILD red team P-4): (1) FR-1.17 says what was measured, on an Apple M5 Pro: … |
+| A-73 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A flake the sweep's baseline found, fixed in the test (D-1's fourth). The scoped sweep run again on 8455434c … |
 | A-73 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | watchpost on go-ionomaps v0.1.0-rc.2 (batch 44; D-222; go-ionomaps A-23): (1) the re-pin, the checklist run w… |
 | A-74 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument (batch 45; W10.3; D-208, D-218 to D-221): (1) its name and place, tools/reachscore, a Go… |
 | A-75 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument's strata as an option (batch 46): -strata band-hour, D-219's and the default, or -strata… |
