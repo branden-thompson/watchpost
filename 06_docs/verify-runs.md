@@ -347,3 +347,4 @@ says exactly what passed.
 | 2026-11-28T18:41:25Z | b6df7e17 | 5e1b95f3acdf | verify-full | green | 6355 |
 | 2026-11-28T21:06:42Z | 826b681a | a4fa85bf9fb2 | verify | green | 5316 |
 | 2026-11-28T22:23:17Z | 8455434c | 74c07973bd4d | verify | green | 3029 |
+| 2026-11-28T23:22:38Z | decd1f70 | b90215a48e2b | verify-docs | green | 692 |

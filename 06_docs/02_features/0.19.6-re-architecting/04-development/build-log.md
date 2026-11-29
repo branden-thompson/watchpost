@@ -1864,3 +1864,20 @@ baseline `./...` failed `TestAPanickingExecutorDoesNotKillThePump` (`app`) in 0.
 `release(burst:a1)` arrived and asked it for `build(burst:b1)`, which runs off the lane and reaches
 the executor before the release or after it. It now waits for each by name. 0 in 9,000 on the fix;
 mB4 and mB7, its recorded kills, still fail it, each in 5.00 s.
+
+**The fix's gate.** `make verify` green, 3,029 s; committed as `decd1f70`. `make p10` on it: 0 live,
+0 unmatched, 0 unratified.
+
+## B5 closed: the sweep on the flake's fix, its one report ruled (D-94, A-73)
+
+**The sweep.** `make mutant-scoped BATCH_BASE=31bca85f SCOPED_PATHS=06_docs/mutants/scoped-paths-B5.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `decd1f70`, 2,416 s: its baseline green; 37 of 37 CAUGHT,
+none SURVIVED, none NO EVIDENCE. The two more than on `826b681a` are mB4 and mB7, derived because
+A-73 edited their killer; each is caught by it, as recorded. One report, mAA4, "was SURVIVED, now
+CAUGHT", by `TestTheTreesKeepWhatTheCompilerDecided`, as D-94 rules; D-94 is that report's row.
+
+**B5 closed, 2026-11-28.** `make verify-full` on the closing tree, committed as `826b681a`: every gate
+green, the whole corpus judged, 6,355 s. D-94's change, `8455434c`, on `make verify` (5,316 s); A-73's,
+`decd1f70`, on `make verify` (3,029 s), and the scoped sweep on it as above. `make p10` on `decd1f70`:
+0 live, 0 unmatched, 0 unratified, the mirror unchanged at 179 rows. B5 in commits: 5, the plan's 2:
+the close took one of its own (A-68), and the sweep's report and its baseline one each.
