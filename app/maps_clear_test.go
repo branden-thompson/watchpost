@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -44,8 +45,8 @@ func TestClearingForgetsTheTidesAndTheUVCities(t *testing.T) {
 	kept := history.Key{Source: "ndfd", Place: "us-a"}
 	store.Record(ndfdHourly.Name, history.Record{Key: kept, At: now, IssuedAt: now, Shape: pointShape(32.7, -117.2), Values: map[string][]float64{"temp": {20}}})
 
-	lp := &livePipelines{tides: tides, history: store}
-	got := lp.clearMapData()
+	fd := &Feeds{mu: &sync.Mutex{}, tides: tides, history: store}
+	got := fd.clearMapData()
 	if got.Err != nil || got.Files != 3 { // a tide prediction and two UV hours
 		t.Errorf("cleared %+v; want the tide prediction and the two UV hours counted", got)
 	}

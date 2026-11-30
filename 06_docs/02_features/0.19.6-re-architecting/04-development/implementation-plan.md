@@ -299,7 +299,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
    rows; `switchRow`'s fall-through, a guard only) land here, green on today's code, with no
    production change (A-31, A-33, D-76).
 2. **The hooks.** `Config.Map *Hooks`, exported under its final name, held once on `Dashboard` for
-   this commit; `app/dashboard.go:mapConfig`'s hook assignments become one keyed literal. The Router's
+   this commit; `app/feeds.go:mapConfig`'s hook assignments become one keyed literal. The Router's
    `Timed` is renamed so a stale `cfg.Timed` write fails to compile; tests change hooks only by
    copy-on-write, held by a static guard (A-31, D-77).
 3. **The model, its fields, its methods and the seam's values.** `mapModel` declared and embedded in

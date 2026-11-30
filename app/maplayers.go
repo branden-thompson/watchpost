@@ -70,33 +70,33 @@ type mapInputs struct {
 
 // mapInputs are the inputs for the estimate, on the UI goroutine: the view's
 // alerts as remembered, never fetched.
-func (lp *livePipelines) mapInputs(ask tty.MapAsk) mapInputs {
-	return lp.inputsFor(context.Background(), ask, false)
+func (fd *Feeds) mapInputs(ask tty.MapAsk) mapInputs {
+	return fd.inputsFor(context.Background(), ask, false)
 }
 
 // mapInputsFetching is mapInputs for the feed, off the UI goroutine: it may
 // ask the service for the view's areas (D-66).
-func (lp *livePipelines) mapInputsFetching(ctx context.Context, ask tty.MapAsk) mapInputs {
-	return lp.inputsFor(ctx, ask, true)
+func (fd *Feeds) mapInputsFetching(ctx context.Context, ask tty.MapAsk) mapInputs {
+	return fd.inputsFor(ctx, ask, true)
 }
 
 // inputsFor is the inputs for an ask, fetching the view's areas only when
 // fetch is on. THE MAP DRAWS WHAT IS REAL IN VIEW (D-76): there is no scope
 // to choose.
-func (lp *livePipelines) inputsFor(ctx context.Context, ask tty.MapAsk, fetch bool) mapInputs {
+func (fd *Feeds) inputsFor(ctx context.Context, ask tty.MapAsk, fetch bool) mapInputs {
 	in := mapInputs{snap: ask.Snap, place: ask.Place, region: ask.Region, view: ask.View, ahead: ask.RadarAhead, forecast: ask.Forecast,
 		quakeFeed: ask.QuakeFeed, clock: ask.Clock, imperial: ask.Fahrenheit, anchor: ask.Anchor, fireMode: ask.FireMode,
 		alertsOff: ask.AlertsOff, alertCategoriesOff: ask.AlertCategoriesOff, part: ask.Part}
-	if lp == nil {
+	if fd == nil {
 		return in
 	}
 	if !fetch {
-		held, _ := lp.viewAlerts(ctx, ask.View, false)
+		held, _ := fd.viewAlerts(ctx, ask.View, false)
 		in.inView = inViewOnly(held, ask.View)
-		in.tides = lp.tidesHeld(ask) // the estimate counts the stations held in view, asking nothing (W14, C-2)
+		in.tides = fd.tidesHeld(ask) // the estimate counts the stations held in view, asking nothing (W14, C-2)
 		return in
 	}
-	lp.fetchInputs(ctx, ask, &in)
+	fd.fetchInputs(ctx, ask, &in)
 	return in
 }
 
@@ -111,19 +111,19 @@ const layerInputLimit = 10 * time.Second
 // Each goroutine writes its own field alone, and all are joined before the
 // feed reads any; each request still goes through its lane's pacing, so no
 // host is asked faster. Six at most, one an input - never one a thing.
-func (lp *livePipelines) fetchInputs(ctx context.Context, ask tty.MapAsk, in *mapInputs) {
+func (fd *Feeds) fetchInputs(ctx context.Context, ask tty.MapAsk, in *mapInputs) {
 	var wg sync.WaitGroup
 	run := func(name string, f func()) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			defer lp.timings.stage("input:"+name, time.Now()) // each input's own time (W14)
+			defer fd.timings.stage("input:"+name, time.Now()) // each input's own time (W14)
 			f()
 		}()
 	}
 	if ask.Part != tty.FeedLayers {
 		run("alerts", func() {
-			alerts, err := lp.viewAlerts(ctx, ask.View, true)
+			alerts, err := fd.viewAlerts(ctx, ask.View, true)
 			in.inView, in.inViewFailed = inViewOnly(alerts, ask.View), err != nil
 		})
 	}
@@ -133,14 +133,14 @@ func (lp *livePipelines) fetchInputs(ctx context.Context, ask tty.MapAsk, in *ma
 		lctx, cancel := context.WithTimeout(ctx, layerInputLimit)
 		defer cancel()
 		if ask.Fire { // fetched only while on (W14, P-3; D-149)
-			run("fire", func() { in.fire = lp.fireIn(lctx, ask) })
+			run("fire", func() { in.fire = fd.fireIn(lctx, ask) })
 		}
 		if ask.Quakes {
-			run("quakes", func() { in.quakes = quakesIn(lp.mapQuakes.fetch(lctx, ask.QuakeFeed), ask.View) }) // D-122: the feed chosen, not the ticker's
+			run("quakes", func() { in.quakes = quakesIn(fd.mapQuakes.fetch(lctx, ask.QuakeFeed), ask.View) }) // D-122: the feed chosen, not the ticker's
 		}
-		run("buoys", func() { in.buoys = lp.buoysIn(lctx, ask) })             // D-127: while its row is on
-		run("tides", func() { in.tides = lp.tidesIn(lctx, ask, time.Now()) }) // D-128: while its row is on
-		run("airnow", func() { in.airnow = lp.airnowIn(lctx, ask) })          // D-138: while Air quality is on
+		run("buoys", func() { in.buoys = fd.buoysIn(lctx, ask) })             // D-127: while its row is on
+		run("tides", func() { in.tides = fd.tidesIn(lctx, ask, time.Now()) }) // D-128: while its row is on
+		run("airnow", func() { in.airnow = fd.airnowIn(lctx, ask) })          // D-138: while Air quality is on
 	}
 	wg.Wait()
 }
@@ -161,8 +161,8 @@ func (in mapInputs) withInView() *snapshot.Snapshot {
 }
 
 // mapCost is the window's estimate: the registry's, over the ask's inputs.
-func (lp *livePipelines) mapCost(ask tty.MapAsk, on func(key string) bool) tty.MapCost {
-	return refreshCost(lp.mapInputs(ask), on)
+func (fd *Feeds) mapCost(ask tty.MapAsk, on func(key string) bool) tty.MapCost {
+	return refreshCost(fd.mapInputs(ask), on)
 }
 
 // mapLayer is one layer the listener can switch (R-9.2): its key, the words

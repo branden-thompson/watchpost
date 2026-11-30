@@ -357,3 +357,5 @@ says exactly what passed.
 | 2026-11-30T14:24:35Z | 5ed123e4 | e6964058c000 | verify | green | 2736 |
 | 2026-11-30T15:15:29Z | b9064c96 | b85dd7e817a0 | verify-docs | green | 586 |
 | 2026-11-30T16:00:34Z | 0493be71 | bec34da30b55 | verify-docs | green | 541 |
+| 2026-11-30T17:16:58Z | 0aabb4e0 | 42da8b21218c | verify | FAILED (exit 2) | 1483 |
+| 2026-11-30T18:30:46Z | 0aabb4e0 | 5dbafa27e928 | verify | green | 4358 |

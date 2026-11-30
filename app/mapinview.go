@@ -48,23 +48,23 @@ const areaFetchLimit = 20 * time.Second
 // what was remembered is read, whatever its age (the estimate). A failed ask
 // is the error, and the diagnostics are told (D-124); the station's own
 // alerts still draw.
-func (lp *livePipelines) viewAlerts(ctx context.Context, v tty.MapView, fetch bool) ([]snapshot.Alert, error) {
-	areas := lp.areasOf.of(lp.idx, v)
+func (fd *Feeds) viewAlerts(ctx context.Context, v tty.MapView, fetch bool) ([]snapshot.Alert, error) {
+	areas := fd.areasOf.of(fd.idx, v)
 	key := strings.Join(areas, ",")
 	if !fetch {
-		alerts, _, _ := lp.areaMemo.memo(areaMemoRules).Last(key)
+		alerts, _, _ := fd.areaMemo.memo(areaMemoRules).Last(key)
 		return alerts, nil
 	}
-	if lp.areaAlerts == nil || len(areas) == 0 {
+	if fd.areaAlerts == nil || len(areas) == 0 {
 		return nil, nil
 	}
-	alerts, err := lp.areaMemo.memo(areaMemoRules).Do(ctx, key, func() ([]snapshot.Alert, error) {
+	alerts, err := fd.areaMemo.memo(areaMemoRules).Do(ctx, key, func() ([]snapshot.Alert, error) {
 		own, cancel := context.WithTimeout(context.WithoutCancel(ctx), areaFetchLimit)
 		defer cancel()
-		return lp.areaAlerts(own, areas)
+		return fd.areaAlerts(own, areas)
 	})
 	if err != nil {
-		lp.problems.note("Alerts in view: the National Weather Service did not answer - " + errKind(err)) // the diagnostics', never the listener's (D-124)
+		fd.problems.note("Alerts in view: the National Weather Service did not answer - " + errKind(err)) // the diagnostics', never the listener's (D-124)
 		return nil, err
 	}
 	return alerts, nil

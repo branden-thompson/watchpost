@@ -12,7 +12,7 @@
 // alerts, the radio player both surfaces read through, the arbiter, the one
 // owner of the correspondent's voice, MasterControl, which gates the player
 // from the air, and the Director's schedule, its executors and the pump; the
-// map's builders and feeds; and the history recorder. The program's shape is
+// map data (Feeds), the map's builders and feeds; and the history recorder. The program's shape is
 // docs/architecture.md, and the air-and-deck picture as built is
 // 06_docs/02_features/0.16.0-broadcaster-ui/03-architecture-design/as-built-air-and-deck.md.
 //
@@ -28,6 +28,7 @@
 //	`fire.go`, `marine.go`, `seismic.go`,        the providers' wiring by family, and where each
 //	`endpoints.go`, `credits.go`                 provider talks and how it is credited
 //	`pool.go`                                    the station's place, reach and pool
-//	`map*`, `framelog.go`                        the map's builders, layers, feeds and frame recorder
+//	`feeds.go`, `map*`, `framelog.go`            the map data's entry point (Feeds), the map's builders,
+//	                                             layers, feeds and frame recorder
 //	`debug.go`, `dump*`, `stats.go`, `timing.go` diagnostics: the debug server, the dump, the counters
 package app

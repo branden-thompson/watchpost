@@ -34,7 +34,7 @@ func TestTheAlertsAreFiledAsTheSevereWindowFilesThem(t *testing.T) {
 	}
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
 	in := mapInputs{snap: &snapshot.Snapshot{Locations: []snapshot.Location{{Label: "x", Alerts: alerts}}}, place: &here}
-	out := (&livePipelines{}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	out := (&Feeds{mu: &sync.Mutex{}}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	var ids []string
 	for _, o := range out.Overlays {
 		ids = append(ids, o.ID)
@@ -103,13 +103,13 @@ func TestTheMapAsksTheQuakesChosen(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{mapQuakes: newMapQuakes(c, srv.URL+"/")}
+	fd := &Feeds{mu: &sync.Mutex{}, mapQuakes: newMapQuakes(c, srv.URL+"/")}
 	view := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
-	in := lp.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true})
+	in := fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true})
 	if len(in.quakes) != 1 || in.quakes[0].ID != "q1" || len(asked) != 1 || asked[0] != "/2.5_week.geojson" {
 		t.Fatalf("the inputs hold %v, asked %v; want q1 alone, from M2.5+ past week", in.quakes, asked)
 	}
-	_ = lp.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true, QuakeFeed: "1.0_day"})
+	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true, QuakeFeed: "1.0_day"})
 	if asked[len(asked)-1] != "/1.0_day.geojson" {
 		t.Errorf("M1.0+ past day asked %v", asked)
 	}
@@ -168,13 +168,13 @@ func TestFireAndQuakesAreAskedOnlyWhileOn(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{mapQuakes: newMapQuakes(c, srv.URL+"/"), providerFamilies: providerFamilies{fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}}, rules: fire.DefaultRules()}
+	fd := &Feeds{mu: &sync.Mutex{}, mapQuakes: newMapQuakes(c, srv.URL+"/"), fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}, rules: fire.DefaultRules()}
 	view := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
-	_ = lp.mapInputsFetching(context.Background(), tty.MapAsk{View: view})
+	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view})
 	if len(asked) != 0 {
 		t.Fatalf("with Fire and Quakes off the feed asked %v", asked)
 	}
-	_ = lp.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Fire: true, Quakes: true})
+	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Fire: true, Quakes: true})
 	var quake, fires bool
 	for _, p := range asked {
 		quake = quake || strings.HasSuffix(p, ".geojson")

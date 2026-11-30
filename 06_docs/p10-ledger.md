@@ -9,7 +9,7 @@
 
 **It is generated.** Add a row by ratifying it with the HUM LEAD, writing it to the ledger, re-running `scripts/quality/p10-ledger-mirror.py`, and running `scripts/quality/lint-ledger.sh`. The generator refuses to write a row carrying an absolute path, a harness path, an A2DH skill path, an internal project tree, or an email address — and the lint refuses the file if one ever gets in another way.
 
-**180 rows.**
+**181 rows.**
 
 ## P10-00-BUILD-COVERAGE (2)
 
@@ -18,7 +18,7 @@
 | `app/dump_windows.go` | `package` | 2026-10-05 | Compiled only for Windows (//go:build windows): a no-op dump trigger and the [S] modal's one-line hint, since Windows has no SIGUSR1. The analysers do not see it under darwin; run under GOOS=windows GOARCH=amd64 they report nothing for it beyond the app package's existing density row. As go-tuiMaps D-21 and D-138 did for their platform files. Observer-maps D-248. RATIFIED by the HUM LEAD 2026-10-05 ("Guards, then ratify the rest"). |
 | `app/internal/apptest/race.go` | `package` | 2026-11-28 | Compiled only under the race detector (//go:build race): RaceSlowdown 10 and RaceEnabled true, two constants, the other half of norace.go's pair, which the analysers do see. Test support, imported by test files only. The app/dump_windows.go precedent. 0.19.6 D-92, B5. RATIFIED by the HUM LEAD 2026-11-28 ("A: ratify two rows (Recommended)"). |
 
-## P10-01-CONTROL-FLOW (36)
+## P10-01-CONTROL-FLOW (37)
 
 | File | Symbol | Ratified | Reason |
 |---|---|---|---|
@@ -58,6 +58,7 @@
 | `platform/httpx/plain.go` | `countedConn.Read` | 2026-10-18 | countedConn.Read reads from the connection it wraps and counts the bytes - a same-named interface method on another type, not recursion (the tapReader.Read pattern). It is a net.Conn, so the method must be named Read. G1's downloads on the wire (0.19.0 W10.2, DN-12). Pinned by TestThePropagationClientCountsItsWireBytes and mutants m495, m496. 0.19.0 D-235. RATIFIED by the HUM LEAD 2026-10-18 ("Ratified"). |
 | `modes/tty/internal/ttytest/perturb.go` | `walkAt` | 2026-11-15 | Structural recursion over a Go type: walkAt calls itself once per embedded struct, so its depth is the model type's embedding depth, finite and fixed at compile time (the pkg/schema typeSchemaDepth precedent). The memo guards' engine, test support for modes/tty imported by test files only (make lint-imports refuses a non-test importer), moved unchanged in body from modes/tty/memo_completeness_test.go (0.19.6 D-15). Pinned by both surfaces' memo completeness guards. 0.19.6 D-23, B2. RATIFIED by the HUM LEAD 2026-11-15 ("A: ratify two P10-01 rows (Recommended)"). |
 | `modes/tty/internal/ttytest/perturb.go` | `bump` | 2026-11-15 | Structural recursion over a Go type: bump calls itself through a pointer's fresh copy, on the pointee or on its struct's first field, so its depth is the number of pointer and struct levels in the field's type, finite and fixed at compile time (the pkg/schema typeSchemaDepth precedent). The memo guards' engine, test support for modes/tty imported by test files only (make lint-imports refuses a non-test importer), moved unchanged in body from modes/tty/memo_completeness_test.go (0.19.6 D-15). Pinned by both surfaces' memo completeness guards. 0.19.6 D-23, B2. RATIFIED by the HUM LEAD 2026-11-15 ("A: ratify two P10-01 rows (Recommended)"). |
+| `app/feeds.go` | `New` | 2026-11-30 | A NAME-GRAPH ARTEFACT, NOT RECURSION: New calls zones.New and airquality.New, other packages' constructors; app imports both, and Go's import graph is acyclic, so neither can reach app and no cycle exists for the call graph to close (0.19.6 D-32). The map data's constructor, carved from newLivePipelines at B7's prep (0.19.6 design AP-4.1); the row re-keys with its file at B7's move. RATIFIED by the HUM LEAD 2026-11-30 ("A: ratify the row (Recommended)"), 0.19.6 D-101. |
 
 ## P10-02-BOUNDED-LOOPS (7)
 

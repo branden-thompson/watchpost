@@ -21,8 +21,8 @@ import (
 // polling the counters once a minute while the loop ticks a few times a second.
 const timingsKept = 1024
 
-// timingRecord is one interval, as the counters say it.
-type timingRecord struct {
+// TimingRecord is one interval, as the counters say it.
+type TimingRecord struct {
 	Seq     uint64    `json:"seq"` // rising: a poller keeps what it has not seen
 	At      time.Time `json:"at"`  // when it was measured: a reader places it in its phase
 	Trigger string    `json:"trigger"`
@@ -34,7 +34,7 @@ type timingRecord struct {
 type timingLog struct {
 	mu   sync.Mutex
 	seq  uint64
-	held []timingRecord
+	held []TimingRecord
 }
 
 // newTimingLog is a keeper under WATCHPOST_DEBUG_TIMING=1, and nil otherwise.
@@ -58,7 +58,7 @@ func (l *timingLog) note(t tty.Timing) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.seq++
-	l.held = append(l.held, timingRecord{Seq: l.seq, At: time.Now().UTC(), Trigger: t.Trigger, Event: t.Event, MS: float64(t.After.Microseconds()) / 1000})
+	l.held = append(l.held, TimingRecord{Seq: l.seq, At: time.Now().UTC(), Trigger: t.Trigger, Event: t.Event, MS: float64(t.After.Microseconds()) / 1000})
 	if len(l.held) > timingsKept {
 		l.held = append(l.held[:0:0], l.held[len(l.held)-timingsKept:]...)
 	}
@@ -75,7 +75,7 @@ func (l *timingLog) stage(what string, since time.Time) {
 }
 
 // last is a copy of the intervals held; nil without a keeper.
-func (l *timingLog) last() []timingRecord {
+func (l *timingLog) last() []TimingRecord {
 	if l == nil {
 		return nil
 	}

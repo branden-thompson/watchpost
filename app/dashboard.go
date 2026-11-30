@@ -8,7 +8,6 @@ package app
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -18,7 +17,6 @@ import (
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/run"
-	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
@@ -27,14 +25,11 @@ import (
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
-	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/radio/synth"
 	"github.com/branden-thompson/watchpost/domains/weather/nws"
-	"github.com/branden-thompson/watchpost/domains/weather/nws/zones"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/modes/tty/console"
 	"github.com/branden-thompson/watchpost/platform/config"
-	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/invariant"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -47,31 +42,17 @@ type Options struct {
 	ASCII     bool // --ascii: row marks and legend in their ASCII forms (A11-10)
 }
 
-// newLivePipelines is the run's pipelines over its clients and providers:
-// the marine, fire and seismic feeds, the map's own quake and air-quality
-// feeds, and the radar and temperature clients, each over its own client - a
-// client that cannot be built is no radar or temperature, and the map says
-// none answered (W8, W10).
+// newLivePipelines is the run's pipelines over its clients and providers,
+// and the map data over the same ones (feeds.go), built after the provider
+// families so it is given the fire and marine families they hold.
 func newLivePipelines(ctx context.Context, cfg config.Config, client *httpx.Client, provider *nws.Provider,
 	tides *coops.Provider, tidesClient *httpx.Client, fireProvs []snapshot.Provider, firmsProv *firms.Provider) *livePipelines {
-	// The shapes of the zones an alert names. It shares the client, so the
-	// disk cache, the declared freshness and the conditional refresh are the
-	// ones already in place (MG-11, MG-13). Seeded by the first map, once the
-	// watched places are known.
-	zoneShapes := zones.New(client, "")
-	lp := &livePipelines{ctx: ctx, provider: provider, timings: newTimingLog(),
+	lp := &livePipelines{ctx: ctx, provider: provider,
 		providerFamilies: newProviderFamilies(client, provider, tides, fireProvs, cfg),
 		firms:            firmsProv, rules: fireRules(cfg.Fire),
-		clients: []*httpx.Client{client, tidesClient}, weather: provider, tides: tides,
-		zoneShapes: zoneShapes, areaAlerts: provider.AlertsInAreas, // 0.18.0 D-66
-		mapQuakes: newMapQuakes(client, ""),   // 0.18.0 D-122: the map's own quake feeds
-		airnow:    airquality.New(client, "")} // 0.18.0 D-138: AirNow's one national file
-	if rs, rc, err := overClient(radar.NewClient, run.UserAgent, radarSourcesOver); err == nil {
-		lp.radar, lp.mapClients = rs, append(lp.mapClients, rc)
-	}
-	if ts, tc, err := overClient(newTempClient, run.UserAgent, tempSourcesOver); err == nil {
-		lp.temp, lp.mapClients = ts, append(lp.mapClients, tc)
-	}
+		clients: []*httpx.Client{client, tidesClient}, weather: provider, tides: tides}
+	lp.maps = New(Config{Mu: &lp.mu, Ctx: ctx, Client: client, Weather: provider, Tides: tides,
+		Fire: lp.fire, Marine: lp.marine, Rules: lp.rules, Watch: lp.currentWatch, Station: lp.stationReach})
 	return lp
 }
 
@@ -108,12 +89,12 @@ func RunDashboard(version string, opt Options) error {
 	fireProvs, firmsProv := fireProviders(client, cfg) // B5
 	lp := newLivePipelines(ctx, cfg, client, provider, tides, tidesClient, fireProvs, firmsProv)
 	if w := sweptWords(swept, unswept); w != "" {
-		lp.problems.note(w) // the diagnostics', never the listener's (D-124, I-3)
+		lp.maps.Note(w) // the diagnostics', never the listener's (D-124, I-3)
 	}
 	lp.attachMaps(ctx, version, start)
 	idx, resolver, resolverErr := loadGeodata(client)
 	lp.giveItAStation(cfg, idx, client, provider)
-	lp.wireUVCities()
+	lp.maps.WireUVCities(idx)
 	model, err := tty.NewDashboard(lp.ttyConfig(version, opt, openSetup, cfg, keyOverrides, resolver, resolverErr, firmsProv))
 	if err != nil {
 		return err // e.g. a '?' rebind in [keys] — actionable from term.Merge
@@ -228,7 +209,7 @@ func (lp *livePipelines) startPipelines(ctx context.Context, p *tea.Program, ref
 			firstFullNanos.CompareAndSwap(0, int64(time.Since(start)))
 		}
 		lp.deck.SetLocations(0, snap)
-	}, lp.recordFragment)
+	}, lp.maps.RecordFragment)
 	// UAT 48: 50 most-recent; UAT 96: the saved stack comes back on top, the seeds fill below.
 	// THE STATION'S POOL RIDES THE RECENT PIPELINE (D-99). The console's pool table
 	// needs enough weather to decide on a location, and this is the machinery that
@@ -241,7 +222,7 @@ func (lp *livePipelines) startPipelines(ctx context.Context, p *tea.Program, ref
 	lp.markFIRMS()    // unkeyed FIRMS reads "off" in the API status, not "ok" (UAT 100)
 	lp.setWatch(refs) // seed the live watchlist the ticker ties events to
 	lp.deck.StartVoice(ctx)
-	lp.startHistory(ctx, tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}) // W18.3b: recorded whenever watchpost runs, in any mode (D-172), kept as the Data tab chose (D-175)
+	lp.maps.StartHistory(ctx, tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}) // W18.3b: recorded whenever watchpost runs, in any mode (D-172), kept as the Data tab chose (D-175)
 	lp.deck.StartDirector(ctx, lp.priorityWarn())
 	return firstFullNanos
 }
@@ -263,10 +244,6 @@ func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, 
 		Stats:         lp.ttyStats,                                                              // [S] REQUESTS / DUMPS rows (quality pass Q0)
 		AlertRadiusMi: cfg.TickerRadiusMi,                                                       // the Setup window's Alert Notification Preference
 		History:       tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}, // W18: the Data tab's HISTORY (D-175, D-177)
-		SetHistory:    lp.setHistory,
-		ClearHistory:  lp.clearHistory,
-		HistoryUsage:  lp.historyUsage,
-		HistoryCost:   lp.historyCost, // a longer retention says what it costs (D-231)
 		Resolve:       resolveHook(resolver, resolverErr),
 		Suggest:       suggestHook(resolver),
 		Setup:         lp.setup, // persist the default location + FIRMS key; key the live provider (UAT 100)
@@ -291,14 +268,10 @@ func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, 
 	}
 	lp.deck.FillConfig(&c)
 	lp.stationConfig(&c, cfg, resolver)
-	// THE MAP'S HOOKS, HELD ONCE (0.19.6 A-31, D-77): kept by value here, in
-	// the run's own long-lived state, so handing them out allocates nothing;
-	// the finder is the resolver's, beside Resolve and Suggest. One ear times
-	// both the Router's frames and the map's picture.
-	hooks := lp.mapConfig(&c, cfg)
-	hooks.FindPlace = findHook(resolver, resolverErr) // 0.19.0 FR-1.10: the Propagation mode's finder
-	lp.mapHooks = hooks
-	c.Map, c.FrameTimed = &lp.mapHooks, hooks.Timed
+	// THE MAP'S HOOKS, HELD ONCE (0.19.6 A-31, D-77): kept by value in the map
+	// data, the run's own long-lived state, so handing them out allocates
+	// nothing; the finder is the resolver's, beside Resolve and Suggest.
+	lp.maps.FillConfig(&c, cfg, findHook(resolver, resolverErr)) // 0.19.0 FR-1.10: the Propagation mode's finder
 	return c
 }
 
@@ -324,77 +297,11 @@ func (lp *livePipelines) stationConfig(c *tty.Config, cfg config.Config, resolve
 	}
 }
 
-// mapConfig is the map window's Settings (0.18.0), written into c, and its
-// hooks, returned as one keyed literal (0.19.6 A-31, D-77), all but the
-// finder, which ttyConfig adds from the resolver.
-func (lp *livePipelines) mapConfig(c *tty.Config, cfg config.Config) tty.Hooks {
-	c.MapSources = mapSourceList()                     // 0.18.0 W1.12, D-75: what the map contacts, for the Status window (FR-9.4)
-	c.MapRetention = mapRetention()                    // 0.18.0 W3.8 (FR-3.9)
-	c.Maps = cfg.Maps                                  // 0.18.0 W1.10
-	c.MapDescription = cfg.MapDescription              // 0.18.0 W1.10
-	c.MapScale = cfg.MapScale                          // 0.18.0 W1.11, W4.3
-	c.MapNearbyKm = cfg.MapNearbyKm                    // 0.18.0 W1.11, W9.2
-	c.MapRadarSource = cfg.MapRadarSource              // D-83: the lower 48's radar
-	c.MapTempSource = cfg.MapTemperatureSource         // D-93, D-190: the map's temperature
-	c.MapRainDetail = cfg.MapRainDetail                // D-192: the rain's density past NDFD's reach
-	c.MapUVCities = cfg.MapUVCities                    // D-202: how many cities UV asks EPA for
-	c.MapPropRadius = cfg.MapPropagationRadiusKm       // 0.19.0 D-100: the Propagation mode's near-vertical radius
-	c.MapPropNoise = cfg.MapPropagationNoise           // 0.19.0 D-187: the reference circuit's noise
-	c.MapPropRefresh = cfg.MapPropagationRefresh       // 0.19.0 D-120: how often an open mode asks again
-	c.MapPropNoReadings = cfg.MapPropagationNoReadings // 0.19.0 D-105: while no station readings are held
-	c.MapPropStations = cfg.MapPropagationStations     // 0.19.0 D-214: whether GIRO is asked for stations
-	c.MapColourDepth = cfg.MapColourDepth              // 0.19.0 D-207: the map's colour depth
-	c.MapPlaybackMs = cfg.MapPlaybackMs                // 0.19.0 D-361: the playback speed
-	c.NoColor = os.Getenv("NO_COLOR") != ""            // and NO_COLOR, which means none whatever is chosen
-	c.MapRadarAhead = cfg.MapRadarAheadHours           // D-114: the radar loop's hours ahead
-	c.MapQuakeFeed = cfg.MapQuakeFeed                  // D-122: the quakes the map draws
-	c.MapLayerChoice = cfg.MapLayers                   // 0.18.0 W1.11
-	c.MapLayers = windowLayers()                       // 0.18.0 W1.13: the registry's layers
-	c.MapDetailChoice = cfg.MapDetail                  // UAT-1 D-65: the map's detail
-	c.MapDetailLevel = cfg.MapDetailLevel              // UAT-1 D-67: its level
-	c.PropagationAck = cfg.PropagationAck              // 0.19.0 A-9: the acknowledgement's wording last seen
-	return tty.Hooks{
-		NewMap:             lp.newMap(),                                       // the map window builds it on the first g (FR-3.2)
-		MapFeed:            lp.mapFeed,                                        // the alerts it draws (FR-4.1)
-		MapRadar:           lp.mapRadar,                                       // 0.18.0 W8: the radar it draws
-		MapTemperature:     lp.mapTemperature,                                 // 0.18.0 W10: the temperature it draws
-		ClearMapData:       lp.clearMapData,                                   // 0.18.0 W3.8: Settings' Clear map data
-		MapDisk:            lp.mapDisk(),                                      // PF-4: the live map names its disk cache again after a clear
-		MapCost:            lp.mapCost,                                        // 0.18.0 W1.14: the registry's estimate
-		MapAreaName:        mapAreaNamer(lp.idx),                              // UAT-1 D-64: the title names what is in view
-		PlaceNear:          placeNamer(lp.idx),                                // 0.19.0 AX-1: the Propagation mode's centre named anywhere
-		PropagationUpdate:  lp.propagationUpdate,                              // 0.19.0 W4.1: the Propagation mode's update, its one owner (D-131)
-		SavePropagationAck: savePropagationAck,                                // and kept once closed (D-81)
-		Timed:              lp.timings.hook(),                                 // W14's instrument: nil unless WATCHPOST_DEBUG_TIMING=1
-		MapFrame:           newFrameLog().hook(),                              // D-198's recorder: nil unless WATCHPOST_DEBUG_MAPFRAMES names a file
-		MapFrameText:       os.Getenv("WATCHPOST_DEBUG_MAPFRAMES_TEXT") != "", // the recorder keeps each frame's text too
-		MapProblem:         lp.problems.note,                                  // D-124: the diagnostics', never the listener's
-		MapClosed:          lp.mapClosed,                                      // D-162: the zone store's memory goes when the map closes
-	}
-}
-
-// savePropagationAck keeps the version of the acknowledgement seen (0.19.0
-// A-9).
-func savePropagationAck(version int) error {
-	return run.SavePreference(func(cfg *config.Config) { cfg.PropagationAck = version })
-}
-
-// attachMaps readies the map's side of the run: the diagnostics, the tiles'
-// counters and the map builder, whose first map seeds the zones (0.18.0
-// FR-3.2).
+// attachMaps readies the map's side of the run: the diagnostics, then the map
+// data's tiles' counters and map builder (Feeds.Attach).
 func (lp *livePipelines) attachMaps(ctx context.Context, version string, start time.Time) {
 	lp.attachDiagnostics(ctx, start)
-	lp.tiles = &tileCounter{}
-	lp.maps = newProductionMapBuilder(version, lp.tiles, lp.seedOnFirstMap(ctx))
-}
-
-// wireUVCities gives UV's markers the largest cities in view, from the index
-// the station was given (D-167, D-186); with no temperature client, none.
-func (lp *livePipelines) wireUVCities() {
-	if lp.temp == nil || lp.temp.uvCities == nil {
-		return
-	}
-	lp.temp.uvCities.cities = citiesFrom(func() *geodata.Index { return lp.idx })
+	lp.maps.Attach(ctx, version)
 }
 
 // attachDeck takes ownership of the player and starts what rides with it: the
@@ -509,37 +416,13 @@ type livePipelines struct {
 	// this is only the reporting half, for [S].
 	unknownKeys []string
 
-	zoneShapes *zones.Store  // the outlines an alert's zones name (0.17.0)
-	radar      *radarSources // 0.18.0 W8: the map's radar sources, over their own hardened client
-	temp       *tempSources  // 0.18.0 W10: the map's temperature sources, over theirs
-	// tempAnswers keeps a whole temperature answer for its hour (W14 P-16).
-	tempAnswers lazyMemo[tempKey, tempCore]
-	// airGrids keeps each box's air quality grid for its file's hour (W14 P-19).
-	airGrids airGrids
-	history  *history.Store // W18.3b: what the sources said, recorded (D-166)
-	usage    usageCache     // its size as the Data tab says it, kept a while (U2-48)
-	// lastMapRegion is the region the map last asked temperature for: the
-	// history records it beside the station's (D-172).
-	lastMapRegion atomic.Value
-	maps          *mapBuilder // builds the window's maps; nil builds none
-	program       *tea.Program
-	provider      snapshot.Provider
+	program  *tea.Program
+	provider snapshot.Provider
 	providerFamilies
-	firms       *firms.Provider // the keyed one, so the Setup window can turn it on without a relaunch (UAT 100)
-	rules       fire.Rules      // the [fire] rings, for the broadcast's fire report (UAT 114)
-	priority    *pipeline
-	recent      *recentPipeline
-	mapQuakes   *mapQuakes           // 0.18.0 D-122: the map's quake feeds, the listener's choice
-	airnow      *airquality.Provider // 0.18.0 D-138: AirNow's reporting areas, for the map's air quality
-	mapClients  []*httpx.Client      // 0.18.0 D-150: the radar's and the temperature's, counted for MAP STATUS
-	tiles       *tileCounter         // 0.18.0 D-150: the basemap's tile fetches, counted
-	problems    mapProblems          // 0.18.0 D-124: what went wrong with the map that the listener cannot act on
-	propagation propagationHolder    // 0.19.0 W4.1: the one go-ionomaps object, made on the first update
-	timings     *timingLog           // W14's timing instrument (D-154): nil unless WATCHPOST_DEBUG_TIMING=1
-	// mapHooks is the map's hooks, built once at launch, before the program
-	// runs, and never written after: the Dashboard holds a pointer to it
-	// (0.19.6 A-31, D-77).
-	mapHooks tty.Hooks
+	firms    *firms.Provider // the keyed one, so the Setup window can turn it on without a relaunch (UAT 100)
+	rules    fire.Rules      // the [fire] rings, for the broadcast's fire report (UAT 114)
+	priority *pipeline
+	recent   *recentPipeline
 
 	watchRefs []snapshot.LocationRef // the live watchlist the ticker ties events to; updated on Commit
 
@@ -553,19 +436,12 @@ type livePipelines struct {
 
 	// Diagnostics (quality pass Q0): the clients whose counters the [S]
 	// modal sums, the typed providers whose memos the dump gauges, the
-	// deck, and the dumper itself.
+	// deck, the map data, and the dumper itself.
 	clients []*httpx.Client
 	weather *nws.Provider
-	// areaAlerts asks the service for the alerts of areas by code, and
-	// areaMemo remembers its last answer (0.18.0 D-66, "Alerts in view").
-	areaAlerts func(ctx context.Context, areas []string) ([]snapshot.Alert, error)
-	areaMemo   lazyMemo[string, []snapshot.Alert]
-	// areasOf remembers the last view's area codes: the estimate asks for
-	// them on the UI goroutine at every answer, and a view's codes take 25
-	// scans of every town (REVIEW PF-7).
-	areasOf lastViewAreas
 	tides   *coops.Provider
 	deck    *deck.Deck // the shared deck, whole (deck.go)
+	maps    *Feeds     // the map data: its feeds and memos, the propagation client and the history (feeds.go)
 	dump    *dumper
 }
 
@@ -682,8 +558,8 @@ func (lp *livePipelines) stopAll() {
 	}
 	recent.stop()
 	lp.deck.StopProducer()
-	lp.propagation.settle(settleBound) // an update in flight keeps GIRO's throttle state before the app ends (D-213)
-	lp.deck.StopDirector()             // LAST, and waited for
+	lp.maps.SettlePropagation() // an update in flight keeps GIRO's throttle state before the app ends (D-213)
+	lp.deck.StopDirector()      // LAST, and waited for
 }
 
 func (lp *livePipelines) commit(watch, recent []snapshot.LocationRef) error {

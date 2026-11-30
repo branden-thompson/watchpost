@@ -16,6 +16,7 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
 
@@ -71,8 +72,9 @@ func TestTheMapsClientsReachTheStatusWindow(t *testing.T) {
 	}
 	tiles := &tileCounter{}
 	tiles.add("tiles.openfreemap.org", func(h *httpx.HostStats) { h.Attempts++ })
-	lp := &livePipelines{mapClients: []*httpx.Client{radarClient}, tiles: tiles}
-	st := lp.ttyStats()
+	fd := &Feeds{mu: &sync.Mutex{}, mapClients: []*httpx.Client{radarClient}, tiles: tiles}
+	var st tty.Stats
+	fd.FillStats(&st)
 	hosts := map[string]bool{}
 	for _, h := range st.MapRequests.Hosts {
 		hosts[h.Host] = true

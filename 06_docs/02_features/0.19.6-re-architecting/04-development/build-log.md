@@ -2132,3 +2132,79 @@ pairs. The deck's two, `BenchmarkTimeToToneStart` and `BenchmarkSevereDeckTrigge
 into `app/internal/deck` and found their pairs by name: unchanged in pair 1 (p = 0.36 and 0.14), 2.71 %
 and 0.95 % faster in pair 2; their allocations unchanged, the tone's at 185. The geomean of the 28 is
 1.75 % and 1.94 % faster.
+
+## Before B7's move: the map data's type and its entry point, in place (D-101, D-102; A-77)
+
+**The re-check.** The plan's facts held against the code: 24 files and 40 of `livePipelines`' methods
+placed in the map data by `app/testdata/sharedlock/planned.tsv`; the 40 methods reach outside the map
+data only through the shared lock, the station, the watchlist, the index, the context and the
+weather, tides, fire and marine providers and the fire rules, the design's seams (AP-2.2). The
+constructors `New` takes from `newLivePipelines` do no I/O, the design's one UNVERIFIED read.
+
+**The map data's type (design AP-2).** `Feeds` takes 20 fields, the design's 19 and the hooks A-31
+put on the root after it, and the 40 methods, receiver `fd`; `livePipelines` keeps 20 and holds
+`maps *Feeds`. The bodies read the root's lock by pointer and the station and the watchlist through
+`Config`'s two funcs; the shared lock's sections stay at 25 (AP-3).
+
+**The entry point (design AP-4.1).** `New`, `Attach`, `WireUVCities`, `FillConfig`, `StartHistory`,
+`RecordFragment`, `SettlePropagation`, `Note`, `FillStats`, `PropagationWireBytes`, `HistoryStore`
+and `TimingRecords`, carved from `newLivePipelines`, `attachMaps`, `wireUVCities`, `ttyConfig`,
+`startPipelines`, `stopAll` and `ttyStats`, `RunDashboard`'s order kept step for step. Two of the
+design's names change under D-32, since a method never shares a bare name with one it calls (A-77
+(2)). `New` calls `zones.New` and `airquality.New`, which P10-01's name graph reads as recursion; its
+row is ratified (D-101). The dump reads its wire bytes and timings through D-22's interface, which
+costs `dumper.record` five inlined calls, now inlined in the two methods it calls (D-102).
+
+**A-32's root pins.** `TestTheStatusWindowCarriesTheMapsRows`: a problem the map data is told is in
+the root's `ttyStats`. Its equivalent at `0aabb4e0` is green, and fails with the map's problems line
+removed; on the prep it is mRW3's killer, the root's `FillStats` call deleted. `TestTheMapDatasLockIsTheRoots`:
+through `newLivePipelines`, with the root's lock held, the map data's `HistoryStore` waits. Seen failing
+on a plant giving the map data a lock of its own.
+
+**The instruments.**
+- **The planned map**: the 40 method rows re-keyed to `Feeds`, `feeds.go` placed in the map data.
+- **gcprobe**: 81 rename lines and 31 reviewed rows, the Station seam's type row raised to 2 (A-77
+  (7)); then OK.
+- **The goldens**: the declaration set, the union and the exported list re-captured; the exported
+  list gains the design's 15 names.
+- **dupes**: unchanged. A nil guard in `HistoryStore` made it a third copy of a ratified group; the
+  root's `sources()` guards instead (A-77 (4)).
+
+**Mutants.** m183 re-pointed into `FillStats`, m497 and m498 onto the dump's interface member, m575's
+anchor `lp` to `fd`; each applied and seen caught by its recorded killer, and m520 and mDL1, whose
+tests changed setup, too. mRW3 is new. 1,071 anchors match.
+
+**P10.** `make p10`: 0 live, 0 unmatched, 0 unratified, D-101's row added.
+
+**The changed-line table.** "Moved" is a test function that changed file, whole; its lines are
+unchanged unless the row says so.
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| the map tests, 27 files | `Feeds` literals with their `mu`, `providerFamilies` unwrapped, the local `fd` | setup | the map's | the same |
+| `app/maps_test.go`, `app/mapfeed_test.go`, `app/maplayers_test.go`, `app/mapnames_test.go`, `app/mapproblems_test.go` | the map's rows through `filledBy`, the map data's own filler | setup | none | none |
+| `app/mapproblems_test.go`, `app/maptiles_test.go` | the map's rows through `FillStats` | setup | none | none |
+| `app/mapprop_test.go` | `TestThePropagationClientsAsksReachTheStatusWindow` reads `FillStats` | setup | m183 | m183, re-pointed, caught |
+| `app/mapprop_test.go` | `TestTheAppsEndStopsAnUpdateAndKeepsItsState`: `twoUpdates` on a `Feeds` | setup | m575 | m575, re-pointed, caught |
+| `app/dump_test.go` (from `mapprop_test.go`) | `TestThePropagationClientsWireBytesReachTheCounters`, the dump's half, over `plainWire` | split | m497, m498 | the same, re-pointed, caught |
+| `app/mapprop_test.go` | `TestTheMapDataCountsWhatThePropagationClientRead`, the map data's half | split | — | none recorded |
+| `app/dump_test.go` (from `timing_test.go`) | `TestTheTimingsReachTheCounters`, the counters' half, through `FillConfig`'s hook | split | none | none |
+| `app/timing_test.go` | `TestTheTimingLogKeepsTheNewestInOrder`, the log's half | split | none | none |
+| `app/dump_test.go` | `TestTheHistoryStoresCachesAreGauged` reads a `diagSources` over a store of its own | setup | m520 | m520, caught |
+| `app/history_test.go`, `app/m5_measure_test.go` | `Feeds` literals; the station as a seam; `provider` dropped, used only as `weather` | setup | the history's | the same |
+| `app/settings_kept_test.go` | the map data over the root's lock; the history's row through `FillConfig` | setup | none | none |
+| `app/sharedlock_deadlock_test.go`, `app/stopall_test.go` | the fragment hook through the map data over `&lp.mu` | setup | mDL1, mDL2 | the same, mDL1 seen caught |
+| `app/feeds_test.go` | `TestTheMapDataIsNilSafeBeforeWiring`, the map data's half of the nil-safety test | new | — | none recorded |
+| `app/stats_test.go` | `TestTheStatusWindowCarriesTheMapsRows` | new | — | mRW3 |
+| `app/wiring_test.go` | `TestTheMapDatasLockIsTheRoots` | new | — | none recorded |
+
+**The inventory's delta.** Five tests added, none removed: the three new and the two split halves under
+new names. The map's tests change package at the move.
+
+**The first gate failed** in `race` after 1,483 s (`verify-runs.md`), on two instruments. The
+declaration set was captured before D-32's two names; re-captured. The map hooks' guard in
+`modes/tty` named `ttyConfig` the hooks' owner, and `Feeds.FillConfig` now fills them: it names that
+method in `ttyConfig`'s place, keyed by its receiver so the deck's `FillConfig` is not an owner, and is
+seen failing on a read of `Config.Map` planted in `ttyConfig` (A-77 (8)).
+
+The second gate, on that fix: `make verify` green, 4,358 s.

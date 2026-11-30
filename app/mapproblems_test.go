@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -34,12 +35,12 @@ func TestASourceThatDidNotAnswerGivesItsPath(t *testing.T) {
 
 	mrms := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous, geo.RegionHawaii}}
 	iem := &fakeRadar{name: "IEM", regions: []string{geo.RegionContiguous}}
-	lp := &livePipelines{radar: &radarSources{iem: iem, mrms: mrms}}
-	lower48 := lp.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -120, S: 32, E: -115, N: 36}})
+	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: iem, mrms: mrms}}
+	lower48 := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -120, S: 32, E: -115, N: 36}})
 	if !strings.Contains(lower48.Note, "Settings → Maps → Radar") {
 		t.Errorf("the lower 48's radar not answering is said %q; want the Setting for the other source", lower48.Note)
 	}
-	hawaii := lp.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionHawaii})
+	hawaii := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionHawaii})
 	if hawaii.Note != "" || len(hawaii.Problems) == 0 {
 		t.Errorf("Hawaii's radar not answering is said %q, told the diagnostics %v; no other source covers it", hawaii.Note, hawaii.Problems)
 	}
@@ -72,15 +73,16 @@ func TestWhatNoSettingFixesGoesToTheDiagnostics(t *testing.T) {
 // TestTheDiagnosticsHoldTheMapsProblems is D-124's wiring: the window's
 // problems reach the diagnostic dump, the last fifty.
 func TestTheDiagnosticsHoldTheMapsProblems(t *testing.T) {
-	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}}
+	cfg := filledBy(fd, config.Config{})
 	if cfg.Map.MapProblem == nil {
 		t.Fatal("the window is handed no way to tell the diagnostics")
 	}
 	for i := range 60 {
 		cfg.Map.MapProblem("Earthquakes: " + string(rune('A'+i%26)) + " not drawn")
 	}
-	st := lp.ttyStats()
+	var st tty.Stats
+	fd.FillStats(&st)
 	if len(st.MapProblems) != 50 || !strings.Contains(st.MapProblems[49], "Earthquakes") {
 		t.Errorf("the diagnostics hold %d problems; want the last fifty", len(st.MapProblems))
 	}

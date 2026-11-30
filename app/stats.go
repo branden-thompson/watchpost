@@ -52,9 +52,13 @@ type diagSources struct {
 	priorityPub *publisher
 	recentPub   *publisher
 	deck        *deck.Deck
-	timings     *timingLog         // the timing instrument's intervals (W14), nil unless switched on
-	propagation *propagationHolder // the propagation client's wire bytes (0.19.0 G1), nil when not wired
-	history     *history.Store     // the days the history store holds in memory (0.19.0 D-242), nil when not running
+	// wire is the propagation client's wire bytes (0.19.0 G1) and timings the
+	// timing instrument's intervals (W14), each the map data's and nil when
+	// not wired. Each is read through its one method, so a test hands the dump
+	// a client of its own (0.19.6 D-22).
+	wire    interface{ PropagationWireBytes() int64 }
+	timings interface{ TimingRecords() []TimingRecord }
+	history *history.Store // the days the history store holds in memory (0.19.0 D-242), nil when not running
 	// The three directories the disk gauges size ("" = skipped): the HTTP
 	// cache (flat), the profiles dir and the voices dir (nested).
 	cacheDir, profilesDir, voicesDir string
@@ -183,7 +187,7 @@ func runtimeCounts() (goroutines, threads, fds int) {
 func (lp *livePipelines) ttyStats() tty.Stats {
 	src := lp.sources()
 	st := tty.Stats{Requests: run.RequestStatsOf(src.clients)}
-	st.MapRequests = httpx.MergeRequestStats(run.RequestStatsOf(lp.mapClients), lp.tiles.stats(), lp.propagation.requestStats()) // D-150: the radar's, the temperature's and the tiles'; D-169: the propagation client's
+	lp.maps.FillStats(&st) // the map's rows: its clients' counters (D-150, D-169), the zone shapes and its problems (D-124)
 	for i, pub := range [...]*publisher{src.priorityPub, src.recentPub} {
 		if pub != nil {
 			st.Pipelines[i] = pub.stats()
@@ -192,13 +196,8 @@ func (lp *livePipelines) ttyStats() tty.Stats {
 	if lp.dump != nil {
 		st.LastDump, st.DumpHint = lp.dump.note(), lp.dump.hint()
 	}
-	if lp.zoneShapes != nil {
-		z := lp.zoneShapes.Stats()
-		st.ZoneShapes = tty.ZoneShapeStats{Fetched: z.Fetched, Failed: z.Failed, Served: z.Served, Held: z.Held}
-	}
 	st.Endpoints = providerEndpoints()
 	st.ProviderSources, st.HostSources = providerSources(), hostSources() // D-170: the Status window's groups
-	st.MapProblems = lp.problems.last()
 	st.Uptime = time.Since(lp.started)
 	if lp.release != nil {
 		st.Version, st.Latest, st.Behind = lp.release.Status()
@@ -210,8 +209,11 @@ func (lp *livePipelines) ttyStats() tty.Stats {
 // sources gathers the live diagnostic sources (the pipelines are wired
 // after lp is built, so this is read on demand, never cached).
 func (lp *livePipelines) sources() diagSources {
-	src := diagSources{clients: lp.clients, weather: lp.weather, tides: lp.tides, deck: lp.deck, timings: lp.timings, propagation: &lp.propagation, history: lp.historyStore(),
+	src := diagSources{clients: lp.clients, weather: lp.weather, tides: lp.tides, deck: lp.deck, wire: lp.maps, timings: lp.maps,
 		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: deck.VoiceDir()}
+	if lp.maps != nil {
+		src.history = lp.maps.HistoryStore()
+	}
 	for _, pr := range lp.fire {
 		if h, ok := pr.(*hms.Provider); ok {
 			src.hms = h

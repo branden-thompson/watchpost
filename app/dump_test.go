@@ -1,7 +1,10 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -11,6 +14,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -271,15 +275,72 @@ func TestTheHistoryStoresCachesAreGauged(t *testing.T) {
 	if _, ok := gauge(none, "history.days"); ok {
 		t.Error("no store, yet a history gauge")
 	}
-	lp := &livePipelines{history: history.Open(t.TempDir(), time.Now, ndfdHourly)}
+	hourly := history.Dataset{Name: "hourly", Version: 1, Step: time.Hour, Fields: []history.Field{{Name: "t"}}}
+	store := history.Open(t.TempDir(), time.Now, hourly)
 	at := time.Now().UTC().Truncate(time.Hour)
-	if !lp.history.Record(ndfdHourly.Name, history.Record{Key: history.Key{Source: "ndfd", Place: "us-a"}, At: at, IssuedAt: at, Doc: []byte(`{"t":1}`)}) {
+	if !store.Record(hourly.Name, history.Record{Key: history.Key{Source: "ndfd", Place: "us-a"}, At: at, IssuedAt: at, Doc: []byte(`{"t":1}`)}) {
 		t.Fatal("not recorded")
 	}
-	gs := lp.sources().gauges()
+	gs := diagSources{history: store}.gauges()
 	days, okD := gauge(gs, "history.days")
 	index, okI := gauge(gs, "history.index")
 	if !okD || !okI || days.Len != 0 || index.Len != 1 {
 		t.Errorf("after one record: days %+v (%v), index %+v (%v); want none held for readers, one indexed", days, okD, index, okI)
 	}
 }
+
+// TestThePropagationClientsWireBytesReachTheCounters is 0.19.0 G1's
+// downloads (D-141, DN-12), the dump's half: the counters record carries what
+// the propagation client read off the wire, nothing before the first update
+// makes it, and the root hands the dump the map data to read it from. The map
+// data's half is TestTheMapDataCountsWhatThePropagationClientRead.
+func TestThePropagationClientsWireBytesReachTheCounters(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("grid")) }))
+	defer srv.Close()
+	client, err := httpx.NewPlain(httpx.PlainConfig{UserAgent: "watchpost-test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := newDumper(t.TempDir(), time.Now(), func() diagSources { return diagSources{wire: plainWire{client}} }, func() tty.Stats { return tty.Stats{} })
+	if got := d.record(time.Now()).PropagationWireBytes; got != 0 {
+		t.Fatalf("%d bytes counted before any update", got)
+	}
+	if _, err := client.Get(context.Background(), srv.URL, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	if got := d.record(time.Now()).PropagationWireBytes; got <= int64(len("grid")) || got != client.WireBytes() {
+		t.Errorf("the counters carry %d wire bytes; the client read %d", got, client.WireBytes())
+	}
+	lp := &livePipelines{}
+	lp.maps = New(Config{Mu: &lp.mu})
+	if src := lp.sources(); src.wire != lp.maps || src.timings != lp.maps {
+		t.Error("the root does not hand the dump the map data's counters")
+	}
+}
+
+// TestTheTimingsReachTheCounters is W14's instrument (D-154), the counters'
+// half: the intervals the map data's hook keeps are in the counters record, in
+// order. The log's own bound is TestTheTimingLogKeepsTheNewestInOrder.
+func TestTheTimingsReachTheCounters(t *testing.T) {
+	t.Setenv("WATCHPOST_DEBUG_TIMING", "1")
+	lp := &livePipelines{}
+	lp.maps = New(Config{Mu: &lp.mu})
+	var c tty.Config
+	lp.maps.FillConfig(&c, config.Default(), nil)
+	for i := range 3 {
+		c.FrameTimed(tty.Timing{Trigger: "open", Event: "settled", After: time.Duration(i) * time.Millisecond})
+	}
+	d := testDumper(t, t.TempDir(), time.Now())
+	src := d.sources
+	d.sources = func() diagSources { s := src(); s.timings = lp.maps; return s }
+	rec := d.record(time.Now())
+	if len(rec.Timings) != 3 || rec.Timings[0].Seq != 1 || rec.Timings[2].MS != 2 {
+		t.Errorf("the counters record carries %+v; want the three intervals in order", rec.Timings)
+	}
+}
+
+// plainWire hands the dump a client's own wire count under the map data's
+// method name (0.19.6 D-22).
+type plainWire struct{ *httpx.Plain }
+
+func (p plainWire) PropagationWireBytes() int64 { return p.WireBytes() }

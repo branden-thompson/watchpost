@@ -189,7 +189,7 @@ escape	app	livePipelines.priorityWarn	func(w snapshot.Warning)	1	moved	the prior
 escape	app	livePipelines.startPipelines	func(snapshot.Warning)	1	moved	priorityWarn inlined at its one call: the warn wireDeckWarnings took at baseline
 type	()	83	moved	Attach inlined at its one call: three escapes at the call site, two of them startPipelines' at baseline
 type	*Deck	1	seam	the deck itself, built once at start (design AP-1.2)
-type	func() (snapshot.LocationRef, float64)	1	seam	the Station seam's method value, built once at start (design AP-1.2)
+type	func() (snapshot.LocationRef, float64)	2	seam	the Station seam's method value, built once at start for the deck (design AP-1.2) and for the map data (design AP-2.3)
 type	func(snapshot.Warning)	1	moved	priorityWarn inlined at its one call: the warn wireDeckWarnings took at baseline
 inlining	app/internal/deck	Deck.testLocation	sync.(*Mutex).Lock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
 inlining	app/internal/deck	Deck.testLocation	sync.(*Mutex).Unlock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
@@ -238,3 +238,35 @@ type	*entry[V]	19	moved	agememo's Memo.Parsed compiled in the deck as well as in
 type	~&reflect.ValueError{...}	4	moved	the reflect wrapper generated in each of the two packages
 type	*eventReader	3	moved	StartDirector's two, carved from startPipelines at the prep, whose baseline keys the moves map names *deck.eventReader from app
 type	*severeDeck	2	moved	Attach's one, carved from startPipelines at the prep, whose baseline key the moves map names *deck.severeDeck from app
+# B7's prep (0.19.6 A-77): the map data's entry point carved from newLivePipelines, attachMaps, ttyConfig and ttyStats, in place; the map data itself and its two seams, built once at start; the dump's two counters read by interface (0.19.6 D-22, D-102)
+escape	app	Feeds.Attach	*tileCounter	1	moved	Attach's body, carved from attachMaps: the tiles' counter and the builder's seeding closure (design AP-4.1)
+escape	app	Feeds.Attach	func()	1	moved	Attach's body, carved from attachMaps: the tiles' counter and the builder's seeding closure (design AP-4.1)
+escape	app	Feeds.FillConfig	func() error	1	moved	the history's four rows, carved from ttyConfig (design AP-4.1)
+escape	app	Feeds.FillConfig	func() string	1	moved	the history's four rows, carved from ttyConfig (design AP-4.1)
+escape	app	Feeds.FillConfig	func(r tty.HistoryRetention)	1	moved	the history's four rows, carved from ttyConfig (design AP-4.1)
+escape	app	Feeds.FillConfig	func(trends bool, from string, to string) string	1	moved	the history's four rows, carved from ttyConfig (design AP-4.1)
+escape	app	New	(*radarSources, *httpx.Client, error)	4	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	*Feeds	1	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	*mapQuakes	2	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	*timingLog	1	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	*zones.Store	3	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	[]*httpx.Client	2	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	New	func(ctx context.Context, areas []string) ([]snapshot.Alert, error)	1	moved	New's body, carved from newLivePipelines: the map's clients and memos (design AP-4.1)
+escape	app	newLivePipelines	func() (snapshot.LocationRef, float64)	1	seam	the Watch and Station seams handed to New, built once at start (design AP-2.3)
+escape	app	newLivePipelines	func() []snapshot.LocationRef	1	seam	the Watch and Station seams handed to New, built once at start (design AP-2.3)
+type	*Feeds	1	moved	the map data itself, built once at start by New (design AP-2.3)
+inlining	app	dumper.record	(*propagationHolder).wireBytes	0	seam	the counters' wire bytes and timings read through the map data's two methods by interface (0.19.6 D-22, D-102): the same calls inlined in Feeds.PropagationWireBytes and Feeds.TimingRecords, reached by one dynamic call each per dump
+inlining	app	dumper.record	(*timingLog).last	0	seam	the counters' wire bytes and timings read through the map data's two methods by interface (0.19.6 D-22, D-102): the same calls inlined in Feeds.PropagationWireBytes and Feeds.TimingRecords, reached by one dynamic call each per dump
+inlining	app	dumper.record	atomic.(*Int64).Load	0	seam	the counters' wire bytes and timings read through the map data's two methods by interface (0.19.6 D-22, D-102): the same calls inlined in Feeds.PropagationWireBytes and Feeds.TimingRecords, reached by one dynamic call each per dump
+inlining	app	dumper.record	atomic.(*Pointer[go.shape.4af8ff727e509b8792cb2fcea3f2ecda72cfe156ac52d488b2a1198c97cd2a8e]).Load	0	seam	the counters' wire bytes and timings read through the map data's two methods by interface (0.19.6 D-22, D-102): the same calls inlined in Feeds.PropagationWireBytes and Feeds.TimingRecords, reached by one dynamic call each per dump
+inlining	app	dumper.record	httpx.(*Plain).WireBytes	0	seam	the counters' wire bytes and timings read through the map data's two methods by interface (0.19.6 D-22, D-102): the same calls inlined in Feeds.PropagationWireBytes and Feeds.TimingRecords, reached by one dynamic call each per dump
+inlining	app	livePipelines.attachMaps	(*Feeds).seedOnFirstMap	0	moved	the builder's seeding closure, now built in Feeds.Attach (design AP-4.1)
+inlining	app	livePipelines.ttyStats	(*mapProblems).last	0	moved	the map's problems, now read in Feeds.FillStats (design AP-9, R-AP-1)
+inlining	app	newLivePipelines	newMapQuakes	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	newTimingLog	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	overClient[go.shape.*uint8]	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	radar.NewHRRR	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	radar.NewIEM	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	radar.NewMRMS	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	radarSourcesOver	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)
+inlining	app	newLivePipelines	zones.New	0	moved	the map's clients and memos, built in New, carved from newLivePipelines (design AP-4.1)

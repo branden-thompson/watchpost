@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/branden-thompson/watchpost/domains/weather/nws"
@@ -173,17 +174,17 @@ func TestSeedingIsActuallyCalled(t *testing.T) {
 
 	// A provider with no client at all: seeding must survive it, because a
 	// panic in that goroutine would end the program.
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL), weather: nws.New(nil, "")}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL), weather: nws.New(nil, "")}
 	// With no provider able to resolve, seeding must still not panic or block.
-	lp.seedZoneShapes(context.Background(), []snapshot.LocationRef{{Label: "Dallas", Lat: 32.78, Lon: -96.8}})
+	fd.seedZoneShapes(context.Background(), []snapshot.LocationRef{{Label: "Dallas", Lat: 32.78, Lon: -96.8}})
 
 	// And the store it seeds into is reachable and counts what it does.
-	if s := lp.zoneShapes.Stats(); s.Held != 0 {
+	if s := fd.zoneShapes.Stats(); s.Held != 0 {
 		t.Errorf("nothing should be held before a zone resolves; %d is", s.Held)
 	}
 	// The real proof: the store seeds what it is given.
-	lp.zoneShapes.Seed(context.Background(), []string{"TXZ119"})
-	if s := lp.zoneShapes.Stats(); s.Held != 1 || s.Fetched != 1 {
+	fd.zoneShapes.Seed(context.Background(), []string{"TXZ119"})
+	if s := fd.zoneShapes.Stats(); s.Held != 1 || s.Fetched != 1 {
 		t.Errorf("after seeding one zone: held=%d fetched=%d, want 1 and 1", s.Held, s.Fetched)
 	}
 }

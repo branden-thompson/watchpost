@@ -28,17 +28,17 @@ import (
 // locations' (D-66, D-76), as
 // overlays, with the selected place's own zones asked of the weather service
 // so a note can say whether the place lies in a missing zone (FR-4.1, FR-4.4).
-func (lp *livePipelines) mapFeed(ctx context.Context, ask tty.MapAsk) tty.MapFeed {
+func (fd *Feeds) mapFeed(ctx context.Context, ask tty.MapAsk) tty.MapFeed {
 	ctx = httpx.WithInteractive(ctx) // the listener is waiting: never behind the station's launch burst (D-156)
 	start := time.Now()
-	defer lp.timings.stage("whole", start)
-	in := lp.mapInputsFetching(ctx, ask)
-	lp.timings.stage("inputs", start)
-	return lp.mapFeedWith(ctx, in, func(loc snapshot.Location) []string {
-		if lp.weather == nil {
+	defer fd.timings.stage("whole", start)
+	in := fd.mapInputsFetching(ctx, ask)
+	fd.timings.stage("inputs", start)
+	return fd.mapFeedWith(ctx, in, func(loc snapshot.Location) []string {
+		if fd.weather == nil {
 			return nil
 		}
-		return lp.weather.ZonesFor(ctx, snapshot.LocationRef{Label: loc.Label, Zip: loc.Zip, Lat: loc.Lat, Lon: loc.Lon, TZ: loc.TZ})
+		return fd.weather.ZonesFor(ctx, snapshot.LocationRef{Label: loc.Label, Zip: loc.Zip, Lat: loc.Lat, Lon: loc.Lon, TZ: loc.TZ})
 	})
 }
 
@@ -50,9 +50,9 @@ const zoneFetchLimit = 20 * time.Second
 // mapFeedWith is mapFeed with the place's zones given, for the tests. The
 // ask's part says what it builds (D-268): the alerts, the other layers, or
 // both.
-func (lp *livePipelines) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(snapshot.Location) []string) tty.MapFeed {
+func (fd *Feeds) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(snapshot.Location) []string) tty.MapFeed {
 	var out tty.MapFeed
-	defer lp.timings.stage("overlays", time.Now())
+	defer fd.timings.stage("overlays", time.Now())
 	if in.part != tty.FeedLayers {
 		snap := in.drawable()
 		if snap == nil {
@@ -60,9 +60,9 @@ func (lp *livePipelines) mapFeedWith(ctx context.Context, in mapInputs, placeZon
 		}
 		zonesAt := time.Now()
 		zctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), zoneFetchLimit)
-		areas := resolveAlertAreas(zctx, lp.zoneShapes, snap)
+		areas := resolveAlertAreas(zctx, fd.zoneShapes, snap)
 		cancel()
-		lp.timings.stage("zones", zonesAt)
+		fd.timings.stage("zones", zonesAt)
 		addAlerts(&out, snap, areas, heldAlerts(in.snap), in.place, placeZones)
 		out.AlertsFailed = in.inViewFailed
 	}
@@ -70,7 +70,7 @@ func (lp *livePipelines) mapFeedWith(ctx context.Context, in mapInputs, placeZon
 		return out
 	}
 	now := time.Now()
-	for _, o := range fireChosen(fireOverlays(in.fire, in.view, lp.fireRules(), now), in.fireMode) { // D-121, D-145: the fire in view, as chosen
+	for _, o := range fireChosen(fireOverlays(in.fire, in.view, fd.fireRules(), now), in.fireMode) { // D-121, D-145: the fire in view, as chosen
 		addNow(&out, o)
 	}
 	for _, o := range seaStations(in, now) {

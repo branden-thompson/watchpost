@@ -81,10 +81,10 @@ var coopsTides = history.Dataset{
 	MaxBytes:    historyBound,
 }
 
-// recordFragment keeps what a fetch the scheduler applied holds, in the
+// RecordFragment keeps what a fetch the scheduler applied holds, in the
 // history as it stands at that moment.
-func (lp *livePipelines) recordFragment(f snapshot.Fragment, refs []snapshot.LocationRef) {
-	stationRecorder{store: lp.historyStore()}.record(f, refs)
+func (fd *Feeds) RecordFragment(f snapshot.Fragment, refs []snapshot.LocationRef) {
+	stationRecorder{store: fd.HistoryStore()}.record(f, refs)
 }
 
 // stationRecorder writes the station's feeds into the history.

@@ -80,7 +80,7 @@ type dumpRecord struct {
 	MapProblems []string `json:"map_problems,omitempty"`
 	// Timings are the timing instrument's newest intervals (W14, D-154),
 	// under WATCHPOST_DEBUG_TIMING=1 alone.
-	Timings []timingRecord `json:"timings,omitempty"`
+	Timings []TimingRecord `json:"timings,omitempty"`
 	// PropagationWireBytes is what the propagation client has read off the
 	// wire since it was made, compressed as it came: 0.19.0 G1's downloads
 	// (D-141, DN-12).
@@ -225,8 +225,12 @@ func (d *dumper) record(now time.Time) dumpRecord {
 	}
 	src := d.sources()
 	rec.Gauges = src.gauges()
-	rec.Timings = src.timings.last()
-	rec.PropagationWireBytes = src.propagation.wireBytes()
+	if src.timings != nil {
+		rec.Timings = src.timings.TimingRecords()
+	}
+	if src.wire != nil {
+		rec.PropagationWireBytes = src.wire.PropagationWireBytes()
+	}
 	for i, pub := range [...]*publisher{src.priorityPub, src.recentPub} {
 		name := [...]string{"priority", "recent"}[i]
 		var last *snapshot.Snapshot

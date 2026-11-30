@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"sync"
 	"testing"
 	"time"
 
@@ -117,8 +118,8 @@ func TestTheMapDrawsAirNowFromTheHoursRecord(t *testing.T) {
 	get := &airnowFile{}
 	store := history.Open(t.TempDir(), func() time.Time { return now }, airnowHourly)
 	airNational(store, []airquality.Area{{Name: "Fresno", State: "CA", Lat: 36.7, Lon: -119.8, Now: &airquality.Reading{AQI: 77}}}, now.Truncate(time.Hour))
-	lp := &livePipelines{airnow: airquality.New(get, ""), history: store}
-	got := lp.airnowIn(context.Background(), tty.MapAsk{Air: true, Anchor: now.Truncate(time.Hour)})
+	fd := &Feeds{mu: &sync.Mutex{}, airnow: airquality.New(get, ""), history: store}
+	got := fd.airnowIn(context.Background(), tty.MapAsk{Air: true, Anchor: now.Truncate(time.Hour)})
 	if len(got) != 1 || got[0].Name != "Fresno" || get.asked != 0 {
 		t.Errorf("the map drew %+v and asked the file %d times; want the hour's record, no ask", got, get.asked)
 	}

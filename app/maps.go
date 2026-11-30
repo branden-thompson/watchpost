@@ -123,17 +123,17 @@ func (b *mapBuilder) disk(m *tuimaps.Map) error { return m.CacheRoot(b.cacheDir,
 // newMap is the window's map constructor, or nil when the station has no
 // builder, which the window says. Maps switched off in Settings is the
 // window's own check (FR-1.6), before it calls this.
-func (lp *livePipelines) newMap() func(tuimaps.Size) (*tuimaps.Map, error) {
-	if lp == nil || lp.maps == nil {
+func (fd *Feeds) newMap() func(tuimaps.Size) (*tuimaps.Map, error) {
+	if fd == nil || fd.maps == nil {
 		return nil
 	}
-	return lp.maps.build
+	return fd.maps.build
 }
 
 // seedOnFirstMap is the builder's seed: the watched places' zone outlines,
 // taken when the listener first opens a map and never before (FR-3.2, D-25).
-func (lp *livePipelines) seedOnFirstMap(ctx context.Context) func() {
-	return func() { lp.seedZoneShapes(ctx, lp.currentWatch()) }
+func (fd *Feeds) seedOnFirstMap(ctx context.Context) func() {
+	return func() { fd.seedZoneShapes(ctx, fd.watch()) }
 }
 
 // clearMapData empties everything the map keeps on this computer that the
@@ -144,12 +144,12 @@ func (lp *livePipelines) seedOnFirstMap(ctx context.Context) func() {
 // and the history's UV readings by city (D-269). The window purges its live
 // map's memory itself, its disk cache let go while this runs (PF-4). Every
 // error is kept, joined, so the window can count them (IS-M8).
-func (lp *livePipelines) clearMapData() tty.MapCleared {
+func (fd *Feeds) clearMapData() tty.MapCleared {
 	var out tty.MapCleared
-	if lp.maps != nil {
+	if fd.maps != nil {
 		m, err := tuimaps.New()
 		if err == nil {
-			if err = lp.maps.disk(m); err == nil {
+			if err = fd.maps.disk(m); err == nil {
 				var rep tuimaps.PurgeReport
 				rep, err = m.Purge()
 				out.Files = rep.Removed
@@ -158,52 +158,52 @@ func (lp *livePipelines) clearMapData() tty.MapCleared {
 		}
 		out.Err = err
 	}
-	for _, c := range lp.mapClients { // the map's web caches, memory and disk (D-219, P10-02)
+	for _, c := range fd.mapClients { // the map's web caches, memory and disk (D-219, P10-02)
 		n, err := c.ForgetPrefix("")
 		out.Files += n
 		out.Err = errors.Join(out.Err, err)
 	}
-	if lp.temp != nil { // the land Open-Meteo Marine was found to answer nothing for (D-218)
-		n, err := lp.temp.land.forget()
+	if fd.temp != nil { // the land Open-Meteo Marine was found to answer nothing for (D-218)
+		n, err := fd.temp.land.forget()
 		out.Files += n
 		out.Err = errors.Join(out.Err, err)
 	}
-	if lp.zoneShapes != nil {
-		out.Zones = lp.zoneShapes.Forget()
-		n, err := lp.zoneShapes.ForgetCached()
+	if fd.zoneShapes != nil {
+		out.Zones = fd.zoneShapes.Forget()
+		n, err := fd.zoneShapes.ForgetCached()
 		out.Zones += n
 		out.Err = errors.Join(out.Err, err)
 	}
-	lp.forgetTidesAndUVCities(&out)
+	fd.forgetTidesAndUVCities(&out)
 	return out
 }
 
 // forgetTidesAndUVCities empties the rest of what the map keeps (D-269): the
 // CO-OPS client's cached tide predictions, and the history's EPA UV readings
 // by city with the cities known from them - each counted with the files.
-func (lp *livePipelines) forgetTidesAndUVCities(out *tty.MapCleared) {
+func (fd *Feeds) forgetTidesAndUVCities(out *tty.MapCleared) {
 	keep := func(n int, err error) {
 		out.Files += n
 		out.Err = errors.Join(out.Err, err)
 	}
-	if lp.tides != nil {
-		keep(lp.tides.ForgetTides())
+	if fd.tides != nil {
+		keep(fd.tides.ForgetTides())
 	}
-	if store := lp.historyStore(); store != nil {
+	if store := fd.HistoryStore(); store != nil {
 		keep(store.ForgetDataset(epaUVCities.Name))
 	}
-	if lp.temp != nil && lp.temp.uvCities != nil {
-		lp.temp.uvCities.known.forget()
+	if fd.temp != nil && fd.temp.uvCities != nil {
+		fd.temp.uvCities.known.forget()
 	}
 }
 
 // mapDisk names a map's disk cache, for the window to name the live map's
 // again after a clear (PF-4); nil when the station has no builder.
-func (lp *livePipelines) mapDisk() func(*tuimaps.Map) error {
-	if lp == nil || lp.maps == nil {
+func (fd *Feeds) mapDisk() func(*tuimaps.Map) error {
+	if fd == nil || fd.maps == nil {
 		return nil
 	}
-	return lp.maps.disk
+	return fd.maps.disk
 }
 
 // mapSourceList is every service the map contacts, its host and the layers
@@ -240,4 +240,15 @@ const radarImageBudget = 24 << 20
 func mapRetention() string {
 	return "Map tiles are kept " + strconv.Itoa(int(mapMaxAge.Hours()/24)) + " days; with the web cache, " +
 		strconv.Itoa(statedCacheBytes>>20) + " MB in all."
+}
+
+// mapBadges are the map's sources' badges, by the name each is listed under
+// (D-170): About's chip for the source.
+var mapBadges = map[string]string{
+	"OpenFreeMap": "OFM", "National Weather Service": "NWS", "USGS": "USGS",
+	"NOAA / NCEP (MRMS)": "MRMS", "Iowa Environmental Mesonet": "IEM",
+	"NWS NDFD": "NDFD", "Open-Meteo": "O-METEO", "Open-Meteo Marine": "O-METEO",
+	"NIFC WFIGS": "NIFC", "NOAA HMS": "HMS", "NOAA NDBC": "NDBC", "NOAA CO-OPS": "CO-OPS",
+	"EPA AirNow": "AIRNOW", "EPA Envirofacts": "EPA",
+	"NOAA Space Weather Prediction Center": "SWPC", "GIRO": "GIRO",
 }

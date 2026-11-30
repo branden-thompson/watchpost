@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -61,11 +62,11 @@ func TestAnUnreadableLandFileIsNoLand(t *testing.T) {
 		t.Fatal(err)
 	}
 	sea := temperature.LatticeFor("box", geo.Box{W: -80, S: 30, E: -76, N: 34})
-	lp := landPointsAt(path, func() time.Time { return tempNow })
-	if lp.is(sea, 0) {
+	fd := landPointsAt(path, func() time.Time { return tempNow })
+	if fd.is(sea, 0) {
 		t.Error("a broken file read as land")
 	}
-	lp.learn(sea, []int{2})
+	fd.learn(sea, []int{2})
 	if !landPointsAt(path, func() time.Time { return tempNow }).is(sea, 2) {
 		t.Error("learning over a broken file did not keep it")
 	}
@@ -98,8 +99,8 @@ func TestClearingForgetsTheLand(t *testing.T) {
 	sea := temperature.LatticeFor("box", geo.Box{W: -80, S: 30, E: -76, N: 34})
 	land := landPointsAt(path, clock)
 	land.learn(sea, []int{1})
-	lp := &livePipelines{temp: &tempSources{land: land}}
-	got := lp.clearMapData()
+	fd := &Feeds{mu: &sync.Mutex{}, temp: &tempSources{land: land}}
+	got := fd.clearMapData()
 	if got.Err != nil || got.Files == 0 {
 		t.Errorf("cleared %+v; want the land file counted", got)
 	}
@@ -124,10 +125,10 @@ func TestTheLandFileSitsBesideTheQuotasState(t *testing.T) {
 // LEARNING ADDS TO WHAT IS KNOWN: a lattice's second lesson keeps its first.
 func TestLearningAddsToWhatIsKnown(t *testing.T) {
 	sea := temperature.LatticeFor("box", geo.Box{W: -80, S: 30, E: -76, N: 34})
-	lp := &landPoints{}
-	lp.learn(sea, []int{1})
-	lp.learn(sea, []int{2})
-	if !lp.is(sea, 1) || !lp.is(sea, 2) {
-		t.Errorf("after two lessons the land is %v and %v; want both points", lp.is(sea, 1), lp.is(sea, 2))
+	fd := &landPoints{}
+	fd.learn(sea, []int{1})
+	fd.learn(sea, []int{2})
+	if !fd.is(sea, 1) || !fd.is(sea, 2) {
+		t.Errorf("after two lessons the land is %v and %v; want both points", fd.is(sea, 1), fd.is(sea, 2))
 	}
 }

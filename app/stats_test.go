@@ -83,3 +83,16 @@ func TestAllAsksEveryFamily(t *testing.T) {
 		}
 	}
 }
+
+// THE ROOT HANDS THE STATUS WINDOW THE MAP'S ROWS (0.19.6 A-32; design AP-9,
+// R-AP-1). [S]'s view is the root's, and the map's rows in it - its clients'
+// counters, the zone shapes and the problems the listener cannot act on - are
+// the map data's: a problem the map data is told is in the root's Stats.
+func TestTheStatusWindowCarriesTheMapsRows(t *testing.T) {
+	lp := &livePipelines{}
+	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps.Note("Earthquakes: not drawn")
+	if st := lp.ttyStats(); len(st.MapProblems) != 1 || !strings.HasSuffix(st.MapProblems[0], " Earthquakes: not drawn") {
+		t.Errorf("the Status window holds the map's problems %q; want the one the map data was told", st.MapProblems)
+	}
+}

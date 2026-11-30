@@ -100,19 +100,17 @@ func TestTheFeedsInputsAreAskedTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{idx: idx,
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx,
 		areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) { o.ask("alerts"); return nil, nil },
-		providerFamilies: providerFamilies{
-			fire:   []snapshot.Provider{wfigs.New(c, srv.URL+"/fire/query", fire.DefaultRules())},
-			marine: []snapshot.Provider{ndbc.New(c, srv.URL+"/buoys"), coops.New(c, srv.URL+"/tides")},
-		},
-		rules:     fire.DefaultRules(),
-		mapQuakes: newMapQuakes(c, srv.URL+"/quakes/"),
-		airnow:    airquality.New(heldGet{o, "airnow"}, ""),
+		fire:       []snapshot.Provider{wfigs.New(c, srv.URL+"/fire/query", fire.DefaultRules())},
+		marine:     []snapshot.Provider{ndbc.New(c, srv.URL+"/buoys"), coops.New(c, srv.URL+"/tides")},
+		rules:      fire.DefaultRules(),
+		mapQuakes:  newMapQuakes(c, srv.URL+"/quakes/"),
+		airnow:     airquality.New(heldGet{o, "airnow"}, ""),
 	}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1},
 		Fire: true, Quakes: true, Buoys: true, Tides: true, Air: true}
-	_ = lp.mapInputsFetching(context.Background(), ask)
+	_ = fd.mapInputsFetching(context.Background(), ask)
 	if got := o.most(); got < inputs {
 		t.Errorf("at most %d of the %d inputs were asked at once; all %d are asked together", got, inputs, inputs)
 	}

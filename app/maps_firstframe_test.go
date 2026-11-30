@@ -10,6 +10,7 @@ package app
 import (
 	"context"
 	"strings"
+	"sync"
 	"testing"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
@@ -24,7 +25,7 @@ import (
 func TestTheFirstCompleteFrameIsFewRequests(t *testing.T) {
 	loc, srv := m1Fixture(t, "04-watch-and-warning-roswell")
 	zones := map[string]bool{}
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc}}
 	for _, a := range loc.Alerts {
 		if a.Area.Empty() {
@@ -34,7 +35,7 @@ func TestTheFirstCompleteFrameIsFewRequests(t *testing.T) {
 		}
 	}
 	zoneRequests := len(zones)
-	feed := lp.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil })
+	feed := fd.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil })
 
 	tr := &recorded{}
 	body := tuimaps.Size{Cols: 149 - 2 - 8, Rows: 38 - 8 - 1} // the window's body at 149×38: its frame and inset, the status line

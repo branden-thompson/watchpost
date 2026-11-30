@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -43,11 +44,11 @@ func TestTheAlertsAreNotHeldBehindAHungLayer(t *testing.T) {
 		t.Fatal(err)
 	}
 	hang := &hangGet{}
-	lp := &livePipelines{idx: idx, airnow: airquality.New(hang, ""),
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, airnow: airquality.New(hang, ""),
 		areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) { return nil, nil }}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Air: true, Part: tty.FeedAlerts}
 	done := make(chan struct{})
-	go func() { _ = lp.mapInputsFetching(context.Background(), ask); close(done) }()
+	go func() { _ = fd.mapInputsFetching(context.Background(), ask); close(done) }()
 	select {
 	case <-done:
 	case <-time.After(5 * time.Second):
@@ -60,7 +61,7 @@ func TestTheAlertsAreNotHeldBehindAHungLayer(t *testing.T) {
 	ask.Part = tty.FeedLayers
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	go func() { _ = lp.mapInputsFetching(ctx, ask) }()
+	go func() { _ = fd.mapInputsFetching(ctx, ask) }()
 	for i := 0; i < 200 && hang.asked.Load() == 0; i++ {
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -75,16 +76,16 @@ func TestAFailedAskForTheViewsAlertsIsSaid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{idx: idx, areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) {
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) {
 		return nil, &httpx.StatusError{Status: 503}
 	}}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Part: tty.FeedAlerts}
-	in := lp.mapInputsFetching(context.Background(), ask)
-	feed := lp.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	in := fd.mapInputsFetching(context.Background(), ask)
+	feed := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	if !feed.AlertsFailed {
 		t.Error("the view's alerts did not answer, and the feed does not say so")
 	}
-	said := strings.Join(lp.problems.held, "\n")
+	said := strings.Join(fd.problems.held, "\n")
 	if !strings.Contains(said, "Alerts in view") || !strings.Contains(said, "HTTP 503") || strings.Contains(said, "http") {
 		t.Errorf("the diagnostics were told:\n%s\nwant the failure by its kind, no address", said)
 	}

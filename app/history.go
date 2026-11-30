@@ -169,25 +169,25 @@ type historian struct {
 	pruned  atomic.Int64 // the hour last pruned, Unix
 }
 
-// startHistory opens the store at the retention chosen and records while ctx
+// StartHistory opens the store at the retention chosen and records while ctx
 // lives (D-172, D-175).
-func (lp *livePipelines) startHistory(ctx context.Context, keep tty.HistoryRetention) {
-	if lp.temp == nil {
+func (fd *Feeds) StartHistory(ctx context.Context, keep tty.HistoryRetention) {
+	if fd.temp == nil {
 		return
 	}
-	ndfd, ok := lp.temp.ndfd.(*temperature.NDFD)
+	ndfd, ok := fd.temp.ndfd.(*temperature.NDFD)
 	if !ok || ndfd == nil {
 		return
 	}
 	h := &historian{store: history.Open(history.DefaultRoot(), time.Now, historyDatasets...), hour: ndfd.Hour, waves: ndfd.Waves, totals: ndfd.Totals,
-		quakes: func(ctx context.Context) []globalfeed.Event { return lp.mapQuakes.fetch(ctx, historyQuakeFeed) }, regions: lp.historyRegions}
-	if lp.airnow != nil {
-		h.air = lp.airnow.Areas
+		quakes: func(ctx context.Context) []globalfeed.Event { return fd.mapQuakes.fetch(ctx, historyQuakeFeed) }, regions: fd.historyRegions}
+	if fd.airnow != nil {
+		h.air = fd.airnow.Areas
 	}
-	lp.mu.Lock()
-	lp.history = h.store
-	lp.mu.Unlock()
-	lp.applyHistory(keep)
+	fd.mu.Lock()
+	fd.history = h.store
+	fd.mu.Unlock()
+	fd.applyHistory(keep)
 	go func() {
 		h.store.Bytes() // the store measured here, off the UI goroutine: the Data tab's reads are then kept counts (PF-2)
 		start := time.Duration(rand.Int64N(int64(2 * time.Minute)))
@@ -203,13 +203,13 @@ func (lp *livePipelines) startHistory(ctx context.Context, keep tty.HistoryReten
 
 // historyRegions are the regions recorded: the station's, and the map's
 // last, once each.
-func (lp *livePipelines) historyRegions() []string {
+func (fd *Feeds) historyRegions() []string {
 	var out []string
-	st := lp.currentStation().transmitter
+	st, _ := fd.station()
 	if r, ok := geo.RegionOf(st.Lat, st.Lon); ok {
 		out = append(out, r.Name)
 	}
-	if m, _ := lp.lastMapRegion.Load().(string); m != "" && (len(out) == 0 || out[0] != m) {
+	if m, _ := fd.lastMapRegion.Load().(string); m != "" && (len(out) == 0 || out[0] != m) {
 		out = append(out, m)
 	}
 	return out
@@ -511,16 +511,16 @@ func historyDurations(r tty.HistoryRetention) (hours, days time.Duration) {
 	return hours, days
 }
 
-// historyStore is the store, or nil before it opens.
-func (lp *livePipelines) historyStore() *history.Store {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	return lp.history
+// HistoryStore is the store, or nil before it opens.
+func (fd *Feeds) HistoryStore() *history.Store {
+	fd.mu.Lock()
+	defer fd.mu.Unlock()
+	return fd.history
 }
 
 // applyHistory sets the running store's retention (D-175).
-func (lp *livePipelines) applyHistory(r tty.HistoryRetention) {
-	store := lp.historyStore()
+func (fd *Feeds) applyHistory(r tty.HistoryRetention) {
+	store := fd.HistoryStore()
 	if store == nil {
 		return
 	}
@@ -531,24 +531,24 @@ func (lp *livePipelines) applyHistory(r tty.HistoryRetention) {
 }
 
 // setHistory writes the Data tab's choice and applies it at once.
-func (lp *livePipelines) setHistory(r tty.HistoryRetention) {
+func (fd *Feeds) setHistory(r tty.HistoryRetention) {
 	if err := config.Mutate(func(cfg *config.Config) error {
 		cfg.HistoryHours, cfg.HistoryTrends = r.Hours, r.Trends
 		return nil
 	}); err != nil {
 		return
 	}
-	lp.applyHistory(r)
+	fd.applyHistory(r)
 }
 
 // clearHistory empties the store: Clear history, after the Data tab's ARE
 // YOU SURE (D-177). Nothing to clear is no failure.
-func (lp *livePipelines) clearHistory() error {
-	store := lp.historyStore()
+func (fd *Feeds) clearHistory() error {
+	store := fd.HistoryStore()
 	if store == nil {
 		return nil
 	}
-	defer lp.forgetUsage() // the size, read again (U2-48)
+	defer fd.forgetUsage() // the size, read again (U2-48)
 	return store.Clear()
 }
 
@@ -567,27 +567,27 @@ type usageCache struct {
 
 // historyUsage is what the store holds and where, as the Data tab says it:
 // read at most once in usageFresh, and again after Clear history.
-func (lp *livePipelines) historyUsage() string {
-	lp.usage.mu.Lock()
-	defer lp.usage.mu.Unlock()
-	if lp.usage.text != "" && time.Since(lp.usage.at) < usageFresh {
-		return lp.usage.text
+func (fd *Feeds) historyUsage() string {
+	fd.usage.mu.Lock()
+	defer fd.usage.mu.Unlock()
+	if fd.usage.text != "" && time.Since(fd.usage.at) < usageFresh {
+		return fd.usage.text
 	}
-	lp.usage.text, lp.usage.at = lp.readHistoryUsage(), time.Now()
-	return lp.usage.text
+	fd.usage.text, fd.usage.at = fd.readHistoryUsage(), time.Now()
+	return fd.usage.text
 }
 
 // forgetUsage has the next read say the size again: the store changed.
-func (lp *livePipelines) forgetUsage() {
-	lp.usage.mu.Lock()
-	lp.usage.text = ""
-	lp.usage.mu.Unlock()
+func (fd *Feeds) forgetUsage() {
+	fd.usage.mu.Lock()
+	fd.usage.text = ""
+	fd.usage.mu.Unlock()
 }
 
 // readHistoryUsage is the Data tab's words for what the store holds, from
 // its kept count, and where.
-func (lp *livePipelines) readHistoryUsage() string {
-	store := lp.historyStore()
+func (fd *Feeds) readHistoryUsage() string {
+	store := fd.HistoryStore()
 	root := history.DefaultRoot()
 	if store == nil || root == "" {
 		return "No history is kept: there is no home directory to keep it in."
@@ -615,8 +615,8 @@ func boundWords(store *history.Store) string {
 
 // historyCost says what keeping a longer window would take, for the Data tab's
 // question (D-231).
-func (lp *livePipelines) historyCost(trends bool, from, to string) string {
-	return historyCostOf(lp.historyStore(), trends, from, to, time.Now())
+func (fd *Feeds) historyCost(trends bool, from, to string) string {
+	return historyCostOf(fd.HistoryStore(), trends, from, to, time.Now())
 }
 
 // historyCostOf is the question's cost line: the bytes a longer window adds at

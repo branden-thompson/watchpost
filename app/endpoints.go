@@ -62,14 +62,3 @@ func hostSources() map[string]tty.StatusSource {
 		"geocoding-api.open-meteo.com": {Feature: tty.FeatureWeather, Badge: "O-METEO"},
 	}
 }
-
-// mapBadges are the map's sources' badges, by the name each is listed under
-// (D-170): About's chip for the source.
-var mapBadges = map[string]string{
-	"OpenFreeMap": "OFM", "National Weather Service": "NWS", "USGS": "USGS",
-	"NOAA / NCEP (MRMS)": "MRMS", "Iowa Environmental Mesonet": "IEM",
-	"NWS NDFD": "NDFD", "Open-Meteo": "O-METEO", "Open-Meteo Marine": "O-METEO",
-	"NIFC WFIGS": "NIFC", "NOAA HMS": "HMS", "NOAA NDBC": "NDBC", "NOAA CO-OPS": "CO-OPS",
-	"EPA AirNow": "AIRNOW", "EPA Envirofacts": "EPA",
-	"NOAA Space Weather Prediction Center": "SWPC", "GIRO": "GIRO",
-}

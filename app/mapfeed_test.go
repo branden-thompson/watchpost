@@ -16,6 +16,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -118,9 +119,9 @@ func m1Fixture(t *testing.T, name string) (snapshot.Location, *httptest.Server) 
 func feedFor(t *testing.T, name string, placeZones []string) (snapshot.Location, tty.MapFeed) {
 	t.Helper()
 	loc, srv := m1Fixture(t, name)
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc}}
-	return loc, lp.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZones })
+	return loc, fd.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZones })
 }
 
 // TestEveryAlertIsOneOverlay is W5.2 (FR-4.2, D-55): one overlay per alert,
@@ -198,11 +199,11 @@ func TestAPartialAreaIsDrawnAsFoundAndSaid(t *testing.T) {
 	}
 }
 
-// TestTheFeedIsReachedFromProduction is W5.1 (FR-4.1, C-1): the composition
-// root hands the window the feed, through a livePipelines method.
+// TestTheFeedIsReachedFromProduction is W5.1 (FR-4.1, C-1): the map data
+// hands the window the feed, through its own filler (Feeds.FillConfig).
 func TestTheFeedIsReachedFromProduction(t *testing.T) {
-	lp := &livePipelines{maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}, maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
+	cfg := filledBy(fd, config.Config{})
 	if cfg.Map.MapFeed == nil {
 		t.Fatal("the window is handed no alert feed")
 	}
@@ -212,11 +213,11 @@ func TestTheFeedIsReachedFromProduction(t *testing.T) {
 // every location it covers is drawn once.
 func TestAnAlertOnTwoPlacesIsOneOverlay(t *testing.T) {
 	loc, srv := m1Fixture(t, "01-covers-oak-ridge")
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	twin := loc
 	twin.Label = "Knoxville, TN"
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc, twin}}
-	feed := lp.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil })
+	feed := fd.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil })
 	if len(feed.Overlays) != len(loc.Alerts) {
 		t.Errorf("%d overlays for %d alerts on two places", len(feed.Overlays), len(loc.Alerts))
 	}
@@ -371,11 +372,11 @@ var alertSentence = regexp.MustCompile(`^(.+?) in effect for (.+?)(?: until .+)?
 func describedAlerts(t *testing.T, name string) (snapshot.Location, []describedAlert) {
 	t.Helper()
 	loc, srv := m1Fixture(t, name)
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc}}
 	b := newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)
 	m, err := tty.NewDashboard(tty.Config{Version: "t", Map: &tty.Hooks{NewMap: b.build, MapFeed: func(ctx context.Context, _ tty.MapAsk) tty.MapFeed {
-		return lp.mapFeedWith(ctx, mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZonesOf(name) })
+		return fd.mapFeedWith(ctx, mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZonesOf(name) })
 	}}, MapDescription: "instead",
 	})
 	if err != nil {
@@ -524,21 +525,21 @@ func TestAnUncheckedCategoryIsGoneFromTheMap(t *testing.T) {
 		"every category unchecked": {snap: snap, place: &loc, alertCategoriesOff: off},
 		"the layer off":            {snap: snap, place: &loc, alertsOff: true},
 	} {
-		lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
-		feed := lp.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+		fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
+		feed := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 		if len(feed.Overlays) != 0 || len(feed.Notes) != 0 || len(feed.InView) != 0 {
 			t.Errorf("%s: %d overlays, %d notes, %d named in view; want none", name, len(feed.Overlays), len(feed.Notes), len(feed.InView))
 		}
-		if got := lp.zoneShapes.Stats().Fetched; got != 0 {
+		if got := fd.zoneShapes.Stats().Fetched; got != 0 {
 			t.Errorf("%s: %d zones fetched for alerts the map will not draw", name, got)
 		}
 	}
 	// Through the ask, as the dashboard sends it: the switches reach the inputs.
-	if in := (&livePipelines{}).inputsFor(context.Background(), tty.MapAsk{AlertsOff: true, AlertCategoriesOff: off}, false); !in.alertsOff || len(in.alertCategoriesOff) != len(off) {
+	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), tty.MapAsk{AlertsOff: true, AlertCategoriesOff: off}, false); !in.alertsOff || len(in.alertCategoriesOff) != len(off) {
 		t.Errorf("the ask's switches did not reach the inputs: layer off %v, categories off %v", in.alertsOff, in.alertCategoriesOff)
 	}
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)} // control: all on, the same fixture draws - by its zones
-	if feed := lp.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil }); len(feed.Overlays) == 0 || lp.zoneShapes.Stats().Fetched == 0 {
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)} // control: all on, the same fixture draws - by its zones
+	if feed := fd.mapFeedWith(context.Background(), mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return nil }); len(feed.Overlays) == 0 || fd.zoneShapes.Stats().Fetched == 0 {
 		t.Error("control: with every category on the fixture draws nothing, or asks no zones, so this proves nothing")
 	}
 }
@@ -549,17 +550,17 @@ func TestAnUncheckedCategoryIsGoneFromTheMap(t *testing.T) {
 // the HTTP cache's copy, not from nothing.
 func TestAClosedMapLetsItsZonesGo(t *testing.T) {
 	loc, srv := m1Fixture(t, "04-watch-and-warning-roswell")
-	lp := &livePipelines{zoneShapes: zoneStore(t, srv.URL)}
+	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	in := mapInputs{snap: &snapshot.Snapshot{Locations: []snapshot.Location{loc}}, place: &loc}
-	first := lp.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
-	if lp.zoneShapes.Stats().Held == 0 || len(first.Overlays) == 0 {
+	first := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	if fd.zoneShapes.Stats().Held == 0 || len(first.Overlays) == 0 {
 		t.Fatal("control: the feed held no zones, so there is nothing to let go")
 	}
-	lp.mapClosed()
-	if held := lp.zoneShapes.Stats().Held; held != 0 {
+	fd.mapClosed()
+	if held := fd.zoneShapes.Stats().Held; held != 0 {
 		t.Errorf("the map closed and the zone store still holds %d shapes", held)
 	}
-	again := lp.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	again := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	if len(again.Overlays) != len(first.Overlays) {
 		t.Errorf("reopened, the feed drew %d alerts where it drew %d: the zones did not come back", len(again.Overlays), len(first.Overlays))
 	}

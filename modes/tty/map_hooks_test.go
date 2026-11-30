@@ -113,9 +113,26 @@ func hookNames(t *testing.T) map[string]bool {
 }
 
 // hookOwners are the functions that may name Config.Map and replace a
-// mapHooks: app's ttyConfig, which fills both once at launch; NewDashboard,
-// which takes the pointer; and the two test helpers above.
-var hookOwners = map[string]bool{"ttyConfig": true, "NewDashboard": true, "ownHooks": true, "configHooks": true}
+// mapHooks, a method keyed by its receiver: the map data's FillConfig, which
+// fills both once at launch; NewDashboard, which takes the pointer; and the two
+// test helpers above.
+var hookOwners = map[string]bool{"Feeds.FillConfig": true, "NewDashboard": true, "ownHooks": true, "configHooks": true}
+
+// ownerKey is a function's key in hookOwners: its name, or a method's
+// receiver type and name.
+func ownerKey(fn *ast.FuncDecl) string {
+	if fn.Recv == nil || len(fn.Recv.List) == 0 {
+		return fn.Name.Name
+	}
+	t := fn.Recv.List[0].Type
+	if s, ok := t.(*ast.StarExpr); ok {
+		t = s.X
+	}
+	if id, ok := t.(*ast.Ident); ok {
+		return id.Name + "." + fn.Name.Name
+	}
+	return fn.Name.Name
+}
 
 // hookMisuses are one file's reads of Config.Map, writes of a hook through
 // a held pointer, and replacements of the pointer, outside the functions
@@ -141,7 +158,7 @@ func hookMisuses(t *testing.T, name string, hooks map[string]bool) []string {
 		if !ok || fn.Body == nil {
 			continue
 		}
-		owner := hookOwners[fn.Name.Name]
+		owner := hookOwners[ownerKey(fn)]
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
 			switch n := n.(type) {
 			case *ast.AssignStmt:

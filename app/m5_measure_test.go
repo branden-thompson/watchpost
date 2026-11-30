@@ -10,7 +10,7 @@ package app
 // Twenty cold opens at 149x38. Each open builds its own station: the real
 // tty Dashboard under its Router in a Bubble Tea program, the renderer
 // writing to nowhere, wired by the app's own mapConfig to the app's feed
-// (livePipelines.mapFeed, both lanes, D-268), a new map builder over an empty
+// (Feeds.mapFeed, both lanes, D-268), a new map builder over an empty
 // tile directory, a new zone store and a new NWS provider - so every cache
 // starts empty. The recorded answers come from a local server: M1 scenario
 // 01's Oak Ridge Flash Flood Warning, its times moved to now, as the answer
@@ -40,6 +40,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -111,12 +112,12 @@ func coldOpenInProcess(t *testing.T, base string, idx *geodata.Index) map[string
 	}
 	provider := nws.New(client, base)
 	tiles := &recorded{}
-	lp := &livePipelines{ctx: context.Background(), provider: provider, weather: provider, timings: newTimingLog(), idx: idx,
+	fd := &Feeds{mu: &sync.Mutex{}, ctx: context.Background(), weather: provider, timings: newTimingLog(), idx: idx,
 		zoneShapes: zoneStore(t, base), areaAlerts: provider.AlertsInAreas,
 		maps: newMapBuilder("0.18.0-measure", filepath.Join(t.TempDir(), "map"), tiles, nil)}
 	c := tty.Config{Version: "0.18.0-measure"}
-	hooks := lp.mapConfig(&c, config.Default())
-	c.Map, c.FrameTimed = &hooks, hooks.Timed // as ttyConfig wires them
+	hooks := fd.mapConfig(&c, config.Default())
+	c.Map, c.FrameTimed = &hooks, hooks.Timed // as FillConfig wires them
 	d, err := tty.NewDashboard(c)
 	if err != nil {
 		t.Fatal(err)
@@ -142,7 +143,7 @@ func coldOpenInProcess(t *testing.T, base string, idx *geodata.Index) map[string
 	p.Send(tea.KeyPressMsg{Code: 'g', Text: "g"})
 	events := map[string]float64{}
 	for deadline := time.Now().Add(m5Wait); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
-		for _, r := range lp.timings.last() {
+		for _, r := range fd.timings.last() {
 			if _, said := events[r.Event]; r.Trigger == "open" && !said {
 				events[r.Event] = r.MS
 			}

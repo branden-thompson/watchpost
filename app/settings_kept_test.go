@@ -41,6 +41,7 @@ func TestASavedSettingIsTheSettingAfterARestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	lp := &livePipelines{}
+	lp.maps = New(Config{Mu: &lp.mu})
 	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil)
 	back := map[string]any{"Theme": cfg.Theme, "Units": got.Units, "Clock": got.Clock, "ReduceMotion": got.ReduceMotion, "Maps": got.Maps, "MapDescription": got.MapDescription,
 		"MapScale": got.MapScale, "MapNearbyKm": got.MapNearbyKm, "MapRadarSource": got.MapRadarSource,
@@ -69,10 +70,12 @@ func TestTheOtherKeptSettingsSurviveARestart(t *testing.T) {
 	apptest.WithConfigFile(t)
 	lp := &livePipelines{}
 	lp.deck = deck.New(deck.Config{Mu: &lp.mu})
+	lp.maps = New(Config{Mu: &lp.mu})
 	var rows tty.Config
 	lp.deck.FillConfig(&rows)
+	lp.maps.FillConfig(&rows, config.Config{}, nil)
 	rows.SetAlertRadius(40)
-	lp.setHistory(tty.HistoryRetention{Hours: "7d", Trends: "1y"})
+	rows.SetHistory(tty.HistoryRetention{Hours: "7d", Trends: "1y"})
 	cfg, err := config.Load()
 	if err != nil {
 		t.Fatal(err)

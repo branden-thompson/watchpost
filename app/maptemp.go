@@ -160,37 +160,37 @@ const tempFrameNote = "Temperature drawn per radar frame's hour"
 // mapTemperature is the window's temperature for the mode, every grid built
 // with its span. Where the chosen source has nothing for a day, Open-Meteo
 // fills it (D-100).
-func (lp *livePipelines) mapTemperature(ctx context.Context, ask tty.MapAsk) tty.MapTemperature {
-	if lp.temp == nil || ask.Region == "" {
+func (fd *Feeds) mapTemperature(ctx context.Context, ask tty.MapAsk) tty.MapTemperature {
+	if fd.temp == nil || ask.Region == "" {
 		return tty.MapTemperature{}
 	}
-	lp.lastMapRegion.Store(ask.Region) // the history records the map's region too (D-172)
-	src := lp.temp.sourceFor(ask)
+	fd.lastMapRegion.Store(ask.Region) // the history records the map's region too (D-172)
+	src := fd.temp.sourceFor(ask)
 	var fill temperature.Source
-	filled := &answeredFor{Source: lp.temp.om, boxes: map[string]bool{}}
-	if src != lp.temp.om {
+	filled := &answeredFor{Source: fd.temp.om, boxes: map[string]bool{}}
+	if src != fd.temp.om {
 		fill = filled // the boxes it answered for, UV's grid rides along there (D-191)
 	}
-	rescue := &fallback{past: recordedHour(lp.historyStore())} // NDFD has no hour before the current one: the history's are the loop's past (W19.1)
-	if src == lp.temp.om && lp.temp.ndfd != nil && lp.temp.ndfd.Covers(ask.Region) {
-		rescue.src = lp.temp.ndfd // Open-Meteo refused: NDFD draws what it can, the history the hours before (W18.2, W18.3b)
+	rescue := &fallback{past: recordedHour(fd.HistoryStore())} // NDFD has no hour before the current one: the history's are the loop's past (W19.1)
+	if src == fd.temp.om && fd.temp.ndfd != nil && fd.temp.ndfd.Covers(ask.Region) {
+		rescue.src = fd.temp.ndfd // Open-Meteo refused: NDFD draws what it can, the history the hours before (W18.2, W18.3b)
 	}
 	now := time.Now()
-	key := lp.tempKeyFor(ask, src, now)
-	kept := lp.tempAnswers.memo(tempAnswerRules)
+	key := fd.tempKeyFor(ask, src, now)
+	kept := fd.tempAnswers.memo(tempAnswerRules)
 	core, ok := kept.Get(key)
 	if !ok {
-		core = lp.tempCoreFor(ctx, ask, src, fill, rescue, now)
+		core = fd.tempCoreFor(ctx, ask, src, fill, rescue, now)
 		if core.whole {
 			kept.Put(key, core)
 		}
 	}
 	t := keptCopy(core.t)
-	if lp.temp.openMeteo() != nil { // Open-Meteo: the UV and the model's US AQI (D-137, D-139)
-		t = withUV(ctx, t, lp.temp.openMeteo(), uvAsked(src == lp.temp.om, &answeredFor{boxes: core.omBoxes}), ask, now, lp.historyStore(), lp.temp.uvCities) // EPA's cities first (D-186); valid UV kept, and replayed when refused (D-167)
-		t = withAir(ctx, t, lp.airnow, &lp.airGrids, ask, now)                                                                                                // AirNow's contours (D-193)
+	if fd.temp.openMeteo() != nil { // Open-Meteo: the UV and the model's US AQI (D-137, D-139)
+		t = withUV(ctx, t, fd.temp.openMeteo(), uvAsked(src == fd.temp.om, &answeredFor{boxes: core.omBoxes}), ask, now, fd.HistoryStore(), fd.temp.uvCities) // EPA's cities first (D-186); valid UV kept, and replayed when refused (D-167)
+		t = withAir(ctx, t, fd.airnow, &fd.airGrids, ask, now)                                                                                                // AirNow's contours (D-193)
 	}
-	t.Quota = lp.temp.quotaSpent() // the map says it (D-165)
+	t.Quota = fd.temp.quotaSpent() // the map says it (D-165)
 	return t
 }
 
@@ -221,32 +221,32 @@ type tempCore struct {
 }
 
 // tempKeyFor is an ask's key.
-func (lp *livePipelines) tempKeyFor(ask tty.MapAsk, src temperature.Source, now time.Time) tempKey {
+func (fd *Feeds) tempKeyFor(ask tty.MapAsk, src temperature.Source, now time.Time) tempKey {
 	var boxes []string
 	for _, b := range fieldBoxes(ask.Region, geo.Box(ask.View)) { // a region's boxes (P10-02)
 		boxes = append(boxes, b.Name)
 	}
-	return tempKey{region: ask.Region, boxes: strings.Join(boxes, ","), source: src.Name(), held: lp.temp.quotaSpent() != nil,
+	return tempKey{region: ask.Region, boxes: strings.Join(boxes, ","), source: src.Name(), held: fd.temp.quotaSpent() != nil,
 		forecast: ask.Forecast, fahrenheit: ask.Fahrenheit, rainFull: ask.RainFull, radarAhead: ask.RadarAhead, anchor: askAnchor(ask, now)}
 }
 
 // tempCoreFor builds the grids: temperature, feels-like and wind; Forecast
 // mode's rain and snow; the waves - each held whether or not its row is on
 // (D-99).
-func (lp *livePipelines) tempCoreFor(ctx context.Context, ask tty.MapAsk, src temperature.Source, fill temperature.Source, rescue *fallback, now time.Time) tempCore {
+func (fd *Feeds) tempCoreFor(ctx context.Context, ask tty.MapAsk, src temperature.Source, fill temperature.Source, rescue *fallback, now time.Time) tempCore {
 	t, whole := buildTemperatureWhole(ctx, src, fill, ask, now, rescue)
-	if ask.Forecast && lp.temp.openMeteo() != nil { // Forecast mode's rain and snow (W12.3)
-		rescue := &rainRescue{store: lp.historyStore()} // recorded days, then NDFD's totals where it reaches (D-168)
-		if lp.temp.ndfdAPI() != nil && lp.temp.ndfdAPI().Covers(ask.Region) {
-			rescue.ndfd = lp.temp.ndfdAPI() // NDFD's client
+	if ask.Forecast && fd.temp.openMeteo() != nil { // Forecast mode's rain and snow (W12.3)
+		rescue := &rainRescue{store: fd.HistoryStore()} // recorded days, then NDFD's totals where it reaches (D-168)
+		if fd.temp.ndfdAPI() != nil && fd.temp.ndfdAPI().Covers(ask.Region) {
+			rescue.ndfd = fd.temp.ndfdAPI() // NDFD's client
 		}
 		var rainWhole bool
-		t, rainWhole = withRainDaysWhole(ctx, t, lp.temp.openMeteo(), ask, now, rescue)
+		t, rainWhole = withRainDaysWhole(ctx, t, fd.temp.openMeteo(), ask, now, rescue)
 		whole = whole && rainWhole
 	}
-	if lp.temp.ndfdAPI() != nil && lp.temp.openMeteo() != nil && ask.Region != geo.RegionSamoa { // the waves (D-125); NDFD has no Samoa
+	if fd.temp.ndfdAPI() != nil && fd.temp.openMeteo() != nil && ask.Region != geo.RegionSamoa { // the waves (D-125); NDFD has no Samoa
 		var wavesWhole bool
-		t, wavesWhole = withWavesWhole(ctx, t, lp.temp.ndfdAPI(), lp.temp.openMeteo(), ask, now, waveKeep{store: lp.historyStore(), land: lp.temp.land}) // NDFD first, the history its hours, Open-Meteo past its reach (D-194)
+		t, wavesWhole = withWavesWhole(ctx, t, fd.temp.ndfdAPI(), fd.temp.openMeteo(), ask, now, waveKeep{store: fd.HistoryStore(), land: fd.temp.land}) // NDFD first, the history its hours, Open-Meteo past its reach (D-194)
 		whole = whole && wavesWhole
 	}
 	omBoxes := map[string]bool{}

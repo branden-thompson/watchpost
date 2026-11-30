@@ -6,6 +6,7 @@ package app
 import (
 	"reflect"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -65,9 +66,9 @@ func TestTheAppMemoKeysCoverTheirInputs(t *testing.T) {
 			}
 		}
 	}
-	lp, src, now := &livePipelines{}, &nowOnly{}, time.Date(2026, 10, 16, 12, 0, 0, 0, time.UTC)
+	fd, src, now := &Feeds{mu: &sync.Mutex{}}, &nowOnly{}, time.Date(2026, 10, 16, 12, 0, 0, 0, time.UTC)
 	base := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -100, S: 30, E: -90, N: 40}, Anchor: now}
-	key := lp.tempKeyFor(base, src, now)
+	key := fd.tempKeyFor(base, src, now)
 	for name, change := range map[string]func(*tty.MapAsk){
 		"Region":     func(a *tty.MapAsk) { a.Region = geo.RegionAlaska },
 		"View":       func(a *tty.MapAsk) { a.View = tty.MapView{W: -124.5, S: 32.5, E: -114, N: 42} },
@@ -79,7 +80,7 @@ func TestTheAppMemoKeysCoverTheirInputs(t *testing.T) {
 	} {
 		ask := base
 		change(&ask)
-		if lp.tempKeyFor(ask, src, now) == key {
+		if fd.tempKeyFor(ask, src, now) == key {
 			t.Errorf("a changed %s leaves the temperature key as it was", name)
 		}
 	}

@@ -56,12 +56,13 @@ func TestCommitAndStopAllFinishUnderTheSharedLock(t *testing.T) {
 	there := snapshot.LocationRef{Label: "Boise, ID", Zip: "83702", Lat: 43.62, Lon: -116.2}
 	lp.station = stationArea{transmitter: here, radiusMi: 25, followsDefault: true}
 	lp.deck = deck.New(deck.Config{Mu: &lp.mu, Watch: lp.currentWatch, Pool: lp.producer(), Station: lp.stationReach})
+	lp.maps = New(Config{Mu: &lp.mu, Watch: lp.currentWatch, Station: lp.stationReach})
 	var rows tty.Config
 	lp.deck.FillConfig(&rows)
 	providers := []snapshot.Provider{offlineProvider{}}
 	refs := []snapshot.LocationRef{here}
 	s, err := sched.New(sched.Config{Clock: sched.RealClock{}, Assembler: newAssembler(refs, providers), Locations: refs,
-		Providers: providers, Tiers: priorityTiers(), OnFragment: lp.recordFragment})
+		Providers: providers, Tiers: priorityTiers(), OnFragment: lp.maps.RecordFragment})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +86,7 @@ func TestCommitAndStopAllFinishUnderTheSharedLock(t *testing.T) {
 			}
 		},
 		func(int) {
-			lp.recordFragment(snapshot.Fragment{Provider: "nws", PerLocation: map[snapshot.LocationKey]snapshot.PartialData{}}, refs)
+			lp.maps.RecordFragment(snapshot.Fragment{Provider: "nws", PerLocation: map[snapshot.LocationKey]snapshot.PartialData{}}, refs)
 		},
 		func(i int) {
 			to := here

@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -31,9 +32,9 @@ import (
 func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, by map[string]float64) {
 	t.Helper()
 	get := &costGet{asked: map[string]bool{}, now: time.Now()} // the pipeline reads the clock
-	lp := &livePipelines{temp: tempSourcesAt(get, "", "", "")}
+	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
 	if warm { // the recorder has run since midnight, as it does whenever watchpost runs (D-172)
-		lp.history = history.Open(t.TempDir(), time.Now, historyDatasets...)
+		fd.history = history.Open(t.TempDir(), time.Now, historyDatasets...)
 		day := time.Date(ask.Anchor.Year(), ask.Anchor.Month(), ask.Anchor.Day(), 0, 0, 0, 0, ask.Anchor.Location())
 		for _, b := range fieldBoxes(ask.Region, geo.Box(ask.View)) {
 			lat := temperature.NDFDLatticeFor(b.Name, b.Box) // as the recorder keeps it (D-201)
@@ -41,13 +42,13 @@ func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, b
 			for h := day; !h.After(ask.Anchor); h = h.Add(time.Hour) {
 				rec := history.Record{Key: history.Key{Source: "ndfd", Place: b.Name}, At: h, IssuedAt: h, Shape: shapeOf(lat),
 					Values: map[string][]float64{"temp": vals, "feels": vals, "wind": vals}}
-				if !lp.history.Record(ndfdHourly.Name, rec) {
+				if !fd.history.Record(ndfdHourly.Name, rec) {
 					t.Fatal("could not seed the history")
 				}
 			}
 		}
 	}
-	lp.mapTemperature(context.Background(), ask) // the first refresh learns the land (D-194)
+	fd.mapTemperature(context.Background(), ask) // the first refresh learns the land (D-194)
 	first := 0.0
 	for u := range get.asked {
 		first += temperature.CallWeight(u)
@@ -56,14 +57,14 @@ func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, b
 	get.asked = map[string]bool{}
 	// A REFRESH IS THE NEXT HOUR, OR NEW BOXES: never the answer kept for this
 	// one (P-16), which would measure nothing and pass every budget.
-	lp.tempAnswers = lazyMemo[tempKey, tempCore]{}
-	lp.mapTemperature(context.Background(), ask)
+	fd.tempAnswers = lazyMemo[tempKey, tempCore]{}
+	fd.mapTemperature(context.Background(), ask)
 	if len(get.asked) == 0 {
 		t.Fatal("the refresh asked nothing; it measures nothing")
 	}
 	if !ask.Forecast && ask.Region != geo.RegionContiguous { // where HRRR is not, Radar mode's hours ahead are a model's rain (D-115)
 		view := geo.Box(ask.View)
-		withModelRain(context.Background(), tty.MapRadar{}, lp.temp.openMeteo(), ask.Region, view, ask.Anchor, ask.Anchor.Add(12*time.Hour))
+		withModelRain(context.Background(), tty.MapRadar{}, fd.temp.openMeteo(), ask.Region, view, ask.Anchor, ask.Anchor.Add(12*time.Hour))
 	}
 	by = map[string]float64{}
 	for u := range get.asked {

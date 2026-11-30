@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -33,8 +34,8 @@ func TestClearingEmptiesTheMapsWebCache(t *testing.T) {
 	if _, err := c.GetText(context.Background(), u, httpx.TTL(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{mapClients: []*httpx.Client{c}}
-	got := lp.clearMapData()
+	fd := &Feeds{mu: &sync.Mutex{}, mapClients: []*httpx.Client{c}}
+	got := fd.clearMapData()
 	if got.Err != nil || got.Files == 0 {
 		t.Errorf("cleared %+v; want the web cache's entry counted", got)
 	}

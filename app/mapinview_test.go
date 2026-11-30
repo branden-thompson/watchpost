@@ -7,6 +7,7 @@ package app
 import (
 	"context"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -67,17 +68,17 @@ func TestAlertsInViewAreAskedOnceAndKeptToTheView(t *testing.T) {
 	}
 	asked := 0
 	now := time.Date(2026, 10, 2, 12, 0, 0, 0, time.UTC)
-	lp := &livePipelines{idx: idx, areaAlerts: func(_ context.Context, areas []string) ([]snapshot.Alert, error) {
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, areaAlerts: func(_ context.Context, areas []string) ([]snapshot.Alert, error) {
 		asked++
 		return viewTestAlerts(), nil
 	}}
-	lp.areaMemo.now = func() time.Time { return now }
+	fd.areaMemo.now = func() time.Time { return now }
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
 	ask := tty.MapAsk{Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
-	if got := lp.mapInputs(ask); len(got.inView) != 0 || asked != 0 {
+	if got := fd.mapInputs(ask); len(got.inView) != 0 || asked != 0 {
 		t.Fatalf("the estimate, with nothing remembered, fetched (%d) or drew %d", asked, len(got.inView))
 	}
-	in := lp.mapInputsFetching(context.Background(), ask)
+	in := fd.mapInputsFetching(context.Background(), ask)
 	var ids []string
 	for _, a := range in.inView {
 		ids = append(ids, a.ID)
@@ -85,19 +86,19 @@ func TestAlertsInViewAreAskedOnceAndKeptToTheView(t *testing.T) {
 	if asked != 1 || !slices.Equal(ids, []string{"zones", "near"}) {
 		t.Errorf("asked %d times; in view %v, want the zone-only alert and the polygon in view", asked, ids)
 	}
-	_ = lp.mapInputsFetching(context.Background(), ask)
+	_ = fd.mapInputsFetching(context.Background(), ask)
 	if asked != 1 {
 		t.Errorf("the same areas were asked again within two minutes (%d)", asked)
 	}
 	now = now.Add(3 * time.Minute)
-	if got := lp.mapInputs(ask); len(got.inView) != 2 || asked != 1 {
+	if got := fd.mapInputs(ask); len(got.inView) != 2 || asked != 1 {
 		t.Errorf("the estimate past two minutes fetched (%d) or lost the remembered answer (%d): it reads what is held, whatever its age", asked, len(got.inView))
 	}
-	_ = lp.mapInputsFetching(context.Background(), ask)
+	_ = fd.mapInputsFetching(context.Background(), ask)
 	if asked != 2 {
 		t.Errorf("after two minutes the areas were not asked again (%d)", asked)
 	}
-	if got := lp.mapInputs(ask); len(got.inView) != 2 || asked != 2 {
+	if got := fd.mapInputs(ask); len(got.inView) != 2 || asked != 2 {
 		t.Errorf("the estimate's inputs fetched (%d) or lost the remembered answer (%d)", asked, len(got.inView))
 	}
 }
@@ -114,7 +115,7 @@ func TestTheFeedDrawsTheViewsAlertsAndNamesThemOnce(t *testing.T) {
 	seen := snapshot.Alert{ID: "view", Event: "Gale Warning", Severity: "Moderate", Area: square(-119.0, 33.5)}
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38, Alerts: []snapshot.Alert{held}}
 	in := mapInputs{snap: &snapshot.Snapshot{Locations: []snapshot.Location{here}}, place: &here, inView: []snapshot.Alert{held, seen}}
-	out := (&livePipelines{}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	out := (&Feeds{mu: &sync.Mutex{}}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	var ids []string
 	for _, o := range out.Overlays {
 		ids = append(ids, o.ID)
@@ -136,12 +137,12 @@ func TestTheMapAndTheLookupAskOnTheListenersLane(t *testing.T) {
 		t.Fatal(err)
 	}
 	var interactive, asked bool
-	lp := &livePipelines{idx: idx, areaAlerts: func(ctx context.Context, _ []string) ([]snapshot.Alert, error) {
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, areaAlerts: func(ctx context.Context, _ []string) ([]snapshot.Alert, error) {
 		asked, interactive = true, httpx.Interactive(ctx)
 		return nil, nil
 	}}
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
-	lp.mapFeed(context.Background(), tty.MapAsk{Snap: &snapshot.Snapshot{}, Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}})
+	fd.mapFeed(context.Background(), tty.MapAsk{Snap: &snapshot.Snapshot{}, Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}})
 	if !asked || !interactive {
 		t.Errorf("the feed asked for the view's alerts (%v) on the interactive lane (%v)", asked, interactive)
 	}
@@ -164,7 +165,7 @@ func TestAPanBackAsksNothingAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	asked := 0
-	lp := &livePipelines{idx: idx, areaAlerts: func(_ context.Context, areas []string) ([]snapshot.Alert, error) {
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, areaAlerts: func(_ context.Context, areas []string) ([]snapshot.Alert, error) {
 		asked++
 		return viewTestAlerts(), nil
 	}}
@@ -172,7 +173,7 @@ func TestAPanBackAsksNothingAgain(t *testing.T) {
 	coast := tty.MapAsk{Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
 	inland := tty.MapAsk{Place: &here, View: tty.MapView{W: -112.5, S: 33.0, E: -111.5, N: 34.0}}
 	for _, ask := range []tty.MapAsk{coast, inland, coast, inland} {
-		_ = lp.mapInputsFetching(context.Background(), ask)
+		_ = fd.mapInputsFetching(context.Background(), ask)
 	}
 	if asked != 2 {
 		t.Errorf("two views, each seen twice, asked %d times; want each once", asked)

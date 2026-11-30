@@ -116,17 +116,17 @@ func TestTheSeasStationsAreAskedOnlyWhileOn(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{providerFamilies: providerFamilies{marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}}
+	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView}
-	if in := lp.mapInputsFetching(context.Background(), ask); len(paths) != 0 || len(in.buoys) != 0 || len(in.tides) != 0 {
+	if in := fd.mapInputsFetching(context.Background(), ask); len(paths) != 0 || len(in.buoys) != 0 || len(in.tides) != 0 {
 		t.Fatalf("with both rows off the map asked %v", paths)
 	}
 	ask.Buoys, ask.Tides = true, true
-	in := lp.mapInputsFetching(context.Background(), ask)
+	in := fd.mapInputsFetching(context.Background(), ask)
 	if len(in.buoys) == 0 || len(in.tides) == 0 {
 		t.Fatalf("with both rows on: %d buoys, %d tide stations; asked %v", len(in.buoys), len(in.tides), paths)
 	}
-	feed := lp.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	feed := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	kinds := map[string]bool{}
 	for _, o := range feed.Overlays {
 		key, _, _ := strings.Cut(o.ID, "/")
@@ -200,13 +200,13 @@ func TestTheTidesEstimateCountsTheStationsInView(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	tides := coops.New(c, srv.URL)
-	lp := &livePipelines{providerFamilies: providerFamilies{marine: []snapshot.Provider{tides}}}
+	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{tides}}
 	// A view that holds some of the fixture's stations and not others, so a
 	// count of every station held cannot pass for the count in view.
 	view := tty.MapView{W: -117.5, S: 32, E: -117, N: 34.5}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: view, Tides: true}
 	tidesOnly := func(k string) bool { return k == tty.TideLayer }
-	if got := lp.mapCost(ask, tidesOnly); got.Requests != 0 || asked != 0 {
+	if got := fd.mapCost(ask, tidesOnly); got.Requests != 0 || asked != 0 {
 		t.Fatalf("with no stations held the estimate is %+v and asked %d times", got, asked)
 	}
 	stations, err := tides.TideStations(context.Background()) // the station's own tides load the list
@@ -226,7 +226,7 @@ func TestTheTidesEstimateCountsTheStationsInView(t *testing.T) {
 		t.Fatalf("the fixture view holds %d stations; the test needs 1..%d", inView, tideLabelMost)
 	}
 	before := asked
-	if got := lp.mapCost(ask, tidesOnly); got.Requests != inView {
+	if got := fd.mapCost(ask, tidesOnly); got.Requests != inView {
 		t.Errorf("the estimate counts %d requests for %d tide stations in view", got.Requests, inView)
 	}
 	if asked != before {
@@ -244,12 +244,12 @@ func TestTheSeasStationsThatDidNotAnswerGoToTheDiagnostics(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{providerFamilies: providerFamilies{marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}}
+	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView, Buoys: true, Tides: true}
-	if in := lp.mapInputsFetching(context.Background(), ask); len(in.buoys) != 0 || len(in.tides) != 0 {
+	if in := fd.mapInputsFetching(context.Background(), ask); len(in.buoys) != 0 || len(in.tides) != 0 {
 		t.Fatalf("sources that did not answer drew %d buoys, %d tide stations", len(in.buoys), len(in.tides))
 	}
-	said := strings.Join(lp.problems.held, "\n")
+	said := strings.Join(fd.problems.held, "\n")
 	if !strings.Contains(said, "Buoys: NDBC did not answer") || !strings.Contains(said, "Tides: CO-OPS did not answer") {
 		t.Errorf("the diagnostics were told:\n%s\nwant the buoys and the tide stations, each by its source", said)
 	}

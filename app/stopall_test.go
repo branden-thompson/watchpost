@@ -37,11 +37,12 @@ func (g *gatedProvider) Fetch(_ context.Context, req snapshot.FetchReq) (snapsho
 
 func TestStopAllWaitsForAFetchThatRecordsItself(t *testing.T) {
 	lp := &livePipelines{recent: &recentPipeline{}}
+	lp.maps = New(Config{Mu: &lp.mu})
 	g := &gatedProvider{fetching: make(chan struct{}), release: make(chan struct{})}
 	refs := []snapshot.LocationRef{{Label: "Oak Ridge, TN", Zip: "37830", Lat: 36.0104, Lon: -84.2696}}
 	providers := []snapshot.Provider{g}
 	s, err := sched.New(sched.Config{Clock: sched.RealClock{}, Assembler: newAssembler(refs, providers), Locations: refs,
-		Providers: providers, Tiers: priorityTiers(), OnFragment: lp.recordFragment})
+		Providers: providers, Tiers: priorityTiers(), OnFragment: lp.maps.RecordFragment})
 	if err != nil {
 		t.Fatal(err)
 	}

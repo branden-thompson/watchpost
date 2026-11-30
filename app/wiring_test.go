@@ -5,6 +5,7 @@ package app
 // resolver hooks' failure paths and the cache directory builder.
 
 import (
+	"context"
 	"go/ast"
 	"os"
 	"path/filepath"
@@ -203,6 +204,29 @@ func TestTheDecksLockIsTheRoots(t *testing.T) {
 	case <-done:
 		lp.mu.Unlock()
 		t.Fatal("the deck took its lock while the root held its own: the deck's lock is not the root's")
+	case <-time.After(50 * time.Millisecond):
+	}
+	lp.mu.Unlock()
+	<-done
+}
+
+// THE MAP DATA'S LOCK IS THE ROOT'S (0.19.6 A-32, D-16). newLivePipelines
+// hands the map data &lp.mu, so a section of the map data's waits while the
+// root holds its lock. Shown by what the map data does, not by reading its
+// field: HistoryStore takes the map data's lock, so with the root's held it
+// must not return until it is let go.
+func TestTheMapDatasLockIsTheRoots(t *testing.T) {
+	lp := newLivePipelines(context.Background(), config.Config{}, nil, nil, nil, nil, nil, nil)
+	lp.mu.Lock()
+	done := make(chan struct{})
+	go func() {
+		_ = lp.maps.HistoryStore()
+		close(done)
+	}()
+	select {
+	case <-done:
+		lp.mu.Unlock()
+		t.Fatal("the map data took its lock while the root held its own: the map data's lock is not the root's")
 	case <-time.After(50 * time.Millisecond):
 	}
 	lp.mu.Unlock()

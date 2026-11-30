@@ -235,15 +235,15 @@ func fieldGrid(id string, l temperature.Lattice, vals []float64, valid, anchor t
 }
 
 // airnowIn is AirNow's reporting areas, asked only while Air quality is on.
-func (lp *livePipelines) airnowIn(ctx context.Context, ask tty.MapAsk) []airquality.Area {
-	if !ask.Air || lp.airnow == nil {
+func (fd *Feeds) airnowIn(ctx context.Context, ask tty.MapAsk) []airquality.Area {
+	if !ask.Air || fd.airnow == nil {
 		return nil
 	}
 	anchor := askAnchor(ask, time.Now())
-	if kept, ok := airAt(lp.historyStore(), anchor.Truncate(time.Hour)); ok {
+	if kept, ok := airAt(fd.HistoryStore(), anchor.Truncate(time.Hour)); ok {
 		return kept // the historian's record of the hour: the file is not asked again (D-234)
 	}
-	areas, err := lp.airnow.Areas(ctx, anchor) // the forecast's days counted from the listener's hour, as every layer's
+	areas, err := fd.airnow.Areas(ctx, anchor) // the forecast's days counted from the listener's hour, as every layer's
 	if err != nil {
 		return nil // the map's own problem to say: the tint still draws (D-124)
 	}

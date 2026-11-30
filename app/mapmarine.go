@@ -49,10 +49,10 @@ type tideMark struct {
 
 // marineProviders are the places' own NDBC and CO-OPS providers, found among
 // the marine set.
-func (lp *livePipelines) marineProviders() (*ndbc.Provider, *coops.Provider) {
+func (fd *Feeds) marineProviders() (*ndbc.Provider, *coops.Provider) {
 	var b *ndbc.Provider
 	var c *coops.Provider
-	for _, p := range lp.marine {
+	for _, p := range fd.marine {
 		switch p := p.(type) {
 		case *ndbc.Provider:
 			b = p
@@ -64,28 +64,28 @@ func (lp *livePipelines) marineProviders() (*ndbc.Provider, *coops.Provider) {
 }
 
 // buoysIn are the buoys' latest readings, asked only while their row is on.
-func (lp *livePipelines) buoysIn(ctx context.Context, ask tty.MapAsk) []ndbc.Obs {
-	b, _ := lp.marineProviders()
+func (fd *Feeds) buoysIn(ctx context.Context, ask tty.MapAsk) []ndbc.Obs {
+	b, _ := fd.marineProviders()
 	if !ask.Buoys || b == nil {
 		return nil
 	}
 	obs, err := b.LatestObs(ctx)
 	if err != nil {
-		lp.problems.note("Buoys: NDBC did not answer - " + httpx.Brief(err)) // the diagnostics', never the listener's (D-124)
+		fd.problems.note("Buoys: NDBC did not answer - " + httpx.Brief(err)) // the diagnostics', never the listener's (D-124)
 	}
 	return obs
 }
 
 // tidesIn are the tide stations in view, asked only while their row is on:
 // each with its next tide while few enough are in view.
-func (lp *livePipelines) tidesIn(ctx context.Context, ask tty.MapAsk, now time.Time) []tideMark {
-	_, c := lp.marineProviders()
+func (fd *Feeds) tidesIn(ctx context.Context, ask tty.MapAsk, now time.Time) []tideMark {
+	_, c := fd.marineProviders()
 	if !ask.Tides || c == nil {
 		return nil
 	}
 	stations, err := c.TideStations(ctx)
 	if err != nil {
-		lp.problems.note("Tides: CO-OPS did not answer - " + httpx.Brief(err)) // the diagnostics', never the listener's (D-124)
+		fd.problems.note("Tides: CO-OPS did not answer - " + httpx.Brief(err)) // the diagnostics', never the listener's (D-124)
 		return nil
 	}
 	in := stationsIn(stations, ask.View)
@@ -102,8 +102,8 @@ func (lp *livePipelines) tidesIn(ctx context.Context, ask tty.MapAsk, now time.T
 
 // tidesHeld is the tide stations in view that the provider already holds,
 // unlabelled and asking nothing: what the estimate counts (W14, C-2).
-func (lp *livePipelines) tidesHeld(ask tty.MapAsk) []tideMark {
-	_, c := lp.marineProviders()
+func (fd *Feeds) tidesHeld(ask tty.MapAsk) []tideMark {
+	_, c := fd.marineProviders()
 	if !ask.Tides || c == nil {
 		return nil
 	}

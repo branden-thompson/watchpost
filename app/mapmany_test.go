@@ -8,6 +8,7 @@ import (
 	"context"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -41,7 +42,7 @@ func TestEveryLayerOfManyThingsIsOneOverlay(t *testing.T) {
 		in.fire.perimeters = append(in.fire.perimeters, wfigs.Perimeter{Name: "p" + id, Areas: [][][][2]float64{{box}}})
 		in.fire.incidents = append(in.fire.incidents, snapshot.Incident{Name: "i" + id, Lat: lat, Lon: lon})
 	}
-	feed := (&livePipelines{}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
+	feed := (&Feeds{mu: &sync.Mutex{}}).mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	overlays, things := map[string]int{}, map[string]int{}
 	for _, o := range feed.Overlays {
 		kind := o.ID[:strings.LastIndex(o.ID, "/")+1]

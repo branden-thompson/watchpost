@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -115,16 +116,16 @@ func TestAnUnansweredHourIsAskedAgain(t *testing.T) {
 
 // THE REGIONS RECORDED ARE THE STATION'S AND THE MAP'S LAST (D-172), once.
 func TestTheHistoryRecordsTheStationsRegionAndTheMaps(t *testing.T) {
-	lp := &livePipelines{station: stationArea{transmitter: snapshot.LocationRef{Lat: 33.29, Lon: -117.22}}}
-	if got := lp.historyRegions(); len(got) != 1 || got[0] != geo.RegionContiguous {
+	fd := &Feeds{mu: &sync.Mutex{}, station: func() (snapshot.LocationRef, float64) { return snapshot.LocationRef{Lat: 33.29, Lon: -117.22}, 0 }}
+	if got := fd.historyRegions(); len(got) != 1 || got[0] != geo.RegionContiguous {
 		t.Errorf("the station alone records %v", got)
 	}
-	lp.lastMapRegion.Store(geo.RegionContiguous)
-	if got := lp.historyRegions(); len(got) != 1 {
+	fd.lastMapRegion.Store(geo.RegionContiguous)
+	if got := fd.historyRegions(); len(got) != 1 {
 		t.Errorf("the map in the station's region records %v; want it once", got)
 	}
-	lp.lastMapRegion.Store(geo.RegionHawaii)
-	if got := lp.historyRegions(); len(got) != 2 || got[1] != geo.RegionHawaii {
+	fd.lastMapRegion.Store(geo.RegionHawaii)
+	if got := fd.historyRegions(); len(got) != 2 || got[1] != geo.RegionHawaii {
 		t.Errorf("the map elsewhere records %v; want the station's and Hawaii", got)
 	}
 }
@@ -420,10 +421,10 @@ func TestTheDataTabsChoicesReachTheStore(t *testing.T) {
 	}
 	now := time.Date(2026, 9, 30, 15, 0, 0, 0, time.UTC)
 	root := t.TempDir()
-	lp := &livePipelines{history: history.Open(root, func() time.Time { return now }, historyDatasets...)}
-	lp.applyHistory(tty.HistoryRetention{Hours: "7d", Trends: "1y"})
+	fd := &Feeds{mu: &sync.Mutex{}, history: history.Open(root, func() time.Time { return now }, historyDatasets...)}
+	fd.applyHistory(tty.HistoryRetention{Hours: "7d", Trends: "1y"})
 	kept := 0
-	for _, d := range lp.history.Catalog() {
+	for _, d := range fd.history.Catalog() {
 		if d.Hours != 7*24*time.Hour || d.Days != 365*24*time.Hour {
 			t.Errorf("%s keeps %v and %v; want the chosen 7 days and 1 year - every dataset alike", d.Name, d.Hours, d.Days)
 		}
@@ -435,17 +436,17 @@ func TestTheDataTabsChoicesReachTheStore(t *testing.T) {
 	f := &fakeHour{}
 	s, _ := f.hour(context.Background(), temperature.LatticeFor("us-a", geo.Box{W: -120, S: 32, E: -115, N: 36}), now)
 	rec, _ := ndfdRecord(s, history.Key{Source: "ndfd", Place: "us-a"}, now)
-	lp.history.Record(ndfdHourly.Name, rec)
-	if usage := lp.historyUsage(); !strings.Contains(usage, "KB") && !strings.Contains(usage, "MB") {
+	fd.history.Record(ndfdHourly.Name, rec)
+	if usage := fd.historyUsage(); !strings.Contains(usage, "KB") && !strings.Contains(usage, "MB") {
 		t.Errorf("the usage says %q; want its size", usage)
 	}
-	if err := lp.clearHistory(); err != nil {
+	if err := fd.clearHistory(); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := lp.history.Get(ndfdHourly.Name, history.Key{Source: "ndfd", Place: "us-a"}, now); ok {
+	if _, ok := fd.history.Get(ndfdHourly.Name, history.Key{Source: "ndfd", Place: "us-a"}, now); ok {
 		t.Error("a record survived Clear history")
 	}
-	if err := (&livePipelines{}).clearHistory(); err != nil {
+	if err := (&Feeds{mu: &sync.Mutex{}}).clearHistory(); err != nil {
 		t.Errorf("with no store, Clear history failed: %v", err)
 	}
 }
@@ -456,21 +457,21 @@ func TestTheDataTabsChoicesReachTheStore(t *testing.T) {
 // the hour. The size is kept a while; Clear history reads it again.
 func TestTheHistorysSizeIsNotReadEveryFrame(t *testing.T) {
 	root := t.TempDir()
-	lp := &livePipelines{history: history.Open(root, time.Now, historyDatasets...)}
+	fd := &Feeds{mu: &sync.Mutex{}, history: history.Open(root, time.Now, historyDatasets...)}
 	if err := os.WriteFile(filepath.Join(root, "big.bin"), make([]byte, 3<<20), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	first := lp.historyUsage()
+	first := fd.historyUsage()
 	if err := os.WriteFile(filepath.Join(root, "bigger.bin"), make([]byte, 6<<20), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if again := lp.historyUsage(); again != first || !strings.Contains(first, "MB") {
+	if again := fd.historyUsage(); again != first || !strings.Contains(first, "MB") {
 		t.Errorf("the size was read again a frame later: %q, then %q", first, again)
 	}
-	if err := lp.clearHistory(); err != nil {
+	if err := fd.clearHistory(); err != nil {
 		t.Fatal(err)
 	}
-	if cleared := lp.historyUsage(); strings.Contains(cleared, "MB") {
+	if cleared := fd.historyUsage(); strings.Contains(cleared, "MB") {
 		t.Errorf("after Clear history the size is %q; want it read again, the store emptied", cleared)
 	}
 }

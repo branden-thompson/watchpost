@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -27,10 +28,10 @@ func boxNames(ask tty.MapAsk) []string {
 // source again and draws what was built; the next hour asks again.
 func TestTheTemperatureAnswerIsKeptForItsHour(t *testing.T) {
 	get := &costGet{asked: map[string]bool{}, now: time.Now()}
-	lp := &livePipelines{temp: tempSourcesAt(get, "", "", "")}
+	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
 	ask := tempAsk(false)
 	ask.TempNDFD, ask.Anchor = true, get.now.Truncate(time.Hour)
-	first := lp.mapTemperature(context.Background(), ask)
+	first := fd.mapTemperature(context.Background(), ask)
 	if len(first.Overlays) == 0 || len(get.asked) == 0 {
 		t.Fatalf("the first answer drew %d grids from %d asks; this test measures nothing", len(first.Overlays), len(get.asked))
 	}
@@ -41,7 +42,7 @@ func TestTheTemperatureAnswerIsKeptForItsHour(t *testing.T) {
 	}
 	for _, again := range []tty.MapAsk{ask, moved} {
 		get.asked = map[string]bool{}
-		got := lp.mapTemperature(context.Background(), again)
+		got := fd.mapTemperature(context.Background(), again)
 		if len(get.asked) != 0 {
 			t.Errorf("an ask within the hour for the same boxes asked %d addresses again", len(get.asked))
 		}
@@ -52,7 +53,7 @@ func TestTheTemperatureAnswerIsKeptForItsHour(t *testing.T) {
 	next := ask
 	next.Anchor = ask.Anchor.Add(time.Hour)
 	get.asked = map[string]bool{}
-	lp.mapTemperature(context.Background(), next)
+	fd.mapTemperature(context.Background(), next)
 	if len(get.asked) == 0 {
 		t.Error("the next hour asked nothing: the last hour's answer was drawn for it")
 	}
@@ -64,12 +65,12 @@ func TestTheTemperatureAnswerIsKeptForItsHour(t *testing.T) {
 // refuses.
 func TestAPartialTemperatureAnswerIsNotKept(t *testing.T) {
 	get := &costGet{asked: map[string]bool{}, now: time.Now()}
-	lp := &livePipelines{temp: tempSourcesAt(get, "", "", "")}
+	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
 	ask := tempAsk(true)
 	ask.TempNDFD, ask.Anchor = true, get.now.Truncate(time.Hour)
-	lp.mapTemperature(context.Background(), ask)
+	fd.mapTemperature(context.Background(), ask)
 	get.asked = map[string]bool{}
-	lp.mapTemperature(context.Background(), ask)
+	fd.mapTemperature(context.Background(), ask)
 	if len(get.asked) == 0 {
 		t.Error("an answer whose rain days failed was kept: nothing was asked again")
 	}
@@ -80,23 +81,23 @@ func TestAPartialTemperatureAnswerIsNotKept(t *testing.T) {
 // chips added to one ask's answer never reach the next ask's.
 func TestAKeptAnswerIsNotChangedByWhatIsAddedToAnother(t *testing.T) {
 	get := &costGet{asked: map[string]bool{}, now: time.Now()}
-	lp := &livePipelines{temp: tempSourcesAt(get, "", "", "")}
+	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
 	ask := tempAsk(false)
 	ask.TempNDFD, ask.Anchor = true, get.now.Truncate(time.Hour)
-	first := lp.mapTemperature(context.Background(), ask)
+	first := fd.mapTemperature(context.Background(), ask)
 	n := len(first.Overlays)
 	first.Overlays = append(first.Overlays, tuimaps.Overlay{ID: "added"})
 	if first.Chips == nil {
 		first.Chips = map[string][]string{}
 	}
 	first.Chips["added"] = []string{"X"}
-	again := lp.mapTemperature(context.Background(), ask)
+	again := fd.mapTemperature(context.Background(), ask)
 	if len(again.Overlays) != n || again.Chips["added"] != nil {
 		t.Errorf("the kept answer has %d grids (want %d) and chips %v: what was added to one answer reached the next", len(again.Overlays), n, again.Chips)
 	}
 	// AND TWO ANSWERS HANDED OUT DO NOT SHARE ROOM TO GROW: each appends into
 	// its own backing array, never over the other's addition.
-	a, b := lp.mapTemperature(context.Background(), ask), lp.mapTemperature(context.Background(), ask)
+	a, b := fd.mapTemperature(context.Background(), ask), fd.mapTemperature(context.Background(), ask)
 	a.Overlays = append(a.Overlays, tuimaps.Overlay{ID: "a"})
 	b.Overlays = append(b.Overlays, tuimaps.Overlay{ID: "b"})
 	if a.Overlays[n].ID != "a" {
@@ -131,17 +132,17 @@ func TestEachPartSaysWhetherItIsWhole(t *testing.T) {
 // for, never drawn for others.
 func TestAPanIntoNewBoxesAsksAgain(t *testing.T) {
 	get := &costGet{asked: map[string]bool{}, now: time.Now()}
-	lp := &livePipelines{temp: tempSourcesAt(get, "", "", "")}
+	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
 	ask := tempAsk(false)
 	ask.TempNDFD, ask.Anchor = true, get.now.Truncate(time.Hour)
-	lp.mapTemperature(context.Background(), ask)
+	fd.mapTemperature(context.Background(), ask)
 	east := ask
 	east.View = tty.MapView{W: -90, S: 32, E: -85, N: 36}
 	if slices.Equal(boxNames(ask), boxNames(east)) {
 		t.Fatalf("the pan kept the boxes %v; it must change them", boxNames(ask))
 	}
 	get.asked = map[string]bool{}
-	lp.mapTemperature(context.Background(), east)
+	fd.mapTemperature(context.Background(), east)
 	if len(get.asked) == 0 {
 		t.Error("a pan into new boxes asked nothing: another view's answer was drawn")
 	}

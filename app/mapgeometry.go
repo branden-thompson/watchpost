@@ -97,8 +97,8 @@ func resolveAlertAreas(ctx context.Context, store *zones.Store, snap *snapshot.S
 // ruling that does not run is a ruling not kept.
 //
 // Nothing waits on it. A start-up with no network is an ordinary morning.
-func (lp *livePipelines) seedZoneShapes(ctx context.Context, refs []snapshot.LocationRef) {
-	if lp == nil || lp.zoneShapes == nil || lp.weather == nil || len(refs) == 0 {
+func (fd *Feeds) seedZoneShapes(ctx context.Context, refs []snapshot.LocationRef) {
+	if fd == nil || fd.zoneShapes == nil || fd.weather == nil || len(refs) == 0 {
 		return
 	}
 	go func() {
@@ -109,17 +109,17 @@ func (lp *livePipelines) seedZoneShapes(ctx context.Context, refs []snapshot.Loc
 		defer func() { _ = recover() }()
 		var ids []string
 		for _, ref := range refs {
-			ids = append(ids, lp.weather.ZonesFor(ctx, ref)...)
+			ids = append(ids, fd.weather.ZonesFor(ctx, ref)...)
 		}
-		lp.zoneShapes.Seed(ctx, ids)
+		fd.zoneShapes.Seed(ctx, ids)
 	}()
 }
 
 // mapClosed is told when the map window closes (D-162): zone geometry is held
 // once - the map's outlines keep a warm reopen instant - so the zone store's
 // parsed copy goes, and the HTTP cache's copy serves it back on reopen.
-func (lp *livePipelines) mapClosed() {
-	if lp != nil && lp.zoneShapes != nil {
-		lp.zoneShapes.Forget()
+func (fd *Feeds) mapClosed() {
+	if fd != nil && fd.zoneShapes != nil {
+		fd.zoneShapes.Forget()
 	}
 }

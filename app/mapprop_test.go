@@ -31,48 +31,50 @@ func TestThePropagationClientsAsksReachTheStatusWindow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{}
-	if n := len(lp.propagation.requestStats().Hosts); n != 0 {
+	fd := &Feeds{mu: &sync.Mutex{}}
+	if n := len(fd.propagation.requestStats().Hosts); n != 0 {
 		t.Fatalf("%d hosts counted before any update", n)
 	}
-	lp.propagation.client.Store(client)
+	fd.propagation.client.Store(client)
 	if _, err := client.Get(context.Background(), srv.URL, "", ""); err != nil {
 		t.Fatal(err)
 	}
 	u, _ := url.Parse(srv.URL)
-	for _, h := range lp.ttyStats().MapRequests.Hosts {
+	var st tty.Stats
+	fd.FillStats(&st)
+	for _, h := range st.MapRequests.Hosts {
 		if h.Host == u.Hostname() && h.Attempts == 1 && h.Net == 1 {
 			return
 		}
 	}
-	t.Errorf("the propagation client's ask is not in the map's counters: %+v", lp.ttyStats().MapRequests.Hosts)
+	t.Errorf("the propagation client's ask is not in the map's counters: %+v", st.MapRequests.Hosts)
 }
 
-// TestThePropagationClientsWireBytesReachTheCounters is 0.19.0 G1's
-// downloads (D-141, DN-12): the counters record carries what the propagation
-// client read off the wire, nothing before the first update makes it.
-func TestThePropagationClientsWireBytesReachTheCounters(t *testing.T) {
+// TestTheMapDataCountsWhatThePropagationClientRead is 0.19.0 G1's downloads
+// (D-141, DN-12), the map data's half: PropagationWireBytes is what the propagation
+// client read off the wire, nothing before the first update makes it. The
+// dump's half is TestThePropagationClientsWireBytesReachTheCounters.
+func TestTheMapDataCountsWhatThePropagationClientRead(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("grid")) }))
 	defer srv.Close()
 	client, err := httpx.NewPlain(httpx.PlainConfig{UserAgent: "watchpost-test"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{}
-	d := newDumper(t.TempDir(), time.Now(), lp.sources, lp.ttyStats)
-	if got := d.record(time.Now()).PropagationWireBytes; got != 0 {
+	fd := &Feeds{mu: &sync.Mutex{}}
+	if got := fd.PropagationWireBytes(); got != 0 {
 		t.Fatalf("%d bytes counted before any update", got)
 	}
-	lp.propagation.client.Store(client)
+	fd.propagation.client.Store(client)
 	if _, err := client.Get(context.Background(), srv.URL, "", ""); err != nil {
 		t.Fatal(err)
 	}
-	if got := d.record(time.Now()).PropagationWireBytes; got <= int64(len("grid")) || got != client.WireBytes() {
-		t.Errorf("the counters carry %d wire bytes; the client read %d", got, client.WireBytes())
+	if got := fd.PropagationWireBytes(); got <= int64(len("grid")) || got != client.WireBytes() {
+		t.Errorf("the map data counts %d wire bytes; the client read %d", got, client.WireBytes())
 	}
 	var none *propagationHolder
-	if none.wireBytes() != 0 {
-		t.Error("no holder counts bytes")
+	if none.wireBytes() != 0 || (*Feeds)(nil).PropagationWireBytes() != 0 {
+		t.Error("no holder and no map data count bytes")
 	}
 }
 
@@ -87,10 +89,10 @@ func TestOneLibraryObjectPerProcess(t *testing.T) {
 		return was(note, client)
 	}
 	t.Cleanup(func() { newPropagationService = was })
-	lp := &livePipelines{}
+	fd := &Feeds{mu: &sync.Mutex{}}
 	var c tty.Config
-	lp.mapConfig(&c, config.Default())
-	hooks := lp.mapConfig(&c, config.Default())
+	fd.mapConfig(&c, config.Default())
+	hooks := fd.mapConfig(&c, config.Default())
 	if made != 0 {
 		t.Fatalf("building the window's configuration made %d objects; none until an update is asked", made)
 	}
@@ -157,9 +159,9 @@ func TestTheWindowsOptionsReachTheLibrary(t *testing.T) {
 		return propagation.NewService(solarDays{}, propagation.Options{Clock: solarNoon})
 	}
 	t.Cleanup(func() { newPropagationService = was })
-	lp := &livePipelines{}
+	fd := &Feeds{mu: &sync.Mutex{}}
 	var c tty.Config
-	hooks := lp.mapConfig(&c, config.Default())
+	hooks := fd.mapConfig(&c, config.Default())
 	r := <-hooks.PropagationUpdate(context.Background(), ionomaps.UpdateOptions{Noise: ionomaps.NoiseCity, CorrectNoReadings: true})
 	if r.Err != nil || len(r.Snapshot.Now.FoF2.Values) == 0 || r.Snapshot.Noise != ionomaps.NoiseCity {
 		t.Errorf("asked with city noise: %v, %d cells, noise %v", r.Err, len(r.Snapshot.Now.FoF2.Values), r.Snapshot.Noise)
@@ -256,10 +258,10 @@ func (g *replayGetter) Get(ctx context.Context, rawURL, etag, lastModified strin
 }
 
 // twoUpdates is NOAA's round and then, when GIRO is due, its burst.
-func twoUpdates(lp *livePipelines) tty.PropagationResult {
-	r := <-lp.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})
+func twoUpdates(fd *Feeds) tty.PropagationResult {
+	r := <-fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})
 	if r.Err == nil && r.Snapshot.Reason == ionomaps.StationsNext {
-		r = <-lp.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})
+		r = <-fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})
 	}
 	return r
 }
@@ -296,17 +298,17 @@ func TestTheAppsEndStopsAnUpdateAndKeepsItsState(t *testing.T) {
 		t.Fatal(err)
 	}
 	appCtx, appEnd := context.WithCancel(context.Background())
-	lp := &livePipelines{ctx: appCtx}
-	lp.propagation.once.Do(func() { lp.propagation.svc = svc })
-	if r := twoUpdates(lp); r.Err != nil || r.Snapshot.Inputs.Stations < len(seededStations) {
+	fd := &Feeds{mu: &sync.Mutex{}, ctx: appCtx}
+	fd.propagation.once.Do(func() { fd.propagation.svc = svc })
+	if r := twoUpdates(fd); r.Err != nil || r.Snapshot.Inputs.Stations < len(seededStations) {
 		t.Fatalf("control: the first hour: %v, %d stations read; want all %d", r.Err, r.Snapshot.Inputs.Stations, len(seededStations))
 	}
 	replay.SetNow(day.Add(90 * time.Minute))
 	g.hold.Store(true)
-	if r := <-lp.propagationUpdate(context.Background(), ionomaps.UpdateOptions{}); r.Err != nil || r.Snapshot.Reason != ionomaps.StationsNext {
+	if r := <-fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{}); r.Err != nil || r.Snapshot.Reason != ionomaps.StationsNext {
 		t.Fatalf("control: the next hour's NOAA round: %v, %v; want GIRO due", r.Snapshot.Reason, r.Err)
 	}
-	out := lp.propagationUpdate(context.Background(), ionomaps.UpdateOptions{}) // the burst, on a session a quit never cancels
+	out := fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{}) // the burst, on a session a quit never cancels
 	select {
 	case <-g.asking: // GIRO's burst is in flight
 	case <-time.After(5 * time.Second):

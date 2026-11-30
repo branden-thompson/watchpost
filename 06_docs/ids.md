@@ -1699,8 +1699,10 @@ each one's best mention (0.19.6 D-50).
 | D-100 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's scoped sweep (make mutant-scoped BATCH_BASE=90f1660d SCOPED_PATHS=06_docs/mutants/scoped-paths-B6.tsv SC… |
 | D-100 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-15: Forecast mode's Today blank with NDFD in the evening. Probed live at 20:06 PDT: NDFD answered no… |
 | D-100 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN Q-5: the Observer's near-vertical radius (A-18: 400 km); the dry run found nothing against it (WSPR at +… |
+| D-101 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's prep gives the map data its constructor, app/feeds.go:New (app/internal/mapdata/feeds.go after the move)… |
 | D-101 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-17, U2-20: NDFD has no values outside its US grids. In the lower 48, Mexico, Canada and the open sea… |
 | D-101 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The current hour's method (D-40's B on D, R-9.2, R-9.3): the week shows GloTEC's hmF2-derived M(3000)F2 is th… |
+| D-102 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | gcprobe reports five inlined calls lost from app/dump.go:dumper.record: (propagationHolder).wireBytes, (timin… |
 | D-102 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-20, HUM LEAD: "I would alsmot expect the same kjind of render appeach to be used with both (colored … |
 | D-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The Propagation mode's layers (raised by the HUM LEAD while the forecast was discussed: whether storms meant … |
 | D-103 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2, HUM LEAD direction: the map window's layout and its boxes. Amends D-44 (the legend box, retired), D-63… |
@@ -2469,6 +2471,7 @@ each one's best mention (0.19.6 D-50).
 | A-75 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument's strata as an option (batch 46): -strata band-hour, D-219's and the default, or -strata… |
 | A-76 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's close and its sweep's inputs (A-55, A-68; D-24, D-32, D-69). BATCH_BASE=90f1660d, B5's closed commit; de… |
 | A-76 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The round 2 code remediation's choices (batch 48; D-225, D-227 to D-229): (1) the reach said by its limit ("i… |
+| A-77 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's prep, as built (design AP-2, AP-4, AP-9; A-23, A-31, A-32; D-22, D-32). (1) Feeds takes 20 fields, the d… |
 | A-77 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The record's round 2 findings and main's 0.18.1 (batch 49; D-225; BL2-8, DN2-3 to DN2-15): (1) the merge keep… |
 | A-78 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-230 and D-231 built (batch 50): (1) the names: propagation.NewService (the service's constructor), Fallback… |
 | A-79 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The G1 harness (batch 51; W10.2; D-141, D-208, D-227): (1) the arm not in use is watchpost with the map never… |
@@ -3061,11 +3064,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:178` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:178` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:180` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:180` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:178` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:180` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

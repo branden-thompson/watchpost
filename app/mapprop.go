@@ -110,19 +110,19 @@ func (h *propagationHolder) wireBytes() int64 {
 
 // propagationUpdate is the window's seam (A-30): the service's update, its
 // result as the window reads it.
-func (lp *livePipelines) propagationUpdate(ctx context.Context, opts ionomaps.UpdateOptions) <-chan tty.PropagationResult {
+func (fd *Feeds) propagationUpdate(ctx context.Context, opts ionomaps.UpdateOptions) <-chan tty.PropagationResult {
 	out := make(chan tty.PropagationResult, 1)
-	svc, err := lp.propagation.service(lp.problems.note)
+	svc, err := fd.propagation.service(fd.problems.note)
 	if err != nil {
-		lp.problems.note("Propagation: not started - " + err.Error()) // ours to fix, never the listener's (D-124)
+		fd.problems.note("Propagation: not started - " + err.Error()) // ours to fix, never the listener's (D-124)
 		out <- tty.PropagationResult{Err: errPropagationUnavailable}
 		return out
 	}
 	go func() {
 		ask, stop := context.WithCancel(ctx)
 		defer stop()
-		if lp.ctx != nil {
-			defer context.AfterFunc(lp.ctx, stop)() // the app's end stops the update, so it keeps GIRO's state inside settleBound (D-213, R6T-1)
+		if fd.ctx != nil {
+			defer context.AfterFunc(fd.ctx, stop)() // the app's end stops the update, so it keeps GIRO's state inside settleBound (D-213, R6T-1)
 		}
 		r := <-svc.Ask(ask, opts)
 		out <- tty.PropagationResult{Snapshot: r.Snapshot, Err: r.Err}

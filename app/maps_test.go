@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -24,8 +25,8 @@ import (
 // map window a constructor, and what it builds draws the basemap from the
 // embedded tiles, sized as asked, reaching nothing (FR-3.2).
 func TestTheAppHandsTheWindowItsMap(t *testing.T) {
-	lp := &livePipelines{maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}, maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
+	cfg := filledBy(fd, config.Config{})
 	if cfg.Map.NewMap == nil {
 		t.Fatal("the window is handed no map constructor, so g would open a window with no map")
 	}
@@ -44,7 +45,7 @@ func TestTheAppHandsTheWindowItsMap(t *testing.T) {
 	if len(f.Lines) != 12 {
 		t.Errorf("the map drew %d lines, want 12", len(f.Lines))
 	}
-	if (&livePipelines{}).newMap() != nil {
+	if (&Feeds{mu: &sync.Mutex{}}).newMap() != nil {
 		t.Error("a station with no builder handed the window a constructor")
 	}
 }
@@ -93,8 +94,8 @@ func atoiOrZero(s string) int {
 // TestTheMapSettingsReachTheWindowAndTheFile is W1.10's wiring (FR-9.1): the
 // file's words reach the window, and the window's save writes them back.
 func TestTheMapSettingsReachTheWindowAndTheFile(t *testing.T) {
-	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{Maps: "off", MapDescription: "instead"}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}}
+	cfg := filledBy(fd, config.Config{Maps: "off", MapDescription: "instead"})
 	if cfg.Maps != "off" || cfg.MapDescription != "instead" {
 		t.Errorf("the window is handed %q %q", cfg.Maps, cfg.MapDescription)
 	}
@@ -116,7 +117,7 @@ func TestTheMapSettingsReachTheWindowAndTheFile(t *testing.T) {
 // closed list, so they cannot drift from what it contacts - are handed to the
 // Status window, with what each is sent; the retention to Settings.
 func TestTheMapsSourcesAndRetentionAreNamed(t *testing.T) {
-	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
+	cfg := filledBy(&Feeds{mu: &sync.Mutex{}}, config.Config{})
 	named := func(name, host string) (tty.MapSource, bool) {
 		for _, s := range cfg.MapSources {
 			if s.Name == name && s.Host == host {
@@ -185,8 +186,8 @@ func TestClearingEmptiesWhatTheMapKept(t *testing.T) {
 		t.Fatal("nothing was kept, so this proves nothing")
 	}
 	asked := len(tr.requests())
-	lp := &livePipelines{maps: b, zoneShapes: store}
-	got := lp.clearMapData()
+	fd := &Feeds{mu: &sync.Mutex{}, maps: b, zoneShapes: store}
+	got := fd.clearMapData()
 	if got.Err != nil || got.Files == 0 || got.Zones == 0 {
 		t.Errorf("cleared %+v", got)
 	}
@@ -202,12 +203,12 @@ func TestClearingEmptiesWhatTheMapKept(t *testing.T) {
 // the live map's disk cache go while the app empties it, and the hook it is
 // handed names the builder's directory again, at its cap.
 func TestTheWindowCanNameTheLiveMapsDiskAgain(t *testing.T) {
-	if (&livePipelines{}).mapDisk() != nil {
+	if (&Feeds{mu: &sync.Mutex{}}).mapDisk() != nil {
 		t.Error("a station with no builder hands the window a disk to name")
 	}
 	b := newMapBuilder("t", filepath.Join(t.TempDir(), "map"), &recorded{}, nil)
-	lp := &livePipelines{maps: b}
-	disk := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil).Map.MapDisk
+	fd := &Feeds{mu: &sync.Mutex{}, maps: b}
+	disk := filledBy(fd, config.Config{}).Map.MapDisk
 	if disk == nil {
 		t.Fatal("the window is handed no way to name the disk again")
 	}
@@ -228,8 +229,8 @@ func TestTheWindowCanNameTheLiveMapsDiskAgain(t *testing.T) {
 // scale, nearby distance and layers are handed to the window, and Settings'
 // answer is written back.
 func TestTheMapsTabReachesTheWindowAndTheFile(t *testing.T) {
-	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapScale: "region", MapNearbyKm: 5, MapLayers: map[string]bool{"alert": false}}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}}
+	cfg := filledBy(fd, config.Config{MapScale: "region", MapNearbyKm: 5, MapLayers: map[string]bool{"alert": false}})
 	if cfg.MapScale != "region" || cfg.MapNearbyKm != 5 || cfg.MapLayerChoice["alert"] {
 		t.Errorf("the window is handed %q %d %v", cfg.MapScale, cfg.MapNearbyKm, cfg.MapLayerChoice)
 	}
@@ -289,4 +290,12 @@ func TestTheRetiredAlertScopeLeavesTheFile(t *testing.T) {
 	if strings.Contains(string(body), "map_alert_scope") {
 		t.Errorf("the save kept the retired key:\n%s", body)
 	}
+}
+
+// filledBy is the console's configuration as the map data fills it: its
+// Settings, its hooks and the history's rows, with no finder.
+func filledBy(fd *Feeds, cfg config.Config) tty.Config {
+	var c tty.Config
+	fd.FillConfig(&c, cfg, nil)
+	return c
 }

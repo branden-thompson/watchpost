@@ -171,18 +171,18 @@ const (
 
 // mapRadar is the window's radar: the whole loop, which the window shows once
 // it is in (D-85).
-func (lp *livePipelines) mapRadar(ctx context.Context, ask tty.MapAsk) tty.MapRadar {
-	if lp.radar == nil || ask.Region == "" {
+func (fd *Feeds) mapRadar(ctx context.Context, ask tty.MapAsk) tty.MapRadar {
+	if fd.radar == nil || ask.Region == "" {
 		return tty.MapRadar{}
 	}
-	src := lp.radar.sourceFor(ask.Region, ask.RadarIEM)
+	src := fd.radar.sourceFor(ask.Region, ask.RadarIEM)
 	if src == nil {
 		return tty.MapRadar{Note: noRadarNote + ask.Region + "."}
 	}
 	out := tty.MapRadar{Source: src.Name()}
 	times, err := src.Times(ctx, ask.Region)
 	if err != nil || len(times) == 0 {
-		if other := lp.radar.other(src, ask.Region); other != nil { // a Setting draws another (D-124)
+		if other := fd.radar.other(src, ask.Region); other != nil { // a Setting draws another (D-124)
 			out.Note = "Radar is unavailable: " + src.Name() + " did not answer. Settings → Maps → Radar: " + other.Name() + " draws it instead."
 		} else {
 			out.Note = "" // nothing the listener can do: the diagnostics' (D-124)
@@ -196,20 +196,20 @@ func (lp *livePipelines) mapRadar(ctx context.Context, ask tty.MapAsk) tty.MapRa
 	until := time.Now().Add(time.Duration(ask.RadarAhead) * time.Hour).Truncate(15 * time.Minute) // HRRR's quarter-hours: one horizon a quarter-hour
 	var fc hoursAhead
 	var again time.Duration
-	hrrr := ask.RadarAhead > 0 && lp.radar.hrrr != nil && lp.radar.hrrr.Covers(ask.Region)
+	hrrr := ask.RadarAhead > 0 && fd.radar.hrrr != nil && fd.radar.hrrr.Covers(ask.Region)
 	if hrrr { // asked alongside the observed loop (D-130), never waited for (D-204)
 		var names []string
 		for _, b := range boxes { // a region's boxes (P10-02)
 			names = append(names, b.Name)
 		}
 		key := strings.Join(names, ",") + "|" + newest.UTC().Format(time.RFC3339) + "|" + until.UTC().Format(time.RFC3339)
-		fc, again = lp.radar.ahead.take(strings.Join(names, ","), key, func(ctx context.Context) hoursAhead {
-			return fetchForecast(ctx, &lp.radar.checks, lp.radar.hrrr, boxes, newest, until)
+		fc, again = fd.radar.ahead.take(strings.Join(names, ","), key, func(ctx context.Context) hoursAhead {
+			return fetchForecast(ctx, &fd.radar.checks, fd.radar.hrrr, boxes, newest, until)
 		})
 	}
 	allEmpty := true
 	for _, b := range boxes {
-		o, painted, ok := radarLoop(ctx, &lp.radar.checks, src, ask.Region, times, slots, b)
+		o, painted, ok := radarLoop(ctx, &fd.radar.checks, src, ask.Region, times, slots, b)
 		if ok {
 			out.Overlays = append(out.Overlays, o)
 		}
@@ -221,12 +221,12 @@ func (lp *livePipelines) mapRadar(ctx context.Context, ask tty.MapAsk) tty.MapRa
 		case hrrr:
 			out = joinForecast(out, fc, newest)
 			out.AheadIn = again
-		case lp.temp != nil && lp.temp.openMeteo() != nil: // where HRRR is not, a model's rain (D-115)
-			out = withModelRain(ctx, out, lp.temp.openMeteo(), ask.Region, ask.View, newest, until)
+		case fd.temp != nil && fd.temp.openMeteo() != nil: // where HRRR is not, a model's rain (D-115)
+			out = withModelRain(ctx, out, fd.temp.openMeteo(), ask.Region, ask.View, newest, until)
 		}
 	}
 	if allEmpty && len(out.Overlays) > 0 {
-		if other := lp.radar.other(src, ask.Region); other != nil && echoes(ctx, &lp.radar.checks, other, ask.Region, boxes) {
+		if other := fd.radar.other(src, ask.Region); other != nil && echoes(ctx, &fd.radar.checks, other, ask.Region, boxes) {
 			out.Note = src.Name() + " shows no echo where " + other.Name() + " does: its data may be missing." // D-84's check
 		}
 	}

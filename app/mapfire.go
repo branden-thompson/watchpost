@@ -45,19 +45,19 @@ const fireKeeps = time.Hour
 const hmsCredit = "NOAA HMS satellite fire detections"
 
 // fireRules are the places' fire rules (config's [fire]), or their defaults.
-func (lp *livePipelines) fireRules() fire.Rules {
-	if lp == nil || lp.rules.RadiusKm == 0 {
+func (fd *Feeds) fireRules() fire.Rules {
+	if fd == nil || fd.rules.RadiusKm == 0 {
 		return fire.DefaultRules()
 	}
-	return lp.rules
+	return fd.rules
 }
 
 // fireIn fetches the fire for an ask: the places' own providers, found
 // among the fire set (app/fire.go); each that does not answer is simply
 // not drawn.
-func (lp *livePipelines) fireIn(ctx context.Context, ask tty.MapAsk) fireInView {
+func (fd *Feeds) fireIn(ctx context.Context, ask tty.MapAsk) fireInView {
 	var out fireInView
-	for _, p := range lp.fire {
+	for _, p := range fd.fire {
 		switch p := p.(type) {
 		case *hms.Provider:
 			out.hotspots, _ = p.Points(ctx)

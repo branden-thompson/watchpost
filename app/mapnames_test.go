@@ -4,6 +4,7 @@ package app
 // view, by scale, from the station's city index and the regions.
 
 import (
+	"sync"
 	"testing"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
@@ -69,8 +70,8 @@ func TestTheDetailAndTheNamerReachTheWindow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{idx: idx}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapDetail: map[string]bool{"roads": true}, MapDetailLevel: "standard"}, nil, nil, nil, nil)
+	fd := &Feeds{mu: &sync.Mutex{}, idx: idx}
+	cfg := filledBy(fd, config.Config{MapDetail: map[string]bool{"roads": true}, MapDetailLevel: "standard"})
 	if !cfg.MapDetailChoice["roads"] || cfg.MapDetailLevel != "standard" {
 		t.Errorf("the window is handed detail %v at %q", cfg.MapDetailChoice, cfg.MapDetailLevel)
 	}

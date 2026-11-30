@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -120,9 +121,9 @@ func TestTheFeedCarriesTheFire(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{providerFamilies: providerFamilies{fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}}, rules: fire.DefaultRules()}
+	fd := &Feeds{mu: &sync.Mutex{}, fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}, rules: fire.DefaultRules()}
 	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: tty.MapView{W: -125, S: 42, E: -116, N: 49}, Fire: true}
-	feed := lp.mapFeedWith(context.Background(), lp.mapInputsFetching(context.Background(), ask), func(snapshot.Location) []string { return nil })
+	feed := fd.mapFeedWith(context.Background(), fd.mapInputsFetching(context.Background(), ask), func(snapshot.Location) []string { return nil })
 	n := 0
 	for _, o := range feed.Overlays {
 		if strings.HasPrefix(o.ID, tty.FireLayer+"/") {
@@ -168,12 +169,12 @@ func TestAPerimeterInTwoBoxesIsDrawnOnce(t *testing.T) {
 	}))
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
-	lp := &livePipelines{providerFamilies: providerFamilies{fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}}}
+	fd := &Feeds{mu: &sync.Mutex{}, fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}}
 	ask := tty.MapAsk{Region: geo.RegionAlaska}
 	if n := len(fieldBoxes(ask.Region, ask.View)); n != 2 {
 		t.Fatalf("Alaska is %d field boxes; the test needs its two", n)
 	}
-	if got := lp.fireIn(context.Background(), ask); len(got.perimeters) != 4 {
+	if got := fd.fireIn(context.Background(), ask); len(got.perimeters) != 4 {
 		t.Errorf("%d perimeters from two boxes' answers; want the four fires once each", len(got.perimeters))
 	}
 }
@@ -199,7 +200,7 @@ func TestTheFireRowChoosesWhatTheFeedCarries(t *testing.T) {
 			t.Errorf("%s keeps %q; want %q", mode, got, want)
 		}
 	}
-	if in := (&livePipelines{}).inputsFor(context.Background(), tty.MapAsk{FireMode: tty.FireNamed}, false); in.fireMode != tty.FireNamed {
+	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), tty.MapAsk{FireMode: tty.FireNamed}, false); in.fireMode != tty.FireNamed {
 		t.Errorf("the ask's choice reached the inputs as %q", in.fireMode)
 	}
 }
