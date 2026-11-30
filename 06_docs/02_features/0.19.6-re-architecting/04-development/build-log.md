@@ -2109,3 +2109,17 @@ deck's package. Under mK3 in a scratch worktree the first failure is the determi
 10 runs; without it both pass. The edit derives mK3 again, so the sweep runs again on the fix.
 
 **The fix's gate.** `make verify` green, 2,736 s.
+
+## B6 closed: the sweep on mK3's fix, its eight reports ruled (A-76, D-100)
+
+**The sweep.** `make mutant-scoped BATCH_BASE=90f1660d SCOPED_PATHS=06_docs/mutants/scoped-paths-B6.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `b9064c96`, 2,119 s: its baseline green; 139 of 140 CAUGHT,
+1 SURVIVED, m16, a kept equivalent as recorded, none NO EVIDENCE. Eight reports, each ruled: A-76's
+seven, the prep's re-points out of root files that stay, and mK3's killer, now
+`TestTwoPressesCannotRaceTheSameReader`, as D-100 rules.
+
+**B6 closed, 2026-11-30.** `make verify-full` on the closing tree, committed as `5ed123e4`: every gate
+green, the whole corpus judged, 7,095 s; `make test-platforms` green as linux and as darwin (D-24).
+D-100's change, `b9064c96`, on `make verify` (2,736 s), and the scoped sweep on it as above. `make p10`
+on `b9064c96`: 0 live, 0 unmatched, 0 unratified. B6 in commits: 4, the plan's 2: the close took one
+of its own (A-68), and the sweep's report one.
