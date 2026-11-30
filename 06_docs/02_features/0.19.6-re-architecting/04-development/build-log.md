@@ -2085,3 +2085,27 @@ mRW2 and mF158, must be CAUGHT.
 
 **B6 in commits.** 3, the plan's 2: the close took one of its own, as B4's and B5's did (A-68); the
 batch map says so. B6 closes on this commit's `make verify-full` and the scoped sweep.
+
+## B6's sweep: 139 of 140 CAUGHT, A-76's seven reports and one more (D-100)
+
+**The close's gate.** `make verify-full` on the closing tree, committed as `5ed123e4`: every gate
+green, the whole corpus judged, 7,095 s. `make p10` on it: 0 live, 0 unmatched, 0 unratified.
+
+**The sweep.** `make mutant-scoped BATCH_BASE=90f1660d SCOPED_PATHS=06_docs/mutants/scoped-paths-B6.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `5ed123e4`, 2,420 s: its baseline green; 139 of 140 CAUGHT,
+1 SURVIVED, none NO EVIDENCE. The survivor is m16, one of A-3's kept equivalents, as recorded; mDL2,
+mRW1, mRW2 and mF158, which the record lacks, are each CAUGHT. Eight reports:
+- **A-76's seven**, the prep's re-points out of root files that stay: the anchors of m450, mAK4, mJ2,
+  mM5 and mRF3, and the killers of m724 and mRF3, each where A-74 put it.
+- **mK3's killer, 1:** "was TestConcurrentPressesNeverMarkARowThatIsNotReading, now
+  TestTwoPressesCannotRaceTheSameReader", both in `severe_read_test.go`, in the order they had at the
+  base. The record's killer is a 60-round stress test; under mK3 without -race, as the sweep runs, it
+  fails 22 of 40 runs in a scratch worktree. The test after it drives the press gate at a controlled
+  interleaving and fails 20 of 20.
+
+**The deterministic test first (D-100).** `TestTwoPressesCannotRaceTheSameReader` is declared ahead
+of the stress test, its comment saying why; the stress test's comment gives the measured rate and the
+deck's package. Under mK3 in a scratch worktree the first failure is the deterministic test in 10 of
+10 runs; without it both pass. The edit derives mK3 again, so the sweep runs again on the fix.
+
+**The fix's gate.** `make verify` green, 2,736 s.

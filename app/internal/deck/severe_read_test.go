@@ -708,6 +708,81 @@ func TestAReadCanBePausedWhileATakeoverIsSpeaking(t *testing.T) {
 	}
 }
 
+// TestTwoPressesCannotRaceTheSameReader.
+//
+// Two fast presses are genuinely concurrent Toggles — not serialised by the
+// update loop. Without the press gate, the loser can act on a snapshot the
+// other has invalidated: pause the read the winner has just started, and mark
+// the row with the OLD key. That is a logic race at about 2 % of presses,
+// INVISIBLE TO THE RACE DETECTOR because it is not a data one.
+//
+// SO `make race` CANNOT SEE IT (mutant mK3 removes the press gate), and a
+// 2%-of-presses defect is not something a stress test can pin without being
+// flaky.
+//
+// DRIVEN AT A CONTROLLED INTERLEAVING POINT INSTEAD. `mark` calls `send` from
+// INSIDE the decision, so the fixture's `send` is a place to stand in the middle
+// of the critical section and ask whether a second press can get in. With the
+// gate it blocks; without it, it walks straight through. Deterministic, and it
+// tests the gate's actual contract — the decision is serialised — rather than
+// hoping to observe the symptom.
+//
+// DECLARED BEFORE THE STRESS TEST BELOW ON PURPOSE (0.19.6 D-100). Go runs a
+// file's tests in order, and a mutant's killer is the first test to fail;
+// without -race the stress test catches mK3 about half the time, so declared
+// ahead of this one it names a killer by chance. Declared first, this one is
+// mK3's killer on every run.
+func TestTwoPressesCannotRaceTheSameReader(t *testing.T) {
+	r := &eventReader{nar: &arbiter{}, ctx: context.Background()}
+	// THE SAME-ROW BRANCH: a press on the row already reading is a play/pause,
+	// and it reaches `mark` without starting a narration — the shortest path
+	// through the decision that still holds the gate.
+	r.busy, r.key = true, "k"
+
+	// NOT `sync.Once`, AND THAT IS THE WHOLE INSTRUMENT. `Do` BLOCKS concurrent
+	// callers until the first returns — so the second press would stall inside
+	// `send` waiting for this orchestration to finish, at exactly the point
+	// being measured, and the test would pass with the gate removed. An atomic swap
+	// lets every later `send` return immediately, which is what makes the
+	// second press's progress observable.
+	var armed atomic.Bool
+	secondIn := make(chan struct{})
+	secondDone := make(chan struct{})
+	raced := make(chan struct{})
+
+	r.send = func(tea.Msg) {
+		if !armed.CompareAndSwap(false, true) {
+			return // a later press: return AT ONCE so its progress is visible
+		}
+		func() {
+			go func() {
+				close(secondIn)
+				r.Toggle("k") // must not proceed while the first is in here
+				close(secondDone)
+			}()
+			<-secondIn // the second press has been ASKED for
+			select {
+			case <-secondDone:
+				close(raced)
+			case <-time.After(250 * time.Millisecond):
+			}
+		}()
+	}
+
+	r.Toggle("k")
+	select {
+	case <-secondDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the second press never completed after the first released the gate")
+	}
+	select {
+	case <-raced:
+		t.Error("a second press entered the decision while the first was still inside it — " +
+			"the loser can pause the read the winner just started and mark the wrong row")
+	default:
+	}
+}
+
 // TWO FAST PRESSES NEVER MISROUTE THE PAUSE OR THE MARK.
 //
 // Bubbletea runs each Cmd on its own goroutine, so two `[space]` presses are
@@ -739,11 +814,12 @@ func TestConcurrentPressesNeverMarkARowThatIsNotReading(t *testing.T) {
 		})
 
 	// SIZED FOR THE RACE DETECTOR, WHICH IS HOW THE GATE RUNS IT. Against an
-	// ungated reader it fails every time under -race, but only about four times
-	// in five without it, with wide swings between batches. So a bare
-	// `go test ./app -run ...` during development can miss this — the guarantee
-	// is `make race`, and more rounds buy no extra certainty while multiplying
-	// the package's -race run time.
+	// ungated reader it fails every time under -race, but only about half the
+	// time without it (22 of 40 runs, 0.19.6 D-100). So a bare
+	// `go test ./app/internal/deck -run ...` during development can miss this —
+	// the guarantee is `make race` and the deterministic test above, and more
+	// rounds buy no extra certainty while multiplying the package's -race run
+	// time.
 	marked := 0
 	for round := 0; round < 60; round++ {
 		var wg sync.WaitGroup
@@ -1126,74 +1202,5 @@ func TestAReadThatFinishesIsNeverCutOff(t *testing.T) {
 	}
 	if strings.Contains(v.got(), "stop") {
 		t.Errorf("a completed read is not stopped: %s", v.got())
-	}
-}
-
-// TestTwoPressesCannotRaceTheSameReader.
-//
-// Two fast presses are genuinely concurrent Toggles — not serialised by the
-// update loop. Without the press gate, the loser can act on a snapshot the
-// other has invalidated: pause the read the winner has just started, and mark
-// the row with the OLD key. That is a logic race at about 2 % of presses,
-// INVISIBLE TO THE RACE DETECTOR because it is not a data one.
-//
-// SO `make race` CANNOT SEE IT (mutant mK3 removes the press gate), and a
-// 2%-of-presses defect is not something a stress test can pin without being
-// flaky.
-//
-// DRIVEN AT A CONTROLLED INTERLEAVING POINT INSTEAD. `mark` calls `send` from
-// INSIDE the decision, so the fixture's `send` is a place to stand in the middle
-// of the critical section and ask whether a second press can get in. With the
-// gate it blocks; without it, it walks straight through. Deterministic, and it
-// tests the gate's actual contract — the decision is serialised — rather than
-// hoping to observe the symptom.
-func TestTwoPressesCannotRaceTheSameReader(t *testing.T) {
-	r := &eventReader{nar: &arbiter{}, ctx: context.Background()}
-	// THE SAME-ROW BRANCH: a press on the row already reading is a play/pause,
-	// and it reaches `mark` without starting a narration — the shortest path
-	// through the decision that still holds the gate.
-	r.busy, r.key = true, "k"
-
-	// NOT `sync.Once`, AND THAT IS THE WHOLE INSTRUMENT. `Do` BLOCKS concurrent
-	// callers until the first returns — so the second press would stall inside
-	// `send` waiting for this orchestration to finish, at exactly the point
-	// being measured, and the test would pass with the gate removed. An atomic swap
-	// lets every later `send` return immediately, which is what makes the
-	// second press's progress observable.
-	var armed atomic.Bool
-	secondIn := make(chan struct{})
-	secondDone := make(chan struct{})
-	raced := make(chan struct{})
-
-	r.send = func(tea.Msg) {
-		if !armed.CompareAndSwap(false, true) {
-			return // a later press: return AT ONCE so its progress is visible
-		}
-		func() {
-			go func() {
-				close(secondIn)
-				r.Toggle("k") // must not proceed while the first is in here
-				close(secondDone)
-			}()
-			<-secondIn // the second press has been ASKED for
-			select {
-			case <-secondDone:
-				close(raced)
-			case <-time.After(250 * time.Millisecond):
-			}
-		}()
-	}
-
-	r.Toggle("k")
-	select {
-	case <-secondDone:
-	case <-time.After(2 * time.Second):
-		t.Fatal("the second press never completed after the first released the gate")
-	}
-	select {
-	case <-raced:
-		t.Error("a second press entered the decision while the first was still inside it — " +
-			"the loser can pause the read the winner just started and mark the wrong row")
-	default:
 	}
 }
