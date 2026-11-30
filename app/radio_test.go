@@ -332,3 +332,30 @@ func TestASilentRelayOffersTheStationsNotYetTried(t *testing.T) {
 		t.Errorf("an unknown mount offers nothing, got %v", got)
 	}
 }
+
+func TestDeckLabelNamesTheTransmitterAndItsReach(t *testing.T) {
+	d := &radioDeck{units: render.UnitF}
+	st := stream.Station{Transmitter: &stream.Transmitter{Callsign: "KEC62", Site: "San Diego", State: "CA", FreqMHz: "162.400"}, KM: 40, Covering: true}
+	if got := d.label(st); !strings.HasPrefix(got, "KEC62 San Diego CA 162.400 MHz · ") || !strings.HasSuffix(got, " mi") {
+		t.Fatalf("the label carries callsign, site, state, frequency and distance in the display units: %q", got)
+	}
+	st.Covering = false
+	if got := d.label(st); !strings.HasSuffix(got, "(nearest relayed)") {
+		t.Fatalf("a non-covering transmitter says so: %q", got)
+	}
+	d.units = render.UnitC
+	if got := d.label(st); !strings.Contains(got, "40 km") {
+		t.Fatalf("metric units show kilometres: %q", got)
+	}
+}
+
+// TestTheRelayDirectorysClientIsHardened is the deck's half of
+// TestTheStationsClientsAreHardened (D-270, D-276): the radio relay's
+// directory, plain http by relay policy, has a client of its own that refuses
+// private addresses and allows http.
+func TestTheRelayDirectorysClientIsHardened(t *testing.T) {
+	dir := directoryClientConfig()
+	if !dir.RefusePrivate || dir.HTTPSOnly {
+		t.Errorf("the radio directory's client is %+v; want private addresses refused, http allowed (D-276)", dir)
+	}
+}

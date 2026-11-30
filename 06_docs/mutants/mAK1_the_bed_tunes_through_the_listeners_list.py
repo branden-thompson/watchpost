@@ -4,7 +4,7 @@ import pathlib
 # callsign is not in it. The operator presses play, the row names the relay,
 # and the station carries dead air (D-117).
 p = pathlib.Path("app/bedrelay.go"); s = p.read_text()
-old = """			lp.deck.tuneResolved(chosen, relays)"""
+old = """			dk.player.tuneResolved(chosen, relays)"""
 assert old in s, "mAK1"
-p.write_text(s.replace(old, """			lp.deck.tuneCallsign(chosen.Callsign)
+p.write_text(s.replace(old, """			dk.player.tuneCallsign(chosen.Callsign)
 			_ = relays""", 1))

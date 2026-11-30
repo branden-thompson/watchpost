@@ -50,7 +50,7 @@ type diagSources struct {
 	recent      *snapshot.Assembler
 	priorityPub *publisher
 	recentPub   *publisher
-	deck        *radioDeck
+	deck        *Deck
 	timings     *timingLog         // the timing instrument's intervals (W14), nil unless switched on
 	propagation *propagationHolder // the propagation client's wire bytes (0.19.0 G1), nil when not wired
 	history     *history.Store     // the days the history store holds in memory (0.19.0 D-242), nil when not running
@@ -103,7 +103,7 @@ func (d diagSources) gauges() []Gauge {
 	}
 	out = append(out, assemblerGauges("priority", d.priority)...)
 	out = append(out, assemblerGauges("recent", d.recent)...)
-	if src := d.deck.synthSource(); src != nil {
+	if src := d.deck.SynthSource(); src != nil {
 		n, b := src.Cached()
 		out = append(out, Gauge{Name: "synth.pcm.cache", Len: n, Bytes: int64(b)})
 	}
@@ -210,7 +210,7 @@ func (lp *livePipelines) ttyStats() tty.Stats {
 // after lp is built, so this is read on demand, never cached).
 func (lp *livePipelines) sources() diagSources {
 	src := diagSources{clients: lp.clients, weather: lp.weather, tides: lp.tides, deck: lp.deck, timings: lp.timings, propagation: &lp.propagation, history: lp.historyStore(),
-		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: voiceDir()}
+		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: VoiceDir()}
 	for _, pr := range lp.fire {
 		if h, ok := pr.(*hms.Provider); ok {
 			src.hms = h
@@ -234,18 +234,4 @@ func (lp *livePipelines) sources() diagSources {
 		src.recent, src.recentPub = lp.recent.asm, lp.recent.pub
 	}
 	return src
-}
-
-// synthSource is the running synthesized broadcast, nil when the deck is
-// absent or a relay is playing.
-func (d *radioDeck) synthSource() interface{ Cached() (int, int) } {
-	if d == nil {
-		return nil
-	}
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if d.source == nil {
-		return nil
-	}
-	return d.source
 }

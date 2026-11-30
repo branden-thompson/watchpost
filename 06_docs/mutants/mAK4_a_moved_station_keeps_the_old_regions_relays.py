@@ -9,11 +9,11 @@ import pathlib
 #
 # RE-ANCHORED AT D-120, when the call moved behind the `rebed` seam a test can
 # hold. The rule is the same one; the mutation is one function along.
-p = pathlib.Path("app/pool.go"); s = p.read_text()
+p = pathlib.Path("app/deck.go"); s = p.read_text()
 old = """	if ctx != nil {
-		go lp.rebed(ctx)
+		go dk.rebed(ctx)
 	}"""
 assert old in s, "mAK4"
 p.write_text(s.replace(old, """	if ctx == nil {
-		go lp.rebed(ctx)
+		go dk.rebed(ctx)
 	}""", 1))

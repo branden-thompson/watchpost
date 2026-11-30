@@ -31,6 +31,11 @@ func ReportOnce(ctx context.Context, query string) (*snapshot.Snapshot, error) {
 	return snap, err
 }
 
+// RenderCast is `watchpost report --verbose`'s cast block, the deck's
+// (CastBlock): the root's front door to it, for a caller that cannot import
+// the deck.
+func RenderCast(ctx context.Context) string { return CastBlock(ctx) }
+
 // ReportOnceWithStats is ReportOnce plus the request counters of the
 // clients the run used (`report --verbose`, quality pass Q0).
 func ReportOnceWithStats(ctx context.Context, query string) (*snapshot.Snapshot, httpx.RequestStats, error) {
@@ -120,13 +125,6 @@ func newDataClient(maxRetries int) (*httpx.Client, error) {
 // (directoryClientConfig).
 func dataClientConfig(maxRetries int) httpx.Config {
 	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: 30, MaxRetries: maxRetries, CacheDir: run.CacheDir(), RefusePrivate: true, HTTPSOnly: true}
-}
-
-// directoryClientConfig is the radio relay directory's client (D-276): http
-// allowed - weatherUSA's directory is plain http (domains/radio/stream) - and
-// a private address refused, the proxy the environment names excepted.
-func directoryClientConfig() httpx.Config {
-	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: 30, MaxRetries: 1, CacheDir: run.CacheDir(), RefusePrivate: true}
 }
 
 // staleWarnings appends obs_stale warnings for observations older than 2h

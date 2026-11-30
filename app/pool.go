@@ -25,7 +25,6 @@ import (
 	"github.com/branden-thompson/watchpost/domains/locations"
 	"github.com/branden-thompson/watchpost/modes/tty/console"
 	"github.com/branden-thompson/watchpost/platform/config"
-	"github.com/branden-thompson/watchpost/platform/report"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
@@ -77,43 +76,6 @@ func (lp *livePipelines) setStation(s stationArea) {
 	lp.mu.Lock()
 	lp.station, lp.poolRefs = s, pool
 	lp.mu.Unlock()
-}
-
-// moveCard and dropCard are the console's two card controls, routed to the one
-// thing that may change a schedule (D-118).
-//
-// THROUGH MASTERCONTROL, LIKE EVERY OTHER DECLARATION. It is the band's and the
-// bed's one owner already (T2.3), and a second path into the Director would be a
-// second answer to who may change the running order.
-func (lp *livePipelines) moveCard(id string, to int) {
-	if lp == nil || lp.arbiter == nil {
-		return
-	}
-	lp.arbiter.mc.MoveCard(id, to)
-}
-
-func (lp *livePipelines) dropCard(id string) {
-	if lp == nil || lp.arbiter == nil {
-		return
-	}
-	lp.arbiter.mc.DropCard(id)
-}
-
-// rebed re-resolves the station's relays, through a seam a test can hold.
-//
-// A SEAM BECAUSE THE REAL ONE IS NETWORK WORK AND A GOROUTINE. Without it
-// nothing can observe whether the re-resolve on a move happens, so a mutant that
-// stops it survives — and "a moved station goes on offering the relays of the
-// region it left" is exactly the rule that must not be unpinned. `rp.newFor` is
-// the same shape for the same reason.
-func (lp *livePipelines) rebed(ctx context.Context) {
-	lp.mu.Lock()
-	f := lp.bedRefresh
-	lp.mu.Unlock()
-	if f == nil {
-		f = lp.refreshBedRelays
-	}
-	f(ctx)
 }
 
 // transmitterOf is the station's OWN transmitter, or nil when it is borrowing
@@ -191,32 +153,13 @@ func (lp *livePipelines) restationTo(s stationArea) {
 	if p != nil {
 		publishArea(p.Send, s, pool)
 	}
-	// The rail is re-tested against the new fence (D-154). The station's
-	// service area IS the rail's fence on the console, so moving the region
-	// moves the fence — and everything already admitted was admitted under the
-	// old one. Without this a narrowing from 100 miles to 25 leaves a 100-mile
-	// hazard sitting on the rail: `Aired.Fence`'s guard is written for the air,
-	// and the air does not move when a setting changes.
+	// THE DECK IS TOLD THE STATION MOVED (D-154, D-117): the rail is re-tested
+	// against the new fence and the bed re-resolves with the region.
 	//
 	// AFTER `setStation`, NOT BEFORE. The fence is ASKED of the scope in force,
 	// and the scope in force is the one that was just installed a few lines up —
 	// asking first would re-fence the rail to the region the station has left.
-	//
-	// SYNCHRONOUS, UNLIKE THE BED. This is an event handed to a pump, not
-	// network work; the operator waiting on the save is not waiting on it.
-	if mc := lp.masterControl(); mc != nil {
-		mc.Refence()
-	}
-	// The bed re-resolves with the region (D-117). Which relays actually stream is a
-	// fact about the station's REGION, so moving the region asks the question
-	// again — otherwise the selector goes on offering the relays of the place the
-	// station has left.
-	//
-	// ON ITS OWN GOROUTINE, because this is network work and the caller is a
-	// settings save the operator is waiting on.
-	if ctx != nil {
-		go lp.rebed(ctx)
-	}
+	lp.deck.StationMoved(ctx)
 }
 
 // publishArea tells the console where the station transmits from.
@@ -265,6 +208,13 @@ func (lp *livePipelines) currentPool() []snapshot.LocationRef {
 // wiring nothing drives. A call site cannot be asserted; this can, and a test
 // does.
 func (lp *livePipelines) producer() func() []snapshot.LocationRef { return lp.currentPool }
+
+// stationReach is the station's transmitter and service radius: the station as
+// the deck asks for it (0.19.6 design AP-1.2).
+func (lp *livePipelines) stationReach() (snapshot.LocationRef, float64) {
+	s := lp.currentStation()
+	return s.transmitter, s.radiusMi
+}
 
 // currentStation is where the console says the station transmits from.
 func (lp *livePipelines) currentStation() stationArea {
@@ -464,95 +414,6 @@ func (lp *livePipelines) lookupCtx() context.Context {
 // zip, case-folded, matched as a prefix so a half-typed city still resolves.
 func matchesQuery(ref snapshot.LocationRef, q string) bool {
 	return strings.HasPrefix(strings.ToLower(ref.Label), q) || strings.HasPrefix(ref.Zip, q)
-}
-
-// requestCard carries the operator's request to the Director.
-//
-// IT REMEMBERS THE REF BEFORE IT ASKS, and that ordering is load-bearing
-// (D-140). The card the Director mints carries only a KEY; the Composer turns
-// that key back into a location by looking it up in `resolvable`. Were the ref
-// looked for only in the station's POOL, a request for somewhere inside the
-// service radius but outside the capped 25 would mint fine, close the window as
-// though scheduled, and then fail to build. `Failed{Routed:true}` is treated as
-// deliberate and self-healing, so nothing would surface: the operator would be
-// shown an action nothing took, which is FR-3.3's named trap.
-//
-// IT REMEMBERS EVEN WITH NO DIRECTOR. The remembering is about what this
-// process must be able to RESOLVE, not about what it managed to schedule.
-func (lp *livePipelines) requestCard(ref snapshot.LocationRef, kinds report.Set, at int) {
-	if lp == nil {
-		return
-	}
-	lp.rememberRequested(ref)
-	if lp.arbiter == nil {
-		return
-	}
-	lp.arbiter.mc.RequestCard(ref, kinds, at)
-}
-
-// requestedCap bounds what the operator's requests may cost in memory.
-//
-// NOT THE MAIN TRACK'S DEPTH (D-152). "A request that has fallen off the bottom
-// of the running order can no longer be built" describes an eviction this code
-// does not perform: it drops the OLDEST REMEMBERED, while `Insert` sheds the LAST
-// VISIBLE. With the request window's default slot those are opposite ends, so a
-// cap at that depth lets sixteen requests at the bottom evict the ref of the
-// card sitting at the TOP, still unbuilt — and D-140's defect returns silently.
-//
-// SO THE CAP IS SIZED TO MAKE EVICTION UNREACHABLE IN A SESSION rather than
-// pretending to track the schedule. A `snapshot.LocationRef` is about a hundred
-// bytes; sixty-four of them is single-figure kilobytes, and an operator would
-// have to request sixty-four DISTINCT locations — repeats are deduped by
-// identity — before the oldest is forgotten. The cost of being wrong the other
-// way is a card the Composer cannot resolve, which is silent.
-//
-// TYING IT TO THE RUNNING ORDER PROPERLY would mean dropping a ref when its card
-// leaves the schedule, which needs the schedule here. That is a wiring decision,
-// not a constant, and it is recorded rather than guessed at.
-const requestedCap = 64
-
-// rememberRequested records a location the operator asked for, so the Composer
-// can resolve it later.
-//
-// DEDUPED BY IDENTITY, NOT BY LABEL. `snapshot.Key` is what the schedule uses
-// to refuse a duplicate card, so it is what this must agree with; two zip
-// centroids of one town are two locations to everything downstream.
-func (lp *livePipelines) rememberRequested(ref snapshot.LocationRef) {
-	if lp == nil || ref.Label == "" {
-		return
-	}
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	key := snapshot.Key(ref)
-	for _, have := range lp.requestedRefs { // bounded by requestedCap (P10-02)
-		if snapshot.Key(have) == key {
-			return
-		}
-	}
-	lp.requestedRefs = append(lp.requestedRefs, ref)
-	if n := len(lp.requestedRefs) - requestedCap; n > 0 {
-		lp.requestedRefs = lp.requestedRefs[n:]
-	}
-}
-
-// resolvable is what the COMPOSER may turn a card's key back into: the station's
-// pool, plus whatever the operator has asked for.
-//
-// TWO QUESTIONS, NOT ONE (D-140). One list cannot be both what the Producer may
-// offer and what the Composer resolves against once the operator can request a
-// place outside the pool (D-130). The Producer stays bounded by the pool:
-// widening what may be PROPOSED would let the station offer a location it never
-// chose.
-func (lp *livePipelines) resolvable() []snapshot.LocationRef {
-	if lp == nil {
-		return nil
-	}
-	pool := lp.currentPool()
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	out := make([]snapshot.LocationRef, 0, len(pool)+len(lp.requestedRefs))
-	out = append(out, pool...)
-	return append(out, lp.requestedRefs...)
 }
 
 // isLookupFailure separates "the question could not be put" from "there is no

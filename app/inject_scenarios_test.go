@@ -18,6 +18,7 @@ import (
 	"context"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -165,8 +166,8 @@ func TestTheTestScriptPromisesTheExpiryTheEventCarries(t *testing.T) {
 func TestTheHookInjectsWhatTheWindowSendsBack(t *testing.T) {
 	for _, sc := range debugScenarios() {
 		deck := &tickerDeck{}
-		lp := &livePipelines{ticker: deck}
-		lp.injectHook()(sc.Key)
+		dk := &Deck{mu: &sync.Mutex{}, ticker: deck, watch: func() []snapshot.LocationRef { return nil }}
+		dk.injectHook()(sc.Key)
 		got := deck.takeInjected()
 		if len(got) == 0 {
 			t.Errorf("the window's %q scenario (%s) queued NOTHING: the operator confirmed an "+
@@ -253,9 +254,9 @@ func TestEveryScenarioReachesTheSevereIndex(t *testing.T) {
 				watch:  func() []snapshot.LocationRef { return []snapshot.LocationRef{testHere} },
 			}
 			deck.warm.Store(true)
-			lp := &livePipelines{ticker: deck, watchRefs: []snapshot.LocationRef{testHere}}
+			dk := &Deck{mu: &sync.Mutex{}, ticker: deck, watch: func() []snapshot.LocationRef { return []snapshot.LocationRef{testHere} }}
 
-			lp.injectHook()(sc.Key)
+			dk.injectHook()(sc.Key)
 			deck.cycle(context.Background())
 
 			rows, _ := sev.currentRows()

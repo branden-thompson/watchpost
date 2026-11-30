@@ -5,7 +5,7 @@ import pathlib
 # which is the HUM LEAD's original complaint ("audio in Broadcaster is still
 # pulling audio from Observer") arriving by a new road (D-91).
 p = pathlib.Path("app/airscope.go"); s = p.read_text()
-old = "\tlp.deck.stopMonitor()"
-new = "\tlp.deck.Stop()"
+old = "\tdk.player.stopMonitor()"
+new = "\tdk.player.Stop()"
 assert old in s, "mZ3"
 p.write_text(s.replace(old, new, 1))

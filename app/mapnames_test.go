@@ -70,7 +70,7 @@ func TestTheDetailAndTheNamerReachTheWindow(t *testing.T) {
 		t.Fatal(err)
 	}
 	lp := &livePipelines{idx: idx}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapDetail: map[string]bool{"roads": true}, MapDetailLevel: "standard"}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapDetail: map[string]bool{"roads": true}, MapDetailLevel: "standard"}, nil, nil, nil, nil)
 	if !cfg.MapDetailChoice["roads"] || cfg.MapDetailLevel != "standard" {
 		t.Errorf("the window is handed detail %v at %q", cfg.MapDetailChoice, cfg.MapDetailLevel)
 	}

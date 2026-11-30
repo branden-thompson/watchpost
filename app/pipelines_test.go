@@ -6,12 +6,15 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"os"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -63,9 +66,11 @@ func TestLivePipelinesAreNilSafeBeforeWiring(t *testing.T) {
 	if got := lp.providers(); len(got) != 1 || got[0] != nil {
 		t.Fatalf("the reference provider's slot is always first; nothing else before wiring: %v", got)
 	}
-	lp.stopAll()                                 // a recent pipeline with no schedulers stops cleanly
-	lp.markFIRMS()                               // no FIRMS provider: nothing to mark
-	lp.wireDeckWarnings()                        // no deck, no priority pipeline: nothing to wire
+	lp.stopAll()   // a recent pipeline with no schedulers stops cleanly
+	lp.markFIRMS() // no FIRMS provider: nothing to mark
+	if lp.priorityWarn() != nil {
+		t.Fatal("no priority pipeline: no warn to hand the deck")
+	}
 	lp.hydrate(snapshot.LocationRef{Label: "x"}) // no assembler: a no-op
 	if st := lp.ttyStats(); len(st.Requests.Hosts) != 0 || st.Pipelines[0].Publishes != 0 {
 		t.Fatalf("no clients, no counters: %+v", st)
@@ -226,4 +231,39 @@ func (c *windowClock) Advance(d time.Duration) {
 		c.timers = append(c.timers[:next], c.timers[next+1:]...)
 		f()
 	}
+}
+
+func TestRecentPublishPokesTheDeck(t *testing.T) {
+	var pokes atomic.Int32 // counted in place of the deck's severe index, which the hook feeds (Deck.SetLocations)
+	p := tea.NewProgram(nil)
+	t.Cleanup(p.Kill)                                                                                                                                              // a never-run program's Send blocks; Kill releases the publisher goroutine
+	rp := startRecent(context.Background(), p, nil, []snapshot.LocationRef{{Label: "A", Zip: "00000", Lat: 1, Lon: 1}}, func(*snapshot.Snapshot) { pokes.Add(1) }) // the publisher fires on a timer goroutine
+	t.Cleanup(rp.stop)
+	rp.pub.Trigger()
+	deadline := time.Now().Add(2 * time.Second)
+	for pokes.Load() == 0 && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if pokes.Load() == 0 {
+		t.Fatal("a recent publish did not poke the deck")
+	}
+}
+
+// An alert's own update replaces it in the tables too (REVIEW R5-A-08): the
+// publisher drops the superseded alert before the snapshot is sent, so the
+// [A] modal and the module never page an alert beside its replacement.
+func TestDropSupersededKeepsOnlyTheReplacement(t *testing.T) {
+	older := time.Date(2026, 8, 28, 8, 0, 0, 0, time.UTC)
+	newer := older.Add(10 * time.Minute)
+	snap := &snapshot.Snapshot{Locations: []snapshot.Location{{Label: "L", Alerts: []snapshot.Alert{
+		{ID: "urn:oid:1.1", Event: "Tornado Warning", SenderName: "NWS A", Sent: older},
+		{ID: "urn:oid:1.2", Event: "Tornado Warning", SenderName: "NWS A", Sent: newer, References: []string{"https://api.weather.gov/alerts/urn:oid:1.1"}},
+		{ID: "urn:oid:2.1", Event: "Heat Advisory", SenderName: "NWS A", Sent: older},
+	}}}}
+	dropSuperseded(snap)
+	got := snap.Locations[0].Alerts
+	if len(got) != 2 || got[0].ID != "urn:oid:1.2" || got[1].ID != "urn:oid:2.1" {
+		t.Fatalf("want the update and the unrelated advisory, got %+v", got)
+	}
+	dropSuperseded(nil) // inert
 }

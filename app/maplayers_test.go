@@ -31,7 +31,7 @@ func withLayer(t *testing.T, l mapLayer) {
 func TestAFakeLayerPlugsInWithoutEditingTheOthers(t *testing.T) {
 	withLayer(t, mapLayer{key: "fake", label: "Fake layer", on: true,
 		cost: func(mapInputs) (int64, int) { return 1_500_000, 30 }})
-	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	var keys []string
 	for _, l := range cfg.MapLayers {
 		keys = append(keys, l.Key)
@@ -140,7 +140,7 @@ func TestTheAlertLayersCostIsItsZones(t *testing.T) {
 // TestTheEstimateIsReachedFromProduction: the window's estimate is the
 // registry's, handed from the composition root.
 func TestTheEstimateIsReachedFromProduction(t *testing.T) {
-	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	if cfg.Map.MapCost == nil || len(cfg.MapLayers) == 0 {
 		t.Fatal("the window is handed no layers or no estimate")
 	}

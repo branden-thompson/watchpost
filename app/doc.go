@@ -33,6 +33,7 @@
 //	`voices.go`, `saychildren.go`, `bed*`,      the cast and its voices, say's children, the bed
 //	`rotation_script.go`, `read_script.go`,     the rotation's script, the Reader, and the main track
 //	`mainread.go`, `maintrack.go`
+//	`deck.go`, `hooks.go`, `cards.go`           the shared deck's entry point, its hooks, the operator's cards
 //	`arbiter.go`, `mastercontrol.go`,           the voice's one owner and the air's effector,
 //	`air_boundary.go`, `airscope.go`            who may reach the air, and what the rail is scoped to
 //	`schedule.go`, `executors.go`, `pump.go`,   the Director's schedule, its executors and the pump,

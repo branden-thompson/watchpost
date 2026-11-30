@@ -13,11 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/branden-thompson/watchpost/domains/radio/stream"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/declset"
 	"github.com/branden-thompson/watchpost/platform/httpx"
-	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
@@ -121,22 +119,6 @@ func TestStaleWarningsFlagObservationsOlderThanTwoHours(t *testing.T) {
 		t.Fatal("a fresh observation warns of nothing")
 	}
 	staleWarnings(nil, nil) // the guard, never a panic
-}
-
-func TestDeckLabelNamesTheTransmitterAndItsReach(t *testing.T) {
-	d := &radioDeck{units: render.UnitF}
-	st := stream.Station{Transmitter: &stream.Transmitter{Callsign: "KEC62", Site: "San Diego", State: "CA", FreqMHz: "162.400"}, KM: 40, Covering: true}
-	if got := d.label(st); !strings.HasPrefix(got, "KEC62 San Diego CA 162.400 MHz · ") || !strings.HasSuffix(got, " mi") {
-		t.Fatalf("the label carries callsign, site, state, frequency and distance in the display units: %q", got)
-	}
-	st.Covering = false
-	if got := d.label(st); !strings.HasSuffix(got, "(nearest relayed)") {
-		t.Fatalf("a non-covering transmitter says so: %q", got)
-	}
-	d.units = render.UnitC
-	if got := d.label(st); !strings.Contains(got, "40 km") {
-		t.Fatalf("metric units show kilometres: %q", got)
-	}
 }
 
 // TestRestoreKeepsPlacesWithoutAZip is #23 at launch: a watched park without a

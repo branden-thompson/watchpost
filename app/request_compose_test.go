@@ -6,7 +6,7 @@ package app
 // D-130 WIDENS THE LOOKUP PAST THE 25-SLOT POOL, and the Composer has to be
 // widened with it. The hyper-local case, Rainbow CA, is inside the service
 // radius and in neither the city nor the zip table. A `composeFor(deck, pool)`
-// that resolves a card's Subject against `currentPool()` alone errors on a
+// that resolves a card's Subject against the pool alone errors on a
 // requested out-of-pool ref; the Director then declines it, and
 // `Failed{Routed:true}` reads as deliberate and self-healing — so nothing is
 // surfaced and the card vanishes after the window has closed as though it were
@@ -18,6 +18,7 @@ package app
 import (
 	"context"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -35,21 +36,21 @@ func TestARequestedOutOfPoolLocationCanStillBeComposed(t *testing.T) {
 	// 25-mile radius, and absent from the pool.
 	rainbow := snapshot.LocationRef{Label: "Rainbow, CA", Tag: "RAINBOW", Lat: 33.41031, Lon: -117.14781}
 
-	lp := &livePipelines{poolRefs: []snapshot.LocationRef{vista}}
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return []snapshot.LocationRef{vista} }}
 
-	if _, ok := refFor(lp.currentPool, string(snapshot.Key(rainbow))); ok {
+	if _, ok := refFor(dk.pool, string(snapshot.Key(rainbow))); ok {
 		t.Fatal("fixture: Rainbow must NOT be in the pool, or this test proves nothing")
 	}
 
-	lp.rememberRequested(rainbow)
+	dk.rememberRequested(rainbow)
 
-	if _, ok := refFor(lp.resolvable, string(snapshot.Key(rainbow))); !ok {
+	if _, ok := refFor(dk.resolvable, string(snapshot.Key(rainbow))); !ok {
 		t.Error("a location the operator requested cannot be resolved by the Composer: " +
 			"the card is minted, the window closes as if scheduled, the build fails and " +
 			"Failed{Routed:true} swallows it — the operator is shown an action nothing took")
 	}
 	// AND THE POOL IS STILL THERE. Widening must not replace.
-	if _, ok := refFor(lp.resolvable, string(snapshot.Key(vista))); !ok {
+	if _, ok := refFor(dk.resolvable, string(snapshot.Key(vista))); !ok {
 		t.Error("the pool's own locations stopped resolving")
 	}
 }
@@ -62,10 +63,10 @@ func TestRememberingARequestDoesNotWidenWhatTheProducerOffers(t *testing.T) {
 	vista := snapshot.LocationRef{Label: "Vista, CA", Zip: "92084", Lat: 33.2, Lon: -117.24}
 	rainbow := snapshot.LocationRef{Label: "Rainbow, CA", Tag: "RAINBOW", Lat: 33.41031, Lon: -117.14781}
 
-	lp := &livePipelines{poolRefs: []snapshot.LocationRef{vista}}
-	lp.rememberRequested(rainbow)
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return []snapshot.LocationRef{vista} }}
+	dk.rememberRequested(rainbow)
 
-	for _, r := range lp.producer()() {
+	for _, r := range dk.pool() {
 		if r.Label == rainbow.Label {
 			t.Error("the Producer may now offer a location the station's pool never held")
 		}
@@ -76,12 +77,12 @@ func TestRememberingARequestDoesNotWidenWhatTheProducerOffers(t *testing.T) {
 // a location is ordinary; an unbounded list behind it is not (P10-02).
 func TestARepeatedRequestIsRememberedOnce(t *testing.T) {
 	rainbow := snapshot.LocationRef{Label: "Rainbow, CA", Tag: "RAINBOW", Lat: 33.41031, Lon: -117.14781}
-	lp := &livePipelines{}
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return nil }}
 	for range 5 {
-		lp.rememberRequested(rainbow)
+		dk.rememberRequested(rainbow)
 	}
 	var n int
-	for _, r := range lp.resolvable() {
+	for _, r := range dk.resolvable() {
 		if r.Label == rainbow.Label {
 			n++
 		}
@@ -94,10 +95,10 @@ func TestARepeatedRequestIsRememberedOnce(t *testing.T) {
 // AND requestCard REMEMBERS, which is the wiring that makes the rest true.
 func TestRequestCardRemembersWhatItAsksFor(t *testing.T) {
 	rainbow := snapshot.LocationRef{Label: "Rainbow, CA", Tag: "RAINBOW", Lat: 33.41031, Lon: -117.14781}
-	lp := &livePipelines{}
-	lp.requestCard(rainbow, report.Everything(), 3) // no arbiter: the remembering must not depend on one
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return nil }}
+	dk.requestCard(rainbow, report.Everything(), 3) // no arbiter: the remembering must not depend on one
 
-	if _, ok := refFor(lp.resolvable, string(snapshot.Key(rainbow))); !ok {
+	if _, ok := refFor(dk.resolvable, string(snapshot.Key(rainbow))); !ok {
 		t.Error("requestCard did not record the ref it asked the Director to schedule")
 	}
 }
@@ -117,8 +118,9 @@ func TestTheSchedulesComposerResolvesARequestedLocation(t *testing.T) {
 	vista := snapshot.LocationRef{Label: "Vista, CA", Zip: "92084", Lat: 33.2, Lon: -117.24}
 	rainbow := snapshot.LocationRef{Label: "Rainbow, CA", Tag: "RAINBOW", Lat: 33.41031, Lon: -117.14781}
 
-	lp := &livePipelines{poolRefs: []snapshot.LocationRef{vista}}
-	lp.rememberRequested(rainbow)
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return []snapshot.LocationRef{vista} },
+		watch: func() []snapshot.LocationRef { return nil }}
+	dk.rememberRequested(rainbow)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -126,7 +128,7 @@ func TestTheSchedulesComposerResolvesARequestedLocation(t *testing.T) {
 	tick := &tickerDeck{muted: &atomic.Bool{}, seen: loadSeen(t.TempDir(), time.Hour), alerts: newAlertStore()}
 	s := startSchedule(ctx, testArbiter(nil, func(tea.Msg) {}), nil,
 		func() render.Clock { return render.Clock12 }, deck,
-		lp.producer(), lp.resolvable, lp.currentWatch, tick, func(tea.Msg) {}, bedSeams{})
+		dk.pool, dk.resolvable, dk.watch, tick, func(tea.Msg) {}, bedSeams{})
 	if s == nil {
 		t.Fatal("the schedule refused to start")
 	}
@@ -140,7 +142,7 @@ func TestTheSchedulesComposerResolvesARequestedLocation(t *testing.T) {
 
 	// THE CONTROL: the pool-only wiring must fail, or the assertion above is
 	// true of any wiring at all.
-	poolOnly := composeFor(deck, lp.currentPool)
+	poolOnly := composeFor(deck, dk.pool)
 	if _, err := poolOnly(ctx, string(snapshot.Key(rainbow)), report.Everything()); err == nil ||
 		!strings.Contains(err.Error(), "no watched location") {
 		t.Errorf("the pool-only composer resolved a location the pool does not hold (%v); "+
@@ -156,24 +158,24 @@ func TestTheSchedulesComposerResolvesARequestedLocation(t *testing.T) {
 // within a session rather than to track the schedule, and this pins both
 // halves.
 func TestTheRequestedListIsBoundedAndKeepsARealSessionsWorth(t *testing.T) {
-	lp := &livePipelines{}
+	dk := &Deck{mu: &sync.Mutex{}, pool: func() []snapshot.LocationRef { return nil }}
 	// A SESSION'S WORTH stays resolvable — the number an operator could plausibly
 	// request before anything is forgotten.
 	for i := range requestedCap {
-		lp.rememberRequested(snapshot.LocationRef{
+		dk.rememberRequested(snapshot.LocationRef{
 			Label: "Place " + string(rune('A'+i%26)) + string(rune('0'+i/26)),
 			Lat:   33.0 + float64(i)/1000, Lon: -117.0 - float64(i)/1000,
 		})
 	}
-	if got := len(lp.resolvable()); got != requestedCap {
+	if got := len(dk.resolvable()); got != requestedCap {
 		t.Fatalf("held %d of %d requested refs", got, requestedCap)
 	}
 	// AND IT IS BOUNDED: one past the cap evicts exactly one (P10-02).
-	lp.rememberRequested(snapshot.LocationRef{Label: "One More", Lat: 34, Lon: -118})
-	if got := len(lp.resolvable()); got != requestedCap {
+	dk.rememberRequested(snapshot.LocationRef{Label: "One More", Lat: 34, Lon: -118})
+	if got := len(dk.resolvable()); got != requestedCap {
 		t.Errorf("the list grew to %d; it is bounded at %d", got, requestedCap)
 	}
-	if _, ok := refFor(lp.resolvable, string(snapshot.Key(snapshot.LocationRef{Label: "One More", Lat: 34, Lon: -118}))); !ok {
+	if _, ok := refFor(dk.resolvable, string(snapshot.Key(snapshot.LocationRef{Label: "One More", Lat: 34, Lon: -118}))); !ok {
 		t.Error("the newest request was evicted instead of the oldest")
 	}
 }

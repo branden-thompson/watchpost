@@ -214,15 +214,15 @@ func debugScenarios() []tty.DebugScenario {
 // THEY ARE MARKED AS FABRICATED IN THEIR OWN TEXT. A tester holding a
 // screenshot must be able to tell, and the id prefix carries into the seen
 // store, the severe window and the debug log.
-func (lp *livePipelines) injectHook() func(string) {
+func (dk *Deck) injectHook() func(string) {
 	return func(key string) {
-		lp.mu.Lock()
-		tk := lp.ticker
-		lp.mu.Unlock()
+		dk.mu.Lock()
+		tk := dk.ticker
+		dk.mu.Unlock()
 		if tk == nil {
 			return
 		}
-		evs := injectedEvents(key, time.Now(), lp.testLocation())
+		evs := injectedEvents(key, time.Now(), dk.testLocation())
 		radioDebugLog("inject:" + key)
 		tk.Inject(evs...)
 	}
@@ -243,13 +243,15 @@ const testEventLife = 2 * time.Minute
 // the D5 location tie nor the radius fence — two of the stages most likely to be
 // the reason a real alert never reached someone, and the two this tool exists
 // to test.
-func (lp *livePipelines) testLocation() snapshot.LocationRef {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	if len(lp.watchRefs) == 0 {
+//
+// READ THROUGH THE WATCH SEAM, WITHOUT THE LOCK: the root replaces the list
+// whole on every write, so its first element is the same value either way.
+func (dk *Deck) testLocation() snapshot.LocationRef {
+	watch := dk.watch()
+	if len(watch) == 0 {
 		return snapshot.LocationRef{}
 	}
-	return lp.watchRefs[0]
+	return watch[0]
 }
 
 // injectedEvents is what a scenario key fabricates, as a pure function of the

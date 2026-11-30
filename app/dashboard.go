@@ -9,7 +9,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -28,9 +27,6 @@ import (
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
 	"github.com/branden-thompson/watchpost/domains/radar"
-	"github.com/branden-thompson/watchpost/domains/radio/cast"
-	"github.com/branden-thompson/watchpost/domains/radio/script"
-	"github.com/branden-thompson/watchpost/domains/radio/stream"
 	"github.com/branden-thompson/watchpost/domains/radio/synth"
 	"github.com/branden-thompson/watchpost/domains/weather/nws"
 	"github.com/branden-thompson/watchpost/domains/weather/nws/zones"
@@ -40,7 +36,6 @@ import (
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/invariant"
-	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -116,18 +111,18 @@ func RunDashboard(version string, opt Options) error {
 	}
 	lp.attachMaps(ctx, version, start)
 	idx, resolver, resolverErr := loadGeodata(client)
-	prefs, setRadius := tickerState(cfg) // the shared mute + alert-radius state and the radius persist hook
-	lp.giveItAStation(cfg, idx)
+	lp.giveItAStation(cfg, idx, client, provider)
 	lp.wireUVCities()
-	model, err := tty.NewDashboard(lp.ttyConfig(version, opt, openSetup, cfg, keyOverrides, resolver, resolverErr, firmsProv, setRadius, uiHook(prefs.clock)))
+	model, err := tty.NewDashboard(lp.ttyConfig(version, opt, openSetup, cfg, keyOverrides, resolver, resolverErr, firmsProv))
 	if err != nil {
 		return err // e.g. a '?' rebind in [keys] — actionable from term.Merge
 	}
-	p, deck, stopRadio := attachRadio(model, client, provider, cfg, tty.ParseRadioMode(cfg.Radio.Mode), lp.fireFor, lp.seismicFor, lp.marineFor) // B4 / UAT 97 / 114 / P4 / 0.14.0
+	model, stopRadio := lp.deck.Dress(model) // B4 / UAT 97 / 114 / P4 / 0.14.0
 	defer stopRadio()
-	lp.attachDeck(ctx, p, deck, client, prefs, version, start)
+	p := tea.NewProgram(tty.NewRouter(model)) // THE MODEL IS THE ROUTER (P0, FR-1.1)
+	lp.attachDeck(ctx, p, client, cfg.UpdateCheck, version, start)
 
-	firstFullNanos := lp.startPipelines(ctx, p, refs, idx, cfg, client, prefs, start)
+	firstFullNanos := lp.startPipelines(ctx, p, refs, idx, cfg, start)
 	// Cancel BEFORE waiting (red-team 0.9.0 C-2): stopAll waits for every
 	// in-flight fetch, and a quit during the launch burst or a slow network
 	// would otherwise sit through pacing waits and retries.
@@ -188,18 +183,17 @@ func runProgram(p *tea.Program) error {
 // IT CANNOT BE PUBLISHED INSTEAD. The console opens showing where the station
 // transmits from; the program's loop does not start until `p.Run()`, and a Send
 // before then blocks for ever. So it has to be TRUE by now, not announced later.
-func (lp *livePipelines) giveItAStation(cfg config.Config, idx *geodata.Index) {
+//
+// THE DECK IS READIED HERE, AFTER THE STATION: its bed's kept relay is matched
+// against the station's region, and it reads the station, the pool and the
+// watchlist through the root's own methods.
+func (lp *livePipelines) giveItAStation(cfg config.Config, idx *geodata.Index, client *httpx.Client, provider *nws.Provider) {
 	lp.unknownKeys = append([]string(nil), cfg.Unknown...)
 	lp.idx = idx
 	lp.setStation(stationFrom(cfg))
-	// THE BED'S OWN FENCE AND ITS TABLE (D-77/D-78). The table is the embedded
-	// transmitter list; a failure to parse it is a station with no relays to
-	// choose between, which the selector says for itself.
-	if tbl, err := stream.LoadTable(); err == nil {
-		lp.relayTable = tbl
-	}
-	lp.bedRadiusMi = cfg.Broadcaster.BedRadius()
-	lp.keepBedRelay(cfg)
+	lp.deck = New(Config{Mu: &lp.mu, Loaded: cfg, Client: client, Provider: provider, Index: idx,
+		Watch: lp.currentWatch, Pool: lp.producer(), Station: lp.stationReach,
+		Fire: lp.fireFor, Seismic: lp.seismicFor, Marine: lp.marineFor, PersistUI: setUIHook})
 }
 
 // loadGeodata loads the embedded location index ONCE and builds the resolver
@@ -218,65 +212,21 @@ func loadGeodata(client *httpx.Client) (*geodata.Index, *locations.Resolver, err
 	return idx, r, err
 }
 
-// tickerState builds the shared [M] mute flag and the alert-radius value, each
-// seeded from config, with the hook the UI calls to change and persist it
-// (0.12.0) — one owner so RunDashboard stays within its statement budget.
-func tickerState(cfg config.Config) (tickerPrefs, func(int)) {
-	radius, radiusHook := tickerRadiusState(cfg.TickerRadiusMi)
-	clock := &atomic.Int32{}
-	clock.Store(int32(render.ClockByKey(cfg.Clock)))
-	return tickerPrefs{muted: tickerMuteState(), radius: radius, clock: clock, updateCheck: cfg.UpdateCheck}, radiusHook
-}
-
-// uiHook is what Settings calls when it closes: it persists the display
-// preferences AND updates the clock the running ticker pipeline reads.
-//
-// Two places, like [M]'s hook. The ticker builds its tape in this package, so a
-// tape that kept the launch-time clock would be the one surface in the app not
-// writing times the way the setting says.
-func uiHook(clock *atomic.Int32) func(tty.UIPrefs) error {
-	return func(u tty.UIPrefs) error {
-		clock.Store(int32(render.ClockByKey(u.Clock)))
-		return setUIHook(u)
-	}
-}
-
-// tickerPrefs are the LIVE preferences the ticker pipeline reads and Settings
-// changes underneath it: the [M] mute, the alert radius, and the listener's
-// clock.
-//
-// They travel together because they are one thing — a preference a running
-// pipeline must see change — and because threading each one through two
-// signatures on its own is too many. The ticker builds its tape in this
-// package, so a tape holding the launch-time clock would be the one surface not
-// following the listener's choice.
-type tickerPrefs struct {
-	muted  *atomic.Bool
-	radius *atomic.Int64
-	clock  *atomic.Int32
-	// updateCheck is the listener's opt-in to the startup release check. Read
-	// once at wiring: it decides whether the check runs at all. There is no
-	// poller (FR-7.1).
-	updateCheck bool
-}
-
 // startPipelines launches the priority, recent, and ticker pipelines and marks
 // the FIRMS status, returning the CAS-guarded first-full-snapshot timer the
 // caller reports on exit (extracted so RunDashboard stays within the P10-04
 // statement budget).
-func (lp *livePipelines) startPipelines(ctx context.Context, p *tea.Program, refs []snapshot.LocationRef, idx *geodata.Index, cfg config.Config, client *httpx.Client, prefs tickerPrefs, start time.Time) *atomic.Int64 {
+func (lp *livePipelines) startPipelines(ctx context.Context, p *tea.Program, refs []snapshot.LocationRef, idx *geodata.Index, cfg config.Config, start time.Time) *atomic.Int64 {
 	firstFullNanos := &atomic.Int64{} // written by concurrent tier publishes, so atomic
 	// The favourites ride the client's priority lane (UAT 64): their
 	// requests never queue behind the seed pipeline's launch burst.
-	lp.severe = newSevereDeck(p.Send) // the window's index — fed by the ticker cycle and by both publishers' hooks (the snapshot each is about to send)
-	lp.severe.radius = prefs.radius   // ALERTS - EVENTS scopes the WINDOW too, not only the tape
 	lp.mu.Lock()
 	lp.priority = startPriority(httpx.WithPriority(ctx), p, lp.providers(), refs, func(snap *snapshot.Snapshot) {
 		// M1: CAS records only the first fully-populated publish.
 		if fullyPopulated(snap) {
 			firstFullNanos.CompareAndSwap(0, int64(time.Since(start)))
 		}
-		lp.severe.SetLocations(0, snap)
+		lp.deck.SetLocations(0, snap)
 	}, lp.recordFragment)
 	// UAT 48: 50 most-recent; UAT 96: the saved stack comes back on top, the seeds fill below.
 	// THE STATION'S POOL RIDES THE RECENT PIPELINE (D-99). The console's pool table
@@ -285,100 +235,52 @@ func (lp *livePipelines) startPipelines(ctx context.Context, p *tea.Program, ref
 	//
 	// `lp.poolRefs` DIRECTLY, not `currentPool()`: the lock is held here.
 	recentRefs := withPool(restoreRecent(refsFromConfig(cfg.Recent), refs, seedRecent(idx, refs, tty.RecentCap), tty.RecentCap), lp.poolRefs, refs)
-	lp.recent = startRecent(ctx, p, lp.providers(), recentRefs, func(snap *snapshot.Snapshot) { lp.severe.SetLocations(1, snap) }) // the tty owns the caps (Q6, L3-F11)
+	lp.recent = startRecent(ctx, p, lp.providers(), recentRefs, func(snap *snapshot.Snapshot) { lp.deck.SetLocations(1, snap) }) // the tty owns the caps (Q6, L3-F11)
 	lp.mu.Unlock()
-	lp.markFIRMS()                        // unkeyed FIRMS reads "off" in the API status, not "ok" (UAT 100)
-	lp.setWatch(refs)                     // seed the live watchlist the ticker ties events to
-	lp.arbiter = lp.buildArbiter(p.Send)  // one owner of the voice — the ticker's takeovers and the window's event reads
-	lp.scripts = script.New(scriptsDir()) // the spoken lines, by file name; the user's config dir may override them
-	if lp.deck != nil {
-		lp.deck.composer = synth.Composer{Scripts: lp.scripts} // the broadcast, the fire and seismic reports and the voice preview speak from the same tree
-	}
-	// The bed learns what actually streams near the station (D-117). After
-	// the deck, because it is the deck that holds the resolver; on its own
-	// goroutine, because it is network work and the dashboard must not wait for
-	// it to open.
-	go lp.rebed(ctx)
+	lp.markFIRMS()    // unkeyed FIRMS reads "off" in the API status, not "ok" (UAT 100)
+	lp.setWatch(refs) // seed the live watchlist the ticker ties events to
+	lp.deck.StartVoice(ctx)
 	lp.startHistory(ctx, tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}) // W18.3b: recorded whenever watchpost runs, in any mode (D-172), kept as the Data tab chose (D-175)
-	lp.reader = newEventReader(ctx, lp.arbiter, lp.scripts, lp.severe.Row, p.Send)                 // a read ends with the app (A-08)
-	if lp.deck != nil {
-		lp.reader.status, lp.reader.restore = lp.deck.overlay, lp.deck.pushStatus
-	}
-	lp.ticker = startTicker(ctx, p, client, idx, lp.currentWatch, prefs, lp.arbiter, lp.scripts, lp.severe)
-	// The rail learns what it is scoped to (D-73). Wired after the deck so
-	// the closure can close over the deck's own radius — one function, asked by
-	// both the fence and the feed's filter.
-	// AND THE EFFECTOR LEARNS WHAT THE RAIL IS SCOPED TO (D-75), so the fence
-	// can travel with the air and the rail can be re-tested when it moves.
-	// Wired after the ticker, because the deck's `fence()` is where a scope
-	// becomes a fence — one translation, not two.
-	if mc := lp.masterControl(); mc != nil {
-		mc.mu.Lock()
-		mc.fence = lp.ticker.fence
-		// How to silence the programme (F-91). The deck owns the broadcast
-		// engine; MasterControl owns whether the station is broadcasting at all,
-		// and standby has to reach the words that are already going out.
-		if lp.deck != nil {
-			mc.silenceProgramme = lp.deck.stopRead
-			mc.playBed, mc.stopBed = lp.playBed, lp.stopBed // the bed heard on air and on a cut, stopped on standby (D-215)
-		}
-		mc.mu.Unlock()
-	}
-	lp.ticker.setScope(func() airScope {
-		return scopeFor(&lp.owner, func() airScope { return listenerScope(prefs.radius, lp.currentWatch) }, lp.currentStation)
-	}) // the ticker ties events to the LIVE watchlist (re-homed on every Commit), and feeds the severe index
-	// The schedule runs from here, over the SAME arbiter and effector the ticker
-	// is given above, and it drives the live alert rail.
-	// TWO LISTS, BECAUSE THERE ARE TWO PROGRAMMES (D-72, D-76). The
-	// STATION's pool is what its Producer offers and what its Composer resolves
-	// against; the LISTENER's watchlist is what the monitor's rotation moves
-	// through: the station's seams read the pool, and the cut-over belongs to
-	// the monitor.
-	lp.schedule = startSchedule(ctx, lp.arbiter, lp.scripts, lp.ticker.clock, lp.deck, lp.producer(), lp.resolvable, lp.currentWatch, lp.ticker, p.Send,
-		bedSeams{note: lp.noteBedCarrying, selected: lp.selectedRelay})
-	lp.wireDeckWarnings()
+	lp.deck.StartDirector(ctx, lp.priorityWarn())
 	return firstFullNanos
+}
+
+// priorityWarn is the priority assembler's warn, for the deck's down relay
+// directory (Q1, PR-9); nil without a priority pipeline.
+func (lp *livePipelines) priorityWarn() func(snapshot.Warning) {
+	if lp.priority == nil {
+		return nil
+	}
+	return lp.priority.asm.Warn
 }
 
 // ttyConfig assembles the dashboard config from the wired pipelines and the
 // launch switches: the hook set the TTY reads.
-func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, cfg config.Config, keyOverrides term.KeyMap, resolver *locations.Resolver, resolverErr error, firmsProv *firms.Provider, setRadius func(int), setUI func(tty.UIPrefs) error) tty.Config {
+func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, cfg config.Config, keyOverrides term.KeyMap, resolver *locations.Resolver, resolverErr error, firmsProv *firms.Provider) tty.Config {
 	c := tty.Config{
 		Version: version, KeyOverrides: keyOverrides, ASCII: opt.ASCII,
-		Stats:          lp.ttyStats,        // [S] REQUESTS / DUMPS rows (quality pass Q0)
-		NarrateEvent:   lp.narrateEvent(),  // [space] in the severe window; nil without audio, so the chip mutes (R5-B-04)
-		EndEventRead:   lp.endEventRead(),  // 0.14.0 MVS-D-75: closing the window stops the read
-		AlertRadiusMi:  cfg.TickerRadiusMi, // the Setup window's Alert Notification Preference
-		SetAlertRadius: setRadius,
-		RelayDwell:     lp.relayDwell(),
-		SetRelayDwell:  lp.setRelayDwell(),
-		History:        tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}, // W18: the Data tab's HISTORY (D-175, D-177)
-		SetHistory:     lp.setHistory,
-		ClearHistory:   lp.clearHistory,
-		HistoryUsage:   lp.historyUsage,
-		HistoryCost:    lp.historyCost, // a longer retention says what it costs (D-231)
-		RelayLang:      lp.relayLang(),
-		TuneRelay:      lp.tuneRelay(),
-		ReadReport:     lp.readReport(),
-		InjectAlert:    lp.injectHook(),  // F-21b: nil in a release build
-		DebugScenarios: debugScenarios(), // and empty with it
-		SetRelayLang:   lp.setRelayLang(),
-		Resolve:        resolveHook(resolver, resolverErr),
-		Suggest:        suggestHook(resolver),
-		Setup:          lp.setup, // persist the default location + FIRMS key; key the live provider (UAT 100)
-		OpenSetup:      openSetup,
-		FirstRun:       cfg.FirstRun,      // the first-run Setup's esc keeps the location chosen (0.19.0 D-336)
-		FIRMSKey:       firmsProv.KeyHint, // the Setup window shows a stored key is there (UAT 111)
-		Commit:         lp.commit,         // persist watchlist + reconcile both pipelines (UAT 26/69)
-		SetTheme:       setThemeHook,
-		SetUI:          setUI,
-		Units:          cfg.Units,
-		Clock:          cfg.Clock,
-		ReduceMotion:   cfg.ReduceMotion,              // 0.19.0 D-360
-		Hydrate:        lp.hydrate,                    // hourly forecast on demand for RECENT rows (UAT 72)
-		CreditGroups:   creditGroups(),                // About's data sets, a group a provider, each source once (W21)
-		AboutWarnings:  aboutWarnings(),               // About's warnings, the life-safety pointer last (W21, D-229)
-		FireBoldMW:     fireRules(cfg.Fire).BoldFRPMW, // B5: one owner for the emphasis threshold — the [fire] rules
+		Stats:         lp.ttyStats,                                                              // [S] REQUESTS / DUMPS rows (quality pass Q0)
+		AlertRadiusMi: cfg.TickerRadiusMi,                                                       // the Setup window's Alert Notification Preference
+		History:       tty.HistoryRetention{Hours: cfg.HistoryHours, Trends: cfg.HistoryTrends}, // W18: the Data tab's HISTORY (D-175, D-177)
+		SetHistory:    lp.setHistory,
+		ClearHistory:  lp.clearHistory,
+		HistoryUsage:  lp.historyUsage,
+		HistoryCost:   lp.historyCost, // a longer retention says what it costs (D-231)
+		Resolve:       resolveHook(resolver, resolverErr),
+		Suggest:       suggestHook(resolver),
+		Setup:         lp.setup, // persist the default location + FIRMS key; key the live provider (UAT 100)
+		OpenSetup:     openSetup,
+		FirstRun:      cfg.FirstRun,      // the first-run Setup's esc keeps the location chosen (0.19.0 D-336)
+		FIRMSKey:      firmsProv.KeyHint, // the Setup window shows a stored key is there (UAT 111)
+		Commit:        lp.commit,         // persist watchlist + reconcile both pipelines (UAT 26/69)
+		SetTheme:      setThemeHook,
+		Units:         cfg.Units,
+		Clock:         cfg.Clock,
+		ReduceMotion:  cfg.ReduceMotion,              // 0.19.0 D-360
+		Hydrate:       lp.hydrate,                    // hourly forecast on demand for RECENT rows (UAT 72)
+		CreditGroups:  creditGroups(),                // About's data sets, a group a provider, each source once (W21)
+		AboutWarnings: aboutWarnings(),               // About's warnings, the life-safety pointer last (W21, D-229)
+		FireBoldMW:    fireRules(cfg.Fire).BoldFRPMW, // B5: one owner for the emphasis threshold — the [fire] rules
 		// ONE OWNER FOR THE TWO RINGS: the detail states each ring beside the
 		// list it admits, so the window and the spoken report agree on how far
 		// either looked.
@@ -386,6 +288,7 @@ func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, 
 		FireIncidentRadiusKm: fireRules(cfg.Fire).IncidentRadiusKm,
 		SeismicDays:          seismicRules(cfg.Seismic).LookbackDays, // one owner for the lookback window — the [seismic] rules
 	}
+	lp.deck.FillConfig(&c)
 	lp.stationConfig(&c, cfg, resolver)
 	// THE MAP'S HOOKS, HELD ONCE (0.19.6 A-31, D-77): kept by value here, in
 	// the run's own long-lived state, so handing them out allocates nothing;
@@ -398,20 +301,12 @@ func (lp *livePipelines) ttyConfig(version string, opt Options, openSetup bool, 
 	return c
 }
 
-// stationConfig is the Broadcaster's hooks: the air, the bed, the operator's
-// acts on a card and the station's place and reach.
+// stationConfig is the Broadcaster's station rows: the lookup that validates
+// the operator's request, and the station's place and reach. The air, the bed
+// and the acts on a card are the deck's rows (Deck.FillConfig).
 func (lp *livePipelines) stationConfig(c *tty.Config, cfg config.Config, resolver *locations.Resolver) {
-	// THE AIR FOLLOWS THE SURFACE (D-73): one rail, one fence, moved between
-	// the listener's filter and the station's service area.
-	c.OnSurface = lp.takeTheAir
-	c.StepBedRelay = lp.stepBedRelay     // THE BED'S SELECTOR (D-78), walking the station's fence
-	c.ToggleBedRelay = lp.toggleBedRelay // and its play key (D-215)
-	// THE OPERATOR'S TWO ACTS ON A CARD (D-118), told to the schedule as
-	// events: an action is never shown as taken unless the schedule took it
-	// (FR-3.3).
-	c.MoveCard, c.DropCard = lp.moveCard, lp.dropCard
-	// THE OPERATOR'S REQUEST, AND THE LOOKUP THAT VALIDATES IT (R4).
-	c.LocateInRadius, c.RequestCard = lp.locateInRadius(resolver), lp.requestCard
+	// THE LOOKUP THAT VALIDATES THE OPERATOR'S REQUEST (R4).
+	c.LocateInRadius = lp.locateInRadius(resolver)
 	// WHERE THE STATION TRANSMITS FROM AND HOW FAR (D-72, D-93), and the two
 	// Settings that derive it (D-115): the console draws and writes them, the
 	// app persists and re-derives. Later changes arrive as a message; this is
@@ -508,18 +403,11 @@ func (lp *livePipelines) wireUVCities() {
 // One step because it is one moment — the deck exists, so everything that needs
 // it can be wired — and because RunDashboard is at the safety gate's statement
 // ceiling and each of these on its own line is a line it does not have.
-func (lp *livePipelines) attachDeck(ctx context.Context, p *tea.Program, deck *radioDeck, client *httpx.Client, prefs tickerPrefs, version string, start time.Time) {
-	lp.program, lp.deck = p, deck
-	lp.started, lp.release = start, newReleaseWatch(version, prefs.updateCheck)
+func (lp *livePipelines) attachDeck(ctx context.Context, p *tea.Program, client *httpx.Client, updateCheck bool, version string, start time.Time) {
+	lp.program = p
+	lp.started, lp.release = start, newReleaseWatch(version, updateCheck)
 	lp.release.start(ctx, client)
-	if deck == nil {
-		return // no deck could be built (attachRadio): nothing to tell it
-	}
-	deck.clockPref = prefs.clock // one preference, one holder: the tape and the broadcast read the same value
-	// The deck learns who has the air (D-74). Wired HERE because the deck
-	// exists from here — and from the owner the Router already maintains, so the
-	// question has one answer and the deck keeps no flag of its own.
-	deck.air = func() bool { return lp.owner.get() != tty.SurfaceBroadcaster }
+	lp.deck.Attach(p)
 }
 
 // attachDiagnostics builds the dump and its triggers (quality pass Q0):
@@ -544,39 +432,6 @@ func (lp *livePipelines) setWatch(refs []snapshot.LocationRef) {
 	lp.mu.Lock()
 	lp.watchRefs = append([]snapshot.LocationRef(nil), refs...)
 	lp.mu.Unlock()
-}
-
-// scriptsDir is where the user's script overrides live: <config dir>/scripts
-// — the same directory as config.toml, a scripts/ folder beside it. "" when
-// the config dir cannot resolve (built-in scripts only).
-func scriptsDir() string {
-	path, err := config.Path()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(filepath.Dir(path), "scripts")
-}
-
-// buildArbiter builds the voice arbiter over the radio deck (a silent one
-// without audio: the typed-nil deck must become a nil interface), and the
-// effector it performs through.
-func (lp *livePipelines) buildArbiter(send func(tea.Msg)) *arbiter {
-	if lp.deck == nil {
-		return newArbiter(nil, newMastercontrol(nil, send))
-	}
-	nar := newArbiter(lp.deck, newMastercontrol(lp.deck, send))
-	// THE DECK CAN END A READ, and this is the only place both exist: the deck
-	// is built first and the arbiter takes it as its voice (FR-9).
-	lp.deck.abandonRead = nar.abandonOnAir
-	return nar
-}
-
-// wireDeckWarnings lets the radio deck report a down relay directory as a
-// radio_unavailable warning in [S] (Q1, PR-9); a nil deck (no audio) is fine.
-func (lp *livePipelines) wireDeckWarnings() {
-	if lp.deck != nil && lp.priority != nil {
-		lp.deck.warn = lp.priority.asm.Warn
-	}
 }
 
 // coopsRatePerSec paces CO-OPS on its own token bucket (UAT 64) so tide
@@ -604,150 +459,6 @@ func newCoops() (*coops.Provider, *httpx.Client, error) {
 func coopsClientConfig() httpx.Config {
 	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: coopsRatePerSec, MaxRetries: 1, CacheDir: run.CacheDir(),
 		RefusePrivate: true, HTTPSOnly: true}
-}
-
-// attachRadio wires the player (B4): the model needs the player and the
-// player needs the program to send status back, so the deck is attached
-// to the model first and given the program after.
-//
-// THE MODEL IS THE ROUTER (P0, FR-1.1). Every sender in this package keeps
-// `p` or `p.Send` UNCHANGED and that is correct, not an oversight: a send
-// goes to the PROGRAM, and the program delivers to whichever model it holds.
-// `p.Send` is not model-scoped, so no sender needs rewiring. Returns the
-// program, the deck (nil when it could not be built) and a stop func.
-func attachRadio(model tty.Dashboard, client *httpx.Client, provider *nws.Provider, cfg config.Config, mode tty.RadioMode, fire func(snapshot.LocationRef) synth.FireReport, seismic func(snapshot.LocationRef) synth.SeismicReport, marine func(snapshot.LocationRef) synth.MarineReport) (*tea.Program, *radioDeck, func()) {
-	deck := newRadioDeck(nil, client, provider, render.UnitF)
-	if deck == nil {
-		return tea.NewProgram(tty.NewRouter(model)), nil, func() {}
-	}
-	deck.voiceID, deck.pref, deck.fire, deck.seismic, deck.marine = cfg.Voice, mode, fire, seismic, marine
-	model = keptRadio(deck, model, cfg)
-	// The whole cast, from the config: setCast validates it against this host
-	// OUTSIDE the deck's lock and memoises the problems for [S] (P4).
-	deck.setCast(castLoaded(cfg))
-	deck.persistMode = saveRadioMode                                                                                                                  // UAT 97: [m] is a saved preference, like the voice
-	model = model.WithRadio(deck).WithRadioMode(mode).WithSpectrum(deck.Spectrum).WithVoices(deck.Voices, deck.VoiceName(), func(name string) error { // UAT 84 / 92 / 97
-		deck.SetVoice(name)
-		if err := run.SavePreference(func(cfg *config.Config) { cfg.Voice = name }); err != nil {
-			return err
-		}
-		// A saved root is a cast change: re-validate and re-resolve from the
-		// file, so [S] and the broadcast agree with what is on disk.
-		return reloadCast(deck)
-	}, deck.PreviewVoice) // UAT 86
-	// The cast reaches the TUI as strings (modes/tty imports no domain): the
-	// assignments, the tone state, the class list, and the two save hooks.
-	// SetCast re-casts the deck — the listener is waiting to hear it. SetTones
-	// deliberately does NOT: [M] and the checkboxes must not disturb a
-	// broadcast in flight.
-	model = model.WithCast(castView(castLoaded(cfg)), toneView(castLoaded(cfg).Tones), toneClasses(),
-		func(v tty.CastView) error { return saveCast(deck, v) },
-		func(t tty.ToneState) error { return saveTones(deck, toneFromView(t)) },
-		deck.Installed)
-	p := tea.NewProgram(tty.NewRouter(model))
-	deck.program = p
-	return p, deck, deck.Stop
-}
-
-// saveCast persists the cast the Setup window shows and re-casts the deck.
-//
-// It re-reads the config first so THIS platform's half is written over
-// whatever is on disk while the other platform's half — and every key this
-// build does not know — survives (FR-8, NFR-5).
-func saveCast(deck *radioDeck, v tty.CastView) error {
-	// `next` ESCAPES THE TRANSACTION by capture, because the deck needs the
-	// value the write produced. It is the one caller of the six that cannot be
-	// expressed as edit(*Config) error alone — a second signature for one
-	// caller would be a second write path, which is what FR-1.1 removes.
-	var next cast.Config
-	if err := config.Mutate(func(cfg *config.Config) error {
-		next = castFromView(v, castLoaded(*cfg))
-		*cfg = castToConfig(next, *cfg)
-		return nil
-	}); err != nil {
-		return err
-	}
-	if deck != nil {
-		deck.setCast(next)
-	}
-	return nil
-}
-
-// reloadCast re-reads the config and installs it on the deck. One reload, not a
-// field-by-field patch: the file is the source of truth after a save, and
-// patching would let the deck and the file disagree about a key this build
-// preserved but does not read.
-func reloadCast(deck *radioDeck) error {
-	if deck == nil {
-		return nil
-	}
-	cfg, err := config.Load()
-	if err != nil {
-		return err
-	}
-	deck.setCast(castLoaded(cfg))
-	return nil
-}
-
-// saveTones persists the per-class tone mute and tells the deck, WITHOUT a
-// recast: [M] must be instant and must not disturb a broadcast in flight — no
-// config reload on the deck, no re-resolution, no install pass (Task 2.10).
-func saveTones(deck *radioDeck, t cast.Tones) error {
-	if deck != nil {
-		deck.setTones(t)
-	}
-	return run.SavePreference(func(cfg *config.Config) {
-		cfg.Radio.Tones = config.Tones{Mode: t.Mode, Muted: t.Muted}
-		// Save is the one owner of the ticker_muted mirror; nothing here writes it.
-	})
-}
-
-// saveRadioMode persists the [m] source pick (UAT 97).
-func saveRadioMode(mode tty.RadioMode) error {
-	return run.SavePreference(func(cfg *config.Config) { cfg.Radio.Mode = mode.Key() })
-}
-
-// keptRadio gives the deck and the panel the radio's kept choices (D-214):
-// the relay's pacing and language, the volume before anything plays, and the
-// panel's repeat and visualizer with the hook that keeps them.
-func keptRadio(deck *radioDeck, model tty.Dashboard, cfg config.Config) tty.Dashboard {
-	deck.relayDwell, deck.relayLang = relayPrefsFrom(cfg)
-	prefs := radioPrefsFrom(cfg)
-	if deck.engine != nil {
-		deck.SetVolume(prefs.Volume)
-	}
-	return model.WithRadioPrefs(prefs, saveRadioPrefs)
-}
-
-// defaultVolume is the radio's volume with none kept.
-const defaultVolume = 55
-
-// saveRadioPrefs keeps the radio panel's choices (D-214).
-func saveRadioPrefs(p tty.RadioPrefs) error {
-	return run.SavePreference(func(cfg *config.Config) {
-		vol := p.Volume
-		cfg.Radio.Volume, cfg.Radio.Repeat, cfg.Radio.Visualizer = &vol, p.Repeat.Key(), p.Viz
-	})
-}
-
-// radioPrefsFrom is the panel's kept choices: the default volume where none
-// is kept.
-func radioPrefsFrom(cfg config.Config) tty.RadioPrefs {
-	vol := defaultVolume
-	if cfg.Radio.Volume != nil {
-		vol = min(max(*cfg.Radio.Volume, 0), 100)
-	}
-	return tty.RadioPrefs{Volume: vol, Repeat: tty.ParseRepeatMode(cfg.Radio.Repeat), Viz: cfg.Radio.Visualizer}
-}
-
-// relayPrefsFrom is the relay's kept pacing and language: zero and "" where
-// none is kept, which the deck reads as unset.
-func relayPrefsFrom(cfg config.Config) (time.Duration, string) {
-	d, err := time.ParseDuration(cfg.Radio.RelayDwell)
-	if err != nil || d < 0 {
-		d = 0
-	}
-	return d, cfg.Radio.RelayLang
 }
 
 // newAssembler registers every provider with its attribution line — the
@@ -817,8 +528,6 @@ type livePipelines struct {
 	rules       fire.Rules      // the [fire] rings, for the broadcast's fire report (UAT 114)
 	priority    *pipeline
 	recent      *recentPipeline
-	ticker      *tickerDeck          // waited at shutdown so its cache writes settle before teardown
-	severe      *severeDeck          // the severe-events index the window lists
 	mapQuakes   *mapQuakes           // 0.18.0 D-122: the map's quake feeds, the listener's choice
 	airnow      *airquality.Provider // 0.18.0 D-138: AirNow's reporting areas, for the map's air quality
 	mapClients  []*httpx.Client      // 0.18.0 D-150: the radar's and the temperature's, counted for MAP STATUS
@@ -830,10 +539,6 @@ type livePipelines struct {
 	// runs, and never written after: the Dashboard holds a pointer to it
 	// (0.19.6 A-31, D-77).
 	mapHooks tty.Hooks
-	arbiter  *arbiter        // the voice arbiter (app/arbiter.go)
-	scripts  *script.Library // the spoken lines (domains/radio/script)
-	reader   *eventReader    // [space] in the window
-	schedule *schedule       // 0.14.0 T3.2a: the Director, its executors and the pump
 
 	watchRefs []snapshot.LocationRef // the live watchlist the ticker ties events to; updated on Commit
 
@@ -845,56 +550,9 @@ type livePipelines struct {
 	station  stationArea
 	poolRefs []snapshot.LocationRef
 
-	// requestedRefs are the locations the OPERATOR asked for that the pool does
-	// not hold (D-140). The Composer resolves against pool + these; the
-	// Producer still offers the pool alone.
-	requestedRefs []snapshot.LocationRef
-
-	// THE STATION'S BED (D-78): the table its fence is measured against, how far
-	// that fence reaches, which relay the operator has selected, and whether the
-	// bed is carrying as the console last heard.
-	relayTable  *stream.Table
-	bedRadiusMi float64
-	bedPick     int
-	bedOn       bool
-
-	// bedStations is what actually STREAMS near the station (D-117): the
-	// resolver's answer, fenced to the bed's reach, refreshed when the area
-	// moves.
-	//
-	// THE TABLE ABOVE IS NOT THIS. It lists every NOAA transmitter in the
-	// country; being in it says a tower exists, not that anything relays it.
-	// A selector walking the table would let the operator pick a callsign
-	// nothing streams — which tunes to silence.
-	bedStations []stream.Station
-
-	// bedRefresh is how the relays are re-resolved, and it exists so a test can
-	// see that a moved station DOES re-resolve (D-117). Nil is the real one.
-	bedRefresh func(context.Context)
-
-	// bedRelay is the relay the operator CHOSE, in the words the row shows, and
-	// "" until they choose one (F-98, D-90).
-	//
-	// REMEMBERED AND NOT MERELY PUBLISHED: the SETTLE publishes the same row
-	// from the DIRECTOR's bed on every tick, so a relay sent to the console and
-	// kept nowhere is overwritten a second later and the row reads "(no relay
-	// tuned)" whatever the operator picked. `bedPick` is an INDEX and cannot stand
-	// in for this: its zero value is a real relay, so it cannot say "nothing
-	// chosen yet".
-	bedRelay string
-
-	// bedCall is the callsign of the relay the operator chose - kept in the
-	// file (D-214) - which the selection is matched by whenever the relays near
-	// the station move, so it follows the relay and not its position.
-	bedCall string
-
-	// owner is which surface the operator is looking at, and therefore what the
-	// alert rail is scoped to (D-73, airscope.go).
-	owner airOwner
-
 	// Diagnostics (quality pass Q0): the clients whose counters the [S]
 	// modal sums, the typed providers whose memos the dump gauges, the
-	// radio deck, and the dumper itself.
+	// deck, and the dumper itself.
 	clients []*httpx.Client
 	weather *nws.Provider
 	// areaAlerts asks the service for the alerts of areas by code, and
@@ -906,7 +564,7 @@ type livePipelines struct {
 	// scans of every town (REVIEW PF-7).
 	areasOf lastViewAreas
 	tides   *coops.Provider
-	deck    *radioDeck
+	deck    *Deck // the shared deck, whole (deck.go)
 	dump    *dumper
 }
 
@@ -1012,7 +670,7 @@ func (f providerFamilies) all(weather snapshot.Provider) []snapshot.Provider {
 
 func (lp *livePipelines) stopAll() {
 	lp.mu.Lock()
-	priority, recent, ticker := lp.priority, lp.recent, lp.ticker
+	priority, recent := lp.priority, lp.recent
 	lp.mu.Unlock()
 	// EVERY PIPELINE IS DRAINED AFTER RELEASING THE LOCK. A priority fetch
 	// that lands records itself in the history, which takes lp.mu, and the
@@ -1022,17 +680,9 @@ func (lp *livePipelines) stopAll() {
 		priority.stop()
 	}
 	recent.stop()
-	if ticker != nil {
-		ticker.stop()
-	}
-	if lp.reader != nil {
-		lp.reader.End() // a [space] read in progress ends with the app, its goroutine waited for (A-08)
-	}
+	lp.deck.StopProducer()
 	lp.propagation.settle(settleBound) // an update in flight keeps GIRO's throttle state before the app ends (D-213)
-	// LAST, and waited for. The schedule's tick goroutine writes to the pump, so
-	// both have an owner here rather than being abandoned to the context, where
-	// a fire-and-forget goroutine can outlive what it writes to and race it.
-	lp.schedule.stop()
+	lp.deck.StopDirector()             // LAST, and waited for
 }
 
 func (lp *livePipelines) commit(watch, recent []snapshot.LocationRef) error {
@@ -1109,115 +759,3 @@ func (lp *livePipelines) commit(watch, recent []snapshot.LocationRef) error {
 
 // hydrate is the dashboard's Hydrate hook.
 func (lp *livePipelines) hydrate(ref snapshot.LocationRef) { lp.recent.hydrateHourly(ref) }
-
-// narrateEvent is the window's [space] hook — a play/PAUSE (MVS-D-74). The deck is attached AFTER the
-// dashboard is built (attachRadio needs the model), so the hook decides at
-// the press, not at wiring: with no deck to speak through the press is inert
-// — no ▶ mark, no busy reader for a silent record (R5-B-04). A wiring-time
-// check would mute the chip for everyone.
-
-// relayDwell is what the Settings window opens showing. Nil-safe: the deck is
-// not built in every mode, and a window that cannot show the setting is better
-// than one that cannot open.
-func (lp *livePipelines) relayDwell() time.Duration {
-	if lp.deck == nil {
-		return envWatchlistDwell()
-	}
-	return lp.deck.watchlistDwell()
-}
-
-// tuneRelay tunes to one named transmitter — the listener's answer to the
-// relay-fault window (MVS-D-76). It goes through the deck's own tune so the
-// duck is not lifted: an alert may be reading while they answer.
-func (lp *livePipelines) tuneRelay() func(string) {
-	return func(callsign string) {
-		if lp.deck == nil || callsign == "" {
-			return
-		}
-		lp.deck.tuneCallsign(callsign)
-	}
-}
-
-// readReport is the fall-through: stop trying relays and read the synthesized
-// report for wherever the deck is pointed. It is what the countdown takes, so
-// it must work with nobody at the keyboard.
-func (lp *livePipelines) readReport() func() {
-	return func() {
-		if lp.deck == nil {
-			return
-		}
-		lp.deck.readSynth()
-	}
-}
-
-// relayLang is what the Settings window opens showing.
-func (lp *livePipelines) relayLang() string {
-	if lp.deck == nil {
-		return stream.LangEnglish
-	}
-	return lp.deck.watchlistLang()
-}
-
-// setRelayLang records which language wins a co-located tie. It takes effect on
-// the NEXT tune rather than at once: re-tuning mid-sentence to swap languages
-// would cut off whatever is being said, and the listener changing this is
-// setting a preference, not asking for an interruption.
-func (lp *livePipelines) setRelayLang() func(string) {
-	return func(lang string) {
-		_ = run.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayLang = lang }) // kept (D-214); a failed write keeps the session's choice
-		if lp.deck == nil {
-			return
-		}
-		lp.deck.mu.Lock()
-		lp.deck.relayLang = lang
-		lp.deck.mu.Unlock()
-	}
-}
-
-// setRelayDwell applies a new rotation interval at once.
-//
-// IT GOES STRAIGHT TO THE DIRECTOR, through the same SetRepeat the [r] key uses,
-// because the Director holds the dwell and a setting it has not been told is a
-// setting that does not apply. Re-sending the current repeat mode is how the new
-// number reaches it — the deck translates the mode to a dwell in one place, and
-// this asks it to do that again with the new value.
-func (lp *livePipelines) setRelayDwell() func(time.Duration) {
-	return func(d time.Duration) {
-		_ = run.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayDwell = d.String() }) // kept (D-214); a failed write keeps the session's choice
-		if lp.deck == nil {
-			return
-		}
-		lp.deck.mu.Lock()
-		lp.deck.relayDwell = d
-		mode, queue := lp.deck.repeat, lp.deck.queue
-		lp.deck.mu.Unlock()
-		lp.deck.SetRepeat(mode, queue)
-	}
-}
-
-// endEventRead is the window's close hook: a read belongs to the window that
-// started it (MVS-D-75).
-func (lp *livePipelines) endEventRead() func() {
-	return func() {
-		if lp.reader != nil {
-			lp.reader.Cancel() // a keypress never waits: the frame redraws now
-		}
-	}
-}
-
-func (lp *livePipelines) narrateEvent() func(string) {
-	return func(key string) {
-		if lp.deck == nil {
-			return
-		}
-		// THE [w] WINDOW'S READ IS THE OPERATOR'S OWN LISTENING (D-91), and it
-		// ducks the broadcast to happen — so on the console it would duck the
-		// STATION. It is NOT the hazard rail, which D-74 exempts from air
-		// ownership deliberately: the rail reads in either mode, and this is a
-		// person pressing space on a row.
-		if !lp.monitorMayReachTheAir() {
-			return
-		}
-		lp.reader.Toggle(key)
-	}
-}

@@ -1678,13 +1678,17 @@ each one's best mention (0.19.6 D-50).
 | D-94 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | F-182, asked how the listener chooses Current / Tomorrow / Days 3-7; the HUM LEAD reframed it around radar. A… |
 | D-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | How often an open Propagation mode refreshes (no requirement said): GloTEC grids about 2.5 MB (compression un… |
 | D-95 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:41` | Mentioned: D-95..D-98 the air box; Observer's three-column left margin; UP NEXT and the takeover level with e… |
+| D-95 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-32's first case (BQ-5, RR-3, CQ-17; D-154). After B6 the Settings transmitter save reaches the deck by one … |
 | D-95 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's open item: how temperature draws over radar. The library fills a field's cells with its band colour an… |
 | D-95 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | G1's targets (D-49): added CPU, memory and downloads with the mode in use against not, over 48 hours. Evidenc… |
+| D-96 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-32's second case. After B6 the root's app/dashboard.go:livePipelines.attachDeck keeps the program, the laun… |
 | D-96 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's sync rule against D-93's sources. Probed: NDFD's hourly temperature starts at the current hour (no pas… |
 | D-96 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps v0.3.0 M5, a whole-globe frame with a field (its P7.1): v0.2.0 measured after a pan with fill and … |
+| D-97 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The deadlock test, app/sharedlock_deadlock_test.go:TestCommitAndStopAllFinishUnderTheSharedLock (design AP-3.… |
 | D-97 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's Forecast mode: what a day shows. Both sources return each day's high and low in one request. Asked: th… |
 | D-97 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-ionomaps G-M2 (reproducible: largest difference, MHz): Go may fuse multiply-adds on arm64 and not on amd64… |
 | D-98 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md:221` | Mentioned: from the population-filtered table (D-98), with the zip-code places of tier three admitted only |
+| D-98 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | make dupes fails on its one ratified app group, 3462cd9e225c, ratified 2026-09-13 as livePipelines.bedRelays … |
 | D-98 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's Forecast mode: alerts and earthquakes on future steps. Alerts carry an onset and an end (Ends where gi… |
 | D-98 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-ionomaps G-G1 (one update's CPU and peak memory, reference machine, 2°): spike evidence, first open about … |
 | D-99 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md` | the pool's weather rides the pipeline that already fetches slowly — no second fetcher |
@@ -2457,6 +2461,7 @@ each one's best mention (0.19.6 D-50).
 | A-72 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The answers' figures (batch 43; BUILD red team P-4): (1) FR-1.17 says what was measured, on an Apple M5 Pro: … |
 | A-73 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A flake the sweep's baseline found, fixed in the test (D-1's fourth). The scoped sweep run again on 8455434c … |
 | A-73 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | watchpost on go-ionomaps v0.1.0-rc.2 (batch 44; D-222; go-ionomaps A-23): (1) the re-pin, the checklist run w… |
+| A-74 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's prep, as built (design AP-1, AP-2, AP-9; A-23, A-32). (1) The deck's entry point is app/deck.go (Config,… |
 | A-74 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument (batch 45; W10.3; D-208, D-218 to D-221): (1) its name and place, tools/reachscore, a Go… |
 | A-75 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument's strata as an option (batch 46): -strata band-hour, D-219's and the default, or -strata… |
 | A-76 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The round 2 code remediation's choices (batch 48; D-225, D-227 to D-229): (1) the reach said by its limit ("i… |
@@ -3052,11 +3057,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:172` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

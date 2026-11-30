@@ -25,7 +25,7 @@ import (
 // embedded tiles, sized as asked, reaching nothing (FR-3.2).
 func TestTheAppHandsTheWindowItsMap(t *testing.T) {
 	lp := &livePipelines{maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	if cfg.Map.NewMap == nil {
 		t.Fatal("the window is handed no map constructor, so g would open a window with no map")
 	}
@@ -94,7 +94,7 @@ func atoiOrZero(s string) int {
 // file's words reach the window, and the window's save writes them back.
 func TestTheMapSettingsReachTheWindowAndTheFile(t *testing.T) {
 	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{Maps: "off", MapDescription: "instead"}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{Maps: "off", MapDescription: "instead"}, nil, nil, nil, nil)
 	if cfg.Maps != "off" || cfg.MapDescription != "instead" {
 		t.Errorf("the window is handed %q %q", cfg.Maps, cfg.MapDescription)
 	}
@@ -116,7 +116,7 @@ func TestTheMapSettingsReachTheWindowAndTheFile(t *testing.T) {
 // closed list, so they cannot drift from what it contacts - are handed to the
 // Status window, with what each is sent; the retention to Settings.
 func TestTheMapsSourcesAndRetentionAreNamed(t *testing.T) {
-	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := (&livePipelines{}).ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	named := func(name, host string) (tty.MapSource, bool) {
 		for _, s := range cfg.MapSources {
 			if s.Name == name && s.Host == host {
@@ -207,7 +207,7 @@ func TestTheWindowCanNameTheLiveMapsDiskAgain(t *testing.T) {
 	}
 	b := newMapBuilder("t", filepath.Join(t.TempDir(), "map"), &recorded{}, nil)
 	lp := &livePipelines{maps: b}
-	disk := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil).Map.MapDisk
+	disk := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil).Map.MapDisk
 	if disk == nil {
 		t.Fatal("the window is handed no way to name the disk again")
 	}
@@ -229,7 +229,7 @@ func TestTheWindowCanNameTheLiveMapsDiskAgain(t *testing.T) {
 // answer is written back.
 func TestTheMapsTabReachesTheWindowAndTheFile(t *testing.T) {
 	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapScale: "region", MapNearbyKm: 5, MapLayers: map[string]bool{"alert": false}}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{MapScale: "region", MapNearbyKm: 5, MapLayers: map[string]bool{"alert": false}}, nil, nil, nil, nil)
 	if cfg.MapScale != "region" || cfg.MapNearbyKm != 5 || cfg.MapLayerChoice["alert"] {
 		t.Errorf("the window is handed %q %d %v", cfg.MapScale, cfg.MapNearbyKm, cfg.MapLayerChoice)
 	}

@@ -24,7 +24,7 @@ import (
 // stopped showing — D-59's torn pair, one fact along, and the reason the lineup
 // and the power already travel together.
 func TestTheAreaAndItsPoolTravelTogether(t *testing.T) {
-	lp := bedPipelines(t) // a station at Bonsall, with the real geodata index
+	lp := stationPipelines(t) // a station at Bonsall, with the real geodata index
 	s := lp.currentStation()
 	pool := lp.currentPool()
 	if len(pool) == 0 {
@@ -72,7 +72,7 @@ func TestTheAreaAndItsPoolTravelTogether(t *testing.T) {
 // already a population preference, which is why the eviction rule is "the tail of
 // this order" rather than a distance-and-population rule invented beside it.
 func TestThePoolReachesTheConsoleHomeFirst(t *testing.T) {
-	lp := bedPipelines(t)
+	lp := stationPipelines(t)
 	pool := lp.currentPool()
 	if len(pool) < 3 {
 		t.Fatalf("the fixture needs a few locations to have an order; got %d", len(pool))
@@ -110,4 +110,13 @@ func publishTo(t *testing.T, out *[]console.StationAreaMsg, s stationArea, pool 
 			*out = append(*out, a)
 		}
 	}, s, pool)
+}
+
+// stationPipelines is the root with a station at Bonsall: what stationFrom
+// gives over apptest.BonsallCfg, its pool from the real geodata index.
+func stationPipelines(t *testing.T) *livePipelines {
+	t.Helper()
+	lp := &livePipelines{idx: apptest.IndexForTest(t)}
+	lp.setStation(stationFrom(config.Config{Locations: []config.Location{apptest.BonsallCfg}}))
+	return lp
 }

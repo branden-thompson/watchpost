@@ -110,7 +110,7 @@ func TestSettingTheServiceRadiusReDerivesThePool(t *testing.T) {
 // every radius the operator types.
 func TestTheAppHandsTheWindowItsServiceBounds(t *testing.T) {
 	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	if cfg.ServiceRadiusMinMi != config.MinServiceRadiusMi {
 		t.Errorf("the window is handed a floor of %d, storage says %v",
 			cfg.ServiceRadiusMinMi, config.MinServiceRadiusMi)

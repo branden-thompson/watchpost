@@ -484,20 +484,20 @@ func TestTheWindowsCloseHookDoesNotWaitForTheRead(t *testing.T) {
 		}
 		return ctx.Err() == nil
 	}
-	lp := &livePipelines{}
-	lp.reader = newEventReader(context.Background(), nar, nil,
+	dk := &Deck{mu: &sync.Mutex{}}
+	dk.reader = newEventReader(context.Background(), nar, nil,
 		func(string) (tty.SevereRow, bool) { return tornadoRow(), true }, func(tea.Msg) {})
-	lp.reader.Read("k1")
+	dk.reader.Read("k1")
 	apptest.WaitUntil(t, "the read to start", func() bool {
-		lp.reader.mu.Lock()
-		defer lp.reader.mu.Unlock()
-		return lp.reader.busy
+		dk.reader.mu.Lock()
+		defer dk.reader.mu.Unlock()
+		return dk.reader.busy
 	})
-	lp.reader.mu.Lock()
-	done := lp.reader.done
-	lp.reader.mu.Unlock()
+	dk.reader.mu.Lock()
+	done := dk.reader.done
+	dk.reader.mu.Unlock()
 
-	lp.endEventRead()() // exactly what tty's close() calls, on the update goroutine
+	dk.endEventRead()() // exactly what tty's close() calls, on the update goroutine
 	select {
 	case <-done:
 		t.Error("the window's close hook waited for the read to finish — that is the frame that did not redraw")
@@ -636,7 +636,7 @@ func TestTheClosePathNeverSendsAndSoCannotSoftlock(t *testing.T) {
 		call func()
 	}{
 		{"Cancel", r.Cancel},
-		{"the window's close hook", func() { lpFor(r).endEventRead()() }},
+		{"the window's close hook", func() { deckFor(r).endEventRead()() }},
 	} {
 		returned := make(chan struct{})
 		go func() { defer close(returned); tc.call() }()
@@ -648,9 +648,9 @@ func TestTheClosePathNeverSendsAndSoCannotSoftlock(t *testing.T) {
 	}
 }
 
-// lpFor is the production wiring around one reader, so a test can call the hook
+// deckFor is the production wiring around one reader, so a test can call the hook
 // the window actually calls rather than a stand-in for it.
-func lpFor(r *eventReader) *livePipelines { return &livePipelines{reader: r} }
+func deckFor(r *eventReader) *Deck { return &Deck{mu: &sync.Mutex{}, reader: r} }
 
 // A READ CAN BE PAUSED WHILE A TAKEOVER HAS THE AIR — the other ordering.
 //

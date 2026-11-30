@@ -1,6 +1,7 @@
 package app
 
 import (
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -31,9 +32,7 @@ func TestTheRailIsScopedToWhicheverSurfaceIsActive(t *testing.T) {
 	watch := func() []snapshot.LocationRef {
 		return []snapshot.LocationRef{{Label: "Bonsall, CA", Lat: 33.2881, Lon: -117.2256}}
 	}
-	st := func() stationArea {
-		return stationArea{transmitter: snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.2881, Lon: -117.2256}, radiusMi: 25}
-	}
+	st := stationSeam(snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.2881, Lon: -117.2256}, 25)
 	var owner airOwner
 	scope := func() airScope {
 		return scopeFor(&owner, func() airScope { return listenerScope(radius, watch) }, st)
@@ -66,7 +65,7 @@ func TestAConsoleWithNoEpicentreKeepsTheListenersFence(t *testing.T) {
 	}
 	var owner airOwner
 	owner.set(tty.SurfaceBroadcaster)
-	got := scopeFor(&owner, func() airScope { return listenerScope(radius, watch) }, func() stationArea { return stationArea{radiusMi: 25} })
+	got := scopeFor(&owner, func() airScope { return listenerScope(radius, watch) }, stationSeam(snapshot.LocationRef{}, 25))
 	if got.radiusMi != 40 || got.lat == 0 {
 		t.Errorf("an unset station keeps the listener's fence; got %+v", got)
 	}
@@ -100,10 +99,9 @@ func TestTheDecksFenceFollowsTheScope(t *testing.T) {
 // far does this station reach" can disagree, and then the console's transmitter
 // and the listener's default location blur into one.
 func TestTheRailAndThePoolShareOneServiceArea(t *testing.T) {
-	lp := &livePipelines{idx: apptest.IndexForTest(t)}
-	lp.setStation(stationFrom(config.Config{Locations: []config.Location{apptest.BonsallCfg}}))
-	lp.owner.set(tty.SurfaceBroadcaster)
-	got := scopeFor(&lp.owner, func() airScope { return airScope{} }, lp.currentStation)
+	dk := &Deck{mu: &sync.Mutex{}, idx: apptest.IndexForTest(t), station: stationSeam(bonsallAt(), config.DefaultServiceRadiusMi)}
+	dk.owner.set(tty.SurfaceBroadcaster)
+	got := scopeFor(&dk.owner, func() airScope { return airScope{} }, dk.station)
 	if got.radiusMi != config.DefaultServiceRadiusMi {
 		t.Errorf("the rail is fenced at the station's service radius; got %v", got.radiusMi)
 	}
@@ -118,15 +116,15 @@ func TestTheRailAndThePoolShareOneServiceArea(t *testing.T) {
 // showing the other surface's alerts for up to that long after a swap — which is
 // the opposite of "it just works", in both directions.
 func TestTakingTheAirAsksTheRailToReScopeAtOnce(t *testing.T) {
-	lp := &livePipelines{ticker: &tickerDeck{rescope: make(chan struct{}, 1)}}
-	if cmd := lp.takeTheAir(tty.SurfaceBroadcaster); cmd != nil {
+	dk := &Deck{mu: &sync.Mutex{}, ticker: &tickerDeck{rescope: make(chan struct{}, 1)}}
+	if cmd := dk.takeTheAir(tty.SurfaceBroadcaster); cmd != nil {
 		cmd()
 	}
-	if lp.owner.get() != tty.SurfaceBroadcaster {
+	if dk.owner.get() != tty.SurfaceBroadcaster {
 		t.Error("the owner moved with the surface")
 	}
 	select {
-	case <-lp.ticker.rescope:
+	case <-dk.ticker.rescope:
 	default:
 		t.Error("the rail was not asked to re-scope")
 	}
@@ -134,18 +132,18 @@ func TestTakingTheAirAsksTheRailToReScopeAtOnce(t *testing.T) {
 	// AND A FLURRY OF SWAPS IS ONE PENDING RE-SCOPE, not a queue of cycles
 	// doing network work.
 	for range 20 {
-		if cmd := lp.takeTheAir(tty.SurfaceObserver); cmd != nil {
+		if cmd := dk.takeTheAir(tty.SurfaceObserver); cmd != nil {
 			cmd()
 		}
 	}
-	if got := len(lp.ticker.rescope); got != 1 {
+	if got := len(dk.ticker.rescope); got != 1 {
 		t.Errorf("twenty swaps left %d pending cycles, want 1", got)
 	}
 
 	// AND IT NEVER BLOCKS THE PROGRAM'S GOROUTINE. A deck with no channel at
 	// all — a bare test deck — takes the air without a nudge rather than panicking.
-	_ = (&livePipelines{ticker: &tickerDeck{}}).takeTheAir(tty.SurfaceObserver)
-	_ = (&livePipelines{}).takeTheAir(tty.SurfaceObserver)
+	_ = (&Deck{mu: &sync.Mutex{}, ticker: &tickerDeck{}}).takeTheAir(tty.SurfaceObserver)
+	_ = (&Deck{mu: &sync.Mutex{}}).takeTheAir(tty.SurfaceObserver)
 }
 
 // AND THE FEED'S FILTER FOLLOWS THE SCOPE TOO — which is the half the operator

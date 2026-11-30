@@ -348,3 +348,6 @@ says exactly what passed.
 | 2026-11-28T21:06:42Z | 826b681a | a4fa85bf9fb2 | verify | green | 5316 |
 | 2026-11-28T22:23:17Z | 8455434c | 74c07973bd4d | verify | green | 3029 |
 | 2026-11-28T23:22:38Z | decd1f70 | b90215a48e2b | verify-docs | green | 692 |
+| 2026-11-30T00:18:50Z | 90f1660d | be03c36ba427 | verify | FAILED (exit 2) | 1587 |
+| 2026-11-30T00:43:45Z | 90f1660d | 3de8cd744931 | verify | FAILED (exit 2) | 1418 |
+| 2026-11-30T01:24:41Z | 90f1660d | ad26b230e2b7 | verify | green | 2388 |

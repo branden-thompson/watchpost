@@ -63,8 +63,8 @@ func TestAnInjectedAlertCrossesTheWholePipeline(t *testing.T) {
 func TestATestEventIsMarkedOnEverySurface(t *testing.T) {
 	for _, sc := range debugScenarios() {
 		r := newPipelineRig(t)
-		lp := &livePipelines{ticker: r.deck}
-		lp.injectHook()(sc.Key)
+		dk := &Deck{mu: &sync.Mutex{}, ticker: r.deck, watch: func() []snapshot.LocationRef { return nil }}
+		dk.injectHook()(sc.Key)
 		r.cycle()
 
 		tape, band := r.tapes(), r.bands()

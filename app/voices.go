@@ -334,6 +334,6 @@ func (d *radioDeck) defaultVoice() string {
 	return "" // no voice yet (Linux before Piper installs): the chip shows "—", never a Mac voice name (Linux F3)
 }
 
-// voiceDir is where Piper and its voice live: the OS cache dir (they are
+// VoiceDir is where Piper and its voice live: the OS cache dir (they are
 // re-downloadable, pinned artifacts).
-func voiceDir() string { return run.UserCacheSubdir("piper") }
+func VoiceDir() string { return run.UserCacheSubdir("piper") }

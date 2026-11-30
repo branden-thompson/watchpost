@@ -702,8 +702,8 @@ func TestTheSettingsRotationReachesTheDirectorAtOnce(t *testing.T) {
 	d.SetRepeat(tty.RepeatWatchlist, []snapshot.LocationRef{a})
 	got = nil
 
-	lp := &livePipelines{deck: d}
-	lp.setRelayDwell()(30 * time.Second)
+	dk := &Deck{mu: &sync.Mutex{}, player: d}
+	dk.setRelayDwell()(30 * time.Second)
 
 	// SETTINGS BEATS THE ENVIRONMENT. The variable exists to test the rotation
 	// without waiting five minutes; a listener who then sets it in the window

@@ -1,13 +1,11 @@
 package app
 
 import (
-	tea "charm.land/bubbletea/v2"
 	"context"
-	"github.com/branden-thompson/watchpost/app/internal/apptest"
-	"github.com/branden-thompson/watchpost/modes/tty"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -84,28 +82,31 @@ func TestLoadUserThemesRegistersJSONFiles(t *testing.T) {
 	}
 }
 
-// [space] Read decides at the PRESS whether there is a deck to speak through
-// (the deck is attached after the dashboard is built): without one the press
-// is inert — no ▶ mark, no busy reader (R5-B-04); with one the reader reads.
-// A wiring-time check muted the chip for everyone (VALIDATE 2026-08-29).
-func TestNarrateEventDecidesAtThePress(t *testing.T) {
-	var reads []string
-	lp := &livePipelines{reader: newEventReader(context.Background(), nil, nil, func(k string) (tty.SevereRow, bool) { reads = append(reads, k); return tty.SevereRow{}, false }, func(tea.Msg) {})}
-	hook := lp.narrateEvent()
-	if hook == nil {
-		t.Fatal("the hook is always wired: the chip is live")
+// TestARunWithNoPlayerStillWatchesForReleases is the root's half of C-6's
+// split: a run whose deck could build no player still starts its release
+// watch.
+func TestARunWithNoPlayerStillWatchesForReleases(t *testing.T) {
+	lp := &livePipelines{}
+	lp.deck = New(Config{Mu: &lp.mu})
+	lp.attachDeck(context.Background(), nil, nil, false, "v0", time.Now())
+	if lp.release == nil {
+		t.Error("with no player, the run holds no release watch")
 	}
-	hook("k1") // no deck yet: inert
-	lp.reader.mu.Lock()
-	busy := lp.reader.busy
-	lp.reader.mu.Unlock()
-	if busy || len(reads) != 0 {
-		t.Fatal("no deck: the press is inert")
+}
+
+func TestCurrentWatchIsALiveStableSnapshot(t *testing.T) {
+	lp := &livePipelines{}
+	lp.setWatch([]snapshot.LocationRef{{Label: "A"}})
+	snap := lp.currentWatch()
+	if len(snap) != 1 || snap[0].Label != "A" {
+		t.Fatalf("currentWatch returns the set: %v", snap)
 	}
-	lp.deck = &radioDeck{} // attached later, as attachRadio does
-	hook("k1")
-	apptest.WaitUntil(t, "the read", func() bool { lp.reader.mu.Lock(); defer lp.reader.mu.Unlock(); return !lp.reader.busy })
-	if len(reads) != 1 {
-		t.Fatalf("a deck: the read runs, got %v", reads)
+	// A Commit-style replacement re-homes the tie; a prior read stays stable.
+	lp.setWatch([]snapshot.LocationRef{{Label: "B"}})
+	if snap[0].Label != "A" {
+		t.Fatal("an earlier snapshot must not change under a later setWatch")
+	}
+	if lp.currentWatch()[0].Label != "B" {
+		t.Fatal("currentWatch reflects the latest watchlist (live tie)")
 	}
 }

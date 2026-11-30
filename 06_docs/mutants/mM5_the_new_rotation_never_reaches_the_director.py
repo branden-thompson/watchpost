@@ -6,8 +6,8 @@ import pathlib
 # else happens to re-send it — up to five minutes away on a station that is
 # already rotating. From the listener's chair that is "the setting does not
 # work", which is the complaint the setting exists to answer.
-p = pathlib.Path("app/dashboard.go"); s = p.read_text()
-old = "\t\tlp.deck.SetRepeat(mode, queue)"
+p = pathlib.Path("app/hooks.go"); s = p.read_text()
+old = "\t\tdk.player.SetRepeat(mode, queue)"
 new = "\t\t_, _ = mode, queue"
 assert old in s, "mM5"
 p.write_text(s.replace(old, new, 1))

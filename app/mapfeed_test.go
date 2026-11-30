@@ -202,7 +202,7 @@ func TestAPartialAreaIsDrawnAsFoundAndSaid(t *testing.T) {
 // root hands the window the feed, through a livePipelines method.
 func TestTheFeedIsReachedFromProduction(t *testing.T) {
 	lp := &livePipelines{maps: newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	if cfg.Map.MapFeed == nil {
 		t.Fatal("the window is handed no alert feed")
 	}

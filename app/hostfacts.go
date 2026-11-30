@@ -28,7 +28,7 @@ type hostFacts struct {
 // `say -v ?` call; a wedged one leaves the curated list standing rather than
 // hanging a report.
 func newHostFacts(ctx context.Context) hostFacts {
-	h := hostFacts{platform: runtimeGOOS(), voiceDir: voiceDir()}
+	h := hostFacts{platform: runtimeGOOS(), voiceDir: VoiceDir()}
 	if runtimeGOOS() == cast.PlatformDarwin {
 		h.discovered = discoverMacVoices(ctx)
 	}
@@ -116,14 +116,14 @@ func (r CastReport) ToneSummary() string {
 	return "muted: " + strings.Join(names, ", ")
 }
 
-// RenderCast is `watchpost report --verbose`'s cast block: who reads what on
+// CastBlock is `watchpost report --verbose`'s cast block: who reads what on
 // this machine and why, and the tone state — the same answers [S] gives, with
 // no deck and no dashboard (Task 4.8).
 //
 // A config that will not load is reported as such rather than skipped: a
 // listener running --verbose because something is wrong needs to be told when
 // the file itself is the something.
-func RenderCast(ctx context.Context) string {
+func CastBlock(ctx context.Context) string {
 	var b strings.Builder
 	b.WriteString("\nCAST\n")
 	cfg, err := config.Load()

@@ -40,7 +40,7 @@ func TestASavedSettingIsTheSettingAfterARestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	lp := &livePipelines{}
-	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil, nil, nil)
+	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil)
 	back := map[string]any{"Theme": cfg.Theme, "Units": got.Units, "Clock": got.Clock, "ReduceMotion": got.ReduceMotion, "Maps": got.Maps, "MapDescription": got.MapDescription,
 		"MapScale": got.MapScale, "MapNearbyKm": got.MapNearbyKm, "MapRadarSource": got.MapRadarSource,
 		"MapTempSource": got.MapTempSource, "MapRainDetail": got.MapRainDetail, "MapUVCities": got.MapUVCities, "MapPropRadius": got.MapPropRadius, "MapPropNoise": got.MapPropNoise,
@@ -62,28 +62,25 @@ func TestASavedSettingIsTheSettingAfterARestart(t *testing.T) {
 
 // THE OTHER KEPT SETTINGS SURVIVE A RESTART (D-214): each one's own setter
 // writes the file, and the next launch hands the window what was written - the
-// alert radius, the history's retention and the radio's source.
+// alert radius, through the deck's row, and the history's retention. The
+// radio's source is the deck's own (TestTheRadiosSourceSurvivesARestart).
 func TestTheOtherKeptSettingsSurviveARestart(t *testing.T) {
 	apptest.WithConfigFile(t)
-	_, setRadius := tickerRadiusState(0)
-	setRadius(40)
 	lp := &livePipelines{}
+	lp.deck = New(Config{Mu: &lp.mu})
+	var rows tty.Config
+	lp.deck.FillConfig(&rows)
+	rows.SetAlertRadius(40)
 	lp.setHistory(tty.HistoryRetention{Hours: "7d", Trends: "1y"})
-	if err := saveRadioMode(tty.ModeRelay); err != nil {
-		t.Fatal(err)
-	}
 	cfg, err := config.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil, nil, nil)
+	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil)
 	if got.AlertRadiusMi != 40 {
 		t.Errorf("the alert radius came back %d; it was saved 40", got.AlertRadiusMi)
 	}
 	if got.History != (tty.HistoryRetention{Hours: "7d", Trends: "1y"}) {
 		t.Errorf("the history's retention came back %+v; it was saved 7d, 1y", got.History)
-	}
-	if tty.ParseRadioMode(cfg.Radio.Mode) != tty.ModeRelay {
-		t.Errorf("the radio's source came back %q; it was saved relay", cfg.Radio.Mode)
 	}
 }

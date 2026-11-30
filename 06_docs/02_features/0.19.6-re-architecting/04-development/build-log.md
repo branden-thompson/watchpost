@@ -1881,3 +1881,102 @@ green, the whole corpus judged, 6,355 s. D-94's change, `8455434c`, on `make ver
 `decd1f70`, on `make verify` (3,029 s), and the scoped sweep on it as above. `make p10` on `decd1f70`:
 0 live, 0 unmatched, 0 unratified, the mirror unchanged at 179 rows. B5 in commits: 5, the plan's 2:
 the close took one of its own (A-68), and the sweep's report and its baseline one each.
+
+## Before B6's move: the deck's type and its entry point, in place (D-95 to D-98; A-74)
+
+**The re-check (step 1).** The plan's facts held against the code: 29 deck files and 35 of
+`livePipelines`' methods placed in the deck by `app/testdata/sharedlock/planned.tsv`; the 35 methods
+reach outside the deck only through the shared lock, the program, the station, the pool, the
+watchlist and the priority assembler's warn, the design's seams (AP-2.2).
+
+**The root's wiring, pinned (D-95, D-96).** A-32 asked a root test to read the re-fence through the
+deck's surface. It cannot: the re-fence reaches the Director only through MasterControl's carry,
+which the running schedule wires, and the re-resolve needs the player `Dress` builds, which opens the
+audio output. `TestTheRootTellsTheDeckWhenTheStationMovesAndAttaches` reads the root instead: each of
+`StationMoved` and `Attach` must be a statement of its function's own body, `StationMoved` after
+`setStation`. Seen failing on mRW1 and mRW2, which delete each call, and on a plant that calls
+`StationMoved` first. `TestTheDecksLockIsTheRoots` holds A-32's lock by what the deck does: with the
+root's lock held, the deck's `StopProducer` waits. Seen failing with the deck given a lock of its own.
+
+**The deck's type (design AP-2).** `Deck` takes the 17 fields and the 35 methods, receiver `dk`, its
+player field `player` (A-32); `livePipelines` keeps 20 and holds `deck *Deck`. The bodies read the
+root's lock by pointer and the station, the pool and the watchlist through `Config`'s three funcs;
+`testLocation` reads the watchlist without its lock section, and `StopProducer` adds one, so the
+shared lock's sections stay at 25 (AP-3). The deck's methods that sat in root files moved, each with
+its doc comment, into `hooks.go` and `cards.go` (A-74 (1)).
+
+**The entry point (design AP-1).** `New`, `FillConfig`, `Dress`, `Attach`, `StartVoice`,
+`StartDirector`, `SetLocations`, `StationMoved`, `StopProducer`, `StopDirector` and `SynthSource`,
+carved from `giveItAStation`, `ttyConfig`, `stationConfig`, `attachRadio`, `attachDeck`,
+`startPipelines`, `restationTo`, `stopAll` and `diagSources`, `RunDashboard`'s order kept step for
+step: the deck is readied after the station and before the console's configuration, its rows filled
+while the player is nil, the program built at the root's one `NewProgram`, the severe index built in
+`Attach` before `startPipelines`, the voice, the history and the Director in today's order, and the
+schedule stopped last. `stationConfig` keeps the root's five rows. The cast block is the deck's
+`CastBlock`; the root's `RenderCast` forwards to it. `VoiceDir` is exported for the diagnostics.
+
+**The instruments.**
+- **The trace** (design AP-7.2): its acts read `FillConfig`'s rows and the player as `tty.Radio`, its
+  station and pool the deck's seams (A-74 (5)); the golden is unchanged, byte for byte.
+- **The deadlock test** is split (D-97). The root's bed path drives the console's two rows on the deck
+  `New` builds over `&lp.mu`; `TestTheBedAndTheStationMoveFinishUnderTheSharedLock` runs the seeded
+  bed's four acts with `StationMoved` and `StopProducer`. Seen failing on mDL2, `StopProducer` called
+  in `commit`'s section, which also fails the static check; and the deck's half on a second lock planted
+  in the bed's step.
+- **The deck's surface** gains tier 1 (design AP-1.5): the deck's files, as the planned map places
+  them, export the 19 names and nothing else. Seen failing on a planted name.
+- **The graph's crossings** (A-29), on a trial copy of the tree with the deck's 32 files and the 63
+  test files of its reach moved into `app/internal/deck`: both packages build and vet, 13 root sites
+  qualified, no unexported name crossing either way. The first trial found the eight tests design
+  AP-9 names, each served above.
+- **gcprobe**: the 35 methods' rename lines and 70 reviewed rows (A-74 (8)); then OK.
+- **The goldens**: the declaration set, the union and the exported list (the deck's 15 names) re-captured.
+- **dupes**: the ratified pair's site re-keyed to `Deck.bedRelays` (D-98).
+
+**Mutants.** Nine re-pointed, the anchor text `lp` to `dk` and the player's field, five to the file
+their code now sits in; each applied and seen caught by its recorded killer. mDL2, mRW1 and mRW2 are
+new. 1,070 anchors match.
+
+**P10.** `make p10`: 0 live, 0 unmatched, 0 unratified. `WatchStalls`' loop, test code until it moved
+into `apptest`, takes the run's step total as its bound. `app` reads 0.63 over 107 changed functions,
+above its floor of 0.51; `apptest` 0.00 over 11, at its floor of 0.00.
+
+**The changed-line table.** "Moved" is a test function that changed file, whole; its lines are
+unchanged unless the row says so.
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| `app/deck_trace_test.go` | the trace's build and acts (A-74 (5)) | setup | the trace's | the same; the golden unchanged |
+| `app/bedrelay_test.go`, `app/bedrelay_kept_test.go` | `bedDeck`, a `Deck` at Bonsall; `bonsallAt`, `stationSeam`, `bonsallPool` | setup | mAK1, mY1, mY2, mY4 | the same, each seen caught |
+| `app/bedrelay_test.go` | `TestAMovedStationReResolvesItsRelays` drives `StationMoved` | setup | mAK4 | mAK4, re-pointed, caught |
+| `app/deck_test.go` (from `pool_test.go`) | `TestMovingTheStationsRegionTellsTheDirectorTheNewFence` drives `StationMoved` | moved, setup | mRF3 | mRF3, re-pointed, caught |
+| `app/attachdeck_test.go` | `TestARunWithNoDeckStarts`: `Attach` with no player; the severe index for the release watch | assertion | m450 | m450, re-pointed, caught |
+| `app/dashboard_test.go` | `TestARunWithNoPlayerStillWatchesForReleases`, the root's half | new | — | none recorded |
+| `app/air_test.go`, `app/airscope_test.go` | `Deck` literals; the station seams | setup | mZ3 | mZ3, caught |
+| `app/request_compose_test.go`, `app/inject*_test.go`, `app/severe_read_test.go`, `app/radio_kept_test.go`, `app/director_pins_test.go` | `Deck` literals; the pool and watch seams | setup | mG0, mJ2, mJ4, mM5 | the same; mJ2 and mM5 re-pointed, caught |
+| `app/schedule_test.go` (from `pool_test.go`) | the pool and the cut-over tests over `bonsallPool` | moved, setup | none | none |
+| `app/hooks_test.go` (from `dashboard_test.go`) | `TestNarrateEventDecidesAtThePress` on a `Deck` | moved, setup | none | none |
+| `app/hooks_test.go` | `TestTheDeckIsNilSafeBeforeWiring`, the deck's half of the nil-safety test | new | — | none recorded |
+| `app/pipelines_test.go` | `wireDeckWarnings` asked of the root as `priorityWarn` | assertion | none | none |
+| `app/pipelines_test.go` (from `severe_test.go`) | `TestDropSupersededKeepsOnlyTheReplacement`; `TestRecentPublishPokesTheDeck` counts the publish hook | moved; setup | none | none |
+| `app/dashboard_test.go` (from `ticker_test.go`) | `TestCurrentWatchIsALiveStableSnapshot` | moved | none | none |
+| `app/radio_test.go` (from `logic_test.go`), `app/voices_test.go` (from `diag_sources_test.go`) | the label and the preview tests | moved | m724 | m724, caught |
+| `app/radio_test.go` | `TestTheRelayDirectorysClientIsHardened`, from `TestTheStationsClientsAreHardened` | split | none | none |
+| `app/radio_kept_test.go` | `TestTheRadiosSourceSurvivesARestart`, from `TestTheOtherKeptSettingsSurviveARestart` | split | none | none |
+| `app/settings_kept_test.go` | the alert radius written through the deck's `SetAlertRadius` row | setup | none | none |
+| `app/severe_test.go` | `TestDeckSeesTheSnapshotBeingPublished` hands the index its snapshot directly | setup | none | none |
+| `app/pool_publish_test.go`, `app/pool_once_test.go` | `stationPipelines`; `apptest.Oceanside` | setup | none | none |
+| the map tests calling `ttyConfig` | two arguments fewer | setup | — | — |
+| `app/sharedlock_deadlock_test.go` | D-97's root half; `apptest`'s watch | setup | mDL1 | mDL1; mDL2 new |
+| `app/deck_test.go` | `TestTheBedAndTheStationMoveFinishUnderTheSharedLock` | new | — | none recorded |
+| `app/wiring_test.go` | D-95's and D-96's structural test; the lock test | new | — | mRW1, mRW2 |
+| `app/deck_surface_test.go` | tier 1 | assertion | none | none |
+
+**The inventory's delta.** Seven tests added, none removed; the deck's tests change file within
+`app`, and change package at the move.
+
+**The first gate failed** in `lint` after 1,587 s (`verify-runs.md`): errcheck on the tier-1 check's
+unchecked `Close` of the planned map. It reads the file whole instead.
+The second gate failed in `lint-authoring` after 1,418 s: two of `app/deck.go`'s new comments cited
+D-16 bare (AP-CITE-01). Each names its release, 0.19.6.
+The third gate, on that fix: `make verify` green, 2,388 s.

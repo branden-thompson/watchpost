@@ -61,15 +61,15 @@ func (o *airOwner) get() tty.Surface {
 // shows, it is what an unset owner gets, and it is what the rail falls back to
 // when the station has no epicentre. A console with no transmitter must not
 // silently widen the listener's alerts to the whole country.
-func scopeFor(owner *airOwner, listener func() airScope, st func() stationArea) airScope {
+func scopeFor(owner *airOwner, listener func() airScope, st func() (snapshot.LocationRef, float64)) airScope {
 	if owner.get() != tty.SurfaceBroadcaster || st == nil {
 		return listener()
 	}
-	s := st()
-	if s.transmitter.Lat == 0 && s.transmitter.Lon == 0 {
+	at, radiusMi := st()
+	if at.Lat == 0 && at.Lon == 0 {
 		return listener() // no epicentre: the station has no region of its own to be scoped to
 	}
-	return airScope{lat: s.transmitter.Lat, lon: s.transmitter.Lon, radiusMi: s.radiusMi, set: s.radiusMi > 0}
+	return airScope{lat: at.Lat, lon: at.Lon, radiusMi: radiusMi, set: radiusMi > 0}
 }
 
 // listenerScope is the alert radius the listener set, around the location they
@@ -114,8 +114,8 @@ func (s airScope) hasOrigin() bool { return s.lat != 0 || s.lon != 0 }
 // air and nudging the rail are all non-blocking and must be TRUE by the time the
 // next frame draws — deferring them would let one frame render with the old
 // surface's fence.
-func (lp *livePipelines) takeTheAir(s tty.Surface) tea.Cmd {
-	lp.owner.set(s)
+func (dk *Deck) takeTheAir(s tty.Surface) tea.Cmd {
+	dk.owner.set(s)
 	// THE AIR MOVES WITH THE SURFACE, AND MASTERCONTROL IS WHAT SAYS SO (D-74).
 	//
 	// "IF I'M IN THE BROADCASTER UI, THEN THE OBSERVER MODE MUST BE SILENT"
@@ -129,7 +129,7 @@ func (lp *livePipelines) takeTheAir(s tty.Surface) tea.Cmd {
 	// re-resolving a relay and re-fetching its products on every swap.
 	// THE FENCE GOES WITH THE AIR (D-75), and it is read AFTER the owner moves
 	// so it is the fence of the surface being taken TO.
-	if mc := lp.masterControl(); mc != nil {
+	if mc := dk.masterControl(); mc != nil {
 		if s == tty.SurfaceBroadcaster {
 			mc.HandAir(lineup.AirProgramme)
 			mc.StopMonitor()
@@ -137,22 +137,22 @@ func (lp *livePipelines) takeTheAir(s tty.Surface) tea.Cmd {
 			mc.HandAir(lineup.AirMonitor)
 		}
 	}
-	lp.ticker.nudgeRescope()
+	dk.ticker.nudgeRescope()
 	if s != tty.SurfaceBroadcaster {
 		return nil
 	}
 	return func() tea.Msg {
-		lp.silenceMonitor()
+		dk.silenceMonitor()
 		return nil
 	}
 }
 
 // masterControl is the effector, or nil in the modes that have no audio.
-func (lp *livePipelines) masterControl() *mastercontrol {
-	if lp == nil || lp.arbiter == nil {
+func (dk *Deck) masterControl() *mastercontrol {
+	if dk == nil || dk.arbiter == nil {
 		return nil
 	}
-	return lp.arbiter.mc
+	return dk.arbiter.mc
 }
 
 // silenceMonitor stops the audio the OPERATOR was listening to, without
@@ -163,8 +163,8 @@ func (lp *livePipelines) masterControl() *mastercontrol {
 // whatever is already playing on the air. Both halves are the same instruction
 // and both are needed.
 // IT RUNS ON A COMMAND'S GOROUTINE, NEVER ON THE UPDATE LOOP — see takeTheAir.
-func (lp *livePipelines) silenceMonitor() {
-	if lp == nil || lp.deck == nil {
+func (dk *Deck) silenceMonitor() {
+	if dk == nil || dk.player == nil {
 		return
 	}
 	// `stopMonitor`, NOT `Stop` (D-91). This runs AFTER `owner` has moved to the
@@ -172,5 +172,5 @@ func (lp *livePipelines) silenceMonitor() {
 	// exists to perform, and `air_test.go` fails if it does. The swap is not the
 	// operator asking to stop listening; it is the air being handed over, and
 	// the monitor goes quiet either way.
-	lp.deck.stopMonitor()
+	dk.player.stopMonitor()
 }

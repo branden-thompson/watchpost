@@ -3,6 +3,7 @@ package app
 import (
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -39,9 +40,9 @@ func TestTheRadioPanelsChoicesSurviveARestart(t *testing.T) {
 // it at the next launch.
 func TestTheRelaysPacingAndLanguageSurviveARestart(t *testing.T) {
 	apptest.WithConfigFile(t)
-	lp := &livePipelines{}
-	lp.setRelayDwell()(10 * time.Minute)
-	lp.setRelayLang()("es")
+	dk := &Deck{mu: &sync.Mutex{}}
+	dk.setRelayDwell()(10 * time.Minute)
+	dk.setRelayLang()("es")
 	cfg, err := config.Load()
 	if err != nil {
 		t.Fatal(err)
@@ -87,5 +88,22 @@ func TestTheKeptRadioReachesTheDeckAndThePanelAtLaunch(t *testing.T) {
 	}
 	if deck.relayDwell != 10*time.Minute || deck.relayLang != "es" {
 		t.Errorf("the deck has %v, %q; the file holds 10m, es", deck.relayDwell, deck.relayLang)
+	}
+}
+
+// TestTheRadiosSourceSurvivesARestart is the deck's half of
+// TestTheOtherKeptSettingsSurviveARestart (D-214): [m]'s save writes the
+// radio's source, and the next launch reads what was written.
+func TestTheRadiosSourceSurvivesARestart(t *testing.T) {
+	apptest.WithConfigFile(t)
+	if err := saveRadioMode(tty.ModeRelay); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tty.ParseRadioMode(cfg.Radio.Mode) != tty.ModeRelay {
+		t.Errorf("the radio's source came back %q; it was saved relay", cfg.Radio.Mode)
 	}
 }

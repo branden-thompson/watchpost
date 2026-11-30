@@ -384,7 +384,7 @@ func (d *radioDeck) buildVoice(name string) (synth.Voice, error) {
 // Production always has both by the time this can be reached: newRadioDeck
 // returns nil unless the engine was built, and an install can only start through
 // the source's resolver (radio.go:458), which is set during a tune — long after
-// attachRadio assigns the program. A unit test that downloads 63 MB is a defect
+// Attach assigns the program. A unit test that downloads 63 MB is a defect
 // whatever it dereferences.
 func (d *radioDeck) canInstall() bool { return d.engine != nil && d.program != nil }
 

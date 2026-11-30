@@ -156,6 +156,7 @@ var wholeFileClaims = []wholeFileClaim{
 	{"A-70", "app/run_shared.go"}, {"A-70", "app/every.go"}, {"A-70", "app/apptest_helpers_test.go"}, {"A-70", "apptest_race_test.go"}, {"A-70", "apptest_norace_test.go"}, {"A-70", "app/schedule_test.go"},
 	{"D-92", "app/internal/apptest/race.go"}, {"D-92", "app/internal/apptest/norace.go"}, {"D-92", "app/dump_unix.go"}, {"D-92", "app/dump_windows.go"},
 	{"A-71", "every.go"}, {"A-71", "run_shared.go"}, {"A-71", "shared.go"}, {"A-71", "helpers.go"}, {"A-71", "race.go"}, {"A-71", "norace.go"}, {"A-71", "doc.go"},
+	{"A-74", "app/deck.go"}, {"A-74", "app/hooks.go"}, {"A-74", "app/cards.go"}, {"A-74", "app/ticker.go"}, {"A-74", "app/radio.go"}, {"A-74", "app/pipelines.go"}, {"A-74", "app/internal/apptest/deadlock.go"},
 }
 
 // unlinedRefs are the ruling rows that name a Go file without its line or a

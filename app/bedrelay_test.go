@@ -3,8 +3,11 @@ package app
 import (
 	"context"
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
+	"github.com/branden-thompson/watchpost/domains/locations"
+	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -17,29 +20,28 @@ import (
 	"github.com/branden-thompson/watchpost/platform/units"
 )
 
-func bedPipelines(t *testing.T) *livePipelines {
+func bedDeck(t *testing.T) *Deck {
 	t.Helper()
 	tbl, err := stream.LoadTable()
 	if err != nil {
 		t.Fatal(err)
 	}
-	lp := &livePipelines{idx: apptest.IndexForTest(t), relayTable: tbl}
-	lp.setStation(stationFrom(config.Config{Locations: []config.Location{apptest.BonsallCfg}}))
-	lp.bedRadiusMi = config.DefaultBedRadiusMi
+	at := bonsallAt()
+	dk := &Deck{mu: &sync.Mutex{}, idx: apptest.IndexForTest(t), relayTable: tbl, station: stationSeam(at, config.DefaultServiceRadiusMi)}
+	dk.bedRadiusMi = config.DefaultBedRadiusMi
 	// THE RESOLVED LIST, SEEDED (D-117). The selector walks what actually STREAMS
 	// near the station, and finding that out is a network question the resolver
 	// answers — so a unit test supplies the answer and tests what is done with it.
 	// The shape is the resolver's own: the embedded table, fenced, with a mount
 	// each so nothing is dropped as unplayable.
-	st := lp.currentStation()
-	near := tbl.Within(st.transmitter.Lat, st.transmitter.Lon, config.DefaultBedRadiusMi)
+	near := tbl.Within(at.Lat, at.Lon, config.DefaultBedRadiusMi)
 	seeded := make([]stream.Station, 0, len(near))
 	for _, n := range near {
 		seeded = append(seeded, stream.Station{Transmitter: n.Transmitter, KM: n.KM,
 			Mounts: []stream.Mount{{URL: "http://example.invalid/" + n.Callsign}}})
 	}
-	lp.bedStations = seeded
-	return lp
+	dk.bedStations = seeded
+	return dk
 }
 
 // THE SELECTOR WALKS THE STATION'S FENCE, NOT THE LISTENER'S WATCHLIST (D-78).
@@ -51,8 +53,8 @@ func bedPipelines(t *testing.T) *livePipelines {
 // transmitters, which is why the fence is 100 and not the 25-mile service radius
 // that would leave this control with one thing to select.
 func TestTheBedSelectorWalksTheStationsFence(t *testing.T) {
-	lp := bedPipelines(t)
-	relays := lp.bedRelays()
+	dk := bedDeck(t)
+	relays := dk.bedRelays()
 	if len(relays) < 6 {
 		t.Fatalf("the station's fence reaches a real choice; got %d", len(relays))
 	}
@@ -64,7 +66,7 @@ func TestTheBedSelectorWalksTheStationsFence(t *testing.T) {
 	}
 	// AND A STATION WITH NO EPICENTRE HAS NOTHING TO CHOOSE BETWEEN, rather than
 	// the whole country.
-	bare := &livePipelines{relayTable: lp.relayTable}
+	bare := &Deck{mu: &sync.Mutex{}, relayTable: dk.relayTable}
 	if got := bare.bedRelays(); len(got) != 0 {
 		t.Errorf("no transmitter is no region; got %d relays", len(got))
 	}
@@ -75,25 +77,25 @@ func TestTheBedSelectorWalksTheStationsFence(t *testing.T) {
 // A SELECTOR THAT STOPPED AT THE ENDS would leave the operator pressing a key
 // that does nothing and wondering which of the two reasons it was.
 func TestSteppingTheBedWrapsBothWays(t *testing.T) {
-	lp := bedPipelines(t)
-	n := len(lp.bedRelays())
+	dk := bedDeck(t)
+	n := len(dk.bedRelays())
 	if n < 2 {
 		t.Fatalf("the fixture needs somewhere to step; got %d relays", n)
 	}
-	if cmd := lp.stepBedRelay(-1); cmd != nil {
+	if cmd := dk.stepBedRelay(-1); cmd != nil {
 		cmd()
 	}
-	if lp.bedPick != n-1 {
-		t.Errorf("stepping back from the first wraps to the last; got %d of %d", lp.bedPick, n)
+	if dk.bedPick != n-1 {
+		t.Errorf("stepping back from the first wraps to the last; got %d of %d", dk.bedPick, n)
 	}
-	if cmd := lp.stepBedRelay(1); cmd != nil {
+	if cmd := dk.stepBedRelay(1); cmd != nil {
 		cmd()
 	}
-	if lp.bedPick != 0 {
-		t.Errorf("and forward from the last wraps to the first; got %d", lp.bedPick)
+	if dk.bedPick != 0 {
+		t.Errorf("and forward from the last wraps to the first; got %d", dk.bedPick)
 	}
 	// A STATION WITH NO RELAYS IS A NO-OP, never a panic or a negative index.
-	bare := &livePipelines{relayTable: lp.relayTable}
+	bare := &Deck{mu: &sync.Mutex{}, relayTable: dk.relayTable}
 	_ = bare.stepBedRelay(1)
 	if bare.bedPick != 0 {
 		t.Errorf("a fence with nothing in it selects nothing; got %d", bare.bedPick)
@@ -104,8 +106,8 @@ func TestSteppingTheBedWrapsBothWays(t *testing.T) {
 //
 //	[ ← ] KIG78 Coachella CA 162.400 MHz · 41mi from TOWER GPS  [ → ]
 func TestTheRelayRowNamesTheTransmitter(t *testing.T) {
-	lp := bedPipelines(t)
-	got := relayLine(lp.bedRelays()[0])
+	dk := bedDeck(t)
+	got := relayLine(dk.bedRelays()[0])
 	for _, want := range []string{"MHz", "mi from TOWER GPS"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the relay row is missing %q: %q", want, got)
@@ -122,12 +124,12 @@ func TestTheRelayRowNamesTheTransmitter(t *testing.T) {
 // GUESSED would flicker the row between them. It is recorded from the Director,
 // never decided here.
 func TestTheSelectorReportsWhatTheDirectorSaidAboutCarrying(t *testing.T) {
-	lp := bedPipelines(t)
-	if lp.bedCarrying() {
+	dk := bedDeck(t)
+	if dk.bedCarrying() {
 		t.Error("a station that has been told nothing is not carrying")
 	}
-	lp.noteBedCarrying(true)
-	if !lp.bedCarrying() {
+	dk.noteBedCarrying(true)
+	if !dk.bedCarrying() {
 		t.Error("what the Director said is what the selector reports")
 	}
 }
@@ -146,11 +148,11 @@ func TestTheSelectorReportsWhatTheDirectorSaidAboutCarrying(t *testing.T) {
 // It is the same two-publisher problem `noteBedCarrying` solves for `Carrying`,
 // solved here for the relay itself.
 func TestTheOperatorsRelayChoiceSurvivesTheNextSettle(t *testing.T) {
-	lp := bedPipelines(t)
-	if cmd := lp.stepBedRelay(1); cmd != nil {
+	dk := bedDeck(t)
+	if cmd := dk.stepBedRelay(1); cmd != nil {
 		cmd()
 	}
-	chose := lp.selectedRelay()
+	chose := dk.selectedRelay()
 	if chose == "" {
 		t.Fatalf("the fixture selected nothing, so this test cannot fail")
 	}
@@ -165,7 +167,7 @@ func TestTheOperatorsRelayChoiceSurvivesTheNextSettle(t *testing.T) {
 		}
 	}
 	b.x.bedLabel = func(string) string { return "" }
-	b.x.selected = lp.selectedRelay
+	b.x.selected = dk.selectedRelay
 	b.x.run(context.Background(), lineup.Publish{})
 
 	if len(got) != 1 {
@@ -190,19 +192,19 @@ func TestTheOperatorsRelayChoiceSurvivesTheNextSettle(t *testing.T) {
 // `func() string { return "" }`, which asserts the FALLBACK and says nothing about
 // whether the real implementation returns "".
 func TestAStationNobodyHasTouchedHasChosenNoRelay(t *testing.T) {
-	lp := bedPipelines(t)
-	if len(lp.bedRelays()) == 0 {
+	dk := bedDeck(t)
+	if len(dk.bedRelays()) == 0 {
 		t.Fatalf("the fixture reaches no relays, so there is nothing to wrongly report")
 	}
-	if got := lp.selectedRelay(); got != "" {
+	if got := dk.selectedRelay(); got != "" {
 		t.Errorf("an untouched station reports %q as the operator's choice; nothing has been tuned, "+
 			"and bedPick's zero value is a real relay rather than an absent one", got)
 	}
 	// AND THE FIRST KEYPRESS IS WHAT MAKES IT AN ANSWER.
-	if cmd := lp.stepBedRelay(1); cmd != nil {
+	if cmd := dk.stepBedRelay(1); cmd != nil {
 		cmd()
 	}
-	if got := lp.selectedRelay(); got == "" {
+	if got := dk.selectedRelay(); got == "" {
 		t.Errorf("the operator stepped the selector and it still reports no choice")
 	}
 }
@@ -237,43 +239,43 @@ func TestAnUnchosenRelayLeavesTheDirectorsBedOnTheRow(t *testing.T) {
 // ASSERTED ON THE DECK'S OWN TUNE LIST: `startStation` WRITES `mountURLs`, and
 // that is what "the engine is started on the chosen relay's own stream" means.
 func TestAStepSelectsAndThePlayKeyPlaysTheChosenRelay(t *testing.T) {
-	lp := bedPipelines(t)
-	relays := lp.bedRelays()
+	dk := bedDeck(t)
+	relays := dk.bedRelays()
 	if len(relays) < 2 {
 		t.Fatalf("the fixture needs somewhere to step; got %d relays", len(relays))
 	}
-	lp.deck = &radioDeck{}
-	if cmd := lp.stepBedRelay(1); cmd != nil {
+	dk.player = &radioDeck{}
+	if cmd := dk.stepBedRelay(1); cmd != nil {
 		cmd()
 	}
 	chosen := relays[1]
-	if got := lp.selectedRelay(); got != relayLine(chosen) {
+	if got := dk.selectedRelay(); got != relayLine(chosen) {
 		t.Errorf("the row says %q; the operator chose %q", got, relayLine(chosen))
 	}
-	lp.deck.mu.Lock()
-	urls := lp.deck.mountURLs
-	lp.deck.mu.Unlock()
+	dk.player.mu.Lock()
+	urls := dk.player.mountURLs
+	dk.player.mu.Unlock()
 	if len(urls) != 0 {
 		t.Fatalf("a step tuned %d mounts: choosing a relay must not start it", len(urls))
 	}
-	if cmd := lp.toggleBedRelay(); cmd != nil {
+	if cmd := dk.toggleBedRelay(); cmd != nil {
 		cmd()
 	}
-	lp.deck.mu.Lock()
-	urls, owners, mode := lp.deck.mountURLs, lp.deck.mountOwner, lp.deck.mode
-	lp.deck.mu.Unlock()
+	dk.player.mu.Lock()
+	urls, owners, mode := dk.player.mountURLs, dk.player.mountOwner, dk.player.mode
+	dk.player.mu.Unlock()
 	if len(urls) == 0 || mode != "live" {
 		t.Fatal("the play key tuned nothing: the deck was never pointed at a stream")
 	}
 	if want := chosen.Mounts[0].URL; urls[0] != want || owners[urls[0]].Callsign != chosen.Callsign {
 		t.Errorf("the engine would start on %q (%s); the operator chose %q", urls[0], owners[urls[0]].Callsign, want)
 	}
-	if cmd := lp.toggleBedRelay(); cmd != nil {
+	if cmd := dk.toggleBedRelay(); cmd != nil {
 		cmd()
 	}
-	lp.deck.mu.Lock()
-	mode = lp.deck.mode
-	lp.deck.mu.Unlock()
+	dk.player.mu.Lock()
+	mode = dk.player.mode
+	dk.player.mu.Unlock()
 	if mode != "" {
 		t.Errorf("a second press left the deck %q; want the relay stopped", mode)
 	}
@@ -303,18 +305,35 @@ func TestTheBedFenceKeepsOutWhatTheResolverWouldOffer(t *testing.T) {
 // without the seam nothing observes whether it happens, and a resolve that never
 // runs passes.
 func TestAMovedStationReResolvesItsRelays(t *testing.T) {
-	lp := bedPipelines(t)
+	dk := bedDeck(t)
 	asked := make(chan struct{}, 4)
-	lp.bedRefresh = func(context.Context) { asked <- struct{}{} }
-	lp.ctx = t.Context()
+	dk.bedRefresh = func(context.Context) { asked <- struct{}{} }
 
-	lp.restationTo(stationArea{
-		transmitter: snapshot.LocationRef{Label: "Boise, ID", Lat: 43.62, Lon: -116.2},
-		radiusMi:    100})
+	dk.StationMoved(t.Context())
 
 	select {
 	case <-asked:
 	case <-time.After(2 * time.Second):
 		t.Fatal("the station moved and the bed never asked which relays reach it")
 	}
+}
+
+// bonsallAt is the station at Bonsall as the root gives it: its own stationFrom
+// over apptest.BonsallCfg, the transmitter the deck's Station seam answers.
+func bonsallAt() snapshot.LocationRef {
+	c := apptest.BonsallCfg
+	return snapshot.LocationRef{Label: c.Label, Tag: c.Tag, Zip: c.Zip, Lat: c.Lat, Lon: c.Lon, TZ: c.TZ}
+}
+
+// stationSeam is the root's Station seam, answering one transmitter and radius.
+func stationSeam(at snapshot.LocationRef, radiusMi float64) func() (snapshot.LocationRef, float64) {
+	return func() (snapshot.LocationRef, float64) { return at, radiusMi }
+}
+
+// bonsallPool is the root's pool for the station at Bonsall, what its
+// producer answers: locations.Pool over the index at the default service
+// radius.
+func bonsallPool(idx *geodata.Index) func() []snapshot.LocationRef {
+	pool := locations.Pool(idx, bonsallAt(), config.DefaultServiceRadiusMi, locations.PoolCap)
+	return func() []snapshot.LocationRef { return pool }
 }

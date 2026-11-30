@@ -12,4 +12,5 @@
 //	`main.go`                  Main, the TestMain ground every package under app calls
 //	`helpers.go`               the config file, the poll, the places, the offline client, the NWS fixtures
 //	`race.go`, `norace.go`     RaceSlowdown and RaceEnabled, with the race detector and without
+//	`deadlock.go`              the shared lock's deadlock tests' iterations, bound and stall watch
 package apptest

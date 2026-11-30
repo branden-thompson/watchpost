@@ -48,8 +48,8 @@ import (
 //
 // ONE PREDICATE, ASKED BY EVERY MONITOR-INITIATED ENTRY. The deck already has
 // `monitorHasTheAir()` for its own use and this is the same question asked from
-// the app's side of the boundary — both read `lp.owner`, which is what
+// the app's side of the boundary — both read the deck's `owner`, which is what
 // `takeTheAir` sets and therefore the one thing that knows.
-func (lp *livePipelines) monitorMayReachTheAir() bool {
-	return lp != nil && lp.owner.get() != tty.SurfaceBroadcaster
+func (dk *Deck) monitorMayReachTheAir() bool {
+	return dk != nil && dk.owner.get() != tty.SurfaceBroadcaster
 }

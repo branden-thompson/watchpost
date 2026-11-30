@@ -515,27 +515,3 @@ func toSevereRow(r severe.Row) tty.SevereRow {
 	}
 	return row
 }
-
-// dropSuperseded removes from a snapshot the alerts a newer message from the
-// same sender and product has replaced (severe.Guard — the window's rule),
-// so the [A] modal and the alert module never page an alert beside its own
-// update (REVIEW R5-A-08; the window applied the guard, the tables did not).
-// Runs on the publisher's own copy, before it is sent.
-func dropSuperseded(snap *snapshot.Snapshot) {
-	if snap == nil {
-		return
-	}
-	superseded := severe.Guard(snap.Locations)
-	if len(superseded) == 0 {
-		return
-	}
-	for i := range snap.Locations {
-		kept := snap.Locations[i].Alerts[:0]
-		for _, a := range snap.Locations[i].Alerts {
-			if !superseded[severe.NormalizeKey(a.ID)] {
-				kept = append(kept, a)
-			}
-		}
-		snap.Locations[i].Alerts = kept
-	}
-}

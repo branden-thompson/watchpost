@@ -1,12 +1,27 @@
 # the exported surface of app (0.19.6 B0.12, M5): exported top-level names and exported types' methods;
 # a batch adds its new packages' entry points here; TestTheRootsExportOnlyWhatIsListed
+func CastBlock
 func CastReport.ToneSummary
+func Deck.Attach
+func Deck.Dress
+func Deck.FillConfig
+func Deck.SetLocations
+func Deck.StartDirector
+func Deck.StartVoice
+func Deck.StationMoved
+func Deck.StopDirector
+func Deck.StopProducer
+func Deck.SynthSource
+func New
 func RenderCast
 func ReportOnce
 func ReportOnceWithStats
 func RunDashboard
+func VoiceDir
 type CastReport
 type CastRow
+type Config
+type Deck
 type Gauge
 type Options
 type SourceHealth

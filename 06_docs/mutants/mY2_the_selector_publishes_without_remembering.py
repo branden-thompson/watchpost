@@ -4,7 +4,7 @@ import pathlib
 # next settle has no way to know what was chosen, so it publishes the Director's
 # bed over it. A fact that is announced but not owned has no owner at all.
 p = pathlib.Path("app/bedrelay.go"); s = p.read_text()
-old = "\tlp.bedRelay, lp.bedCall = relayLine(chosen), chosen.Callsign\n\tline, call := lp.bedRelay, lp.bedCall"
-new = "\tlp.bedCall = chosen.Callsign\n\tline, call := relayLine(chosen), lp.bedCall"
+old = "\tdk.bedRelay, dk.bedCall = relayLine(chosen), chosen.Callsign\n\tline, call := dk.bedRelay, dk.bedCall"
+new = "\tdk.bedCall = chosen.Callsign\n\tline, call := relayLine(chosen), dk.bedCall"
 assert old in s, "mY2"
 p.write_text(s.replace(old, new, 1))

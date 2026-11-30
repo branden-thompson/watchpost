@@ -34,13 +34,13 @@ import (
 //
 // THE STORED COPY CANNOT DRIFT: it is replaced whole every time the station's
 // region changes, which is the only thing that can invalidate it.
-func (lp *livePipelines) bedRelays() []stream.Station {
-	if lp == nil {
+func (dk *Deck) bedRelays() []stream.Station {
+	if dk == nil {
 		return nil
 	}
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	return lp.bedStations
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	return dk.bedStations
 }
 
 // refreshBedRelays asks which relays actually STREAM near the station, and
@@ -66,16 +66,16 @@ func (lp *livePipelines) bedRelays() []stream.Station {
 //
 // IT IS ASYNC AND CACHED, because it is network work and `bedRelays` is asked on
 // every frame. The area moving is what re-asks it.
-func (lp *livePipelines) refreshBedRelays(ctx context.Context) {
-	if lp == nil || lp.deck == nil {
+func (dk *Deck) refreshBedRelays(ctx context.Context) {
+	if dk == nil || dk.player == nil {
 		return
 	}
-	s := lp.currentStation()
-	if s.transmitter.Lat == 0 && s.transmitter.Lon == 0 {
-		lp.setBedStations(nil) // no epicentre, no region, no relays to choose between
+	at, _ := dk.station()
+	if at.Lat == 0 && at.Lon == 0 {
+		dk.setBedStations(nil) // no epicentre, no region, no relays to choose between
 		return
 	}
-	lp.setBedStations(withinBedFence(lp.deck.resolveAt(ctx, s.transmitter), lp.bedFenceMi()))
+	dk.setBedStations(withinBedFence(dk.player.resolveAt(ctx, at), dk.bedFenceMi()))
 }
 
 // withinBedFence keeps the relays inside the station's reach.
@@ -104,20 +104,20 @@ func withinBedFence(stations []stream.Station, radiusMi float64) []stream.Statio
 // THE CONSOLE IS TOLD, NOT LEFT TO INFER. Whether the bed may be cut to at all
 // is a fact about the station's REGION, and the console holds no region — so it
 // arrives the way the relay and the carrying state already do.
-func (lp *livePipelines) setBedStations(st []stream.Station) {
-	lp.mu.Lock()
-	lp.bedStations = st
+func (dk *Deck) setBedStations(st []stream.Station) {
+	dk.mu.Lock()
+	dk.bedStations = st
 	// THE SELECTION FOLLOWS THE RELAY, NOT ITS POSITION: matched by its
 	// callsign whenever the list moves - the kept one at launch included
 	// (D-214) - and cleared while it is not near the station.
-	lp.bedPick, lp.bedRelay = 0, ""
+	dk.bedPick, dk.bedRelay = 0, ""
 	for i, s := range st { // the relays near the station (P10-02)
-		if lp.bedCall != "" && s.Callsign == lp.bedCall {
-			lp.bedPick, lp.bedRelay = i, relayLine(s)
+		if dk.bedCall != "" && s.Callsign == dk.bedCall {
+			dk.bedPick, dk.bedRelay = i, relayLine(s)
 		}
 	}
-	p, line, carrying := lp.program, lp.bedRelay, lp.bedOn
-	lp.mu.Unlock()
+	p, line, carrying := dk.program, dk.bedRelay, dk.bedOn
+	dk.mu.Unlock()
 	if p != nil {
 		// TWO FACTS, TWO MESSAGES, AND THIS IS THE ONLY WRITER OF THE SECOND
 		// (D-125). On `BedMsg` the count would have two other publishers that do
@@ -129,13 +129,13 @@ func (lp *livePipelines) setBedStations(st []stream.Station) {
 }
 
 // bedFenceMi is how far the station looks for a relay.
-func (lp *livePipelines) bedFenceMi() float64 {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	if lp.bedRadiusMi <= 0 {
+func (dk *Deck) bedFenceMi() float64 {
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	if dk.bedRadiusMi <= 0 {
 		return config.DefaultBedRadiusMi
 	}
-	return lp.bedRadiusMi
+	return dk.bedRadiusMi
 }
 
 // stepBedRelay moves the operator's selection, and keeps it (D-214). It plays
@@ -152,14 +152,14 @@ func (lp *livePipelines) bedFenceMi() float64 {
 //
 // THE SELECTION MOVES INLINE, THOUGH. Which relay is chosen has to be TRUE by
 // the time the next frame draws, and only the two things that TALK are deferred.
-func (lp *livePipelines) stepBedRelay(by int) tea.Cmd {
-	relays := lp.bedRelays()
+func (dk *Deck) stepBedRelay(by int) tea.Cmd {
+	relays := dk.bedRelays()
 	if len(relays) == 0 {
 		return nil
 	}
-	lp.mu.Lock()
-	next := ((lp.bedPick+by)%len(relays) + len(relays)) % len(relays)
-	lp.bedPick = next
+	dk.mu.Lock()
+	next := ((dk.bedPick+by)%len(relays) + len(relays)) % len(relays)
+	dk.bedPick = next
 	chosen := relays[next]
 	// The choice is remembered, not merely published (F-98, D-90). Published
 	// alone, it would be overwritten by the SETTLE — which publishes the same row
@@ -167,10 +167,10 @@ func (lp *livePipelines) stepBedRelay(by int) tea.Cmd {
 	// operator's selection would revert to "(no relay tuned)". The selector is
 	// the one owner of what is selected; playing it is `toggleBedRelay`'s and
 	// MasterControl's (D-215).
-	lp.bedRelay, lp.bedCall = relayLine(chosen), chosen.Callsign
-	line, call := lp.bedRelay, lp.bedCall
-	p := lp.program
-	lp.mu.Unlock()
+	dk.bedRelay, dk.bedCall = relayLine(chosen), chosen.Callsign
+	line, call := dk.bedRelay, dk.bedCall
+	p := dk.program
+	dk.mu.Unlock()
 
 	return func() tea.Msg {
 		_ = run.SavePreference(func(cfg *config.Config) { cfg.Broadcaster.BedRelay = call }) // kept (D-214); a failed write keeps the session's choice
@@ -178,7 +178,7 @@ func (lp *livePipelines) stepBedRelay(by int) tea.Cmd {
 		// the bed is CARRYING; this is what the operator has SELECTED, which is
 		// a different fact until they cut to it.
 		if p != nil {
-			p.Send(console.BedMsg{Relay: line, Carrying: lp.bedCarrying()})
+			p.Send(console.BedMsg{Relay: line, Carrying: dk.bedCarrying()})
 		}
 		return nil
 	}
@@ -186,41 +186,41 @@ func (lp *livePipelines) stepBedRelay(by int) tea.Cmd {
 
 // keepBedRelay is the launch's kept bed relay (D-214): selected once the
 // relays near the station are known, while it is among them.
-func (lp *livePipelines) keepBedRelay(cfg config.Config) {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	lp.bedCall = cfg.Broadcaster.BedRelay
+func (dk *Deck) keepBedRelay(cfg config.Config) {
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	dk.bedCall = cfg.Broadcaster.BedRelay
 }
 
 // selectedStation is the relay the operator chose, as the relays near the
 // station resolve it, and the rest of them to fall through to.
-func (lp *livePipelines) selectedStation() (stream.Station, []stream.Station, bool) {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	if lp.bedRelay == "" || lp.bedPick >= len(lp.bedStations) {
+func (dk *Deck) selectedStation() (stream.Station, []stream.Station, bool) {
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	if dk.bedRelay == "" || dk.bedPick >= len(dk.bedStations) {
 		return stream.Station{}, nil, false
 	}
-	return lp.bedStations[lp.bedPick], lp.bedStations, true
+	return dk.bedStations[dk.bedPick], dk.bedStations, true
 }
 
 // toggleBedRelay plays the selected relay, or stops it when it is the one
 // playing - the console's play key (D-215, D-216). The console refuses the key
 // while the programme holds the air; here a card being read is refused too,
 // since starting the relay would stop it on the one player.
-func (lp *livePipelines) toggleBedRelay() tea.Cmd {
-	chosen, relays, ok := lp.selectedStation()
-	if !ok || lp.deck == nil {
+func (dk *Deck) toggleBedRelay() tea.Cmd {
+	chosen, relays, ok := dk.selectedStation()
+	if !ok || dk.player == nil {
 		return nil
 	}
 	return func() tea.Msg {
 		switch {
-		case lp.deck.playing(chosen.Callsign):
-			lp.deck.stopStation()
-		case !lp.deck.reading():
+		case dk.player.playing(chosen.Callsign):
+			dk.player.stopStation()
+		case !dk.player.reading():
 			// THE STATION'S OWN RESOLUTION TUNES IT (D-117), never `tuneCallsign`:
 			// `chosen` carries its own mounts, with the station's reach behind it
 			// to fall through to.
-			lp.deck.tuneResolved(chosen, relays)
+			dk.player.tuneResolved(chosen, relays)
 		}
 		return nil
 	}
@@ -228,18 +228,18 @@ func (lp *livePipelines) toggleBedRelay() tea.Cmd {
 
 // playBed starts the selected relay - going on air, or cutting the programme
 // to the bed (D-215) - unless it already plays or a card is being read.
-func (lp *livePipelines) playBed() {
-	chosen, relays, ok := lp.selectedStation()
-	if !ok || lp.deck == nil || lp.deck.playing(chosen.Callsign) || lp.deck.reading() {
+func (dk *Deck) playBed() {
+	chosen, relays, ok := dk.selectedStation()
+	if !ok || dk.player == nil || dk.player.playing(chosen.Callsign) || dk.player.reading() {
 		return
 	}
-	lp.deck.tuneResolved(chosen, relays)
+	dk.player.tuneResolved(chosen, relays)
 }
 
 // stopBed stops a bed relay that is playing - standby is dead air (D-215).
-func (lp *livePipelines) stopBed() {
-	if lp.deck != nil && lp.deck.live() {
-		lp.deck.stopStation()
+func (dk *Deck) stopBed() {
+	if dk.player != nil && dk.player.live() {
+		dk.player.stopStation()
 	}
 }
 
@@ -253,20 +253,20 @@ func (lp *livePipelines) stopBed() {
 // EMPTY IS A REAL ANSWER, not a missing one: until the operator touches the
 // selector, what the bed is on is the monitor's rotation, and the Director's label
 // is the only honest thing to say about it.
-func (lp *livePipelines) selectedRelay() string {
-	if lp == nil {
+func (dk *Deck) selectedRelay() string {
+	if dk == nil {
 		return ""
 	}
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	return lp.bedRelay
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	return dk.bedRelay
 }
 
 // bedCarrying is whether the bed holds the programme, as the console last heard.
-func (lp *livePipelines) bedCarrying() bool {
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	return lp.bedOn
+func (dk *Deck) bedCarrying() bool {
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	return dk.bedOn
 }
 
 // relayLine is how a relay reads on the bed's row, from the reference:
@@ -282,8 +282,8 @@ func relayLine(n stream.Station) string {
 // RECORDED, NEVER DECIDED. The Director owns whether the bed carries; this is
 // the console's two publishers agreeing about it rather than one of them
 // guessing and the row flickering between them.
-func (lp *livePipelines) noteBedCarrying(carrying bool) {
-	lp.mu.Lock()
-	lp.bedOn = carrying
-	lp.mu.Unlock()
+func (dk *Deck) noteBedCarrying(carrying bool) {
+	dk.mu.Lock()
+	dk.bedOn = carrying
+	dk.mu.Unlock()
 }

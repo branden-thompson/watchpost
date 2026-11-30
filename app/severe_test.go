@@ -117,24 +117,6 @@ func TestCycleLocatesBeforeTheRadiusFilterAndFeedsTheDeck(t *testing.T) {
 	}
 }
 
-func TestRecentPublishPokesTheDeck(t *testing.T) {
-	var pokes atomic.Int32
-	deck := newSevereDeck(func(tea.Msg) {})
-	deck.onPublish = func() { pokes.Add(1) } // the publisher fires on a timer goroutine
-	p := tea.NewProgram(nil)
-	t.Cleanup(p.Kill) // a never-run program's Send blocks; Kill releases the publisher goroutine
-	rp := startRecent(context.Background(), p, nil, []snapshot.LocationRef{{Label: "A", Zip: "00000", Lat: 1, Lon: 1}}, func(snap *snapshot.Snapshot) { deck.SetLocations(1, snap) })
-	t.Cleanup(rp.stop)
-	rp.pub.Trigger()
-	deadline := time.Now().Add(2 * time.Second)
-	for pokes.Load() == 0 && time.Now().Before(deadline) {
-		time.Sleep(5 * time.Millisecond)
-	}
-	if pokes.Load() == 0 {
-		t.Fatal("a recent publish did not poke the deck")
-	}
-}
-
 func TestNarrationPointsAtTheWindow(t *testing.T) {
 	e := globalfeed.Event{Class: globalfeed.ClassSevereWx, Type: "Tornado Warning", Location: "the Oklahoma City area", At: time.Date(2026, 8, 28, 15, 42, 0, 0, time.Local)}
 	if got := alertNarration(nil, e, render.Clock12, sameDay); !strings.HasSuffix(got, ". Press W in Watchpost for the full report on this event") {
@@ -254,11 +236,7 @@ func TestDeckSeesTheSnapshotBeingPublished(t *testing.T) {
 	deck := newSevereDeck(func(m tea.Msg) { sent = append(sent, m) })
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{{Label: "Olathe", TZ: "America/Chicago", Alerts: []snapshot.Alert{{
 		ID: "urn:oid:2.49.0.1.840.0.1.001.1", Event: "Tornado Warning", Severity: "extreme", Sent: time.Now(), Expires: time.Now().Add(time.Hour)}}}}}
-	pub := &publisher{run: func() *snapshot.Snapshot { // startPriority's run shape: the hook runs before pb.last is stored
-		deck.SetLocations(0, snap)
-		return snap
-	}}
-	pub.fire()
+	deck.SetLocations(0, snap) // what the publish hook hands the deck: the snapshot about to be sent, before the publisher stores it
 	if len(sent) != 1 || len(sent[0].(tty.SevereMsg).Rows) != 1 {
 		t.Fatalf("the publish that carried the warning must reach the window as a 1-row publish: %d messages", len(sent))
 	}
@@ -339,25 +317,6 @@ func TestDeckKeepsItsOwnCopyOfTheLocations(t *testing.T) {
 	if rows != 2 {
 		t.Fatalf("the deck's copy has %d alerts, want 2", rows)
 	}
-}
-
-// An alert's own update replaces it in the tables too (REVIEW R5-A-08): the
-// publisher drops the superseded alert before the snapshot is sent, so the
-// [A] modal and the module never page an alert beside its replacement.
-func TestDropSupersededKeepsOnlyTheReplacement(t *testing.T) {
-	older := time.Date(2026, 8, 28, 8, 0, 0, 0, time.UTC)
-	newer := older.Add(10 * time.Minute)
-	snap := &snapshot.Snapshot{Locations: []snapshot.Location{{Label: "L", Alerts: []snapshot.Alert{
-		{ID: "urn:oid:1.1", Event: "Tornado Warning", SenderName: "NWS A", Sent: older},
-		{ID: "urn:oid:1.2", Event: "Tornado Warning", SenderName: "NWS A", Sent: newer, References: []string{"https://api.weather.gov/alerts/urn:oid:1.1"}},
-		{ID: "urn:oid:2.1", Event: "Heat Advisory", SenderName: "NWS A", Sent: older},
-	}}}}
-	dropSuperseded(snap)
-	got := snap.Locations[0].Alerts
-	if len(got) != 2 || got[0].ID != "urn:oid:1.2" || got[1].ID != "urn:oid:2.1" {
-		t.Fatalf("want the update and the unrelated advisory, got %+v", got)
-	}
-	dropSuperseded(nil) // inert
 }
 
 // ALERTS - EVENTS scopes the WINDOW, not only the tape (HUM LEAD, UAT

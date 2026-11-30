@@ -3,6 +3,7 @@ package app
 import (
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/branden-thompson/watchpost/platform/declset"
@@ -20,7 +21,7 @@ import (
 // This guards against a build tag taking it out: it runs in the plain build, so
 // a release path that loses the injector fails here, not in a listener's hands.
 func TestTheInjectorIsInEveryBuild(t *testing.T) {
-	if (&livePipelines{}).injectHook() == nil {
+	if (&Deck{mu: &sync.Mutex{}}).injectHook() == nil {
 		t.Error("the normal build supplies no injector: ctrl+d cannot test an alert (D-152)")
 	}
 	if len(debugScenarios()) == 0 {

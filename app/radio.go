@@ -150,7 +150,7 @@ func newRadioDeck(p *tea.Program, client *httpx.Client, provider *nws.Provider, 
 	if err != nil {
 		return nil
 	}
-	d := &radioDeck{program: p, nws: provider, resolver: r, units: units, products: synth.NewProducts(client, ""), voiceDir: voiceDir(), limiter: synth.NewLimiter(renderSlots(), synth.ReservedSlots)}
+	d := &radioDeck{program: p, nws: provider, resolver: r, units: units, products: synth.NewProducts(client, ""), voiceDir: VoiceDir(), limiter: synth.NewLimiter(renderSlots(), synth.ReservedSlots)}
 	d.engine, err = player.New(&player.OtoOutput{}, run.UserAgent, d.onStatus)
 	if err != nil {
 		return nil
@@ -1344,4 +1344,25 @@ func (d *radioDeck) monitorHasTheAir() bool {
 		return true
 	}
 	return d.air()
+}
+
+// synthSource is the running synthesized broadcast, nil when the deck is
+// absent or a relay is playing.
+func (d *radioDeck) synthSource() interface{ Cached() (int, int) } {
+	if d == nil {
+		return nil
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.source == nil {
+		return nil
+	}
+	return d.source
+}
+
+// directoryClientConfig is the radio relay directory's client (D-276): http
+// allowed - weatherUSA's directory is plain http (domains/radio/stream) - and
+// a private address refused, the proxy the environment names excepted.
+func directoryClientConfig() httpx.Config {
+	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: 30, MaxRetries: 1, CacheDir: run.CacheDir(), RefusePrivate: true}
 }

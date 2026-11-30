@@ -119,7 +119,7 @@ type tickerDeck struct {
 	mc        *mastercontrol  // the band's and the bed's ONE owner, shared with the arbiter (T2.3)
 	inject    injectQueue     // F-21b: a real queue in a debug build, an empty struct in a release one
 	scripts   *script.Library // the spoken lines (domains/radio/script); nil = the built-in scripts
-	done      chan struct{}   // closed when run returns, so stopAll can drain the ticker before teardown
+	done      chan struct{}   // closed when run returns, so StopProducer can drain the ticker before teardown
 	severe    *severeDeck     // the severe-events index (nil = no window, as in tests that build a bare deck)
 
 	// alerts is the producer's record of what each arrival IS, asked for by the
@@ -194,8 +194,8 @@ func startTicker(ctx context.Context, p *tea.Program, client *httpx.Client, idx 
 // finished, leaving the cache directory quiescent before teardown. Without it a
 // headless run's t.TempDir cleanup races the ticker's still-in-flight disk
 // write ("directory not empty"). It must be called with no
-// lock the ticker acquires — the cycle's watch tie takes livePipelines.mu — so
-// stopAll waits outside that lock.
+// lock the ticker acquires — the cycle's watch tie takes the root's lock
+// through the Watch seam — so StopProducer waits outside that lock.
 func (t *tickerDeck) stop() {
 	<-t.done
 }
@@ -203,7 +203,7 @@ func (t *tickerDeck) stop() {
 // run is the ticker's background event loop: one cycle at once, then one every
 // tickerEvery, until ctx ends (the same shape as the scheduler's tier loops).
 func (t *tickerDeck) run(ctx context.Context) {
-	defer close(t.done) // signal stopAll the last cycle's disk writes are settled
+	defer close(t.done) // signal StopProducer the last cycle's disk writes are settled
 	tk := time.NewTicker(tickerEvery)
 	rotate := time.NewTicker(tickerRotate)
 	defer tk.Stop()
@@ -727,4 +727,29 @@ func (t *tickerDeck) nudgeRescope() {
 	case t.rescope <- struct{}{}:
 	default:
 	}
+}
+
+// tickerState builds the shared [M] mute flag and the alert-radius value, each
+// seeded from config, with the hook the UI calls to change and persist it
+// (0.12.0) — one owner so RunDashboard stays within its statement budget.
+func tickerState(cfg config.Config) (tickerPrefs, func(int)) {
+	radius, radiusHook := tickerRadiusState(cfg.TickerRadiusMi)
+	clock := &atomic.Int32{}
+	clock.Store(int32(render.ClockByKey(cfg.Clock)))
+	return tickerPrefs{muted: tickerMuteState(), radius: radius, clock: clock}, radiusHook
+}
+
+// tickerPrefs are the LIVE preferences the ticker pipeline reads and Settings
+// changes underneath it: the [M] mute, the alert radius, and the listener's
+// clock.
+//
+// They travel together because they are one thing — a preference a running
+// pipeline must see change — and because threading each one through two
+// signatures on its own is too many. The ticker builds its tape in this
+// package, so a tape holding the launch-time clock would be the one surface not
+// following the listener's choice.
+type tickerPrefs struct {
+	muted  *atomic.Bool
+	radius *atomic.Int64
+	clock  *atomic.Int32
 }

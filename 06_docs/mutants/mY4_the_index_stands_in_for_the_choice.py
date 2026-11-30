@@ -4,17 +4,17 @@ import pathlib
 # nobody has touched reports its nearest transmitter as though the operator had
 # selected it, and the row claims a tune that never happened.
 p = pathlib.Path("app/bedrelay.go"); s = p.read_text()
-old = """	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	return lp.bedRelay
+old = """	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	return dk.bedRelay
 }"""
-new = """	relays := lp.bedRelays()
-	lp.mu.Lock()
-	defer lp.mu.Unlock()
-	if lp.bedPick >= len(relays) {
+new = """	relays := dk.bedRelays()
+	dk.mu.Lock()
+	defer dk.mu.Unlock()
+	if dk.bedPick >= len(relays) {
 		return ""
 	}
-	return relayLine(relays[lp.bedPick])
+	return relayLine(relays[dk.bedPick])
 }"""
 assert old in s, "mY4"
 p.write_text(s.replace(old, new, 1))

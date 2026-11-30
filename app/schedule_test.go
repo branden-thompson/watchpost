@@ -9,8 +9,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
+	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/modes/tty/console"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -502,5 +504,150 @@ func TestGoingOnAirFillsAnEmptyLineUp(t *testing.T) {
 	if got != console.MainTrackSlots {
 		t.Errorf("going ON AIR must fill the line-up the console draws; it reached %d of %d",
 			got, console.MainTrackSlots)
+	}
+}
+
+// The pool fills the console's window, end to end.
+//
+// THE PROPERTY IS F-82's, MEASURED: `ReadID` is a pure function of the ref and
+// the lineup refuses a duplicate identity, so the schedule can never be deeper
+// than the number of DISTINCT places its producer offers. The listener's
+// watchlist offers three; the station's pool offers twenty-five, and the console
+// draws ten.
+//
+// IT DRIVES `startSchedule` ITSELF, through the pool seam the deck's wiring
+// passes it — the D-54 shape, because a unit test that hands the Director its
+// own proposals proves nothing about what the station will actually offer.
+func TestTheStationsPoolFillsTheConsolesWindow(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	dk := &Deck{mu: &sync.Mutex{}, pool: bonsallPool(apptest.IndexForTest(t)), watch: func() []snapshot.LocationRef { return nil }}
+
+	var mu sync.Mutex
+	deepest := 0
+	publish := func(m tea.Msg) {
+		if lm, ok := m.(console.LineupMsg); ok {
+			mu.Lock()
+			deepest = max(deepest, len(lm.Lineup.Projection(lineup.MainTrack)))
+			mu.Unlock()
+		}
+	}
+	nar := testArbiter(nil, func(tea.Msg) {})
+	tick := &tickerDeck{muted: &atomic.Bool{}, seen: loadSeen(t.TempDir(), time.Hour), alerts: newAlertStore()}
+	s := startSchedule(ctx, nar, nil, func() render.Clock { return render.Clock12 }, nil,
+		dk.pool, dk.resolvable, dk.watch, tick, publish, bedSeams{})
+	if s == nil {
+		t.Fatal("the schedule refused to start")
+	}
+	s.carry(lineup.Aired{To: lineup.AirProgramme}) // the console holds the air (D-74)
+	s.carry(lineup.Powered{To: lineup.Running})
+
+	deadline := time.Now().Add(10 * time.Second)
+	got := 0
+	for time.Now().Before(deadline) {
+		mu.Lock()
+		got = deepest
+		mu.Unlock()
+		if got >= console.MainTrackSlots {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if got != console.MainTrackSlots {
+		t.Errorf("the station's pool fills the console's %d slots; it reached %d", console.MainTrackSlots, got)
+	}
+}
+
+// THE MONITOR'S ROTATION RESOLVES AGAINST THE LISTENER'S WATCHLIST (D-76).
+//
+// `propose` and `compose` read the station's pool, because a Director
+// scheduling a location its own Composer cannot resolve gets it benched by
+// D-67's cool-off. `cutTo` does NOT: it serves `advanceBed` — the operator's own
+// rotation, moving through their own watchlist. Built from the pool, a watched
+// location outside it stops resolving, and the tune dies as
+// `schedule:tune-unknown` with nothing said.
+func TestTheCutOverResolvesAgainstTheWatchlistNotThePool(t *testing.T) {
+	// A LISTENER WATCHING SOMEWHERE THE STATION DOES NOT REACH — the HUM LEAD's
+	// own case: Lone Pine, listened to from a station in Bonsall.
+	lonePine := snapshot.LocationRef{Label: "Lone Pine, CA", Lat: 36.6060, Lon: -118.0640}
+	bishop := snapshot.LocationRef{Label: "Bishop, CA", Lat: 37.3614, Lon: -118.3951}
+	watch := func() []snapshot.LocationRef { return []snapshot.LocationRef{bishop, lonePine} }
+
+	pool := bonsallPool(apptest.IndexForTest(t))
+
+	// THE FIXTURE IS ASSERTED FIRST: Lone Pine really is outside the station's
+	// pool, so resolving it can only come from the watchlist.
+	for _, r := range pool() {
+		if r.Label == lonePine.Label {
+			t.Fatal("the fixture's location is inside the pool; it pins nothing")
+		}
+	}
+	if _, ok := refFor(pool, string(snapshot.Key(lonePine))); ok {
+		t.Fatal("the pool must not resolve it, or this test proves nothing")
+	}
+	if _, ok := refFor(watch, string(snapshot.Key(lonePine))); !ok {
+		t.Fatal("the monitor's rotation resolves a watched location against the WATCHLIST")
+	}
+
+	// The wiring uses the right one, driven through `startSchedule` itself.
+	//
+	// THE ASSERTIONS ABOVE ARE NOT ENOUGH. They compare the two lists and prove
+	// nothing about which one `cutTo` is built from — so swapping the wiring to the
+	// pool survives them. The same shape as the pool seam's: a call site cannot be
+	// asserted, so the test has to drive it.
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	t.Setenv("WATCHPOST_MAINTRACK", "dark") // so a tune the deck accepts reports it
+	deck, _ := offlineDeck(t)
+	deck.pref = tty.ModeSynth
+	tick := &tickerDeck{muted: &atomic.Bool{}, seen: loadSeen(t.TempDir(), time.Hour), alerts: newAlertStore()}
+	s := startSchedule(ctx, testArbiter(nil, func(tea.Msg) {}), nil,
+		func() render.Clock { return render.Clock12 }, deck, pool, pool, watch, tick, func(tea.Msg) {}, bedSeams{})
+	if s == nil {
+		t.Fatal("the schedule refused to start")
+	}
+	// OBSERVED AT THE DECK, after the schedule has wired itself: a tune that
+	// RESOLVED reports the need it found, and a tune that did not resolve
+	// reports nothing at all (`schedule:tune-unknown`, silently — which is
+	// exactly how a wrong wiring hides).
+	var mu sync.Mutex
+	var tuned []string
+	deck.mu.Lock()
+	deck.emit = func(ev lineup.Event) {
+		if n, ok := ev.(lineup.NeedsRead); ok {
+			mu.Lock()
+			tuned = append(tuned, n.Ref)
+			mu.Unlock()
+		}
+	}
+	deck.mu.Unlock()
+	// THE MONITOR ASKS FOR THE WATCHED LOCATION, which only the watchlist holds.
+	// A ROTATION OF TWO, so there is somewhere to move ON to: the bed advances
+	// from Bishop to Lone Pine, and only the watchlist can resolve either.
+	s.carry(lineup.Programme{
+		Watchlist: []string{string(snapshot.Key(bishop)), string(snapshot.Key(lonePine))},
+		Dwell:     time.Minute,
+	})
+	s.carry(lineup.Monitored{Running: true})
+	s.carry(lineup.Tuned{Ref: string(snapshot.Key(bishop)), Live: true})
+	s.carry(lineup.Ended{})
+
+	deadline := time.Now().Add(5 * time.Second)
+	want := string(snapshot.Key(lonePine))
+	for time.Now().Before(deadline) {
+		mu.Lock()
+		n := len(tuned)
+		mu.Unlock()
+		if n > 0 {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	mu.Lock()
+	got := append([]string(nil), tuned...)
+	mu.Unlock()
+	if len(got) == 0 || got[0] != want {
+		t.Errorf("the cut-over never reached the watched location; the deck was asked for %v, want %q", got, want)
 	}
 }

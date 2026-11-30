@@ -4,8 +4,8 @@ import pathlib
 # `platform/lineup`, behind the air-moved guard, so narrowing the service radius
 # in Settings had no path to the rail at all. The handler exists and nothing
 # calls it — a fix that is present in mechanism and absent in wiring.
-p = pathlib.Path("app/pool.go"); s = p.read_text()
-old = """	if mc := lp.masterControl(); mc != nil {
+p = pathlib.Path("app/deck.go"); s = p.read_text()
+old = """	if mc := dk.masterControl(); mc != nil {
 		mc.Refence()
 	}
 """

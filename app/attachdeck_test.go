@@ -1,18 +1,18 @@
 package app
 
 import (
-	"context"
+	"sync"
 	"testing"
-	"time"
 )
 
-// TestARunWithNoDeckStarts is C-6's split of RunDashboard: attachRadio
-// returns no deck when one cannot be built, and attaching it then tells it
-// nothing - where the deck's clock and air were set without asking.
+// TestARunWithNoDeckStarts is C-6's split of RunDashboard: Dress builds no
+// player when one cannot be built, and attaching then tells it nothing -
+// where its clock and air were set without asking - while the severe index is
+// built all the same.
 func TestARunWithNoDeckStarts(t *testing.T) {
-	lp := &livePipelines{}
-	lp.attachDeck(context.Background(), nil, nil, nil, tickerPrefs{}, "v0", time.Now())
-	if lp.deck != nil || lp.release == nil {
-		t.Errorf("with no deck, the run holds deck %v and release watch %v", lp.deck, lp.release)
+	dk := &Deck{mu: &sync.Mutex{}}
+	dk.Attach(nil)
+	if dk.player != nil || dk.severe == nil {
+		t.Errorf("with no player, the deck holds player %v and severe index %v", dk.player, dk.severe)
 	}
 }

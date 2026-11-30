@@ -51,7 +51,7 @@ func TestThePoolsPointsSurviveACommit(t *testing.T) {
 		}
 		fixtures.ServeHTTP(w, r)
 	}))
-	place := refOceanside
+	place := apptest.Oceanside()
 	lp := poolPipes(t, []snapshot.LocationRef{place})
 	lp.weather = nws.New(client, base)
 	lp.weather.ZonesFor(context.Background(), place)

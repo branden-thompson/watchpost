@@ -73,7 +73,7 @@ func TestWhatNoSettingFixesGoesToTheDiagnostics(t *testing.T) {
 // problems reach the diagnostic dump, the last fifty.
 func TestTheDiagnosticsHoldTheMapsProblems(t *testing.T) {
 	lp := &livePipelines{}
-	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil, nil, nil)
+	cfg := lp.ttyConfig("t", Options{}, false, config.Config{}, nil, nil, nil, nil)
 	if cfg.Map.MapProblem == nil {
 		t.Fatal("the window is handed no way to tell the diagnostics")
 	}

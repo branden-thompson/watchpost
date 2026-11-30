@@ -44,6 +44,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
+	"github.com/branden-thompson/watchpost/domains/locations"
 	"github.com/branden-thompson/watchpost/domains/radio/player"
 	"github.com/branden-thompson/watchpost/domains/radio/script"
 	"github.com/branden-thompson/watchpost/domains/radio/stream"
@@ -81,7 +82,8 @@ func tracePlaces() []snapshot.LocationRef {
 type deckTrace struct {
 	t     *testing.T
 	ctx   context.Context
-	lp    *livePipelines
+	dk    *Deck
+	hooks tty.Config // the deck's rows of the console's configuration, as FillConfig fills them
 	voice *scriptVoice
 	dir   lineup.Director
 	x     *executors
@@ -128,7 +130,7 @@ func newDeckTrace(t *testing.T) *deckTrace {
 		t.Fatalf("engine: %v", err)
 	}
 	t.Cleanup(eng.Halt)
-	deck := &radioDeck{
+	player := &radioDeck{
 		nws: nws.New(client, base), resolver: res, engine: eng,
 		limiter: synth.NewLimiter(2, synth.ReservedSlots), voiceDir: t.TempDir(),
 	}
@@ -137,56 +139,63 @@ func newDeckTrace(t *testing.T) *deckTrace {
 		t.Fatal(err)
 	}
 	places := tracePlaces()
-	lp := &livePipelines{idx: apptest.IndexForTest(t), relayTable: tbl}
-	lp.setStation(stationFrom(config.Config{Locations: []config.Location{apptest.BonsallCfg}}))
-	lp.bedRadiusMi = config.DefaultBedRadiusMi
-	lp.setWatch(places)
-	lp.bedStations = traceBed(lp, tbl, srv.URL)
-	lp.bedRefresh = func(context.Context) { lp.setBedStations(traceBed(lp, tbl, srv.URL)) }
-	lp.deck = deck
-	deck.air = func() bool { return lp.owner.get() != tty.SurfaceBroadcaster } // attachDeck's one line (D-74)
-	lp.arbiter = testArbiter(dt.voice, dt.publish)
-	lp.arbiter.sleep = func(ctx context.Context, _ time.Duration) bool { return ctx.Err() == nil }
-	lp.scripts = script.New("")
-	deck.composer = synth.Composer{Scripts: lp.scripts}
-	lp.severe = newSevereDeck(dt.publish)
-	lp.reader = newEventReader(dt.ctx, lp.arbiter, lp.scripts, lp.severe.Row, dt.publish)
-	lp.reader.status, lp.reader.restore = deck.overlay, deck.pushStatus
-	lp.ticker = traceTicker(t, lp, dt.publish)
-	mc := lp.masterControl()
+	// THE STATION AT BONSALL, AS THE ROOT GIVES IT: its transmitter, its default
+	// service radius and the pool around it, through the deck's seams.
+	at := snapshot.LocationRef{Label: apptest.BonsallCfg.Label, Zip: apptest.BonsallCfg.Zip,
+		Lat: apptest.BonsallCfg.Lat, Lon: apptest.BonsallCfg.Lon, TZ: apptest.BonsallCfg.TZ}
+	idx := apptest.IndexForTest(t)
+	pool := locations.Pool(idx, at, config.DefaultServiceRadiusMi, locations.PoolCap)
+	dk := &Deck{mu: &sync.Mutex{}, idx: idx, relayTable: tbl,
+		watch:   func() []snapshot.LocationRef { return places },
+		pool:    func() []snapshot.LocationRef { return pool },
+		station: func() (snapshot.LocationRef, float64) { return at, config.DefaultServiceRadiusMi }}
+	dk.bedRadiusMi = config.DefaultBedRadiusMi
+	dk.bedStations = traceBed(at, tbl, srv.URL)
+	dk.bedRefresh = func(context.Context) { dk.setBedStations(traceBed(at, tbl, srv.URL)) }
+	dk.player = player
+	player.air = func() bool { return dk.owner.get() != tty.SurfaceBroadcaster } // Attach's one line (D-74)
+	dk.arbiter = testArbiter(dt.voice, dt.publish)
+	dk.arbiter.sleep = func(ctx context.Context, _ time.Duration) bool { return ctx.Err() == nil }
+	dk.scripts = script.New("")
+	player.composer = synth.Composer{Scripts: dk.scripts}
+	dk.severe = newSevereDeck(dt.publish)
+	dk.reader = newEventReader(dt.ctx, dk.arbiter, dk.scripts, dk.severe.Row, dt.publish)
+	dk.reader.status, dk.reader.restore = player.overlay, player.pushStatus
+	dk.ticker = traceTicker(t, dk, dt.publish)
+	mc := dk.masterControl()
 	mc.mu.Lock()
-	mc.fence = lp.ticker.fence
-	mc.silenceProgramme = deck.stopRead
-	mc.playBed, mc.stopBed = lp.playBed, lp.stopBed
+	mc.fence = dk.ticker.fence
+	mc.silenceProgramme = player.stopRead
+	mc.playBed, mc.stopBed = dk.playBed, dk.stopBed
 	mc.carry = dt.queue
 	mc.mu.Unlock()
-	lp.ticker.setScope(func() airScope {
-		return scopeFor(&lp.owner, func() airScope { return listenerScope(lp.ticker.radius, lp.currentWatch) }, lp.currentStation)
+	dk.ticker.setScope(func() airScope {
+		return scopeFor(&dk.owner, func() airScope { return listenerScope(dk.ticker.radius, dk.watch) }, dk.station)
 	})
-	dt.lp = lp
+	dt.dk = dk
+	dk.FillConfig(&dt.hooks)
 	dt.x = dt.executors()
-	lp.ticker.mu.Lock()
-	lp.ticker.emit = dt.queue
-	lp.ticker.mu.Unlock()
-	deck.mu.Lock()
-	deck.emit = dt.queue
-	deck.mu.Unlock()
+	dk.ticker.mu.Lock()
+	dk.ticker.emit = dt.queue
+	dk.ticker.mu.Unlock()
+	player.mu.Lock()
+	player.emit = dt.queue
+	player.mu.Unlock()
 	dt.dir = lineup.New(lineup.Settings{Max: defaultBurstMax, Depth: console.MainTrackSlots}, traceStart)
 	snap := &snapshot.Snapshot{Locations: make([]snapshot.Location, 0, len(places))}
 	for _, r := range places { // bounded by the watchlist (P10-02)
 		snap.Locations = append(snap.Locations, snapshot.Location{Label: r.Label, Lat: r.Lat, Lon: r.Lon, TZ: r.TZ})
 	}
-	lp.severe.SetLocations(0, snap)
-	lp.ticker.cycle(dt.ctx) // the first cycle seeds, as the running app's does
+	dk.severe.SetLocations(0, snap)
+	dk.ticker.cycle(dt.ctx) // the first cycle seeds, as the running app's does
 	dt.drain()
 	return dt
 }
 
 // traceBed is the bed's relays near the station, each with one mount on the
 // test's server: what the resolver answers, supplied (D-117, bedPipelines).
-func traceBed(lp *livePipelines, tbl *stream.Table, base string) []stream.Station {
-	st := lp.currentStation()
-	near := tbl.Within(st.transmitter.Lat, st.transmitter.Lon, config.DefaultBedRadiusMi)
+func traceBed(at snapshot.LocationRef, tbl *stream.Table, base string) []stream.Station {
+	near := tbl.Within(at.Lat, at.Lon, config.DefaultBedRadiusMi)
 	out := make([]stream.Station, 0, len(near))
 	for _, n := range near { // bounded by the table (P10-02)
 		out = append(out, stream.Station{Transmitter: n.Transmitter, KM: n.KM,
@@ -197,21 +206,21 @@ func traceBed(lp *livePipelines, tbl *stream.Table, base string) []stream.Statio
 
 // traceTicker is startTicker's deck without its sources or its loop: what it
 // carries is what an act injects, and settle runs the cycle the loop would.
-func traceTicker(t *testing.T, lp *livePipelines, send func(tea.Msg)) *tickerDeck {
+func traceTicker(t *testing.T, dk *Deck, send func(tea.Msg)) *tickerDeck {
 	t.Helper()
 	return &tickerDeck{
 		rescope: make(chan struct{}, 1),
-		severe:  lp.severe,
+		severe:  dk.severe,
 		send:    send,
-		mc:      lp.arbiter.mc,
-		watch:   lp.currentWatch,
-		nearest: nearestMetro(lp.idx),
+		mc:      dk.arbiter.mc,
+		watch:   dk.watch,
+		nearest: nearestMetro(dk.idx),
 		seen:    loadSeen(t.TempDir(), tickerSeenWindow),
 		alerts:  newAlertStore(),
 		muted:   &atomic.Bool{},
 		radius:  &atomic.Int64{},
-		voice:   lp.arbiter,
-		scripts: lp.scripts,
+		voice:   dk.arbiter,
+		scripts: dk.scripts,
 		done:    make(chan struct{}),
 	}
 }
@@ -222,16 +231,16 @@ func traceTicker(t *testing.T, lp *livePipelines, send func(tea.Msg)) *tickerDec
 // next moves, so what it comes home with is held until then (drain, release):
 // a read that came home at once would play the whole line-up inside one act.
 func (dt *deckTrace) executors() *executors {
-	lp := dt.lp
-	tk := lp.ticker
+	dk := dt.dk
+	tk := dk.ticker
 	x := newExecutors(executors{
-		voice:     lp.arbiter,
+		voice:     dk.arbiter,
 		publish:   dt.publish,
-		scripts:   lp.scripts,
+		scripts:   dk.scripts,
 		clock:     func() render.Clock { return render.Clock12 },
 		now:       func() time.Time { return dt.now },
-		mc:        lp.arbiter.mc,
-		audible:   func() bool { return !lp.arbiter.silent() },
+		mc:        dk.arbiter.mc,
+		audible:   func() bool { return !dk.arbiter.silent() },
 		muted:     tk.muted.Load,
 		alert:     tk.alerts.get,
 		mark:      func(id string) { tk.seen.mark([]globalfeed.Event{{ID: id}}, time.Now()) },
@@ -241,11 +250,11 @@ func (dt *deckTrace) executors() *executors {
 			dt.reports = append(dt.reports, lineup.Describe(f)+": "+why)
 			dt.mu.Unlock()
 		},
-		cutTo:    tuneTo(lp.deck, lp.currentWatch),
-		bedLabel: bedLabelOf(lp.currentWatch),
-		selected: lp.selectedRelay,
-		noteBed:  lp.noteBedCarrying,
-		compose:  composeFor(lp.deck, lp.resolvable),
+		cutTo:    tuneTo(dk.player, dk.watch),
+		bedLabel: bedLabelOf(dk.watch),
+		selected: dk.selectedRelay,
+		noteBed:  dk.noteBedCarrying,
+		compose:  composeFor(dk.player, dk.resolvable),
 		read: func(_ context.Context, v lineup.Speak) error {
 			dt.mu.Lock()
 			dt.reports = append(dt.reports, "read("+v.ID+")")
@@ -253,7 +262,7 @@ func (dt *deckTrace) executors() *executors {
 			dt.mu.Unlock()
 			return nil
 		},
-		propose: proposeFrom(lp.producer()),
+		propose: proposeFrom(dk.pool),
 	})
 	if x == nil {
 		dt.t.Fatal("the trace's executors were refused; a seam is missing")
@@ -334,7 +343,7 @@ type traceAct struct {
 // pick draws the next act. The set is closed (design AP-7.2), and every act's
 // key names what it was given, so the record can be read without this file.
 func (dt *deckTrace) pick(r *rand.Rand) traceAct {
-	lp, deck, mc := dt.lp, dt.lp.deck, dt.lp.masterControl()
+	dk, radio, mc, h := dt.dk, tty.Radio(dt.dk.player), dt.dk.masterControl(), dt.hooks
 	places := tracePlaces()
 	modes := []tty.RepeatMode{tty.RepeatOff, tty.RepeatOne, tty.RepeatWatchlist}
 	switch r.IntN(24) {
@@ -347,62 +356,64 @@ func (dt *deckTrace) pick(r *rand.Rand) traceAct {
 	case 3:
 		return traceAct{"cut-back", func() { mc.CutBed(false) }}
 	case 4:
-		return traceAct{"surface:observer", func() { dt.runCmd(lp.takeTheAir(tty.SurfaceObserver)) }}
+		return traceAct{"surface:observer", func() { dt.runCmd(h.OnSurface(tty.SurfaceObserver)) }}
 	case 5:
-		return traceAct{"surface:broadcaster", func() { dt.runCmd(lp.takeTheAir(tty.SurfaceBroadcaster)) }}
+		return traceAct{"surface:broadcaster", func() { dt.runCmd(h.OnSurface(tty.SurfaceBroadcaster)) }}
 	case 6:
 		i := r.IntN(len(places))
-		return traceAct{"tune:" + strconv.Itoa(i), func() { deck.Tune(places[i]) }}
+		return traceAct{"tune:" + strconv.Itoa(i), func() { radio.Tune(places[i]) }}
 	case 7:
-		return traceAct{"stop", deck.Stop}
+		return traceAct{"stop", radio.Stop}
 	case 8:
 		m := modes[r.IntN(len(modes))]
-		return traceAct{"repeat:" + strconv.Itoa(int(m)), func() { deck.SetRepeat(m, lp.currentWatch()) }}
+		return traceAct{"repeat:" + strconv.Itoa(int(m)), func() { radio.SetRepeat(m, dk.watch()) }}
 	case 9:
 		m, name := tty.ModeSynth, "synth"
 		if r.IntN(2) == 1 {
 			m, name = tty.ModeRelay, "relay"
 		}
-		return traceAct{"mode:" + name, func() { deck.SetMode(m) }}
+		return traceAct{"mode:" + name, func() { radio.SetMode(m) }}
 	case 10:
 		n := r.IntN(101)
-		return traceAct{"volume:" + strconv.Itoa(n), func() { deck.SetVolume(n) }}
+		return traceAct{"volume:" + strconv.Itoa(n), func() { radio.SetVolume(n) }}
 	case 11, 12:
 		sc := debugScenarios()
 		k := sc[r.IntN(len(sc))].Key
-		return traceAct{"alert:" + k, func() { lp.injectHook()(k) }}
+		return traceAct{"alert:" + k, func() { h.InjectAlert(k) }}
 	case 13:
 		return traceAct{"lapse", func() { dt.now = dt.now.Add(10 * time.Minute); dt.release(); dt.queue(lineup.Tick{Now: dt.now}) }}
 	case 14:
 		i, to := r.IntN(console.MainTrackSlots), r.IntN(console.MainTrackSlots)
-		return traceAct{fmt.Sprintf("move:%d:%d", i, to), func() { lp.moveCard(dt.mainCard(i), to) }}
+		return traceAct{fmt.Sprintf("move:%d:%d", i, to), func() { h.MoveCard(dt.mainCard(i), to) }}
 	case 15:
 		i := r.IntN(console.MainTrackSlots)
-		return traceAct{"drop:" + strconv.Itoa(i), func() { lp.dropCard(dt.mainCard(i)) }}
+		return traceAct{"drop:" + strconv.Itoa(i), func() { h.DropCard(dt.mainCard(i)) }}
 	case 16:
-		pool := lp.currentPool()
+		pool := dk.pool()
 		i := r.IntN(len(pool))
-		return traceAct{"request:" + strconv.Itoa(i), func() { lp.requestCard(pool[i], report.Set(0), 1) }}
+		return traceAct{"request:" + strconv.Itoa(i), func() { h.RequestCard(pool[i], report.Set(0), 1) }}
 	case 17:
 		by := []int{-1, 1}[r.IntN(2)]
-		return traceAct{"bed-step:" + strconv.Itoa(by), func() { dt.runCmd(lp.stepBedRelay(by)) }}
+		return traceAct{"bed-step:" + strconv.Itoa(by), func() { dt.runCmd(h.StepBedRelay(by)) }}
 	case 18:
-		return traceAct{"bed-toggle", func() { dt.runCmd(lp.toggleBedRelay()) }}
+		return traceAct{"bed-toggle", func() { dt.runCmd(h.ToggleBedRelay()) }}
 	case 19:
 		i := r.IntN(8)
 		return traceAct{"narrate:" + strconv.Itoa(i), func() {
 			if k, ok := dt.severeKey(i); ok {
-				lp.narrateEvent()(k)
+				h.NarrateEvent(k)
 			}
 		}}
 	case 20:
-		return traceAct{"end-read", lp.endEventRead()}
+		return traceAct{"end-read", h.EndEventRead}
 	case 21:
 		return traceAct{"station-moved", func() {
-			if mc := lp.masterControl(); mc != nil {
+			// StationMoved's two steps, the re-bed inline: on its goroutine the
+			// record would depend on when it ran.
+			if mc := dk.masterControl(); mc != nil {
 				mc.Refence()
 			}
-			lp.rebed(dt.ctx)
+			dk.rebed(dt.ctx)
 		}}
 	}
 	return traceAct{"tick", func() { dt.release(); dt.queue(lineup.Tick{Now: dt.now}) }}
@@ -440,7 +451,7 @@ func (dt *deckTrace) mainCard(i int) string {
 
 // severeKey is the i-th row of the severe window, in key order, wrapping.
 func (dt *deckTrace) severeKey(i int) (string, bool) {
-	s := dt.lp.severe
+	s := dt.dk.severe
 	s.mu.Lock()
 	keys := make([]string, 0, len(s.rows))
 	for k := range s.rows { // bounded by the window (P10-02)
@@ -457,7 +468,7 @@ func (dt *deckTrace) severeKey(i int) (string, bool) {
 // act performs one act and waits for what it set off on the deck's own
 // goroutines, then steps the Director.
 func (dt *deckTrace) act(a traceAct) []stepped {
-	deck := dt.lp.deck
+	deck := dt.dk.player
 	urls := tuneListOf(deck)
 	retune := retunesOnMode(deck)
 	fails, hits := dt.voiceFails.Load(), dt.mountHits.Load()
@@ -478,7 +489,7 @@ func (dt *deckTrace) act(a traceAct) []stepped {
 //   - The ticker's loop answers an injected event and a re-scope with a
 //     cycle; the trace runs that cycle here.
 func (dt *deckTrace) settle(key string, urls []string, retune bool, fails, hits int64) {
-	deck := dt.lp.deck
+	deck := dt.dk.player
 	if strings.HasPrefix(key, "mode:") && retune {
 		dt.await("the re-tune", func() bool {
 			if dt.voiceFails.Load() <= fails || !deck.tuneMu.TryLock() { // the tune's tail holds it until it returns
@@ -493,7 +504,7 @@ func (dt *deckTrace) settle(key string, urls []string, retune bool, fails, hits 
 			return dt.mountHits.Load() >= hits+int64(len(now)) && deck.engine.Status().State == player.Failed
 		})
 	}
-	r := dt.lp.reader
+	r := dt.dk.reader
 	r.mu.Lock()
 	done := r.done
 	r.mu.Unlock()
@@ -507,7 +518,7 @@ func (dt *deckTrace) settle(key string, urls []string, retune bool, fails, hits 
 			}
 		})
 	}
-	tk := dt.lp.ticker
+	tk := dt.dk.ticker
 	select {
 	case <-tk.inject.wake():
 		tk.cycle(dt.ctx)
@@ -579,7 +590,7 @@ func (dt *deckTrace) line(seed uint64, step int, key string, got []stepped, pubF
 	if len(calls) > 0 {
 		b.WriteString("\n  voice " + strings.Join(calls, ","))
 	}
-	mc := dt.lp.masterControl()
+	mc := dt.dk.masterControl()
 	mc.mu.Lock()
 	held := mc.held
 	mc.mu.Unlock()
@@ -741,7 +752,7 @@ func TestTheDeckIsTheSameUnderRandomActs(t *testing.T) {
 	for _, seed := range []uint64{1, 7, 42, 1066} { // the four seeds (P10-02)
 		dt := newDeckTrace(t)
 		if names == nil {
-			names, legend = poolKeys(dt.lp.currentPool())
+			names, legend = poolKeys(dt.dk.pool())
 		}
 		r := rand.New(rand.NewPCG(seed, seed))
 		for step := range 150 {

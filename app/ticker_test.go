@@ -225,23 +225,6 @@ func TestCycleSeenMarksAllActiveAndRadiusEmptyShowsNothing(t *testing.T) {
 	}
 }
 
-func TestCurrentWatchIsALiveStableSnapshot(t *testing.T) {
-	lp := &livePipelines{}
-	lp.setWatch([]snapshot.LocationRef{{Label: "A"}})
-	snap := lp.currentWatch()
-	if len(snap) != 1 || snap[0].Label != "A" {
-		t.Fatalf("currentWatch returns the set: %v", snap)
-	}
-	// A Commit-style replacement re-homes the tie; a prior read stays stable.
-	lp.setWatch([]snapshot.LocationRef{{Label: "B"}})
-	if snap[0].Label != "A" {
-		t.Fatal("an earlier snapshot must not change under a later setWatch")
-	}
-	if lp.currentWatch()[0].Label != "B" {
-		t.Fatal("currentWatch reflects the latest watchlist (live tie)")
-	}
-}
-
 func TestCycleSeenMarksSupersededButHidesIt(t *testing.T) {
 	now := time.Now()
 	evs := []globalfeed.Event{
