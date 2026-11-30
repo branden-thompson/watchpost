@@ -353,3 +353,4 @@ says exactly what passed.
 | 2026-11-30T01:24:41Z | 90f1660d | ad26b230e2b7 | verify | green | 2388 |
 | 2026-11-30T03:17:28Z | 5979dc1f | 0b6f5fe3dd63 | verify | FAILED (exit 2) | 1722 |
 | 2026-11-30T05:04:16Z | 5979dc1f | 315fa365716f | verify | green | 6316 |
+| 2026-11-30T07:17:59Z | ee9279dd | 673cd8086b54 | verify-full | green | 7095 |

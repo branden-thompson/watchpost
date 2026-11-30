@@ -119,7 +119,7 @@ listed re-recordings is a regression, never a ruling candidate (A-29).
 | B3 | `modes/tty`: the console (`modes/tty/console`) | 6, 5 and the closing `verify-full` (planned 2, 2: the instruments took two commits, one before the prep (A-57) and one before the move (A-60), and the prep two, the console's API in place (A-58) and then the tests across its boundary (A-59)) | a move with a narrow seam; its killers sit in its own tests (RX-3) |
 | B4 | `modes/tty`: the map's 2a, in place | 7, 6 and the closing `verify-full` (planned 4, 4: the instruments took a commit first (A-63), the close one of its own (A-68), and the sweep's fix one more (D-84)) | the largest re-homing, with every test still in its package; 2b's straddle count re-measured |
 | B5 | `app`: the kit (`internal/run`) and the test helpers (`internal/apptest`) | 5, 4 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's did (A-68), and the sweep's report and its red baseline one each (D-94, A-73)) | the deck's and the map data's prerequisite |
-| B6 | `app`: the deck (`internal/deck`), whole, with RM's slice 2 | 2, 2 | the shared deck moves as one unit (K-3) |
+| B6 | `app`: the deck (`internal/deck`), whole, with RM's slice 2 | 3, 2 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's and B5's did (A-68)) | the shared deck moves as one unit (K-3) |
 | B7 | `app`: the map data (`internal/mapdata`) | 2, 2 | after the deck, so the shared lock's seams are proved once |
 | B8 | `modes/tty`: the map's 2b and the controls (`mapview`, `internal/controls`) | 3, 3 | last: its net is the most rewritten (RR F12) |
 | B9 | the closing sweep, the figures, the REVIEW inputs | 1, 1 | the release's verdict against A-3 |

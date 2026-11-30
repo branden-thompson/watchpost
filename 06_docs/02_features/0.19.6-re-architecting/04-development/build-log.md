@@ -2062,3 +2062,26 @@ lint-update` re-records the baseline: the same six entries, the two at the deck'
 
 
 The second gate, on that fix: `make verify` green, 6,316 s.
+
+## B6's close: the inventory, the platforms, the plan's tests held, the sweep's inputs (A-76)
+
+**The inventory (D-36)** held on the move, with `06_docs/testinv/accept-B6.tsv` (above): every test
+and subtest kept with its outcome in each mode, 33 new, none removed.
+
+**The platforms (D-24).** `make test-platforms` on `ee9279dd`, 277 s: `app` and
+`app/internal/deck` green as linux and as darwin. The deck's own `TestMain` applies
+`WATCHPOST_TEST_GOOS`; the root keeps no GOOS seam.
+
+**The plan's tests held (A-37).** B6 joins `landedBatches`; every test its section names is declared.
+`deck.New` calls no other `New`, so D-32 adds no P10 row; the deck's density row is D-99's.
+
+**The sweep's inputs (A-76).** `BATCH_BASE=90f1660d`, B5's closed commit; `derive` lists 140
+mutants. `SCOPED_PATHS` is `06_docs/mutants/scoped-paths-B6.tsv`, the 90 files the move took whole
+that stood at that base; `SCOPED_FUNCS` is `06_docs/perf/renames.tsv`. Seven reports on six mutants
+are expected, each a prep re-point out of a root file that stays (A-55 (4), D-69): the anchors of
+m450, mAK4, mJ2, mM5 and mRF3, and the killers of m724 and mRF3. A dry compare of the record's
+verdicts through the two maps names exactly these. The four mutants the record lacks, mDL2, mRW1,
+mRW2 and mF158, must be CAUGHT.
+
+**B6 in commits.** 3, the plan's 2: the close took one of its own, as B4's and B5's did (A-68); the
+batch map says so. B6 closes on this commit's `make verify-full` and the scoped sweep.

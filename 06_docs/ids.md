@@ -2466,6 +2466,7 @@ each one's best mention (0.19.6 D-50).
 | A-74 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument (batch 45; W10.3; D-208, D-218 to D-221): (1) its name and place, tools/reachscore, a Go… |
 | A-75 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's move, as built (design AP-1, AP-6, AP-9; D-24, A-33). (1) git mv of the deck's 32 files, app/deck.go, ho… |
 | A-75 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument's strata as an option (batch 46): -strata band-hour, D-219's and the default, or -strata… |
+| A-76 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's close and its sweep's inputs (A-55, A-68; D-24, D-32, D-69). BATCH_BASE=90f1660d, B5's closed commit; de… |
 | A-76 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The round 2 code remediation's choices (batch 48; D-225, D-227 to D-229): (1) the reach said by its limit ("i… |
 | A-77 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The record's round 2 findings and main's 0.18.1 (batch 49; D-225; BL2-8, DN2-3 to DN2-15): (1) the merge keep… |
 | A-78 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-230 and D-231 built (batch 50): (1) the names: propagation.NewService (the service's constructor), Fallback… |
