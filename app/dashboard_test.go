@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -87,7 +88,7 @@ func TestLoadUserThemesRegistersJSONFiles(t *testing.T) {
 // watch.
 func TestARunWithNoPlayerStillWatchesForReleases(t *testing.T) {
 	lp := &livePipelines{}
-	lp.deck = New(Config{Mu: &lp.mu})
+	lp.deck = deck.New(deck.Config{Mu: &lp.mu})
 	lp.attachDeck(context.Background(), nil, nil, false, "v0", time.Now())
 	if lp.release == nil {
 		t.Error("with no player, the run holds no release watch")

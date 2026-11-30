@@ -6,7 +6,7 @@ import pathlib
 # This is F-71, which `clearBand` carried in a comment for two releases with its
 # trigger named exactly: benign only while ONE card held the air at a time. D-82
 # put a hazard and a report on the air together, which is that trigger.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = """\tif v.Track != lineup.AlertRail {
 \t\treturn nil // it never held the band; giving back what it did not take would take it from the rail
 \t}

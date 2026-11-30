@@ -36,7 +36,7 @@ that it **dissolves**: *"its decision half — who gets the air, what suspends w
 the Director's step … `app/director.go` dissolves."*  **That is still unfinished**, and the wrong duck
 decision was made in the half that never moved.
 
-*2026-11-07 (0.19.5 D-13, D-23): the file is now `app/arbiter.go` and its type `arbiter`; the quotations
+*2026-11-07 (0.19.5 D-13, D-23): the file is now `app/internal/deck/arbiter.go` and its type `arbiter`; the quotations
 above keep the name they were written with.*
 
 ---
@@ -70,11 +70,11 @@ Absorb, Instruct, or Leave alone, and it is written to be **honoured or overturn
 - a **rendered report** HOLDS — it has nowhere to be, so dipping loses its words for good.
 
 **A give-way keyed on which RAIL is chosen was rejected, in a comment that records what it cost**
-(it was in `app/radio.go`; the reasoning is now `platform/lineup/duck_test.go`'s header):
+(it was in `app/internal/deck/radio.go`; the reasoning is now `platform/lineup/duck_test.go`'s header):
 
 > *"Asking the deck's mode here would fix an answer the audio could outlive."*
 
-**`app/arbiter.go`'s header** (the file was `app/director.go`):
+**`app/internal/deck/arbiter.go`'s header** (the file was `app/director.go`):
 
 > *"The broadcast itself (relay or synth) is not a narration: it is what gets ducked."*
 
@@ -146,7 +146,7 @@ gates, the surface swap and the guard boundary, as built.  Read it before propos
 this area.
 
 **WHY THIS PARAGRAPH EXISTS.**  A session called the shared deck "awkward" and proposed splitting it,
-having rebuilt the model from `app/radio.go` instead of from `02-analysis/rulings-d74.md`.  That has now happened
+having rebuilt the model from `app/internal/deck/radio.go` instead of from `02-analysis/rulings-d74.md`.  That has now happened
 more than once, across sessions, and the HUM LEAD has had to correct it each time.  **The split is not
 an open question.**  If the deck looks wrong to you, the missing reading is `02-analysis/rulings-d74.md` and
 `../multi-voice-support/03-architecture-design/role-model.md`, not a new proposal.

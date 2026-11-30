@@ -5,7 +5,7 @@ import pathlib
 # RE-ANCHORED AT T3.10b: the guard moved with startTakeover's rewrite — the slot
 # and the deferred release it used to sit beside are gone, and the marking that
 # feeds it now happens in the executors as each line is said.
-p = pathlib.Path("app/ticker.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/ticker.go"); s = p.read_text()
 old = """	fresh = unread(fresh, t.seen.set())
 	if len(fresh) == 0 {
 		return

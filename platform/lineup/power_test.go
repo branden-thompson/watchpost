@@ -28,7 +28,7 @@ func programme(t *testing.T, d Director, ids ...string) Director {
 
 // TestANewDirectorIsStopped. The zero value is how a station starts: nothing is
 // playing until the listener asks for it, the same rule as `d.mode == ""`
-// (app/radio.go:radioDeck.setMode). A director that came up running would put a report to air
+// (app/internal/deck/radio.go:radioDeck.setMode). A director that came up running would put a report to air
 // on launch, which no listener asked for.
 func TestANewDirectorIsStopped(t *testing.T) {
 	d := New(Settings{Max: 10}, planNow)
@@ -88,7 +88,7 @@ func TestTheMainTrackIsPreparedButNotReadWhileTheRadioIsStopped(t *testing.T) {
 // STOPPING THE RADIO STOPS THE PROGRAMME, NOT THE HAZARDS. Stop halts the
 // engine, which silences
 // the broadcast, while a takeover reads through the narrator's own path and is
-// never asked about the deck's mode (app/executors.go asks only whether the
+// never asked about the deck's mode (app/internal/deck/executors.go asks only whether the
 // voice is silent or muted). Mute is the control for "do not speak to me"; stop
 // is the control for "do not play me a programme".
 func TestAStoppedRadioStillReadsTheAlertRail(t *testing.T) {
@@ -137,7 +137,7 @@ func TestStoppingTakesTheProgrammeOffTheAirAndReleasesTheBand(t *testing.T) {
 }
 
 // TestStoppingDoesNotCutAnAlertShort. "Whether an alert is on the air is the
-// takeover's to say, and it pairs its own" (app/radio.go:radioDeck.setMode). A hazard being
+// takeover's to say, and it pairs its own" (app/internal/deck/radio.go:radioDeck.setMode). A hazard being
 // read is not programme, so the listener's stop does not silence it — and NO
 // ADMITTED CARD IS EVER DROPPED UNREAD (DR-3).
 func TestStoppingDoesNotCutAnAlertShort(t *testing.T) {

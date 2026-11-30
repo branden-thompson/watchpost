@@ -4,7 +4,7 @@ import pathlib
 # whatever the scheduler decides rather than the order the Director described.
 #
 # RE-ANCHORED at F-D2 round 2.
-p = pathlib.Path("app/pump.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/pump.go"); s = p.read_text()
 old = """\t\tselect {
 \t\tcase p.lane <- group:
 \t\tdefault:"""

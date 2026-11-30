@@ -4,7 +4,7 @@ import pathlib
 # because the operator looked at a settings row. "The listener is waiting to hear
 # it" is true of the OPERATOR on Observer; on the console the listener is the
 # AUDIENCE (D-91).
-p = pathlib.Path("app/cast.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/cast.go"); s = p.read_text()
 old = "\tif src != nil && d.monitorHasTheAir() {"
 new = "\tif src != nil {"
 assert old in s, "mZ2"

@@ -218,7 +218,7 @@ type ReleaseTicker struct {
 }
 
 // Duck and Restore give way over the live bed and take it back. NOT EMITTED BY
-// ANYTHING IN PRODUCTION — see app/executors.go's Duck case for why that is
+// ANYTHING IN PRODUCTION — see app/internal/deck/executors.go's Duck case for why that is
 // currently harmless and why they are kept (I-5). The bed is a selectable
 // resource rather than a queue, which the Director holds through the
 // main-track absorb (T3.2).

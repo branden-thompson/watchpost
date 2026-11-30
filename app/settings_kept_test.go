@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -67,7 +68,7 @@ func TestASavedSettingIsTheSettingAfterARestart(t *testing.T) {
 func TestTheOtherKeptSettingsSurviveARestart(t *testing.T) {
 	apptest.WithConfigFile(t)
 	lp := &livePipelines{}
-	lp.deck = New(Config{Mu: &lp.mu})
+	lp.deck = deck.New(deck.Config{Mu: &lp.mu})
 	var rows tty.Config
 	lp.deck.FillConfig(&rows)
 	rows.SetAlertRadius(40)

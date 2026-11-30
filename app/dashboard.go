@@ -16,6 +16,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/fire"
@@ -191,7 +192,7 @@ func (lp *livePipelines) giveItAStation(cfg config.Config, idx *geodata.Index, c
 	lp.unknownKeys = append([]string(nil), cfg.Unknown...)
 	lp.idx = idx
 	lp.setStation(stationFrom(cfg))
-	lp.deck = New(Config{Mu: &lp.mu, Loaded: cfg, Client: client, Provider: provider, Index: idx,
+	lp.deck = deck.New(deck.Config{Mu: &lp.mu, Loaded: cfg, Client: client, Provider: provider, Index: idx,
 		Watch: lp.currentWatch, Pool: lp.producer(), Station: lp.stationReach,
 		Fire: lp.fireFor, Seismic: lp.seismicFor, Marine: lp.marineFor, PersistUI: setUIHook})
 }
@@ -564,7 +565,7 @@ type livePipelines struct {
 	// scans of every town (REVIEW PF-7).
 	areasOf lastViewAreas
 	tides   *coops.Provider
-	deck    *Deck // the shared deck, whole (deck.go)
+	deck    *deck.Deck // the shared deck, whole (deck.go)
 	dump    *dumper
 }
 

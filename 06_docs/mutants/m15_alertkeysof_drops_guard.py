@@ -1,5 +1,5 @@
 import pathlib
-p = pathlib.Path("app/severe.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/severe.go"); s = p.read_text()
 old = """			if key, ok := severe.NormalizeID(a.ID); ok {
 				keys[key] = true
 			}"""

@@ -36,7 +36,7 @@ const (
 
 	// alertTailDur is the pause between the signal and the first word. Every
 	// preset carries it inside its own buffer, so a caller that holds for the
-	// buffer's length holds for the pause too (app/ticker.go's s.hold).
+	// buffer's length holds for the pause too (app/internal/deck/ticker.go's s.hold).
 	alertTailDur = 2 * time.Second
 
 	// alertEnvDur is the attack/release ramp on a pulse, so it opens and closes

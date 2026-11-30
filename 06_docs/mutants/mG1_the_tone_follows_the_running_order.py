@@ -16,7 +16,7 @@ import pathlib
 # product's words, which cannot carry the civil-emergency family. A pure move
 # for this mutant: the rule it guards, that the burst's WORST hazard sets the
 # tone, is unchanged and still lives on this line.
-p = pathlib.Path("app/compose_takeover.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/compose_takeover.go"); s = p.read_text()
 old = "toneClassOfEvent(worstOf(fresh))"
 new = "toneClassOfEvent(fresh[0])"
 assert old in s, "mG1"

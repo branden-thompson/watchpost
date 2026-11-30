@@ -91,7 +91,7 @@ code{font-family:var(--mono);font-size:.92em}
     REP[&#34;report&lt;br/&gt;--json · --report-only&#34;]
   end
 
-  APP[&#34;app/ — the composition root&lt;br/&gt;pipelines · the radio deck · the arbiter · MasterControl · the schedule&#39;s executors&#34;]
+  APP[&#34;app/ — the composition root and its deck&lt;br/&gt;pipelines · the deck: the radio player · the arbiter · MasterControl · the schedule&#39;s executors&#34;]
   MAPS[&#34;go-tuimaps&lt;br/&gt;the map library&#34;]
   IONO[&#34;go-ionomaps&lt;br/&gt;the propagation library&#34;]
   AUDIO[&#34;oto (audio out) · macOS say or Piper (voices)&#34;]
@@ -112,11 +112,15 @@ code{font-family:var(--mono);font-size:.92em}
   RAD --&gt; AUDIO
 </pre></div></article></section><section class="level" id="0.19.6-re-architecting"><header class="lvl"><h2>The packages of modes/tty and app</h2></header><article class="dia" id="0.19.6-re-architecting-0"><div class="meta"><h3>The packages, and what imports what</h3><p class="file"><code>06_docs/02_features/0.19.6-re-architecting/03-architecture-design/as-built-packages.md</code></p><p class="lead">Each solid arrow is an import by non-test code; each dotted one, an import by tests alone. An internal package sits under the tree that owns it, so only that tree&#39;s packages can import it. <code>ttytest</code> and <code>apptest</code> are test support, which <code>make lint-imports</code> keeps to test files.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   CMD[&#34;cmd/watchpost — the binary&#34;] --&gt; APP
-  APP[&#34;app — the composition root: the pipelines, the station, the deck, the map&#39;s data&#34;] --&gt; TTY
+  APP[&#34;app — the composition root: the pipelines, the station, the map&#39;s data&#34;] --&gt; TTY
   TTY[&#34;modes/tty — the Router and the Observer (Dashboard),&lt;br/&gt;with the console&#39;s card window and request window,&lt;br/&gt;and the map&#39;s model in place (mapModel, 0.19.6 B4)&#34;] --&gt; CONSOLE
   TTY --&gt; FRAME
   APP -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
   APP --&gt; RUN
+  APP --&gt; DECK
+  DECK[&#34;app/internal/deck — the shared deck, whole: New(Config) and its ten steps,&lt;br/&gt;the ticker, the radio player, the arbiter and MasterControl, the bed,&lt;br/&gt;the Director&#39;s schedule, its executors and the pump (0.19.6 B6)&#34;] --&gt; RUN
+  DECK --&gt; TTY
+  DECK -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
   RUN[&#34;app/internal/run — what one run shares: the user agent, the cache directories,&lt;br/&gt;the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)&#34;]
   CONSOLE[&#34;modes/tty/console — the Broadcaster console: New(Opening),&lt;br/&gt;the messages Scoped names, the Mirror, the getters (0.19.6 B3)&#34;] --&gt; FRAME
   FRAME[&#34;modes/tty/internal/frame — what both surfaces draw the same way:&lt;br/&gt;the masthead, the location row, the cursor, the shimmer&#39;s tick,&lt;br/&gt;the memo counters, the text helpers (0.19.6 B2)&#34;]
@@ -126,6 +130,7 @@ code{font-family:var(--mono);font-size:.92em}
   TTYT -. &#34;and by frame&#39;s&#34; .-&gt; FRAME
   TTYT -. &#34;and by the console&#39;s&#34; .-&gt; CONSOLE
   APPT -. &#34;imported by app&#39;s tests&#34; .-&gt; APP
+  APPT -. &#34;and by the deck&#39;s&#34; .-&gt; DECK
   APPT --&gt; RUN
 </pre></div></article></section><section class="level" id="0.16.0-broadcaster-ui"><header class="lvl"><h2>The Broadcaster: the air and the deck</h2></header><article class="dia" id="0.16.0-broadcaster-ui-0"><div class="meta"><h3>1. One deck, one air</h3><p class="file"><code>06_docs/02_features/0.16.0-broadcaster-ui/03-architecture-design/as-built-air-and-deck.md</code></p><p class="lead"><strong>Both surfaces run through the SAME deck, on purpose</strong> (HUM LEAD, 2026-09-12): both do synth reads and relay streams, so two decks would be duplicated code and two things that could play at once. The Director arbitrates the rotation in BOTH modes; MasterControl gates the deck from the air.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   OBS[&#34;OBSERVER&lt;br/&gt;the operator&#39;s own listening&#34;]
@@ -192,7 +197,7 @@ code{font-family:var(--mono);font-size:.92em}
   LP-&gt;&gt;LP: ticker.nudgeRescope()
   LP--&gt;&gt;DK: stopMonitor()
   Note over DK: NOT Stop() — that is guarded,&lt;br/&gt;and runs after the air moved (D-91)
-</pre></div></article><article class="dia" id="0.16.0-broadcaster-ui-3"><div class="meta"><h3>4. The guard boundary — D-91</h3><p class="file"><code>06_docs/02_features/0.16.0-broadcaster-ui/03-architecture-design/as-built-air-and-deck.md</code></p><p class="lead"><strong>The seams</strong> between a surface and <code>app</code> are every <code>tty.Config</code> func field and every <code>tty.Radio</code> method. The classification is a closed set, derived by reflection, ratcheting both ways (<code>TestEverySurfaceSeamIsClassifiedForTheAir</code>, <code>app/air_boundary_test.go</code>), so the test, not this page, holds the count in each class.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
+</pre></div></article><article class="dia" id="0.16.0-broadcaster-ui-3"><div class="meta"><h3>4. The guard boundary — D-91</h3><p class="file"><code>06_docs/02_features/0.16.0-broadcaster-ui/03-architecture-design/as-built-air-and-deck.md</code></p><p class="lead"><strong>The seams</strong> between a surface and <code>app</code> are every <code>tty.Config</code> func field and every <code>tty.Radio</code> method. The classification is a closed set, derived by reflection, ratcheting both ways (<code>TestEverySurfaceSeamIsClassifiedForTheAir</code>, <code>app/internal/deck/air_boundary_test.go</code>), so the test, not this page, holds the count in each class.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   SURF[&#34;a surface calls in&#34;] --&gt; CLS{&#34;what can it do&lt;br/&gt;to the air?&#34;}
 
   CLS --&gt;|airNone| NONE[&#34;settings, queries, lookups, the map&#39;s feeds,&lt;br/&gt;the bed selector&lt;br/&gt;&lt;i&gt;no guard owed&lt;/i&gt;&#34;]

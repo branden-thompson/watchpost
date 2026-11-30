@@ -5,7 +5,7 @@
 # takeover and the Director's Speak read through the same function — so it is
 # guarded where it lives rather than in one of the two places it used to.
 import pathlib
-p = pathlib.Path("app/read_script.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/read_script.go"); s = p.read_text()
 old = "\thold, start := breakingHold, time.Now()\n"
 new = "\thold, start := time.Duration(0), time.Now()\n"
 assert old in s, "mC8"

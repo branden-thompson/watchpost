@@ -16,7 +16,7 @@ import pathlib
 # mode, which is what the defect was; it is reported from the tune now, BEFORE
 # the relay/synth fork. The mutant follows the RULE, not the line — and it had
 # stopped applying, so the rule was UNMEASURED.
-p = pathlib.Path("app/radio.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio.go"); s = p.read_text()
 old = "\td.tell(lineup.Monitored{Running: true})\n"
 new = ""
 assert old in s, "mM3"

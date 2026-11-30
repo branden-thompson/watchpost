@@ -216,7 +216,7 @@ func TestAFenceWithNoOriginAdmitsNothing(t *testing.T) {
 
 // TestAPointlessAlertIsAdmittedOnlyByTheTrackedTie. A zone-only NWS alert has no
 // point to measure, and today it reaches a scoped surface only by being one the
-// app is already tracking at a watched location (app/severe.go:scopeEvents).
+// app is already tracking at a watched location (app/internal/deck/severe.go:scopeEvents).
 // The fence must say the same thing, or the two surfaces disagree about one
 // hazard — which is the failure that rule exists to prevent.
 func TestAPointlessAlertIsAdmittedOnlyByTheTrackedTie(t *testing.T) {

@@ -232,7 +232,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
 
 - **B1.1 F-158's owed test** (design AP-7.1): `TestACutBackUnderAHazardReadKeepsTheBedDown`, written
   as `app/cutback_hazard_test.go`, its reach deck-only by the graph tool; seen failing under the new
-  vetted mutant `mF158` at `app/executors.go:run`. Its first assertion is a precondition that fails
+  vetted mutant `mF158` at `app/internal/deck/executors.go:run`. Its first assertion is a precondition that fails
   with "no longer exercises F-158" when 0.19.7's D-2 changes the step.
 - **B1.2 The vocabulary** (RM slice 3; JN-5): the misleading names RM-8 and JN-5 found, as A-rows; the
   `doc.go` and `docs/` rows.
@@ -329,7 +329,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
 - **Prep:** the seven shared helpers gathered and exported (`EveryTick`, `LockedCopy`,
   `SavePreference`, `UserCacheSubdir`, `CacheDir`, `UserAgent`, `RequestStatsOf`, D-90); `app`'s pure test
   helpers gathered into `apptest` beside B0's helper; the local `run` in `startSchedule`
-  (`app/schedule.go:startSchedule`) renamed; `app/every.go`'s P10-02 row re-keyed by symbol.
+  (`app/internal/deck/schedule.go:startSchedule`) renamed; `app/every.go`'s P10-02 row re-keyed by symbol.
 - **Move:** `app/internal/run` with its tests; `app/schedule_test.go`'s callers re-qualified.
 - **P10:** the row re-keyed by path; `run`'s density row (D-31; the pilot's hand count puts it near
   0.5).

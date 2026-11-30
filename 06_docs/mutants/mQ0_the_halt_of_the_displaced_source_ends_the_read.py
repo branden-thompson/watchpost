@@ -8,9 +8,9 @@ import pathlib
 # pool entries the console reads "waiting for the line-up" in every slot, and the
 # station is silent. MEASURED: the read returned false in ONE MILLISECOND, with
 # the engine reporting a Stopped whose Name was empty.
-p = pathlib.Path("app/mainread.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/mainread.go"); s = p.read_text()
 old = """	case !r.begun():
-		// A TERMINAL STATUS FOR SOMETHING ELSE (F-95). It belongs to the source
+		// A TERMINAL STATUS FOR SOMETHING ELSE (0.16.0 F-95). It belongs to the source
 		// this read displaced — `StartSource` halts it first, and `halt` ends
 		// with a Stopped. Ending here is ending a read that has not begun.
 """

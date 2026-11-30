@@ -8,7 +8,7 @@ import pathlib
 #
 # This is the shape the code actually had, found by a fresh review after the
 # release side was fixed and pinned (F-D5).
-p = pathlib.Path("app/mastercontrol.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/mastercontrol.go"); s = p.read_text()
 old = """	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.duck()

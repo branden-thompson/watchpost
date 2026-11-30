@@ -3,7 +3,7 @@ import pathlib
 # ROW HAS GONE never reaches — the row can vanish from the feed between the frame
 # the listener saw and the key they pressed. The window keeps a play mark for a
 # read that never began, and nothing can take it down.
-p = pathlib.Path("app/severe_read.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/severe_read.go"); s = p.read_text()
 old = """		r.clearMarkUnlessReplaced(gen)
 		close(done)"""
 new = """		close(done)"""

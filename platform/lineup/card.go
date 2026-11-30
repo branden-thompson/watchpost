@@ -11,7 +11,7 @@
 // importing domains/*, and it forbids the same from platform/ — so a card
 // is DOMAIN-FREE by construction. A card names a SLOT; the radio domain maps
 // that slot to a cast.Role and thence to a voice, from the cast settings it
-// already owns (cast.Resolve, app/cast.go:radioDeck.resolveVoice). ReadBy is the plain display
+// already owns (cast.Resolve, app/internal/deck/cast.go:radioDeck.resolveVoice). ReadBy is the plain display
 // name that resolution puts back on the card, and empty means unresolved.
 //
 // The fields are exported and the lineup's storage is not, deliberately. A Card

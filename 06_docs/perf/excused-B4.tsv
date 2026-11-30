@@ -151,33 +151,33 @@ escape	app	LockedCopy	[]T	3	moved	B5 (A-71): a generic's body is compiled where 
 inlining	app/internal/run	LockedCopy	sync.(*Mutex).Lock	0	moved	B5 (A-71): the same six inlined locks are keyed to app, where the generic is instantiated, and none to run, which instantiates nothing
 inlining	app/internal/run	LockedCopy	sync.(*Mutex).Unlock	0	moved	B5 (A-71): the same six inlined unlocks are keyed to app, where the generic is instantiated
 # B6's prep (0.19.6 A-74): the deck's entry point carved from RunDashboard, giveItAStation, ttyConfig, stationConfig, attachDeck, startPipelines, stopAll and restationTo, in place; the deck itself and the Station seam, built once at start
-escape	app	Deck.Attach	*severeDeck	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
-escape	app	Deck.Attach	func literal	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
-escape	app	Deck.Attach	func(msg tea.Msg)	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
-escape	app	Deck.FillConfig	func()	2	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func() tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(by int) tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(id string)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(id string, to int)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(ref snapshot.LocationRef, kinds report.Set, at int)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(s tty.Surface) tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(string)	4	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(time.Duration)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.FillConfig	func(tty.UIPrefs) error	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
-escape	app	Deck.StartDirector	*eventReader	2	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func literal	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func()	4	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func() []snapshot.LocationRef	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func() lineup.Fence	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func() render.Clock	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func() string	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func(carrying bool)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func(key string) (tty.SevereRow, bool)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func(msg tea.Msg)	2	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartDirector	func(station string, short string, detail string, spoken time.Duration)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartVoice	*script.Library	2	moved	the arbiter, the scripts and the bed's ask, carved from startPipelines (design AP-1.3)
-escape	app	Deck.StartVoice	func(msg tea.Msg)	1	moved	the arbiter, the scripts and the bed's ask, carved from startPipelines (design AP-1.3)
-escape	app	New	*Deck	1	seam	the deck itself, built once at start (design AP-1.2): the entry type the split adds
+escape	app/internal/deck	Deck.Attach	*severeDeck	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
+escape	app/internal/deck	Deck.Attach	func literal	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
+escape	app/internal/deck	Deck.Attach	func(msg tea.Msg)	1	moved	Attach's body, carved from startPipelines (the severe index and its send) and attachDeck (the air), design AP-1.3
+escape	app/internal/deck	Deck.FillConfig	func()	2	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func() tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(by int) tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(id string)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(id string, to int)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(ref snapshot.LocationRef, kinds report.Set, at int)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(s tty.Surface) tea.Cmd	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(string)	4	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(time.Duration)	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.FillConfig	func(tty.UIPrefs) error	1	moved	the deck's rows, carved from ttyConfig and stationConfig (design AP-1.4)
+escape	app/internal/deck	Deck.StartDirector	*eventReader	2	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func literal	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func()	4	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func() []snapshot.LocationRef	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func() lineup.Fence	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func() render.Clock	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func() string	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func(carrying bool)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func(key string) (tty.SevereRow, bool)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func(msg tea.Msg)	2	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartDirector	func(station string, short string, detail string, spoken time.Duration)	1	moved	the reader, the ticker, MasterControl's wiring, the rail's scope and the schedule, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartVoice	*script.Library	2	moved	the arbiter, the scripts and the bed's ask, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	Deck.StartVoice	func(msg tea.Msg)	1	moved	the arbiter, the scripts and the bed's ask, carved from startPipelines (design AP-1.3)
+escape	app/internal/deck	New	*Deck	1	seam	the deck itself, built once at start (design AP-1.2): the entry type the split adds
 escape	app	RunDashboard	tty.Router	1	moved	the program's router, built at the root's one NewProgram (attachRadio's at baseline, design AP-1.3)
 escape	app	livePipelines.attachDeck	()	3	moved	Attach inlined at its one call: its own three escapes, at startPipelines and attachDeck at baseline
 escape	app	livePipelines.giveItAStation	func() (snapshot.LocationRef, float64)	1	seam	the Station seam's method value, built once at start (design AP-1.2), where scopeFor's closure read the station at baseline
@@ -191,33 +191,50 @@ type	()	83	moved	Attach inlined at its one call: three escapes at the call site,
 type	*Deck	1	seam	the deck itself, built once at start (design AP-1.2)
 type	func() (snapshot.LocationRef, float64)	1	seam	the Station seam's method value, built once at start (design AP-1.2)
 type	func(snapshot.Warning)	1	moved	priorityWarn inlined at its one call: the warn wireDeckWarnings took at baseline
-inlining	app	Deck.testLocation	sync.(*Mutex).Lock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
-inlining	app	Deck.testLocation	sync.(*Mutex).Unlock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
+inlining	app/internal/deck	Deck.testLocation	sync.(*Mutex).Lock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
+inlining	app/internal/deck	Deck.testLocation	sync.(*Mutex).Unlock	0	seam	testLocation reads the Watch seam, without the lock (design AP-3, row 18)
 inlining	app	RunDashboard	tty.ParseRadioMode	0	moved	called in Dress and New, carved from RunDashboard's attachRadio and tickerState (design AP-1.3)
-inlining	app	RunDashboard	uiHook	0	moved	called in Dress and New, carved from RunDashboard's attachRadio and tickerState (design AP-1.3)
-inlining	app	livePipelines.attachDeck	(*airOwner).get	0	moved	called in Attach, carved from attachDeck (design AP-1.3)
+inlining	app	RunDashboard	deck.uiHook	0	moved	called in Dress and New, carved from RunDashboard's attachRadio and tickerState (design AP-1.3)
+inlining	app	livePipelines.attachDeck	deck.(*airOwner).get	0	moved	called in Attach, carved from attachDeck (design AP-1.3)
 inlining	app	livePipelines.attachDeck	atomic.(*Int32).Load	0	moved	called in Attach, carved from attachDeck (design AP-1.3)
 inlining	app	livePipelines.giveItAStation	config.Broadcaster.BedRadius	0	moved	called in New, carved from giveItAStation (design AP-1.3)
 inlining	app	livePipelines.giveItAStation	stream.LoadTable	0	moved	called in New, carved from giveItAStation (design AP-1.3)
-inlining	app	livePipelines.restationTo	(*Deck).masterControl	0	moved	called in StationMoved, carved from restationTo (design AP-1.3)
-inlining	app	livePipelines.startPipelines	(*Deck).masterControl	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.startPipelines	(*Deck).wireDeckWarnings	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.restationTo	deck.(*Deck).masterControl	0	moved	called in StationMoved, carved from restationTo (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.(*Deck).masterControl	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.(*Deck).wireDeckWarnings	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	(*livePipelines).producer	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.startPipelines	(*tickerDeck).setScope	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.(*tickerDeck).setScope	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	atomic.(*Int64).Load	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	context.Background	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.startPipelines	listenerScope	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.startPipelines	newEventReader	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.startPipelines	newSevereDeck	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.listenerScope	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.newEventReader	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
+inlining	app	livePipelines.startPipelines	deck.newSevereDeck	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	script.New	0	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	sync.(*Mutex).Lock	2	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
 inlining	app	livePipelines.startPipelines	sync.(*Mutex).Unlock	2	moved	called in StartVoice, StartDirector and Attach, carved from startPipelines (design AP-1.3)
-inlining	app	livePipelines.stopAll	(*tickerDeck).stop	0	moved	called in StopProducer, carved from stopAll (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).endEventRead	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).injectHook	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).narrateEvent	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).readReport	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).relayLang	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).setRelayDwell	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).setRelayLang	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
-inlining	app	livePipelines.ttyConfig	(*Deck).tuneRelay	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.stopAll	deck.(*tickerDeck).stop	0	moved	called in StopProducer, carved from stopAll (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).endEventRead	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).injectHook	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).narrateEvent	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).readReport	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).relayLang	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).setRelayDwell	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).setRelayLang	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+inlining	app	livePipelines.ttyConfig	deck.(*Deck).tuneRelay	0	moved	called in FillConfig, carved from ttyConfig (design AP-1.3)
+# B6's move (0.19.6 A-75): the keys the moves map reads as the deck's that stay at the root, and the generics now compiled in both packages
+escape	app	New	*Memo[K, V]	5	moved	agememo.New, instantiated in app (lazymemo.go) and keyed by its bare name, which the moves map reads as the deck's New: the same five
+escape	app	New	map[K]*call[V]	5	moved	agememo.New, instantiated in app, keyed by the bare name the deck's New shares: the same five
+escape	app	New	map[K]*entry[V]	5	moved	agememo.New, instantiated in app, keyed by the bare name the deck's New shares: the same five
+escape	app	init	()	40	moved	app's own initializers, the map's layer registry, keyed init, a name the deck's func init (the GOOS seam's) shares, so the moves map reads them as the deck's: the same forty
+escape	app	init	[]string	6	moved	app's own initializers, keyed by the init the deck's func init shares: the same six
+inlining	app/internal/deck	init	registerMapLayer	0	moved	app's own initializers' calls, which stayed in app under the init the moves map reads as the deck's: thirteen at app's init
+inlining	app/internal/deck	init	registerMapSource	0	moved	app's own initializers' call, under the init the moves map reads as the deck's: one at app's init
+inlining	app	package scope	deck.init.func2	0	moved	app's package-scope literal init.func2, named as the deck's by the init both packages have: init.func2 at app's package scope, one
+escape	app/internal/deck	LockedCopy	[]T	2	moved	run.LockedCopy instantiated in the deck as well as in app, its body compiled in each (A-71): the deck's two callers' copies, two fewer in app
+escape	app/internal/deck	Memo.Parsed	*entry[V]	2	moved	agememo's Memo.Parsed instantiated in the deck too, its body compiled in each package that instantiates it
+escape	app	<autogenerated>	~&reflect.ValueError{...}	4	moved	the compiler's reflect wrapper, generated in each package that needs it and counted across both: two in app, two in the deck
+type	[]T	8	moved	run.LockedCopy's body compiled in the deck as well as in app (A-71)
+type	*entry[V]	19	moved	agememo's Memo.Parsed compiled in the deck as well as in app
+type	~&reflect.ValueError{...}	4	moved	the reflect wrapper generated in each of the two packages
+type	*eventReader	3	moved	StartDirector's two, carved from startPipelines at the prep, whose baseline keys the moves map names *deck.eventReader from app
+type	*severeDeck	2	moved	Attach's one, carved from startPipelines at the prep, whose baseline key the moves map names *deck.severeDeck from app

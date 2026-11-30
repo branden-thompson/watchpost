@@ -213,7 +213,7 @@ func TestTheShippedDiagnosticsWindowIsReadableAtTheFloor(t *testing.T) {
 }
 
 // debugAtTheFloor is the ctrl+d window at 80x24 — the app's documented floor —
-// with the scenarios the app offers (app/inject.go).
+// with the scenarios the app offers (app/internal/deck/inject.go).
 func debugAtTheFloor(t *testing.T) Dashboard {
 	t.Helper()
 	d := dash(t).(Dashboard)

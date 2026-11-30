@@ -261,7 +261,7 @@ type Settings struct {
 	//
 	// EMPTY MEANS SAY NOTHING, and that is the degradation: a station that
 	// speaks a line nobody wrote is worse than one that simply moves on. Both
-	// are empty in production today (D-163); app/schedule.go is the seam.
+	// are empty in production today (D-163); app/internal/deck/schedule.go is the seam.
 	ProgrammeReturn string
 	Announcement    string
 }
@@ -549,7 +549,7 @@ func takeoverOf(p []placed) (Card, error) {
 	// EVERY ALERT, NOT ANY ALERT (FR-4.4, D-55). A burst that carries one real
 	// hazard is not a test: marking it would hide a live alert behind a label
 	// that tells the operator to ignore it. This is the same call
-	// `app/compose_takeover.go:allFabricated` makes about the WORDS, and the two
+	// `app/internal/deck/compose_takeover.go:allFabricated` makes about the WORDS, and the two
 	// must not disagree — the card would say "test" while the voice read a real
 	// warning, or the reverse.
 	fabricated := true

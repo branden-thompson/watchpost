@@ -5,7 +5,7 @@ import pathlib
 #
 # RE-ANCHORED at the T3.10 red team: mark takes the ID now, so the hook is the
 # seam itself rather than a lookup around it.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = "\t\t\tmark: x.mark,"
 new = "\t\t\tmark: func(string) {},"
 assert old in s, "mU4"

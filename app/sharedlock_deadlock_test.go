@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/sched"
@@ -54,7 +55,7 @@ func TestCommitAndStopAllFinishUnderTheSharedLock(t *testing.T) {
 	here := snapshot.LocationRef{Label: "Oceanside, CA", Zip: "92057", Lat: 33.24, Lon: -117.29}
 	there := snapshot.LocationRef{Label: "Boise, ID", Zip: "83702", Lat: 43.62, Lon: -116.2}
 	lp.station = stationArea{transmitter: here, radiusMi: 25, followsDefault: true}
-	lp.deck = New(Config{Mu: &lp.mu, Watch: lp.currentWatch, Pool: lp.producer(), Station: lp.stationReach})
+	lp.deck = deck.New(deck.Config{Mu: &lp.mu, Watch: lp.currentWatch, Pool: lp.producer(), Station: lp.stationReach})
 	var rows tty.Config
 	lp.deck.FillConfig(&rows)
 	providers := []snapshot.Provider{offlineProvider{}}

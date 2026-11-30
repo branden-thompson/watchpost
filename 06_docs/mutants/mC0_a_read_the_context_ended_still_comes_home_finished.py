@@ -9,7 +9,7 @@ import pathlib
 # the mutation is the same one it always was.
 #
 # RE-ANCHORED AGAIN AT THE BUILD-EXIT RED TEAM (I-2), for the Routed field.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = '\t\treturn []lineup.Event{lineup.Failed{ID: v.ID, Reason: "the read ended before the words did", Routed: true}}'
 new = '\t\treturn []lineup.Event{lineup.Finished{ID: v.ID}}'
 assert old in s, "mC0"

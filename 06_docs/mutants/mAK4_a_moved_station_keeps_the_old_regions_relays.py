@@ -9,7 +9,7 @@ import pathlib
 #
 # RE-ANCHORED AT D-120, when the call moved behind the `rebed` seam a test can
 # hold. The rule is the same one; the mutation is one function along.
-p = pathlib.Path("app/deck.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/deck.go"); s = p.read_text()
 old = """	if ctx != nil {
 		go dk.rebed(ctx)
 	}"""

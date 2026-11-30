@@ -93,7 +93,7 @@ type TickerItem struct {
 // Choosing the zone is the caller's job, which is why this one has to say so.
 func (d Dashboard) tapeLine(o render.Opts, it TickerItem) string {
 	// THE ONE PLACE THE TAPE'S TEXT CROSSES THE GLYPH BOUNDARY (F-47). Head is
-	// built by the Producer (app/ticker.go:611), which composes DATA and has no
+	// built by the Producer (app/internal/deck/ticker.go:611), which composes DATA and has no
 	// view options, so its separator is always the middot; the tape is where a
 	// frame learns whether it is being drawn under --ascii. tickerBullet gives
 	// the separator BETWEEN items both forms; this gives the one INSIDE an item

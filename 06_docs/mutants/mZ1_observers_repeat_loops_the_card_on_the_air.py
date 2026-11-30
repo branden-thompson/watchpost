@@ -4,7 +4,7 @@ import pathlib
 # window the console forwards to, `RepeatOne` sets the card ON THE AIR to loop: it
 # reads for ever, never finishes, and the line-up never advances. This is the
 # defect the HUM LEAD's air ruling was measured on (D-91, F-100).
-p = pathlib.Path("app/radio_queue.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio_queue.go"); s = p.read_text()
 old = "\tif src != nil && d.monitorHasTheAir() {"
 new = "\tif src != nil {"
 assert old in s, "mZ1"

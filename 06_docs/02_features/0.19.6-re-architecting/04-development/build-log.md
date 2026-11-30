@@ -1980,3 +1980,85 @@ unchecked `Close` of the planned map. It reads the file whole instead.
 The second gate failed in `lint-authoring` after 1,418 s: two of `app/deck.go`'s new comments cited
 D-16 bare (AP-CITE-01). Each names its release, 0.19.6.
 The third gate, on that fix: `make verify` green, 2,388 s.
+
+## B6's move: the deck in its package (D-99; A-75)
+
+**The move (A-75).** The deck's 32 files, the prep's `deck.go`, `hooks.go` and `cards.go` among
+them, 64 test files and the trace's golden `git mv`'d whole to `app/internal/deck`, each with its
+package clause; the deck gains a `doc.go` that maps the 32, and `app`'s map keeps the root's files.
+The qualifiers are the compiler's own list, 13 `deck.` sites in the root. The test files are the
+deck's reach: a probe over each file's references, then a trial copy of the tree compiled with them
+moved; two that name no deck symbol, `segments_completeness_test.go` and `deck_surface_test.go`,
+were found by their failures and moved too. `go vet ./...` is clean, and under `-tags race`.
+
+**D-24.** The platform `TestMain` moves with the GOOS seam it steers; the root keeps a `TestMain`
+of its own, `apptest.Main` alone. `make test-platforms` already runs `./app/...`.
+
+**The tests a move touches (A-75 (3), (4)).** `segments_completeness_test.go` reads `report.go`
+through `apptest.ModuleDir`; the band's single owner is the deck's `mastercontrol.go`; the graph's
+deck-only list names the cutback test's path. The deck's surface test keeps its three tiers, and the
+root's exported methods on its unexported types are held by a root test of their own, seen failing on
+a planted method.
+
+**The instruments, each seen failing on a partial move.**
+- **The union** is unchanged by the move: the same golden. With `StopDirector`'s body edited it fails,
+  one declaration new and one gone; restored by copy, it passes.
+- **gcprobe** with B6's line in `06_docs/perf/moves.tsv`: without it, 2,312 failures. With it, A-74's
+  rows took the deck's package and their callees the `deck.` prefix, and 17 rows of class "moved"
+  account for names both packages have and generics compiled in both (A-75 (5)); then OK.
+- **The graph**: `app`'s unexported crossings under the planned map fall from 273 to 111, the deck's
+  share gone; the cutback test reaches the deck alone.
+- **The shared lock**: 25 sections, the planned map's paths re-keyed.
+- **The test inventory**, `make test-inventory INVENTORY_ACCEPT=06_docs/testinv/accept-B6.tsv`
+  against B0's baseline: with the deck's 364 tests mapped and not their subtests, 76 subtests read as
+  gone; with all 440 keys, every one of the 2,006 plain, 2,006 property and 2,005 race tests and
+  subtests kept with its outcome, 33 new in each mode, the seven of B6's prep among them.
+
+**The comment pass (A-33).** The moved code carries 535 bare citations. The 513 that cite a release's
+row take the release that wrote them, by B3's method: the first commit, following renames, whose
+diff adds the ID to the file its line came from, and the first release tag containing it; lines the
+prep cut into new files were traced to the root files they came from. 479 releases are written, one
+naming every ID after it in its sentence. 473 resolve to a release whose record has the row; the 40
+others were read one by one:
+- a director requirement (DR-) is 0.14.0's, whatever release last wrote its line (B3's reading);
+- a follow-up takes the release that opened it, and F-91, F-150 and F-111 are 0.16.0's;
+- 0.16.0's air, fence and bed rulings (D-74 to D-78, D-139, D-154) and its untabled D-144 take 0.16.0
+  where the prep rewrote or moved their lines, as the same rulings do elsewhere in the deck;
+- 0.13.0's NFR-13 and its red team's A-08 take 0.13.0; 0.15.0's FR-4.2 and FR-4.3, stated in its
+  discover report and never tabled, take 0.15.0; 0.18.0's D-270 and D-276 take 0.18.0;
+- the 22 that cite a defect class (D-1, D-2, D-5, D-8) stay bare: the classes are the project's, no
+  release's (`06_docs/ids.md`).
+
+**Mutants.** 118 re-pointed by path, and mQ0's anchor by the comment pass's citation; 1,070 anchors
+match.
+
+**P10 (D-99).** The ledger's GOOS-seam row re-keyed to `app/internal/deck/cast.go` (the re-key
+table). The deck's own density row, FLOOR 0.66 over 77 changed functions, with MasterControl's file
+floor moved into it from the root's row; the root reads 0.53 over 30, above its 0.51. `make p10`:
+0 live, 0 unmatched, 0 unratified; every density row at or over its floor.
+
+**The record.** The living documents' paths follow the code (package map §9): `docs/`, the
+follow-ups, 0.16.0's air-and-deck as-built page and required reading, 0.19.6's plan's two code
+citations, and 113 paths in Go comments; the release records keep the paths they were written with.
+`docs/architecture.md` gains the deck's row, the as-built map draws it, and the atlas is re-rendered.
+
+**The changed-line table.**
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| the deck's 64 test files | package clause, `apptest` and `deck` imports | setup | the deck's | the same, re-pointed |
+| `app/main_test.go` | the root's `TestMain`, `apptest.Main` alone (D-24) | new | — | — |
+| `app/internal/deck/segments_completeness_test.go` | `report.go` through `ModuleDir` | setup | none | none |
+| `modes/tty/one_band_writer_test.go` | the band's owner by its new path | setup | none | none |
+| `app/surface_test.go` | `TestTheRootsUnexportedTypesExportOnlyWhatIsListed`, from the surface test | split | none | none |
+| the root's tests reaching the deck's exported names | `deck.` qualifiers | setup | — | — |
+| the deck's test files' comments | the citations' releases | comment | — | — |
+
+**The first gate failed** in `lint` after 1,722 s (`verify-runs.md`): the lint baseline keys a
+finding by its file, and two baselined findings moved with their files, `executors_test.go`'s
+`reflect.Ptr` and `emergency_order_test.go`'s explicit `category.Category`, which staticcheck files
+as ST1023 in the deck's package where it filed QF1011 in `app`'s. Neither line changed. `make
+lint-update` re-records the baseline: the same six entries, the two at the deck's paths (A-75 (9)).
+
+
+The second gate, on that fix: `make verify` green, 6,316 s.

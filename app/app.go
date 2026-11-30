@@ -9,6 +9,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"time"
 
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/locations"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
@@ -34,7 +35,7 @@ func ReportOnce(ctx context.Context, query string) (*snapshot.Snapshot, error) {
 // RenderCast is `watchpost report --verbose`'s cast block, the deck's
 // (CastBlock): the root's front door to it, for a caller that cannot import
 // the deck.
-func RenderCast(ctx context.Context) string { return CastBlock(ctx) }
+func RenderCast(ctx context.Context) string { return deck.CastBlock(ctx) }
 
 // ReportOnceWithStats is ReportOnce plus the request counters of the
 // clients the run used (`report --verbose`, quality pass Q0).

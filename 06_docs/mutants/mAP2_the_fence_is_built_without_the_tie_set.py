@@ -4,7 +4,7 @@ import pathlib
 # zone-only alert is fenced out — including the flood warning at the listener's
 # own watched location. The platform tests stay green: they build the fence
 # themselves. Only a test that drives `deck.fence()` sees it (P-1).
-p = pathlib.Path("app/ticker.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/ticker.go"); s = p.read_text()
 old = """	return lineup.Fence{RadiusMi: s.radiusMi, Lat: s.lat, Lon: s.lon, HasOrigin: true,
 		Tracked: t.tiesWithin(s)}"""
 assert old in s, "mAP2"

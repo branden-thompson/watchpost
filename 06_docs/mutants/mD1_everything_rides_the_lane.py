@@ -4,7 +4,7 @@ import pathlib
 # claims all still hold — this is the mutant the control test exists for.
 #
 # RE-ANCHORED at F-D2 round 2: the routing test is sharesAnOutput.
-p = pathlib.Path("app/pump.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/pump.go"); s = p.read_text()
 old = "\t\tif !sharesAnOutput(group) {\n"
 new = "\t\tif false {\n"
 assert old in s, "mD1"

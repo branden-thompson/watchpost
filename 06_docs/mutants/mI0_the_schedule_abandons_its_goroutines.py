@@ -3,7 +3,7 @@ import pathlib
 # the tick goroutine outlive the station. A sender left writing to a loop that
 # has returned is the shape that turned a 0.12.0 release tag red on the Linux
 # race gate — green on macOS, caught by ubuntu CI.
-p = pathlib.Path("app/schedule.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/schedule.go"); s = p.read_text()
 old = """	s.cancel()
 	<-s.ticks
 	s.pump.stop()"""

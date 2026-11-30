@@ -5,7 +5,7 @@
 # staleness rule guarded the AUDIO for three releases; the report is new surface
 # and needs the same guard.
 import pathlib
-p = pathlib.Path("app/radio.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio.go"); s = p.read_text()
 old = "\tif !fresh {\n"
 assert s.count(old) == 1, "m109"
 p.write_text(s.replace(old, "\tif false && !fresh {\n"))

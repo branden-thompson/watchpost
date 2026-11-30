@@ -7,7 +7,7 @@ import pathlib
 #
 # Reported at UAT 2026-09-03: "It will then be playing two reports - and the
 # program gets confused when I hit space which report to pause."
-p = pathlib.Path("app/severe_read.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/severe_read.go"); s = p.read_text()
 old = """		if r.current(gen) { // a stale read clears nothing: the current one owns this state
 			r.free()
 		}"""

@@ -4,7 +4,7 @@ import pathlib
 # guard refuses it and Observer's audio keeps playing under the Broadcaster —
 # which is the HUM LEAD's original complaint ("audio in Broadcaster is still
 # pulling audio from Observer") arriving by a new road (D-91).
-p = pathlib.Path("app/airscope.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/airscope.go"); s = p.read_text()
 old = "\tdk.player.stopMonitor()"
 new = "\tdk.player.Stop()"
 assert old in s, "mZ3"

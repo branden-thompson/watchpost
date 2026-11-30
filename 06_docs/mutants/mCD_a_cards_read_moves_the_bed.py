@@ -9,7 +9,7 @@ import pathlib
 # unused and the tree will not compile, and a mutant that cannot be applied is
 # no evidence either way. What is mutated is the rule — that a read's statuses
 # are the READER's and nobody else's — not the block that carries it.
-p = pathlib.Path("app/radio.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio.go"); s = p.read_text()
 old = '\tif mode == "read" {\n\t\tnoteRead(rd, st, ended)\n\t\treturn\n\t}\n'
 new = '\tif mode == "read" {\n\t\tnoteRead(rd, st, ended)\n\t}\n'
 assert old in s, "mCD"

@@ -4,7 +4,7 @@ import pathlib
 # its refs has lapsed, so a live hazard is silenced by an expired one beside it —
 # and the card is re-offered and re-declined every cycle, held by the Director
 # and refused here, with `heldNotice` counting it the whole time.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = """		if !e.Until.IsZero() && now.After(e.Until) {
 			continue
 		}"""

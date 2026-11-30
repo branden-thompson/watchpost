@@ -93,7 +93,7 @@ type Fence struct {
 	// Lat and Lon are the default location the radius is measured from, and
 	// HasOrigin is whether one is set at all. A fence with nowhere to measure
 	// from admits NOTHING rather than falling back to the global stack the UI
-	// says is scoped away — today's rule (app/ticker.go:tickerDeck.scopeToRadius,
+	// says is scoped away — today's rule (app/internal/deck/ticker.go:tickerDeck.scopeToRadius,
 	// which returns nil with no watchlist).
 	Lat, Lon  float64
 	HasOrigin bool
@@ -102,7 +102,7 @@ type Fence struct {
 	// the only thing that can admit a zone-only alert.
 	//
 	// IT LIVES ON THE FENCE BECAUSE IT IS A FACT ABOUT THE SCOPE. The same set
-	// the feed's filter is given (app/ticker.go:scopeToRadius asks
+	// the feed's filter is given (app/internal/deck/ticker.go:scopeToRadius asks
 	// severe.AlertKeysWithin for exactly this origin and radius), so the tape
 	// and the burst cannot disagree about one zone-only hazard.
 	//
@@ -141,7 +141,7 @@ func (f Fence) Admits(a Arrival) bool {
 	if !a.HasPoint {
 		// A zone-only alert has no point to measure. It reaches a scoped surface
 		// only by being one the app is already tracking at a watched location —
-		// today's rule (app/severe.go:scopeEvents), said the same way here so
+		// today's rule (app/internal/deck/severe.go:scopeEvents), said the same way here so
 		// the tape and the burst cannot disagree about one hazard.
 		//
 		// ASKED OF THE FENCE, NOT OF THE ARRIVAL (D-122). The arrival's tie was

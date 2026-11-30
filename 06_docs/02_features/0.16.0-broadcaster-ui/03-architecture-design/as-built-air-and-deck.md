@@ -13,7 +13,7 @@ status: "Durable reference, kept current with the code.  Supersedes diagrams.md 
 This is the audio path as BUILT: D-74, D-78, D-90, D-91, and the bed relay's play rules (0.18.0 D-215, D-216).
 
 **Why it exists:** the shared-deck decision has been re-litigated across sessions because the model
-was rebuilt from `app/radio.go` instead of read from the rulings.  A picture is harder to
+was rebuilt from `app/internal/deck/radio.go` instead of read from the rulings.  A picture is harder to
 misremember than a call graph.
 
 ---
@@ -123,7 +123,7 @@ re-fetching products (D-74).
 
 **The seams** between a surface and `app` are every `tty.Config` func field and every `tty.Radio`
 method. The classification is a closed set, derived by reflection, ratcheting both ways
-(`TestEverySurfaceSeamIsClassifiedForTheAir`, `app/air_boundary_test.go`), so the test, not this
+(`TestEverySurfaceSeamIsClassifiedForTheAir`, `app/internal/deck/air_boundary_test.go`), so the test, not this
 page, holds the count in each class.
 
 ```mermaid

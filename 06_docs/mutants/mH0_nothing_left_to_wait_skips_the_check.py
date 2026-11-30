@@ -9,7 +9,7 @@ import pathlib
 #
 # Reachable on every muted-class burst: the tone's duration is zero there, so the
 # first remainder of the burst is already non-positive.
-p = pathlib.Path("app/read_script.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/read_script.go"); s = p.read_text()
 old = """	rest := d - time.Since(start)
 	if rest <= 0 {"""
 new = """	rest := d - time.Since(start)

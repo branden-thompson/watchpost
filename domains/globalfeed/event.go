@@ -48,7 +48,7 @@ type Event struct {
 	Name       string    // a named storm ("Dolly"); "" otherwise (0.13.0, SAM-D-14/20)
 
 	// Fabricated marks an event the ctrl+d window injected (FR-4.4). It is set
-	// in ONE place, app/inject.go. Every surface that shows or reads an event
+	// in ONE place, app/internal/deck/inject.go. Every surface that shows or reads an event
 	// marks it as a test by this field (0.18.0 D-152: nothing shipped may
 	// fabricate an unmarked hazard).
 	Fabricated bool

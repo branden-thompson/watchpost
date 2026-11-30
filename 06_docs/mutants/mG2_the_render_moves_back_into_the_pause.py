@@ -10,7 +10,7 @@
 # Reader now performs every card — the live takeover today, the Director's Speak
 # executor at T3.10 — so the rule this guards has one home instead of two.
 import pathlib
-p = pathlib.Path("app/read_script.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/read_script.go"); s = p.read_text()
 old = """	if len(sc.Parts) > 0 {
 		r.next, r.haveNext = timeRender(sc.Parts[0].Kind.String(), func() (clip, bool) { return r.speaker.prepare(sc.Parts[0].Text) })
 	}

@@ -4,7 +4,7 @@ date: 2026-11-22
 phase: BUILD
 sev: SEV-0
 authority: HUM LEAD
-status: "LIVE — B0–B5. Each batch's build log entry says what it moved."
+status: "LIVE — B0–B6. Each batch's build log entry says what it moved."
 ---
 
 # As built: the packages of modes/tty and app
@@ -23,11 +23,15 @@ internal package sits under the tree that owns it, so only that tree's packages 
 ```mermaid
 flowchart TB
   CMD["cmd/watchpost — the binary"] --> APP
-  APP["app — the composition root: the pipelines, the station, the deck, the map's data"] --> TTY
+  APP["app — the composition root: the pipelines, the station, the map's data"] --> TTY
   TTY["modes/tty — the Router and the Observer (Dashboard),<br/>with the console's card window and request window,<br/>and the map's model in place (mapModel, 0.19.6 B4)"] --> CONSOLE
   TTY --> FRAME
   APP -- "the console's messages" --> CONSOLE
   APP --> RUN
+  APP --> DECK
+  DECK["app/internal/deck — the shared deck, whole: New(Config) and its ten steps,<br/>the ticker, the radio player, the arbiter and MasterControl, the bed,<br/>the Director's schedule, its executors and the pump (0.19.6 B6)"] --> RUN
+  DECK --> TTY
+  DECK -- "the console's messages" --> CONSOLE
   RUN["app/internal/run — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
   CONSOLE["modes/tty/console — the Broadcaster console: New(Opening),<br/>the messages Scoped names, the Mirror, the getters (0.19.6 B3)"] --> FRAME
   FRAME["modes/tty/internal/frame — what both surfaces draw the same way:<br/>the masthead, the location row, the cursor, the shimmer's tick,<br/>the memo counters, the text helpers (0.19.6 B2)"]
@@ -37,6 +41,7 @@ flowchart TB
   TTYT -. "and by frame's" .-> FRAME
   TTYT -. "and by the console's" .-> CONSOLE
   APPT -. "imported by app's tests" .-> APP
+  APPT -. "and by the deck's" .-> DECK
   APPT --> RUN
 ```
 
@@ -55,9 +60,14 @@ flowchart TB
 - **The kit reads no surface's model.** `frame` takes what it draws as parameters, from the
   published snapshot (`platform/snapshot`) and the drawing layer (`platform/render`); both surfaces
   import it, so the compiler refuses the other direction. Its declared inputs are in its `doc.go`.
-- **The run's helpers hold no state and import nothing under `app`.** `run` serves the root
-  now, and the deck and the map data when B6 and B7 move them; `apptest` reads its user agent from
-  it.
+- **The deck reads the root only through its Config.** `deck.New` takes the root's lock by pointer
+  and three funcs for the station, its pool and the listener's watchlist; the root reaches the deck
+  through `New`, its ten methods, `CastBlock` and `VoiceDir`, the tier `TestTheDecksExportedSurfaceIsHeld`
+  holds. It imports nothing under `app` but `run`, and never the map data (`make lint-imports`).
+  The root's two calls whose effect only a running app shows, `StationMoved` and `Attach`, are held
+  by `TestTheRootTellsTheDeckWhenTheStationMovesAndAttaches` (0.19.6 D-95, D-96).
+- **The run's helpers hold no state and import nothing under `app`.** `run` serves the root and
+  the deck, and the map data when B7 moves it; `apptest` reads its user agent from it.
 - **Each package's files are mapped in its `doc.go`**, and `TestEveryFileIsInItsPackagesMap` holds
   every non-test file to a row.
 - **Every package with tests under a tree calls that tree's `Main`** from its `TestMain`

@@ -14,6 +14,7 @@ import (
 	"runtime/pprof"
 	"time"
 
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
@@ -50,7 +51,7 @@ type diagSources struct {
 	recent      *snapshot.Assembler
 	priorityPub *publisher
 	recentPub   *publisher
-	deck        *Deck
+	deck        *deck.Deck
 	timings     *timingLog         // the timing instrument's intervals (W14), nil unless switched on
 	propagation *propagationHolder // the propagation client's wire bytes (0.19.0 G1), nil when not wired
 	history     *history.Store     // the days the history store holds in memory (0.19.0 D-242), nil when not running
@@ -210,7 +211,7 @@ func (lp *livePipelines) ttyStats() tty.Stats {
 // after lp is built, so this is read on demand, never cached).
 func (lp *livePipelines) sources() diagSources {
 	src := diagSources{clients: lp.clients, weather: lp.weather, tides: lp.tides, deck: lp.deck, timings: lp.timings, propagation: &lp.propagation, history: lp.historyStore(),
-		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: VoiceDir()}
+		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: deck.VoiceDir()}
 	for _, pr := range lp.fire {
 		if h, ok := pr.(*hms.Provider); ok {
 			src.hms = h

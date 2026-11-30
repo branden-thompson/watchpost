@@ -3,7 +3,7 @@ import pathlib
 # operator has never touched the selector reports an empty relay row instead of
 # naming what the Director's bed is actually carrying. "Nothing chosen" and "the
 # bed is on nothing" are different facts, and only one of them is true here.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = """	if x.selected != nil {
 		if chosen := x.selected(); chosen != "" {
 			return chosen

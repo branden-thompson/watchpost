@@ -4,7 +4,7 @@ import pathlib
 #
 # RE-ANCHORED 2026-09-10: the class and the role are named on their own line now,
 # and the mutant had stopped applying.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = "\tclass, role := narrateBreaking, cast.Breaking //"
 new = "\tclass, role := narrateRead, cast.Breaking //"
 assert old in s, "mC9"

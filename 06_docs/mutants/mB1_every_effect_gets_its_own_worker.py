@@ -4,7 +4,7 @@ import pathlib
 # a callout after the read has started.
 #
 # RE-ANCHORED at F-D2 round 2: grouping is runsOf, connected by card.
-p = pathlib.Path("app/pump.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/pump.go"); s = p.read_text()
 old = """\t\t\tif i, seen := of[id]; seen {
 \t\t\t\truns[i] = append(runs[i], f)
 \t\t\t\tcontinue

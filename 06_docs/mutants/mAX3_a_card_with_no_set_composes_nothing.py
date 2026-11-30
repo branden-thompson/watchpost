@@ -7,7 +7,7 @@ import pathlib
 # Re-pointed at R4b: the set now travels ON the effect rather than through a
 # `wants` callback, so the default is an `Empty()` check rather than a nil hook.
 # Same rule, and the mutation is the same lie: empty read as none.
-p = pathlib.Path("app/schedule.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/schedule.go"); s = p.read_text()
 old = """		if want.Empty() {
 			want = report.Everything()
 		}

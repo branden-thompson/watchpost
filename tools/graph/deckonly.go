@@ -9,9 +9,9 @@ import (
 // deckOnlyTests are the test files design AP says move intact into
 // app/internal/deck, each held to reaching the deck's code alone (0.19.6
 // design AP, RX's second batch-0 check; A-45): F-158's test (AP-7.1). The app
-// trace (AP-7.2, app/deck_trace_test.go) joins the list in the deck's prep
-// commit, where its hooks come from FillConfig rather than livePipelines.
-var deckOnlyTests = []string{"app/cutback_hazard_test.go"}
+// trace (AP-7.2) is a test of the deck's own package, where the compiler holds
+// what it reaches.
+var deckOnlyTests = []string{"app/internal/deck/cutback_hazard_test.go"}
 
 // movesWithTheDeck are the planned packages a deck-only test may reach: the
 // deck itself, and app's test support, a package the deck's tests import.

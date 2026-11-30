@@ -98,7 +98,7 @@ deep-copies it into the snapshot (`platform/snapshot/merge_seismic.go`). The sec
 
 Controls live where they act: a key in `defaultKeyMap()`, a case in `toggleRadio`, a chip in
 `radioControlLines`, a method on the `tty.Radio` interface, and its implementation on
-`app/radio.go`'s `radioDeck`. The Dashboard calls it off the update loop, as a command
+`app/internal/deck/radio.go`'s `radioDeck`. The Dashboard calls it off the update loop, as a command
 (`Dashboard.withCmd`, collected by `Dashboard.takeCmd`), and the deck reports
 back through `RadioStatusMsg`. `[m] Mode` (UAT 97) is the smallest complete example.
 
@@ -113,7 +113,7 @@ costs.
 | # | Where | What |
 |---|---|---|
 | 1 | `platform/report/report.go` | A `Kind` constant before `numKinds`, and a row in `all()`. Everything derived — the request window's rows, `Set.Describe()`, the running-order label — picks it up with no further edit. **This is the part that really is one row.** |
-| 2 | `app/radio.go` (`segments`) | A branch under `if want.Has(report.X)` that assigns a value **and passes it to `Compose`**. Naming the kind is not enough: `TestEveryKindsBranchReachesTheComposer` fails a branch whose value never arrives. |
+| 2 | `app/internal/deck/radio.go` (`segments`) | A branch under `if want.Has(report.X)` that assigns a value **and passes it to `Compose`**. Naming the kind is not enough: `TestEveryKindsBranchReachesTheComposer` fails a branch whose value never arrives. |
 | 3 | `domains/radio/synth/compose.go` | A field on `synth.Reports`, and a tagging block if the kind is spoken. |
 | 4 | `domains/radio/synth/<kind>.go` | The segments themselves, plus a source name and counts helper in `manifest.go`. |
 | 5 | `domains/radio/script/scripts/<kind>/` | The script templates, found by folder and file name. Each part is spoken only where Go code asks for it (Walkthrough 7), and `TestBuiltinScriptsFollowTheConvention` reads the tree: a new folder joins its `Reports()` list. **A part no code asks for is simply not spoken**, and nothing fails. |
@@ -222,8 +222,8 @@ alone is never read, and every test still passes.
 | Step | File | What you do |
 |---|---|---|
 | 1 | `domains/radio/script/scripts/<report>/<part>.txt` | The phrase. Its first line is a `{{/* <report>/<part>: … */}}` comment naming its data; nothing checks the comment. It must not render empty or end in a newline, which `TestBuiltinScriptsFollowTheConvention` holds. A data field needs its entry in that test's `data` map, and **the map is every script's fields together**: a name another script already uses passes even when this caller never supplies it, and the line is then dropped when it runs. |
-| 2 | The code that speaks it | `Composer.Compose` (`domains/radio/synth/compose.go`) for the broadcast cycle, `eventScript` (`app/severe_read.go`) for an event read, `breakingLine` (`app/burst_words.go`) for a takeover. Ask the library for the part (`Composer.say`), make a `Segment` with its `Key` and its cast `Role` (an untagged segment is read by the root voice), and leave it out when the text renders empty, which an override of only a comment does. |
-| 3 | Its place | A segment in a different voice from the one before it is introduced by a hand-over line. The sign-off is the one `SelfIntro` segment: a Station line placed before it hands over into the station, and the sign-off then introduces the same speaker again. A closing line goes after the sign-off. The broadcast cycle's `Compose` also composes each Broadcaster card's script (`composeFor`, `app/schedule.go`), so a line at the cycle's end ends every card too. |
+| 2 | The code that speaks it | `Composer.Compose` (`domains/radio/synth/compose.go`) for the broadcast cycle, `eventScript` (`app/internal/deck/severe_read.go`) for an event read, `breakingLine` (`app/internal/deck/burst_words.go`) for a takeover. Ask the library for the part (`Composer.say`), make a `Segment` with its `Key` and its cast `Role` (an untagged segment is read by the root voice), and leave it out when the text renders empty, which an override of only a comment does. |
+| 3 | Its place | A segment in a different voice from the one before it is introduced by a hand-over line. The sign-off is the one `SelfIntro` segment: a Station line placed before it hands over into the station, and the sign-off then introduces the same speaker again. A closing line goes after the sign-off. The broadcast cycle's `Compose` also composes each Broadcaster card's script (`composeFor`, `app/internal/deck/schedule.go`), so a line at the cycle's end ends every card too. |
 | 4 | Tests and goldens | Re-capture `cycle.golden` (`go test ./domains/radio/synth -args -update-golden`). Update the tests that pin the segment list: `TestComposeWithZeroReportsIsTodaysBroadcast`, `TestComposeReadsLikeNWR`, `TestReportsAreSeparatedByAir`. Add the part to `TestTheAppsPartsExist`'s list (`domains/radio/script/script_test.go`), which is hand-written, so **nothing fails without it**. Write a test of the new segment's place, role and empty override. |
 | 5 | `README.md`, "What the correspondent says" | The list of parts. It is hand-written, and nothing reads it. |
 

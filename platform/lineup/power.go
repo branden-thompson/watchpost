@@ -18,7 +18,7 @@ type Power int
 const (
 	// Stopped is the ZERO VALUE because that is how a station starts: nothing
 	// plays until the listener asks for it, which is the deck's empty mode
-	// (app/radio.go:radioDeck.setMode). A director that came up running would put a report to
+	// (app/internal/deck/radio.go:radioDeck.setMode). A director that came up running would put a report to
 	// air that nobody asked for.
 	Stopped Power = iota
 	Running
@@ -88,7 +88,7 @@ func (d Director) Power() Power {
 // THE ALERT RAIL IS NOT SUBJECT TO IT, and that asymmetry is the point. Stopping
 // the radio stops the PROGRAMME, not the hazards: today Stop halts the engine,
 // which silences the broadcast, while a takeover reads through the narrator's
-// own path and is never asked about the deck's mode (app/executors.go asks only
+// own path and is never asked about the deck's mode (app/internal/deck/executors.go asks only
 // audible() and muted()). Mute is the control for "do not speak
 // to me"; stop is the control for "do not play me a programme".
 //

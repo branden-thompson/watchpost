@@ -6,7 +6,7 @@ import pathlib
 # ANCHORED ON THE LINE BELOW IT, not on `if !ofCard {` alone — that text also
 # appears in byCard, where an earlier version of this mutant landed by mistake
 # and reported SURVIVED against a rule it was not testing.
-p = pathlib.Path("app/pump.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/pump.go"); s = p.read_text()
 old = """		if !ofCard {
 			out = nil // nothing to fail: the schedule is unharmed, the record stands"""
 new = """		if !ofCard && id == "\\x00never" {

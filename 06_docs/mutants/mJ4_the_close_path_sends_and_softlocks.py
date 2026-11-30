@@ -7,7 +7,7 @@ import pathlib
 # Softlocked at UAT 2026-09-03 by [space], [space], [esc] — and then by any [esc]
 # with a read in progress. clearMarkUnlessReplaced is where this send belongs,
 # because it runs on the READ's goroutine.
-p = pathlib.Path("app/severe_read.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/severe_read.go"); s = p.read_text()
 old = """	r.mu.Unlock()
 	if cancel != nil {
 		cancel()

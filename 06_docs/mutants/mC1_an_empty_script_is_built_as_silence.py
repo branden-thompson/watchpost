@@ -3,7 +3,7 @@
 import pathlib
 # A script that renders nothing is handed to the schedule as a Built with no words,
 # which the Director's own invariant refuses — the card sits at standby for ever.
-p = pathlib.Path("app/executors.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/executors.go"); s = p.read_text()
 old = '\t\tif sc.Empty() {\n\t\t\treturn x.fault(v, v.ID, "the script rendered nothing to say")\n\t\t}\n'
 new = '\t\tif sc.Empty() && !sc.Empty() {\n\t\t\treturn x.fault(v, v.ID, "the script rendered nothing to say")\n\t\t}\n'
 assert old in s, "mC1"

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
+	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/declset"
@@ -84,7 +85,7 @@ func TestCacheDirBuilderIsUnderTheOSCacheDir(t *testing.T) {
 	if dir := run.UserCacheSubdir("http"); dir != "" && !strings.Contains(filepath.ToSlash(dir), "/watchpost/http") {
 		t.Fatalf("the HTTP cache lives at <os cache>/watchpost/http, got %s", dir)
 	}
-	if run.CacheDir() != run.UserCacheSubdir("http") || VoiceDir() != run.UserCacheSubdir("piper") {
+	if run.CacheDir() != run.UserCacheSubdir("http") || deck.VoiceDir() != run.UserCacheSubdir("piper") {
 		t.Fatal("cacheDir and voiceDir are the one builder's outputs")
 	}
 }

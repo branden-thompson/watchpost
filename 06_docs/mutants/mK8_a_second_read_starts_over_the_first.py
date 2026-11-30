@@ -11,7 +11,7 @@ import pathlib
 # first read finish before the second was asked for, and the test passed on
 # timing rather than on this guard. It passed on macOS and failed on a Linux
 # runner for exactly that reason.
-p = pathlib.Path("app/severe_read.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/severe_read.go"); s = p.read_text()
 old = "	r.mu.Lock()\n	if r.busy {\n		r.mu.Unlock()\n		return\n	}\n"
 assert old in s, "mK8"
 p.write_text(s.replace(old, "	r.mu.Lock()\n", 1))

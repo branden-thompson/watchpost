@@ -1692,6 +1692,7 @@ each one's best mention (0.19.6 D-50).
 | D-98 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's Forecast mode: alerts and earthquakes on future steps. Alerts carry an onset and an end (Ends where gi… |
 | D-98 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-ionomaps G-G1 (one update's CPU and peak memory, reference machine, 2°): spike evidence, first open about … |
 | D-99 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md` | the pool's weather rides the pipeline that already fetches slowly — no second fetcher |
+| D-99 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-31 puts each new package's density row to the HUM LEAD. B6's move makes app/internal/deck a package, and ma… |
 | D-99 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 S19, HUM LEAD direction on temperature's default. Amends batch 25's default (on) and reads D-25 for an … |
 | D-99 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | M1 and M4's N (D-23: the IRI climatology's agreement plus N points, on the same scenarios): partial-week evid… |
 | D-100 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:43` | Mentioned: D-100..D-107 the right margin, the pointer, the controls row; ##. hangs its numbers; the scroll co… |
@@ -2463,6 +2464,7 @@ each one's best mention (0.19.6 D-50).
 | A-73 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | watchpost on go-ionomaps v0.1.0-rc.2 (batch 44; D-222; go-ionomaps A-23): (1) the re-pin, the checklist run w… |
 | A-74 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's prep, as built (design AP-1, AP-2, AP-9; A-23, A-32). (1) The deck's entry point is app/deck.go (Config,… |
 | A-74 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument (batch 45; W10.3; D-208, D-218 to D-221): (1) its name and place, tools/reachscore, a Go… |
+| A-75 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's move, as built (design AP-1, AP-6, AP-9; D-24, A-33). (1) git mv of the deck's 32 files, app/deck.go, ho… |
 | A-75 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The M1/M4 instrument's strata as an option (batch 46): -strata band-hour, D-219's and the default, or -strata… |
 | A-76 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The round 2 code remediation's choices (batch 48; D-225, D-227 to D-229): (1) the reach said by its limit ("i… |
 | A-77 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The record's round 2 findings and main's 0.18.1 (batch 49; D-225; BL2-8, DN2-3 to DN2-15): (1) the merge keep… |
@@ -2560,7 +2562,7 @@ each one's best mention (0.19.6 D-50).
 | F-35 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md:235` | Mentioned: 80. A hard-wrapped string is being re-wrapped. F-35 describes this as an 80-column problem; it |
 | F-36 |  | `multi-voice-support/04-development/director-build-log.md:2222` | Mentioned: (the window is entirely inaudible) and F-36 (the ten seconds is a hard timeout on the app's only |
 | F-37 |  | `follow-ups.md` | Non-ASCII furniture survives --ascii in four windows that have no --ascii scan. │ ×10 and ─ ×98 in Location D… |
-| F-38 |  | `follow-ups.md` | Nothing verifies at the ARTIFACT level that the injector is absent. app/inject_test.go asserts on the text of… |
+| F-38 |  | `follow-ups.md` | Nothing verifies at the ARTIFACT level that the injector is absent. app/internal/deck/inject_test.go asserts … |
 | F-40 |  | `multi-voice-support/07-readiness/pr-body.md:82` | Mentioned: 3. F-40 — a real evacuation order and its fire were both invisible during UAT. That is a data/feed |
 | F-41 |  | `multi-voice-support/08-reports/review-report.md` | Previewing a voice in Settings gave no sign it was working — p sent the deck's progress, and its reason on fa… |
 | F-42 |  | `multi-voice-support/08-reports/review-report.md` | Details opened from a lookup was titled Location for a frame or more after enter |
@@ -2687,7 +2689,7 @@ each one's best mention (0.19.6 D-50).
 | F-155 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/gate-layer-rounds.md:52` | Mentioned: F-155 (process) Three reviewers left zz_review_test.go in a shared scratch directory, breaking the… |
 | F-156 |  | `follow-ups.md` | Port the non-Go sources under scripts/ to tools/. Each has a ratified row in the shell ledger (cmd/watchpost/… |
 | F-157 |  | `follow-ups.md` | Tier three never reaches a slot. Measured around the real index: 3 mi gives a pool of one place, 10 mi 7, 50 … |
-| F-158 |  | `follow-ups.md` | The P3(d) ruling is owed: app/maintrack.go is the merge's switch (WATCHPOST_MAINTRACK, default off), so relay… |
+| F-158 |  | `follow-ups.md` | The P3(d) ruling is owed: app/internal/deck/maintrack.go is the merge's switch (WATCHPOST_MAINTRACK, default … |
 | F-159 |  | `follow-ups.md` | The fault run has two authors and one race. The Director resets the run on any Finished while the executor cl… |
 | F-160 |  | `follow-ups.md` | FR-9.2 is not pinned as written: the tower's coordinate pair as a typed value with one owner (platform/config… |
 | F-161 |  | `follow-ups.md` | FR-3.6 is open: a card dropped at the fifteen-minute staleness bound tells the listener (dropStale → readInst… |
@@ -2709,7 +2711,7 @@ each one's best mention (0.19.6 D-50).
 | F-182 |  | `follow-ups.md` | Forecast alert products on the map. The map's forecast overlays are built in 0.18.0: temperature and its days… |
 | F-183 |  | `follow-ups.md` | Radar's memory and speed. The image budget is 24 MiB (D-88) to make radar work; a view across four boxes fetc… |
 | F-184 |  | `follow-ups-closed.md` | Closed 2026-09-27, observer-maps batch 30: window_keys.go - one declaration a window; routing, the windows' n… |
-| F-185 |  | `follow-ups.md` | The bed fence's reach, said. app/bedfence.go counts the NWR relays a bed fence reaches and words what that me… |
+| F-185 |  | `follow-ups.md` | The bed fence's reach, said. app/internal/deck/bedfence.go counts the NWR relays a bed fence reaches and word… |
 | F-186 | 0.18.0 | `observer-maps/02-analysis/rulings.md:226` | Mentioned: D-210 2026-10-02 F-186 (history in comments, AP-HIST-01): 215 comment lines hit the history phrase… |
 | F-187 |  | `follow-ups-closed.md` | An orphaned say outlives watchpost. exec.CommandContext kills say when its read is cancelled, but a watchpost… |
 | F-188 |  | `follow-ups-closed.md` | make test-say hangs now and then, with no orphan to blame. On 2026-10-03 the real /usr/bin/say hung until its… |
@@ -3057,11 +3059,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:177` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:177` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:176` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:177` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

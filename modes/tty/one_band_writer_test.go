@@ -46,7 +46,7 @@ func TestOnlyMastercontrolWritesTheBand(t *testing.T) {
 	}
 	singleowner.Check(t, "band writer",
 		map[string]string{
-			"app/mastercontrol.go": "the single owner (D-1, T2.3): every band write goes through cue/clearBand",
+			"app/internal/deck/mastercontrol.go": "the single owner (D-1, T2.3): every band write goes through cue/clearBand",
 		},
 		match)
 }

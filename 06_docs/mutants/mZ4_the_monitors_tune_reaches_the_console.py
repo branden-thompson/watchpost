@@ -3,7 +3,7 @@ import pathlib
 # operator's listening re-tunes the station's output. The lower-case `tune` stays
 # open on purpose for the Director; guarding the EXPORTED method is the whole
 # distinction the survey found (D-91).
-p = pathlib.Path("app/radio.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio.go"); s = p.read_text()
 old = """	if !d.monitorHasTheAir() {
 		return
 	}

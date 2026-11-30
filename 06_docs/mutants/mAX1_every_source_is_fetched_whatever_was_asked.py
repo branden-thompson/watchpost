@@ -4,7 +4,7 @@ import pathlib
 # air changes and nothing looks wrong. What changes is that a QUAKE-only request
 # pays for the fire feeds, every time, and the subset the operator chose buys
 # them nothing (R2).
-p = pathlib.Path("app/radio.go"); s = p.read_text()
+p = pathlib.Path("app/internal/deck/radio.go"); s = p.read_text()
 old = "	if want.Has(report.Fire) && d.fire != nil {"
 assert old in s, "mAX1"
 p.write_text(s.replace(old, "	if d.fire != nil {", 1))
