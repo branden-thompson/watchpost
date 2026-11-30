@@ -2123,3 +2123,12 @@ green, the whole corpus judged, 7,095 s; `make test-platforms` green as linux an
 D-100's change, `b9064c96`, on `make verify` (2,736 s), and the scoped sweep on it as above. `make p10`
 on `b9064c96`: 0 live, 0 unmatched, 0 unratified. B6 in commits: 4, the plan's 2: the close took one
 of its own (A-68), and the sweep's report one.
+
+## B5 and B6's paired wall time (D-28)
+
+**The run.** `make bench-pair` on `0493be71` against `e57afeaf`, D-86's form (`nice -n 19` alone,
+GOMAXPROCS=4), 2,046 s: OK, 28 benchmarks paired twice, none significantly slower by 2 % in both
+pairs. The deck's two, `BenchmarkTimeToToneStart` and `BenchmarkSevereDeckTrigger`, moved with it
+into `app/internal/deck` and found their pairs by name: unchanged in pair 1 (p = 0.36 and 0.14), 2.71 %
+and 0.95 % faster in pair 2; their allocations unchanged, the tone's at 185. The geomean of the 28 is
+1.75 % and 1.94 % faster.

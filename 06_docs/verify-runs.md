@@ -356,3 +356,4 @@ says exactly what passed.
 | 2026-11-30T07:17:59Z | ee9279dd | 673cd8086b54 | verify-full | green | 7095 |
 | 2026-11-30T14:24:35Z | 5ed123e4 | e6964058c000 | verify | green | 2736 |
 | 2026-11-30T15:15:29Z | b9064c96 | b85dd7e817a0 | verify-docs | green | 586 |
+| 2026-11-30T16:00:34Z | 0493be71 | bec34da30b55 | verify-docs | green | 541 |
