@@ -8,11 +8,28 @@ import (
 	"strings"
 )
 
-// planned is the planned package of each app file and of each
-// livePipelines method, a method row overriding its file (0.19.6 A-23,
-// design AP; app/testdata/sharedlock/planned.tsv).
+// planned is the planned package of each app file and of each method, a
+// method row overriding its file (0.19.6 A-23, design AP). Since B7 every app
+// file is in its planned package, so the plan is the tree's own (treePlan);
+// a plan read from a file (-planned) is how a tree from before the moves is
+// measured, as the e57afeaf baseline was with the planned map B0.11 committed
+// and B7 deleted (0.19.6 A-79).
 type planned struct {
 	file, method map[string]string
+}
+
+// treePlan is the tree's own layout: each app file planned for the package
+// its directory is, app/internal/deck/cast.go for deck, app/dump.go for app.
+func (ix *index) treePlan() *planned {
+	pl := &planned{file: map[string]string{}, method: map[string]string{}}
+	for _, u := range ix.uses { // bounded by the uses (P10-02)
+		for _, f := range []string{u.file, u.decl} { // the use's two files (P10-02)
+			if strings.HasPrefix(f, "app/") {
+				pl.file[f] = path.Base(path.Dir(f))
+			}
+		}
+	}
+	return pl
 }
 
 // readPlanned reads the planned map: "file<TAB>path<TAB>package" and

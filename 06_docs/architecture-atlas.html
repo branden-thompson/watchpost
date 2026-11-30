@@ -112,15 +112,18 @@ code{font-family:var(--mono);font-size:.92em}
   RAD --&gt; AUDIO
 </pre></div></article></section><section class="level" id="0.19.6-re-architecting"><header class="lvl"><h2>The packages of modes/tty and app</h2></header><article class="dia" id="0.19.6-re-architecting-0"><div class="meta"><h3>The packages, and what imports what</h3><p class="file"><code>06_docs/02_features/0.19.6-re-architecting/03-architecture-design/as-built-packages.md</code></p><p class="lead">Each solid arrow is an import by non-test code; each dotted one, an import by tests alone. An internal package sits under the tree that owns it, so only that tree&#39;s packages can import it. <code>ttytest</code> and <code>apptest</code> are test support, which <code>make lint-imports</code> keeps to test files.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   CMD[&#34;cmd/watchpost — the binary&#34;] --&gt; APP
-  APP[&#34;app — the composition root: the pipelines, the station, the map&#39;s data&#34;] --&gt; TTY
+  APP[&#34;app — the composition root: the pipelines, the station, the diagnostics&#34;] --&gt; TTY
   TTY[&#34;modes/tty — the Router and the Observer (Dashboard),&lt;br/&gt;with the console&#39;s card window and request window,&lt;br/&gt;and the map&#39;s model in place (mapModel, 0.19.6 B4)&#34;] --&gt; CONSOLE
   TTY --&gt; FRAME
   APP -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
   APP --&gt; RUN
   APP --&gt; DECK
+  APP --&gt; MAPDATA
   DECK[&#34;app/internal/deck — the shared deck, whole: New(Config) and its ten steps,&lt;br/&gt;the ticker, the radio player, the arbiter and MasterControl, the bed,&lt;br/&gt;the Director&#39;s schedule, its executors and the pump (0.19.6 B6)&#34;] --&gt; RUN
   DECK --&gt; TTY
   DECK -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
+  MAPDATA[&#34;app/internal/mapdata — the map data, whole: New(Config) and its eleven methods,&lt;br/&gt;the map&#39;s builders, layers and feeds, the history recorder,&lt;br/&gt;the frame recorder and the timing log (0.19.6 B7)&#34;] --&gt; RUN
+  MAPDATA --&gt; TTY
   RUN[&#34;app/internal/run — what one run shares: the user agent, the cache directories,&lt;br/&gt;the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)&#34;]
   CONSOLE[&#34;modes/tty/console — the Broadcaster console: New(Opening),&lt;br/&gt;the messages Scoped names, the Mirror, the getters (0.19.6 B3)&#34;] --&gt; FRAME
   FRAME[&#34;modes/tty/internal/frame — what both surfaces draw the same way:&lt;br/&gt;the masthead, the location row, the cursor, the shimmer&#39;s tick,&lt;br/&gt;the memo counters, the text helpers (0.19.6 B2)&#34;]
@@ -131,6 +134,7 @@ code{font-family:var(--mono);font-size:.92em}
   TTYT -. &#34;and by the console&#39;s&#34; .-&gt; CONSOLE
   APPT -. &#34;imported by app&#39;s tests&#34; .-&gt; APP
   APPT -. &#34;and by the deck&#39;s&#34; .-&gt; DECK
+  APPT -. &#34;and by the map data&#39;s&#34; .-&gt; MAPDATA
   APPT --&gt; RUN
 </pre></div></article></section><section class="level" id="0.16.0-broadcaster-ui"><header class="lvl"><h2>The Broadcaster: the air and the deck</h2></header><article class="dia" id="0.16.0-broadcaster-ui-0"><div class="meta"><h3>1. One deck, one air</h3><p class="file"><code>06_docs/02_features/0.16.0-broadcaster-ui/03-architecture-design/as-built-air-and-deck.md</code></p><p class="lead"><strong>Both surfaces run through the SAME deck, on purpose</strong> (HUM LEAD, 2026-09-12): both do synth reads and relay streams, so two decks would be duplicated code and two things that could play at once. The Director arbitrates the rotation in BOTH modes; MasterControl gates the deck from the air.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   OBS[&#34;OBSERVER&lt;br/&gt;the operator&#39;s own listening&#34;]
@@ -238,7 +242,7 @@ code{font-family:var(--mono);font-size:.92em}
       SNAP[&#34;&lt;b&gt;snapshot&lt;/b&gt;&lt;br/&gt;Alert.Area · Quake.Lat/Lon&lt;br/&gt;schema &lt;b&gt;1.1.0-rc&lt;/b&gt;&#34;]
     end
 
-    APP[&#34;&lt;b&gt;app/mapgeometry.go:resolveAlertAreas&lt;/b&gt;&lt;br/&gt;its own polygon, or its zones&#39; outlines — the same thing either way&lt;br/&gt;the only place that may name a domain AND what draws&#34;]
+    APP[&#34;&lt;b&gt;app/internal/mapdata/mapgeometry.go:resolveAlertAreas&lt;/b&gt;&lt;br/&gt;its own polygon, or its zones&#39; outlines — the same thing either way&lt;br/&gt;the only place that may name a domain AND what draws&#34;]
     NEXT[&#34;go-tuimaps, the external map module — &lt;b&gt;0.18.0&lt;/b&gt;, not in this release&#34;]
 
     API --&gt; AL --&gt; SNAP
@@ -289,8 +293,8 @@ code{font-family:var(--mono);font-size:.92em}
   C([&#34;the console&#34;]) --&gt; DA &amp; UI &amp; R &amp; B &amp; M &amp; ML
   N[&#34;D-70: every surface shows every tab and row;\neach row still writes only its own values&#34;] -.-&gt; O &amp; C
   K[&#34;keys: ←→ switch tabs unless the focused row is a picker or toggle\ntab / shift+tab switch tabs from any row · ↑↓ walk a tab&#39;s rows&#34;] -.-&gt; S
-</pre></div></article><article class="dia" id="observer-maps-2"><div class="meta"><h3>The parts, and who may name whom</h3><p class="file"><code>06_docs/02_features/observer-maps/03-architecture-design/as-built-map.md</code></p><p class="lead"><code>app/</code> is the only package that may name a domain and what draws (the import rule, <code>scripts/lint-imports.sh</code>), so the zone store and the weather service are reached from <code>app/</code> alone, and the window is handed functions.</p></div><div class="canvas"><pre class="mermaid">flowchart LR
-  subgraph app[&#34;app/ — the composition root&#34;]
+</pre></div></article><article class="dia" id="observer-maps-2"><div class="meta"><h3>The parts, and who may name whom</h3><p class="file"><code>06_docs/02_features/observer-maps/03-architecture-design/as-built-map.md</code></p><p class="lead"><code>app/</code> and the packages under it are the only ones that may name a domain and what draws (the import rule, <code>scripts/lint-imports.sh</code>), so the zone store and the weather service are reached from the map data alone, <code>app/internal/mapdata</code> since 0.19.6 B7, and the window is handed functions.</p></div><div class="canvas"><pre class="mermaid">flowchart LR
+  subgraph app[&#34;app/internal/mapdata — the map data (0.19.6 B7)&#34;]
     MB[&#34;maps.go · mapBuilder\nthe registered basemap (OpenFreeMap)\nwatchpost/‹version›, 256 MiB, 7 days\n4 MiB shared memory cache\nseeds zone outlines on the first map&#34;]
     REG[&#34;maplayers.go · the registry (W1.13)\nlayers and sources register from their own files\nalert areas (mapfeed.go) · OpenFreeMap (maps.go)\nrefreshCost: each layer&#39;s own, summed&#34;]
     MF[&#34;mapfeed.go · mapFeed, by part (D-268)\nthe alerts: one overlay per alert, severity → role, zones under their own bound\npartial areas labelled; what is undrawn in words, for the diagnostics alone (D-124, D-240)\nwhich alerts&#39; missing zones hold the place (the description says so); a failed ask said (D-266)\nthe other layers: fire, the sea&#39;s stations, AirNow, quakes, each input bounded at 10 s&#34;]

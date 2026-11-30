@@ -34,7 +34,7 @@ flowchart TB
       SNAP["<b>snapshot</b><br/>Alert.Area · Quake.Lat/Lon<br/>schema <b>1.1.0-rc</b>"]
     end
 
-    APP["<b>app/mapgeometry.go:resolveAlertAreas</b><br/>its own polygon, or its zones' outlines — the same thing either way<br/>the only place that may name a domain AND what draws"]
+    APP["<b>app/internal/mapdata/mapgeometry.go:resolveAlertAreas</b><br/>its own polygon, or its zones' outlines — the same thing either way<br/>the only place that may name a domain AND what draws"]
     NEXT["go-tuimaps, the external map module — <b>0.18.0</b>, not in this release"]
 
     API --> AL --> SNAP

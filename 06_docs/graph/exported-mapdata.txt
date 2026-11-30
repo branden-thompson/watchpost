@@ -1,0 +1,17 @@
+# the exported surface of app/internal/mapdata (0.19.6 B0.12, M5): exported top-level names and exported types' methods;
+# a batch adds its new packages' entry points here; TestTheRootsExportOnlyWhatIsListed
+func Feeds.Attach
+func Feeds.FillConfig
+func Feeds.FillStats
+func Feeds.HistoryStore
+func Feeds.Note
+func Feeds.PropagationWireBytes
+func Feeds.RecordFragment
+func Feeds.SettlePropagation
+func Feeds.StartHistory
+func Feeds.TimingRecords
+func Feeds.WireUVCities
+func New
+type Config
+type Feeds
+type TimingRecord

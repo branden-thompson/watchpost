@@ -84,8 +84,9 @@ The main packages. `platform/` has 24; the rest are small helpers, each with a p
 | Where | What lives there |
 |---|---|
 | `cmd/watchpost` | the command line: flags, the one-shot reports, and the dashboard's start |
-| `app/` | the composition root: the PRIORITY and RECENT pipelines (`app/pipelines.go`), the station's place, reach and pool (`app/pool.go`), the map's builders and feeds (`app/maps.go`, `app/maplayers.go`), the history recorder (`app/history.go`) |
+| `app/` | the composition root: the PRIORITY and RECENT pipelines (`app/pipelines.go`), the station's place, reach and pool (`app/pool.go`), the diagnostics (`app/debug.go`, `app/stats.go`) |
 | `app/internal/deck` | the shared deck, built by `deck.New` and taken through `RunDashboard`'s steps (`app/internal/deck/deck.go`): the ticker (`app/internal/deck/ticker.go`), the radio player (`app/internal/deck/radio.go`), the arbiter (`app/internal/deck/arbiter.go`), MasterControl (`app/internal/deck/mastercontrol.go`), the schedule and its executors (`app/internal/deck/schedule.go`, `app/internal/deck/executors.go`) |
+| `app/internal/mapdata` | the map data, built by `mapdata.New` and taken through `RunDashboard`'s steps (`app/internal/mapdata/feeds.go`): the map's builders and feeds (`app/internal/mapdata/maps.go`, `app/internal/mapdata/maplayers.go`, `app/internal/mapdata/mapfeed.go`), the history recorder (`app/internal/mapdata/history.go`) |
 | `app/internal/run` | what one run shares across app's packages: the user agent, the cache directories, the preference save, the one clock-driven loop (`EveryTick`), the locked copy and the merged request counts |
 | `domains/` | one folder per source family, each a `snapshot.Provider` or a source a pipeline asks; see the diagram |
 | `platform/snapshot` | the data contract every reader consumes, and the assembler that merges the fragments |

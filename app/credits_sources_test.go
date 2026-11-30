@@ -82,7 +82,7 @@ func TestEveryStatusSourceIsGroupedAndCredited(t *testing.T) {
 			t.Errorf("host %s: %+v; want a feature and a credited badge", host, s)
 		}
 	}
-	for _, s := range mapSourceList() {
+	for _, s := range statusMapSources() {
 		if !known(s.Badge) {
 			t.Errorf("map source %s (%s) has the badge %q, which About does not show", s.Name, s.Host, s.Badge)
 		}

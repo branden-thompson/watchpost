@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/history"
@@ -312,7 +313,7 @@ func TestThePropagationClientsWireBytesReachTheCounters(t *testing.T) {
 		t.Errorf("the counters carry %d wire bytes; the client read %d", got, client.WireBytes())
 	}
 	lp := &livePipelines{}
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	if src := lp.sources(); src.wire != lp.maps || src.timings != lp.maps {
 		t.Error("the root does not hand the dump the map data's counters")
 	}
@@ -324,7 +325,7 @@ func TestThePropagationClientsWireBytesReachTheCounters(t *testing.T) {
 func TestTheTimingsReachTheCounters(t *testing.T) {
 	t.Setenv("WATCHPOST_DEBUG_TIMING", "1")
 	lp := &livePipelines{}
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	var c tty.Config
 	lp.maps.FillConfig(&c, config.Default(), nil)
 	for i := range 3 {

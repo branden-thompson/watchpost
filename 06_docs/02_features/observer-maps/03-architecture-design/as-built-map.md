@@ -69,13 +69,13 @@ group the labels and the pickers' values are padded to one width, so the arrows 
 
 ## The parts, and who may name whom
 
-`app/` is the only package that may name a domain and what draws (the import rule,
-`scripts/lint-imports.sh`), so the zone store and the weather service are reached from `app/`
-alone, and the window is handed functions.
+`app/` and the packages under it are the only ones that may name a domain and what draws (the
+import rule, `scripts/lint-imports.sh`), so the zone store and the weather service are reached from
+the map data alone, `app/internal/mapdata` since 0.19.6 B7, and the window is handed functions.
 
 ```mermaid
 flowchart LR
-  subgraph app["app/ — the composition root"]
+  subgraph app["app/internal/mapdata — the map data (0.19.6 B7)"]
     MB["maps.go · mapBuilder\nthe registered basemap (OpenFreeMap)\nwatchpost/‹version›, 256 MiB, 7 days\n4 MiB shared memory cache\nseeds zone outlines on the first map"]
     REG["maplayers.go · the registry (W1.13)\nlayers and sources register from their own files\nalert areas (mapfeed.go) · OpenFreeMap (maps.go)\nrefreshCost: each layer's own, summed"]
     MF["mapfeed.go · mapFeed, by part (D-268)\nthe alerts: one overlay per alert, severity → role, zones under their own bound\npartial areas labelled; what is undrawn in words, for the diagnostics alone (D-124, D-240)\nwhich alerts' missing zones hold the place (the description says so); a failed ask said (D-266)\nthe other layers: fire, the sea's stations, AirNow, quakes, each input bounded at 10 s"]

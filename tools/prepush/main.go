@@ -25,7 +25,7 @@ var runs = []struct {
 		"TestEveryRequirementsTestIsInAPlanTask", "TestEveryRulingNamingCodeCitesItsLine",
 		"TestEveryRequirementsTestExists", "TestEveryCodeCitationResolves",
 	}},
-	{"./app", []string{"TestTheAsBuiltMapIsKeptInStep"}},
+	{"./app/internal/mapdata", []string{"TestTheAsBuiltMapIsKeptInStep"}},
 	{"./tools/atlas", []string{"TestTheAtlasMatchesAFreshRender"}},
 }
 

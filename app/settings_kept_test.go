@@ -1,11 +1,15 @@
 package app
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/app/internal/deck"
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -41,7 +45,7 @@ func TestASavedSettingIsTheSettingAfterARestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	lp := &livePipelines{}
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	got := lp.ttyConfig("t", Options{}, false, cfg, nil, nil, nil, nil)
 	back := map[string]any{"Theme": cfg.Theme, "Units": got.Units, "Clock": got.Clock, "ReduceMotion": got.ReduceMotion, "Maps": got.Maps, "MapDescription": got.MapDescription,
 		"MapScale": got.MapScale, "MapNearbyKm": got.MapNearbyKm, "MapRadarSource": got.MapRadarSource,
@@ -70,7 +74,7 @@ func TestTheOtherKeptSettingsSurviveARestart(t *testing.T) {
 	apptest.WithConfigFile(t)
 	lp := &livePipelines{}
 	lp.deck = deck.New(deck.Config{Mu: &lp.mu})
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	var rows tty.Config
 	lp.deck.FillConfig(&rows)
 	lp.maps.FillConfig(&rows, config.Config{}, nil)
@@ -86,5 +90,75 @@ func TestTheOtherKeptSettingsSurviveARestart(t *testing.T) {
 	}
 	if got.History != (tty.HistoryRetention{Hours: "7d", Trends: "1y"}) {
 		t.Errorf("the history's retention came back %+v; it was saved 7d, 1y", got.History)
+	}
+}
+
+// TestTheWindowsMapSettingsReachTheFile is 0.18.0 W1.10's wiring (FR-9.1), the
+// file's half: the window's save writes the map's words back. The window's
+// half is the map data's TestTheMapSettingsReachTheWindow (0.19.6 design AP-9).
+func TestTheWindowsMapSettingsReachTheFile(t *testing.T) {
+	apptest.WithConfigFile(t)
+	if err := setUIHook(tty.UIPrefs{Units: "metric", Clock: "24h", Maps: "off", MapDescription: "off"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Maps != "off" || got.MapDescription != "off" {
+		t.Errorf("the save wrote %q %q", got.Maps, got.MapDescription)
+	}
+}
+
+// TestTheMapsTabsAnswerReachesTheFile is 0.18.0 W1.11's wiring, the file's
+// half: Settings' answer, the scale, the nearby distance and the layers, is
+// written back. The window's half is the map data's
+// TestTheMapsTabReachesTheWindow (0.19.6 design AP-9).
+func TestTheMapsTabsAnswerReachesTheFile(t *testing.T) {
+	apptest.WithConfigFile(t)
+	if err := setUIHook(tty.UIPrefs{Units: "metric", MapScale: "county", MapNearbyKm: 25, MapLayers: map[string]bool{"alert": false}}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.MapScale != "county" || got.MapNearbyKm != 25 || got.MapLayers["alert"] || len(got.MapLayers) != 1 {
+		t.Errorf("the save wrote %q %d %v", got.MapScale, got.MapNearbyKm, got.MapLayers)
+	}
+}
+
+// TestTheWindowsMapDetailReachesTheFile is 0.18.0 D-64 and D-65's wiring, the
+// file's half: the window's detail choices are written back. The window's
+// half is the map data's TestTheDetailAndTheNamerReachTheWindow (0.19.6 design
+// AP-9).
+func TestTheWindowsMapDetailReachesTheFile(t *testing.T) {
+	apptest.WithConfigFile(t)
+	if err := setUIHook(tty.UIPrefs{Units: "metric", MapDetail: map[string]bool{"parks": true}, MapDetailLevel: "full"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := config.Load(); err != nil || !got.MapDetail["parks"] || got.MapDetailLevel != "full" {
+		t.Errorf("the save wrote %v at %q (%v)", got.MapDetail, got.MapDetailLevel, err)
+	}
+}
+
+// TestTheRetiredAlertScopeLeavesTheFile is 0.18.0 D-76 (UAT-1 U1-37): a file an
+// earlier build wrote with map_alert_scope loads without an unknown key
+// reported, and the next Settings save lets the key go.
+func TestTheRetiredAlertScopeLeavesTheFile(t *testing.T) {
+	apptest.WriteConfigFile(t, "units = \"imperial\"\nmap_alert_scope = \"station\"\n")
+	if got, err := config.Load(); err != nil || len(got.Unknown) != 0 {
+		t.Fatalf("the file loads with unknown keys %v (%v)", got.Unknown, err)
+	}
+	if err := setUIHook(tty.UIPrefs{Units: "metric"}); err != nil {
+		t.Fatal(err)
+	}
+	dir := os.Getenv("XDG_CONFIG_HOME")
+	body, err := os.ReadFile(filepath.Join(dir, "watchpost", "config.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(body), "map_alert_scope") {
+		t.Errorf("the save kept the retired key:\n%s", body)
 	}
 }

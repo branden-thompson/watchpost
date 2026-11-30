@@ -2,14 +2,11 @@ package deck
 
 import (
 	"go/ast"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/domains/radio/cast"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/declset"
@@ -143,37 +140,16 @@ func sortedKeys(m map[string]bool) []string {
 }
 
 // deckExports is every exported package-level name, and every exported method
-// of an exported type, in the deck's files. The deck's files are the planned
-// map's (app/testdata/sharedlock/planned.tsv, read from the module's root), so
-// the names are the same wherever the files sit, in app or in their own
-// package.
+// of an exported type, in the deck's files: the package's own, since B7 deleted
+// the planned map that placed them while they were app's (0.19.6 A-79).
 func deckExports(t *testing.T) []string {
 	t.Helper()
-	root := apptest.ModuleDir(t)
-	deckFiles := map[string]bool{}
-	plan, err := os.ReadFile(filepath.Join(root, "app", "testdata", "sharedlock", "planned.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, line := range strings.Split(string(plan), "\n") { // bounded by the file (P10-02)
-		if f := strings.Split(line, "\t"); len(f) == 3 && f[0] == "file" && f[2] == "deck" {
-			deckFiles[f[1]] = true
-		}
-	}
-	fset, files, err := declset.Tree(".")
+	_, files, err := declset.Tree(".")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out []string
 	for _, file := range files { // bounded by the tree (P10-02)
-		abs, err := filepath.Abs(fset.Position(file.Pos()).Filename)
-		if err != nil {
-			t.Fatal(err)
-		}
-		rel, err := filepath.Rel(root, abs)
-		if err != nil || !deckFiles[filepath.ToSlash(rel)] {
-			continue
-		}
 		out = append(out, exportedNames(file)...)
 	}
 	if len(out) == 0 {

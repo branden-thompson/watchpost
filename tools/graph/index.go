@@ -42,6 +42,7 @@ type index struct {
 	fieldOwner map[*types.Var]string     // a struct field -> its struct's name, package tty and app
 	testFuncs  map[types.Object]*testFunc
 	tests      []*testFunc // package tty's Test functions
+	plan       *planned    // the planned package of each app file: the tree's own, or -planned's
 }
 
 // load type-checks the two trees with their tests and indexes them. A file
@@ -76,6 +77,7 @@ func load(dir string) (*index, error) {
 	if len(ix.uses) == 0 || len(ix.tests) == 0 {
 		return nil, fmt.Errorf("the trees under %s indexed no use or no test: the load is broken", abs)
 	}
+	ix.plan = ix.treePlan()
 	return ix, nil
 }
 

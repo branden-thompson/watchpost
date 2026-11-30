@@ -109,7 +109,7 @@ func setupGolden(t *testing.T, w, h int, ascii bool, at setupRowID) Dashboard {
 }
 
 // settingsLayers are the app's layers as Settings lists them, the default
-// ones on (app/maplayers.go).
+// ones on (app/internal/mapdata/maplayers.go).
 var settingsLayers = []MapLayer{
 	{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}, {Key: RainLayer, Label: "Rain & snow", On: true},
 	{Key: TemperatureLayer, Label: "Temperature"}, {Key: FeelsLayer, Label: "Feels like"}, {Key: WindLayer, Label: "Wind"},

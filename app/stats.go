@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
@@ -57,7 +58,7 @@ type diagSources struct {
 	// not wired. Each is read through its one method, so a test hands the dump
 	// a client of its own (0.19.6 D-22).
 	wire    interface{ PropagationWireBytes() int64 }
-	timings interface{ TimingRecords() []TimingRecord }
+	timings interface{ TimingRecords() []mapdata.TimingRecord }
 	history *history.Store // the days the history store holds in memory (0.19.0 D-242), nil when not running
 	// The three directories the disk gauges size ("" = skipped): the HTTP
 	// cache (flat), the profiles dir and the voices dir (nested).

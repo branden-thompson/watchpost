@@ -7,7 +7,10 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/branden-thompson/watchpost/app/internal/deck"
+	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -111,3 +114,27 @@ func TestCurrentWatchIsALiveStableSnapshot(t *testing.T) {
 		t.Fatal("currentWatch reflects the latest watchlist (live tie)")
 	}
 }
+
+// TestTheMapIsClosedWhenTheProgramEnds is 0.18.0 W2.6's wiring: the model the
+// program ends with has Observer's map closed, its workers joined; any other
+// model is left alone.
+func TestTheMapIsClosedWhenTheProgramEnds(t *testing.T) {
+	closed := 0
+	closeOnExit(closerFunc(func() { closed++ }))
+	if closed != 1 {
+		t.Errorf("the router's map was closed %d times", closed)
+	}
+	closeOnExit(nil) // a program that ended with no model
+	var final tea.Model = tty.NewRouter(tty.Dashboard{})
+	if _, ok := final.(interface{ CloseMap() }); !ok {
+		t.Error("the model the program ends with cannot close the map")
+	}
+}
+
+// closerFunc is a model that records the close.
+type closerFunc func()
+
+func (f closerFunc) CloseMap()                         { f() }
+func (closerFunc) Init() tea.Cmd                       { return nil }
+func (closerFunc) Update(tea.Msg) (tea.Model, tea.Cmd) { return nil, nil }
+func (closerFunc) View() tea.View                      { return tea.NewView("") }

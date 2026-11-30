@@ -20,7 +20,7 @@ package main
 // writes its recorded answers there, in the cache's own file format
 // (platform/httpx/cache.go: a JSON header line, then the body, named by the
 // URL's SHA-256). The alert is M1's recorded Oak Ridge Flash Flood Warning
-// (app/testdata/maps/m1), its times moved to now so it is active. The map draws
+// (app/internal/mapdata/testdata/maps/m1), its times moved to now so it is active. The map draws
 // from the basemap embedded in the binary. Everything else is refused: every
 // proxy variable names a local proxy that answers 403 and logs what was asked,
 // and on macOS the binary runs under sandbox-exec with outbound connections
@@ -164,7 +164,7 @@ func seedRecordedAnswers(t *testing.T, dir string) {
 		`/gridpoints/MRX/1,1/forecast/hourly","forecastGridData":"` + api + `/gridpoints/MRX/1,1","observationStations":"` + api +
 		`/gridpoints/MRX/1,1/stations","county":"` + api + `/zones/county/TNC001","timeZone":"America/New_York"}}`
 	stations := `{"features":[{"geometry":{"coordinates":[-84.2696,36.0104]},"properties":{"stationIdentifier":"KOQT"}}]}`
-	recorded, err := os.ReadFile(filepath.Join("..", "..", "app", "testdata", "maps", "m1", "01-covers-oak-ridge", "alerts.json"))
+	recorded, err := os.ReadFile(filepath.Join("..", "..", "app", "internal", "mapdata", "testdata", "maps", "m1", "01-covers-oak-ridge", "alerts.json"))
 	if err != nil {
 		t.Fatalf("reading M1's recorded Oak Ridge alert: %v", err)
 	}

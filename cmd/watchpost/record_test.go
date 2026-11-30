@@ -159,8 +159,11 @@ var wholeFileClaims = []wholeFileClaim{
 	{"A-74", "app/deck.go"}, {"A-74", "app/hooks.go"}, {"A-74", "app/cards.go"}, {"A-74", "app/ticker.go"}, {"A-74", "app/radio.go"}, {"A-74", "app/pipelines.go"}, {"A-74", "app/internal/apptest/deadlock.go"},
 	{"D-99", "app/internal/deck/mastercontrol.go"}, {"A-75", "doc.go"}, {"A-75", "app/internal/deck/mastercontrol.go"}, {"A-75", "modes/tty/one_band_writer_test.go"},
 	{"D-100", "app/internal/deck/severe_read_test.go"},
-	{"D-101", "app/feeds.go"}, {"A-77", "endpoints.go"}, {"A-77", "maps.go"}, {"A-77", "feeds.go"},
+	{"D-101", "app/feeds.go"}, {"D-101", "app/internal/mapdata/feeds.go"}, {"A-77", "endpoints.go"}, {"A-77", "maps.go"}, {"A-77", "feeds.go"},
 	{"A-78", "app/testdata/sharedlock/fixture/deck/deck.go"},
+	// 0.19.6 A-79 names the files the move placed and the root test files the split halves joined
+	{"A-79", "doc.go"}, {"A-79", "app/doc.go"}, {"A-79", "timing.go"},
+	{"A-79", "settings_kept_test.go"}, {"A-79", "wiring_test.go"}, {"A-79", "dashboard_test.go"},
 }
 
 // unlinedRefs are the ruling rows that name a Go file without its line or a

@@ -5,7 +5,6 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -40,32 +39,32 @@ var funcValueCalls = map[string]bool{
 
 // lockTree is the parsed app tree, its functions by key ("pkg.Recv.Name" or
 // "pkg.Name", pkg the package clause's name, so the deck's New and the map
-// data's are two), and the planned package of each. Its types are keyed the
-// same way, "pkg.T", so a call on another of the tree's packages' types is
-// followed into that package (0.19.6 A-78).
+// data's are two). Its types are keyed the same way, "pkg.T", so a call on
+// another of the tree's packages' types is followed into that package (0.19.6
+// A-78).
 type lockTree struct {
 	fset    *token.FileSet
 	funcs   map[string]*ast.FuncDecl
 	pkgOf   map[*ast.FuncDecl]string // function → its package
 	file    map[string]string        // function key → its file
-	planned map[string]string        // function key → its planned package
 	methods map[string][]string
 	pkgs    map[string]bool              // the package names the tree's files import
 	tree    map[string]bool              // the package names of the tree's own files
 	fields  map[string]map[string]string // struct type "pkg.T" → field → the field's type, "" for a func or other
 }
 
-// loadLockTree parses every non-test file under root and reads the planned
-// layout's map, failing on a file the map does not name.
-func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
+// loadLockTree parses every non-test file under root. Each file's package is
+// its own clause's: since B7 every file of app is in the package the design
+// planned it for, so the planned map that placed them before is gone (0.19.6
+// A-79).
+func loadLockTree(t *testing.T, root string) *lockTree {
 	t.Helper()
 	paths, err := declset.SourcePaths(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	plan := readPlan(t, plannedFile)
 	lt := &lockTree{fset: token.NewFileSet(), funcs: map[string]*ast.FuncDecl{}, pkgOf: map[*ast.FuncDecl]string{}, file: map[string]string{},
-		planned: map[string]string{}, methods: map[string][]string{}, pkgs: map[string]bool{}, tree: map[string]bool{}, fields: map[string]map[string]string{}}
+		methods: map[string][]string{}, pkgs: map[string]bool{}, tree: map[string]bool{}, fields: map[string]map[string]string{}}
 	for _, p := range paths {
 		f, err := parser.ParseFile(lt.fset, p, nil, 0)
 		if err != nil {
@@ -74,10 +73,6 @@ func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
 		rel := "app/" + filepath.ToSlash(strings.TrimPrefix(p, root+string(filepath.Separator)))
 		own := f.Name.Name
 		lt.tree[own] = true
-		pkg, ok := plan["file "+rel]
-		if !ok {
-			t.Errorf("%s is in no row of %s: a file the planned layout does not place is a file this check cannot judge", rel, plannedFile)
-		}
 		for _, im := range f.Imports {
 			path := strings.Trim(im.Path.Value, `"`)
 			name := filepath.Base(path)
@@ -94,10 +89,6 @@ func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
 			}
 			key := own + "." + funcKey(fn)
 			lt.funcs[key], lt.file[key], lt.pkgOf[fn] = fn, rel, own
-			lt.planned[key] = pkg
-			if over, ok := plan["method "+funcKey(fn)]; ok {
-				lt.planned[key] = over
-			}
 			if fn.Recv != nil {
 				lt.methods[fn.Name.Name] = append(lt.methods[fn.Name.Name], key)
 			}
@@ -209,24 +200,6 @@ func (lt *lockTree) exprType(pkg string, vars map[string]string, e ast.Expr) str
 		return lt.exprType(pkg, vars, e.X)
 	}
 	return ""
-}
-
-// readPlan reads the planned layout: "file <path> <pkg>" and
-// "method <Type.name> <pkg>" rows.
-func readPlan(t *testing.T, file string) map[string]string {
-	t.Helper()
-	b, err := os.ReadFile(file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := map[string]string{}
-	for _, line := range strings.Split(string(b), "\n") {
-		f := strings.Split(line, "\t")
-		if len(f) == 3 {
-			out[f[0]+" "+f[1]] = f[2]
-		}
-	}
-	return out
 }
 
 // funcKey is "Recv.Name" for a method and "Name" for a function.
@@ -426,8 +399,7 @@ var seenValues = map[string]bool{}
 
 // lockProblems judges every shared-lock section of a tree (0.19.6 D-16, A-19,
 // A-32): nothing it reaches takes the lock again, nothing it calls is in
-// another planned package, and every call it makes through a value is
-// recorded. It returns the sections found too.
+// another package, and every call it makes through a value is recorded. It returns the sections found too.
 func lockProblems(lt *lockTree) (found int, probs []string) {
 	keys := make([]string, 0, len(lt.funcs))
 	for k := range lt.funcs {
@@ -494,8 +466,8 @@ func judgeSection(lt *lockTree, key string, sec section) []string {
 		if takesSharedLock(fn) {
 			probs = append(probs, fmt.Sprintf("%s: under the lock, %s takes it again: a deadlock", sec.at, c))
 		}
-		if lt.planned[c] != lt.planned[key] {
-			probs = append(probs, fmt.Sprintf("%s: under the lock, %s (planned %s) calls %s (planned %s): a call that crosses a package", sec.at, key, lt.planned[key], c, lt.planned[c]))
+		if lt.pkgOf[fn] != lt.pkgOf[lt.funcs[key]] {
+			probs = append(probs, fmt.Sprintf("%s: under the lock, %s calls %s: a call that crosses a package", sec.at, key, c))
 		}
 		next, more := calls(lt, fn, fn.Body.List)
 		queue = append(queue, next...)
@@ -513,24 +485,24 @@ func judgeSection(lt *lockTree, key string, sec section) []string {
 // A-19 and A-32. livePipelines' mutex is shared by pointer with the deck and
 // the map data once they move, and a lock taken in one package and assumed in
 // another is a deadlock -race cannot see. So no section under it reaches a
-// function that takes it again, no section calls into another package of the
-// planned layout, and every call it makes through a function value is one
+// function that takes it again, no section calls into another package, and
+// every call it makes through a function value is one
 // recorded at B0. The walk follows a call into whichever of the tree's
 // packages declares its callee, so a section of the root's that reaches the
 // deck's or the map data's lock is seen as it was when they were one package
 // (0.19.6 A-78). The planted fixture fails each rule, across its two packages
 // too; the tree's sections are counted against a fixed floor.
 func TestNoSectionUnderTheSharedLockTakesItOrLeavesItsPackage(t *testing.T) {
-	fixture := loadLockTree(t, filepath.Join("testdata", "sharedlock", "fixture"), filepath.Join("testdata", "sharedlock", "fixture.tsv"))
+	fixture := loadLockTree(t, filepath.Join("testdata", "sharedlock", "fixture"))
 	_, planted := lockProblems(fixture)
 	got := strings.Join(planted, "\n")
 	for _, want := range []string{"takes it again", "crosses a package", "a call through a value not recorded", "is named for a caller holding the lock",
-		"intoTheDeck (planned app) calls deck.Deck.Stop (planned deck)", "throughAFunction (planned app) calls deck.Halt (planned deck)", "deck.Deck.Stop takes it again"} {
+		"intoTheDeck calls deck.Deck.Stop: a call that crosses", "throughAFunction calls deck.Halt: a call that crosses", "deck.Deck.Stop takes it again"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the planted fixture was not caught by its %q case:\n%s", want, got)
 		}
 	}
-	lt := loadLockTree(t, ".", filepath.Join("testdata", "sharedlock", "planned.tsv"))
+	lt := loadLockTree(t, ".")
 	found, probs := lockProblems(lt)
 	if found < 25 { // the shared lock's sections at 0.19.6 B0 (design AP-3)
 		t.Fatalf("found %d sections under the shared lock; fewer than the 25 this check was fixed on", found)

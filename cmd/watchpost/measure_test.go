@@ -60,7 +60,7 @@ const (
 	m5Bound = 30 * time.Second
 )
 
-// timingRow is one interval as /debug/counters says it (app/timing.go).
+// timingRow is one interval as /debug/counters says it (app/internal/mapdata/timing.go).
 type timingRow struct {
 	Seq     uint64    `json:"seq"`
 	At      time.Time `json:"at"`
@@ -209,7 +209,7 @@ func startMeasured(t *testing.T, bin string, proxy *proxyLog) *measuredStation {
 }
 
 // viewAlertsURL is the map's "Alerts in view" ask at the place at 149x38:
-// the states its view touches (app/mapinview.go), North Carolina and
+// the states its view touches (app/internal/mapdata/mapinview.go), North Carolina and
 // Tennessee. A view that touched others would ask another address, find no
 // answer and never reach m5, which the run reports as a missing open.
 const viewAlertsURL = "https://api.weather.gov/alerts/active?status=actual&area=NC,TN"

@@ -16,6 +16,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
@@ -51,7 +52,7 @@ func newLivePipelines(ctx context.Context, cfg config.Config, client *httpx.Clie
 		providerFamilies: newProviderFamilies(client, provider, tides, fireProvs, cfg),
 		firms:            firmsProv, rules: fireRules(cfg.Fire),
 		clients: []*httpx.Client{client, tidesClient}, weather: provider, tides: tides}
-	lp.maps = New(Config{Mu: &lp.mu, Ctx: ctx, Client: client, Weather: provider, Tides: tides,
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu, Ctx: ctx, Client: client, Weather: provider, Tides: tides,
 		Fire: lp.fire, Marine: lp.marine, Rules: lp.rules, Watch: lp.currentWatch, Station: lp.stationReach})
 	return lp
 }
@@ -440,8 +441,8 @@ type livePipelines struct {
 	clients []*httpx.Client
 	weather *nws.Provider
 	tides   *coops.Provider
-	deck    *deck.Deck // the shared deck, whole (deck.go)
-	maps    *Feeds     // the map data: its feeds and memos, the propagation client and the history (feeds.go)
+	deck    *deck.Deck     // the shared deck, whole (deck.go)
+	maps    *mapdata.Feeds // the map data: its feeds and memos, the propagation client and the history (feeds.go)
 	dump    *dumper
 }
 

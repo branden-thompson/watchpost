@@ -66,8 +66,12 @@ func Run() tty.Dashboard { return tty.Dashboard{Cfg: helper()} }
 	crossingsMS:                  "direction\tsymbol\tkind\tdeclaring_file\tdisposition\tnote\ntty->mapview\tmapInner\tfunc\tmodes/tty/map_draw.go\tMOVES\tplanted\n",
 	allowMS:                      "# planted\nDashboard\nDashboard.frame\n",
 	seamMS:                       "# planted: no seam name\n",
-	plannedApp:                   "# planted\nfile\tapp/app.go\tapp\nfile\tapp/helper.go\tdeck\n",
+	plantedPlan:                  "# planted\nfile\tapp/app.go\tapp\nfile\tapp/helper.go\tdeck\n",
 }
+
+// plantedPlan is the planted module's planned map, which splits app's two
+// files as the planned map split app's before its moves (0.19.6 A-79).
+const plantedPlan = "planned.tsv"
 
 // plantedTree writes the planted module and returns its root.
 func plantedTree(t *testing.T) string {
@@ -113,13 +117,20 @@ func TestAPassThroughCountsWhatItPasses(t *testing.T) {
 
 // TestTheFiguresOnAPlantedTree holds the other figures on the planted
 // module: the fan-in across packages, the methods, MS-7's classes through a
-// helper, and a crossing under the planned map.
+// helper, and a crossing under a planned map that splits app. Under the tree's
+// own packages, the plan when none is named, the crossing is none (0.19.6 A-79).
 func TestTheFiguresOnAPlantedTree(t *testing.T) {
 	ix, err := load(plantedTree(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	ix.inputs = ix.dir
+	if got := ix.crossings(ix.plan); len(got) != 0 {
+		t.Errorf("under the tree's own packages app.go's use of helper crosses: %v", got)
+	}
+	if ix.plan, err = readPlanned(filepath.Join(ix.dir, plantedPlan)); err != nil {
+		t.Fatal(err)
+	}
 	figs, m, crossed, err := measure(ix)
 	if err != nil {
 		t.Fatal(err)
@@ -227,7 +238,7 @@ func TestADeckOnlyTestReachesTheDeckAlone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pl, err := readPlanned(filepath.Join(dir, plannedApp))
+	pl, err := readPlanned(filepath.Join(dir, plantedPlan))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -245,11 +256,12 @@ func TestADeckOnlyTestReachesTheDeckAlone(t *testing.T) {
 	t.Cleanup(func() { deckOnlyTests = held })
 	base := filepath.Join(t.TempDir(), "figures.tsv")
 	var o, e bytes.Buffer
-	if code := run([]string{"record", "-dir", dir, "-out", base}, &out{w: &o}, &out{w: &e}); code != 0 {
+	plan := filepath.Join(dir, plantedPlan)
+	if code := run([]string{"record", "-dir", dir, "-planned", plan, "-out", base}, &out{w: &o}, &out{w: &e}); code != 0 {
 		t.Fatalf("record exited %d: %s", code, e.String())
 	}
 	o.Reset()
-	code := run([]string{"check", "-dir", dir, "-baseline", base}, &out{w: &o}, &out{w: &e})
+	code := run([]string{"check", "-dir", dir, "-planned", plan, "-baseline", base}, &out{w: &o}, &out{w: &e})
 	if code == 0 || !strings.Contains(o.String(), "FAIL app/deck_trace_test.go reaches Run") || strings.Contains(o.String(), "FAIL app/cutback_hazard_test.go") {
 		t.Errorf("check exited %d:\n%s", code, o.String())
 	}

@@ -2254,3 +2254,94 @@ p10` on it: 0 live, 0 unmatched, 0 unratified.
 | `cmd/watchpost/testdata/union-decls.txt` | `overClient`'s hash | record | none | none |
 
 The gate: `make verify` green, 2,143 s.
+
+## B7's move: the map data in its package (D-103, D-104; A-79)
+
+**The move (A-79).** The map data's 25 files, `feeds.go` among them, 54 test files and the map's
+fixtures (`testdata/maps`, 38 files) `git mv`'d whole to `app/internal/mapdata`, each with its package
+clause; the package gains a `doc.go` that maps its 25 files and a `TestMain`, `apptest.Main` alone
+(D-24). The plan counted 22 files: B7's prep placed `feeds.go` with the map data, and A-23
+`lazymemo.go` and `timing.go`. The qualifiers are the compiler's own list, 19 `mapdata.` sites in the
+root. `go vet ./...` is clean.
+
+**The tests that reached both packages (A-79 (2)).** Five files, read by hand against the design's
+`tests-AP.tsv`. The two Settings tests of `maps_test.go` and the detail test of `mapnames_test.go`
+split into the window's half, the map data's, and the file's half, the root's (`settings_kept_test.go`);
+the lane test into the map's half and a lookup's (`wiring_test.go`). No mutant is recorded against any
+of them, so each half is named for what it holds; the detail test's name fits its half and stays. The
+close-on-exit test moves whole to `dashboard_test.go`, the retired alert scope's to
+`settings_kept_test.go`, and the credits tests read the map's sources through `FillConfig`. Each of the
+twelve halves and moved tests passes. Test files that read the tree by relative path read three
+directories up.
+
+**The planned map, deleted (A-79 (3)).** Every file of `app` is now in its planned package, so the
+map that placed them is gone, and so is its fixture's. The shared lock's check reads a function's
+package from its own clause; the deck's surface test reads its own directory; the graph tool plans by
+the tree's packages unless `-planned` names a map, which keeps the e57afeaf baseline's 283 crossings
+reproducible. After the move, `lp.maps.HistoryStore()` and `lp.deck.StopProducer()` planted under the
+root's lock in `startPipelines` each fail the lock check, the map data's on both rules; restored, it
+finds its 25 sections and nothing.
+
+**The instruments.**
+- **The surfaces**: the root's exported list loses the map data's 15 names, which
+  `06_docs/graph/exported-mapdata.txt` holds; the map data's three exported methods on unexported
+  types are held by a test of their own beside the root's. The root's declaration set is re-captured,
+  480 declarations gone; the union is unchanged.
+- **gcprobe** with B7's line in `06_docs/perf/moves.tsv`: without the rows, 96 reports. B7's prep rows
+  took the map data's package and the `mapdata.` prefix on their callees, B6's three settled rows went
+  and two of its counts rose, and 48 rows of class "moved" account for what the move compiles twice or
+  names anew (A-79 (5)): each of the 28 inlined calls under a renamed shape is the same count in both
+  packages, matched key by key against the tree's record. Then OK: none new, none lost.
+- **The graph**: 0 crossings under the tree's packages; the cutback test reaches the deck alone.
+- **Lint**: no new findings; the baseline unchanged.
+- **The test inventory**'s moved tests are `06_docs/testinv/accept-B7.tsv`, 228 keys over 216 tests,
+  subtests included; B7's close runs it.
+
+**The comment pass (A-33).** The moved code carries 812 bare citations. 807 resolve to a release whose
+record has the row, by B3's method: 0.18.0 763, 0.19.0 40, 0.16.0 4. Five were read by hand: F-183, a
+follow-up, takes 0.18.0, which opened it; PF-5 is observer-maps' review report's, 0.18.0; D-354 is
+0.19.0's ruling, written into the code in 0.19.1. 643 releases are written, every one inside a
+comment; every mutant's anchor still matches.
+
+**Mutants.** 13 re-pointed by path; 1,071 anchors match.
+
+**P10 (D-103, D-104).** The `New` row re-keyed to `app/internal/mapdata/feeds.go` (the re-key table).
+The map data's density row, ratified at 0.53 over 55 (D-103); the comment pass then brought
+`mapBuilder.build` and `overClient` into scope, where the name graph closed a loop through
+`tuimaps.New`, the map data's `New` and `overClient`'s parameter `build`. The parameter is now `sources`
+(D-32's rule of names), clearing both findings, and the row is FLOOR 0.52 over 56 (D-104). The root
+reads 0.52 over 25, above its 0.51. `make p10`: 0 live, 0 unmatched, 0 unratified.
+
+**The record.** The living documents' 42 paths follow the code, and three Go comments; the release
+records keep the paths they were written with. `docs/architecture.md` gains the map data's row, the
+packages page and the observer-maps as-built map draw it, and the atlas is re-rendered. The pre-push
+hook runs the as-built map's test in the map data's package.
+
+**The changed-line table.**
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| the map data's 54 test files | package clause, paths three directories up | setup | the map data's | the same, re-pointed |
+| `app/internal/mapdata/main_test.go` | the map data's `TestMain`, `apptest.Main` alone (D-24) | new | — | — |
+| `app/internal/mapdata/maps_test.go` | `TestTheMapSettingsReachTheWindow`, `TestTheMapsTabReachesTheWindow`, the window's halves | split | none | none |
+| `app/settings_kept_test.go` | `TestTheWindowsMapSettingsReachTheFile`, `TestTheMapsTabsAnswerReachesTheFile`, `TestTheWindowsMapDetailReachesTheFile`, the file's halves; `TestTheRetiredAlertScopeLeavesTheFile`, moved whole | split | none | none |
+| `app/internal/mapdata/mapnames_test.go` | `TestTheDetailAndTheNamerReachTheWindow`, the window's half | split | none | none |
+| `app/internal/mapdata/mapinview_test.go` | `TestTheMapAsksOnTheListenersLane`, the map's half | split | none | none |
+| `app/wiring_test.go` | `TestALookupAsksOnTheListenersLane`, a lookup's half | split | none | none |
+| `app/dashboard_test.go` | `TestTheMapIsClosedWhenTheProgramEnds`, moved whole beside `closeOnExit` | setup | none | none |
+| `app/credits_test.go`, `app/credits_sources_test.go` | the map's sources through `FillConfig` (`statusMapSources`) | setup | m187 | the same |
+| `app/surface_test.go` | `TestTheMapDatasUnexportedTypesExportOnlyWhatIsListed` beside the root's | new | — | — |
+| `cmd/watchpost/surfaces_test.go` | the map data's exported list, a third | assertion | none | none |
+| `app/sharedlock_test.go` | a function's package from its clause; the planned map gone | assertion | none | none |
+| `app/internal/deck/deck_surface_test.go` | the deck's files from its own directory | setup | none | none |
+| `tools/graph/main_test.go` | the planted plan handed in; the tree's own plans no crossing | assertion | none | none |
+| `cmd/watchpost/journey_test.go` | the moved fixture's path | setup | none | none |
+| `cmd/watchpost/record_test.go` | A-79's and D-101's whole-file claims | record | none | none |
+| the map data's test files' comments | the citations' releases | comment | — | — |
+
+**The first gate failed** in `race` after 1,550 s (`verify-runs.md`): the two trees' declarations
+changed, `overClient`'s hash, the D-104 rename made in the move's tree. A move commit changes no
+declaration, so the rename went first, as a commit of its own on the move's base (above), the union
+re-captured there; the move's tree carries the same hash.
+
+The second gate, on that fix: `make verify` green, 5,028 s.

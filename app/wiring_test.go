@@ -18,6 +18,7 @@ import (
 	"github.com/branden-thompson/watchpost/app/internal/run"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/declset"
+	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -231,4 +232,19 @@ func TestTheMapDatasLockIsTheRoots(t *testing.T) {
 	}
 	lp.mu.Unlock()
 	<-done
+}
+
+// TestALookupAsksOnTheListenersLane is 0.18.0 D-156's wiring, the root's half:
+// a lookup's resolve goes out on the interactive lane, never queued behind the
+// station's launch burst, and keeps its time limit. The map's half is the map
+// data's TestTheMapAsksOnTheListenersLane (0.19.6 design AP-9).
+func TestALookupAsksOnTheListenersLane(t *testing.T) {
+	ctx, done := lookupContext()
+	defer done()
+	if !httpx.Interactive(ctx) {
+		t.Error("a lookup's resolve is not on the interactive lane")
+	}
+	if _, ok := ctx.Deadline(); !ok {
+		t.Error("a lookup keeps its time limit")
+	}
 }

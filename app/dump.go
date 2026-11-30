@@ -29,6 +29,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/invariant"
@@ -80,7 +81,7 @@ type dumpRecord struct {
 	MapProblems []string `json:"map_problems,omitempty"`
 	// Timings are the timing instrument's newest intervals (W14, D-154),
 	// under WATCHPOST_DEBUG_TIMING=1 alone.
-	Timings []TimingRecord `json:"timings,omitempty"`
+	Timings []mapdata.TimingRecord `json:"timings,omitempty"`
 	// PropagationWireBytes is what the propagation client has read off the
 	// wire since it was made, compressed as it came: 0.19.0 G1's downloads
 	// (D-141, DN-12).

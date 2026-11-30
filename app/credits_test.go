@@ -1,10 +1,12 @@
 package app
 
 import (
+	"context"
 	"strings"
 	"testing"
 
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/platform/config"
 )
 
 // creditText is every group and line as the window says them, one per line.
@@ -68,11 +70,21 @@ func TestEverySourceIsCreditedOnce(t *testing.T) {
 // TestTheStatusWindowSaysNoCredit is D-148: the Status window is about the
 // sources' state and what they are sent; no credit is said there.
 func TestTheStatusWindowSaysNoCredit(t *testing.T) {
-	for _, s := range mapSourceList() {
+	for _, s := range statusMapSources() {
 		for _, n := range s.Notes {
 			if strings.Contains(n, "CC BY") || strings.Contains(n, "Attribution") || strings.Contains(n, "EPA AirNow") || strings.Contains(n, "(c)") || strings.Contains(n, "©") {
 				t.Errorf("under %s the Status window credits: %q", s.Name, n)
 			}
 		}
 	}
+}
+
+// statusMapSources is the map's sources as the root hands them to the Status window:
+// through the map data's FillConfig, the one way they leave it (0.19.6 design
+// AP-9).
+func statusMapSources() []tty.MapSource {
+	lp := newLivePipelines(context.Background(), config.Config{}, nil, nil, nil, nil, nil, nil)
+	var c tty.Config
+	lp.maps.FillConfig(&c, config.Config{}, nil)
+	return c.MapSources
 }

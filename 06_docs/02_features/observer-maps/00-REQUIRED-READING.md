@@ -48,7 +48,7 @@ CHANGELOG.
 3. **Radar is a loop** (D-10), from IEM and MRMS both (D-9), from a **closed list** of sources
    (D-31): no free-form address.
 4. **Nothing is fetched for the map before the listener asks for one** (D-21, **D-25**) — basemap, radar
-   **and NWS zone geometry**. The watched places' zones are seeded on the first map open (`app/maps.go`),
+   **and NWS zone geometry**. The watched places' zones are seeded on the first map open (`app/internal/mapdata/maps.go`),
    never at start-up. The history recorder is separate: it fetches the station's region hourly while
    watchpost runs, whatever the maps setting (D-172, D-253).
 5. **A text description ships in phase 1** (D-26): where the picture cannot be drawn or read, the

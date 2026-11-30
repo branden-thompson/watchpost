@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/platform/sched"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -37,7 +38,7 @@ func (g *gatedProvider) Fetch(_ context.Context, req snapshot.FetchReq) (snapsho
 
 func TestStopAllWaitsForAFetchThatRecordsItself(t *testing.T) {
 	lp := &livePipelines{recent: &recentPipeline{}}
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	g := &gatedProvider{fetching: make(chan struct{}), release: make(chan struct{})}
 	refs := []snapshot.LocationRef{{Label: "Oak Ridge, TN", Zip: "37830", Lat: 36.0104, Lon: -84.2696}}
 	providers := []snapshot.Provider{g}

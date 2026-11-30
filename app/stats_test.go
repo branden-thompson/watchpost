@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/weather/nws"
 	"github.com/branden-thompson/watchpost/platform/config"
@@ -90,7 +91,7 @@ func TestAllAsksEveryFamily(t *testing.T) {
 // the map data's: a problem the map data is told is in the root's Stats.
 func TestTheStatusWindowCarriesTheMapsRows(t *testing.T) {
 	lp := &livePipelines{}
-	lp.maps = New(Config{Mu: &lp.mu})
+	lp.maps = mapdata.New(mapdata.Config{Mu: &lp.mu})
 	lp.maps.Note("Earthquakes: not drawn")
 	if st := lp.ttyStats(); len(st.MapProblems) != 1 || !strings.HasSuffix(st.MapProblems[0], " Earthquakes: not drawn") {
 		t.Errorf("the Status window holds the map's problems %q; want the one the map data was told", st.MapProblems)

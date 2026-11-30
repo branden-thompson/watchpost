@@ -18,9 +18,12 @@
 //     seam's own root names, each with the allowed names it stands for
 //     (0.19.6 A-67);
 //   - `app`'s unexported crossings: uses of an unexported object whose file
-//     and the object's are planned for different packages (the planned map);
+//     and the object's are planned for different packages. The plan is the
+//     tree's own packages, where the compiler holds the count at 0, unless
+//     -planned names a planned map, as the e57afeaf baseline's 283 was
+//     counted (0.19.6 A-79);
 //   - the deck-only test files (design AP-7): the app objects each reaches,
-//     through its helpers, that the planned map puts outside the deck.
+//     through its helpers, that the plan puts outside the deck.
 //
 // WHY IT EXISTS. The scratch tool PLAN used saw only uses within a package
 // (0.19.6 CQ F-17): once the map is a package of its own, its reach into the model
@@ -29,7 +32,7 @@
 //
 // usage:
 //
-//	go -C tools/graph run . record -dir <tree> [-inputs ../..] -out <figures.tsv> [-tests <ms7.tsv>] [-crossings <list.tsv>]
+//	go -C tools/graph run . record -dir <tree> [-inputs ../..] [-planned <planned.tsv>] -out <figures.tsv> [-tests <ms7.tsv>] [-crossings <list.tsv>]
 //	go -C tools/graph run . check -dir ../.. -baseline <figures.tsv>
 //	go -C tools/graph run . derive-allow -dir <tree> [-inputs ../..] -classes <tests-fn-MS.tsv> -out <allow.tsv>
 //
@@ -86,7 +89,6 @@ const (
 	crossingsMS = "06_docs/02_features/0.19.6-re-architecting/03-architecture-design/design-data/MS/crossings-MS.tsv"
 	allowMS     = "06_docs/graph/ms7-allow.tsv"
 	seamMS      = "06_docs/graph/ms7-seam-B4.tsv"
-	plannedApp  = "app/testdata/sharedlock/planned.tsv"
 )
 
 // dispatch reads the subcommand and its flags.
@@ -98,7 +100,8 @@ func dispatch(args []string, stdout, stderr *out) int {
 	fs := flag.NewFlagSet("graph "+args[0], flag.ContinueOnError)
 	fs.SetOutput(stderr.w)
 	dir := fs.String("dir", ".", "the tree to measure, a repository's root")
-	inputs := fs.String("inputs", "", "the root the committed inputs are read from (the design's crossings, the allowlist, the planned map); -dir when empty")
+	inputs := fs.String("inputs", "", "the root the committed inputs are read from (the design's crossings, the allowlist); -dir when empty")
+	plannedFile := fs.String("planned", "", "a planned map to measure under (file<TAB>path<TAB>package, method<TAB>Type.Name<TAB>package); the tree's own packages when empty")
 	outFile := fs.String("out", "", "record, derive-allow: the file to write")
 	tests := fs.String("tests", "", "record: also write MS-7's test functions and their classes here")
 	crossings := fs.String("crossings", "", "record: also write app's unexported crossings here")
@@ -115,6 +118,12 @@ func dispatch(args []string, stdout, stderr *out) int {
 	ix.inputs = ix.dir
 	if *inputs != "" {
 		if ix.inputs, err = filepath.Abs(*inputs); err != nil {
+			stderr.say("graph: %v", err)
+			return 1
+		}
+	}
+	if *plannedFile != "" {
+		if ix.plan, err = readPlanned(*plannedFile); err != nil {
 			stderr.say("graph: %v", err)
 			return 1
 		}
@@ -153,13 +162,9 @@ func measure(ix *index) ([]figure, *ms7, []string, error) {
 	for name := range seam { // bounded by the file (P10-02)
 		allow[name] = true // a seam name is the path to the model or what the Env carries, as the names it stands for were
 	}
-	planned, err := readPlanned(filepath.Join(ix.inputs, plannedApp))
-	if err != nil {
-		return nil, nil, nil, err
-	}
 	methods, files := ix.dashboardMethods()
 	m := ix.ms7(cross, allow)
-	crossed := ix.crossings(planned)
+	crossed := ix.crossings(ix.plan)
 	figs := []figure{
 		{"hub fan-in (files using Dashboard)", ix.fanIn()},
 		{"Dashboard methods", methods},
@@ -250,13 +255,8 @@ func check(ix *index, path string, stdout, stderr *out) int {
 			failed++
 		}
 	}
-	pl, err := readPlanned(filepath.Join(ix.inputs, plannedApp))
-	if err != nil {
-		stderr.say("graph: %v", err)
-		return 1
-	}
 	for _, f := range deckOnlyTests { // bounded by the list (P10-02)
-		outside := ix.outsideTheDeck(pl, f)
+		outside := ix.outsideTheDeck(ix.plan, f)
 		for _, o := range outside { // bounded by the findings (P10-02)
 			stdout.say("graph: FAIL %s reaches %s: it moves intact with the deck (design AP-7), so it may reach the deck's code and app's test support alone", f, o)
 		}

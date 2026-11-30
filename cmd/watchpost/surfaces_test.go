@@ -19,9 +19,11 @@ import (
 // updateExported rewrites the roots' exported-name lists from the tree.
 var updateExported = flag.Bool("update-exported", false, "rewrite 06_docs/graph/exported-*.txt from the tree")
 
-// roots are the two packages 0.19.6 splits: each directory, its list, and a
-// floor under the list against one that reads as empty or truncated, below
-// the 154 and 11 names each lists at 0.19.6 B0.12, so a batch that moves
+// roots are the two packages 0.19.6 splits, and the map data, whose entry
+// point left app's list with it at B7 (0.19.6 A-79; the deck's surface is its
+// own test's): each directory, its list, and a floor under the list against
+// one that reads as empty or truncated, below the 154 and 11 names each root
+// lists at 0.19.6 B0.12 and the map data's 15 at B7, so a batch that moves
 // names out does not trip it.
 var roots = []struct {
 	dir, list string
@@ -29,6 +31,7 @@ var roots = []struct {
 }{
 	{"modes/tty", "06_docs/graph/exported-tty.txt", 100},
 	{"app", "06_docs/graph/exported-app.txt", 5},
+	{"app/internal/mapdata", "06_docs/graph/exported-mapdata.txt", 10},
 }
 
 // exportedNames is a package's exported surface from declset's lines: its
@@ -61,13 +64,13 @@ func exportedNames(t *testing.T, dir string) []string {
 func exported(s string) bool { return s != "" && s[0] >= 'A' && s[0] <= 'Z' }
 
 // TestTheRootsExportOnlyWhatIsListed is 0.19.6 B0.12 (M5, JN P2-4): the
-// exported surface of modes/tty and of app grows only by what a batch lists,
-// the new packages' entry points. A name the tree exports and the list lacks
+// exported surface of modes/tty, of app and of the map data grows only by what
+// a batch lists, the new packages' entry points. A name the tree exports and the list lacks
 // fails; a listed name that is gone, moved out with its code, is reported.
 // -update-exported rewrites the lists, a deliberate act in the commit that
 // adds an entry point.
 func TestTheRootsExportOnlyWhatIsListed(t *testing.T) {
-	for _, r := range roots { // bounded by the two roots (P10-02)
+	for _, r := range roots { // bounded by the three (P10-02)
 		dir, list := r.dir, r.list
 		got := exportedNames(t, filepath.Join("..", "..", dir))
 		path := filepath.Join("..", "..", list)
