@@ -2208,3 +2208,31 @@ method in `ttyConfig`'s place, keyed by its receiver so the deck's `FillConfig` 
 seen failing on a read of `Config.Map` planted in `ttyConfig` (A-77 (8)).
 
 The second gate, on that fix: `make verify` green, 4,358 s.
+
+## Before B7's move: the shared lock's check follows a call across `app`'s packages (A-78)
+
+**The finding, on B6.** Reading the shared lock's check for B7's move, which deletes its planned map,
+showed its walk stopping at a call on another package's type. Since B6's move that is the deck:
+`lp.deck.StopProducer()`, which takes the root's mutex through the deck's pointer, planted under the
+root's lock in `app/dashboard.go:livePipelines.startPipelines` passed the check, while the same plant on
+`Feeds.HistoryStore`, the map data still in `app`, failed it on both rules. Design AP-3.5 has the check
+follow each section's calls through the `app` tree; B7's move would have hidden the map data's lock the
+same way. The deadlock test ran the paths throughout (AP-3.6), and no section of today's tree reaches
+the deck's lock.
+
+**The fix.** The walk keys each function and type by its package clause's name, and a call into another
+of the tree's packages resolves there; the function-value allowance is keyed as it was. The tree's
+sections stay at 25, none reported; the deck plant fails on both rules. The fixture gains a second
+package, reached under the lock through a method and through a package function, and is seen failing
+with the walk held to the caller's own package.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `app/sharedlock_test.go` | the walk keyed by package, resolving into the tree's other packages; three named asks of the fixture | assertion | none | none recorded |
+| `app/testdata/sharedlock/fixture/x.go` | two sections reaching the fixture's second package | fixture | none | none recorded |
+| `app/testdata/sharedlock/fixture/deck/deck.go` | the fixture's second package | fixture | none | none recorded |
+| `app/testdata/sharedlock/fixture.tsv` | the second package's file placed | fixture | none | none recorded |
+| `06_docs/testinv/goldens-B7.txt` | B7's golden list, the fixture's second package its first entry (A-33) | record | none | none recorded |
+| `cmd/watchpost/record_test.go` | A-78's whole-file claim on the fixture's second package | record | none | none recorded |
+
+The gate: `make verify` green, 2,313 s.

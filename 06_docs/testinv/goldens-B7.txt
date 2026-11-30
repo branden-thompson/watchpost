@@ -1,0 +1,3 @@
+# 0.19.6 B7's re-recorded and added goldens under the two trees' testdata (A-33): each file B7 adds or re-records
+# A-78: the shared lock's fixture gains a second package, reached under the lock across packages
+app/testdata/sharedlock/fixture/deck/deck.go

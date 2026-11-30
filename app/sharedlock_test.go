@@ -38,16 +38,21 @@ var funcValueCalls = map[string]bool{
 	"startRecent: rp.newFor":            true,
 }
 
-// lockTree is the parsed app tree, its functions by key ("Recv.Name" or
-// "Name"), and the planned package of each.
+// lockTree is the parsed app tree, its functions by key ("pkg.Recv.Name" or
+// "pkg.Name", pkg the package clause's name, so the deck's New and the map
+// data's are two), and the planned package of each. Its types are keyed the
+// same way, "pkg.T", so a call on another of the tree's packages' types is
+// followed into that package (0.19.6 A-78).
 type lockTree struct {
 	fset    *token.FileSet
 	funcs   map[string]*ast.FuncDecl
-	file    map[string]string // function key → its file
-	planned map[string]string // function key → its planned package
+	pkgOf   map[*ast.FuncDecl]string // function → its package
+	file    map[string]string        // function key → its file
+	planned map[string]string        // function key → its planned package
 	methods map[string][]string
 	pkgs    map[string]bool              // the package names the tree's files import
-	fields  map[string]map[string]string // struct type → field → the field's type, "" for a func or other
+	tree    map[string]bool              // the package names of the tree's own files
+	fields  map[string]map[string]string // struct type "pkg.T" → field → the field's type, "" for a func or other
 }
 
 // loadLockTree parses every non-test file under root and reads the planned
@@ -59,14 +64,16 @@ func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
 		t.Fatal(err)
 	}
 	plan := readPlan(t, plannedFile)
-	lt := &lockTree{fset: token.NewFileSet(), funcs: map[string]*ast.FuncDecl{}, file: map[string]string{},
-		planned: map[string]string{}, methods: map[string][]string{}, pkgs: map[string]bool{}, fields: map[string]map[string]string{}}
+	lt := &lockTree{fset: token.NewFileSet(), funcs: map[string]*ast.FuncDecl{}, pkgOf: map[*ast.FuncDecl]string{}, file: map[string]string{},
+		planned: map[string]string{}, methods: map[string][]string{}, pkgs: map[string]bool{}, tree: map[string]bool{}, fields: map[string]map[string]string{}}
 	for _, p := range paths {
 		f, err := parser.ParseFile(lt.fset, p, nil, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 		rel := "app/" + filepath.ToSlash(strings.TrimPrefix(p, root+string(filepath.Separator)))
+		own := f.Name.Name
+		lt.tree[own] = true
 		pkg, ok := plan["file "+rel]
 		if !ok {
 			t.Errorf("%s is in no row of %s: a file the planned layout does not place is a file this check cannot judge", rel, plannedFile)
@@ -80,15 +87,15 @@ func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
 			lt.pkgs[name] = true
 		}
 		for _, d := range f.Decls {
-			lt.noteFields(d)
+			lt.noteFields(own, d)
 			fn, ok := d.(*ast.FuncDecl)
 			if !ok || fn.Body == nil {
 				continue
 			}
-			key := funcKey(fn)
-			lt.funcs[key], lt.file[key] = fn, rel
+			key := own + "." + funcKey(fn)
+			lt.funcs[key], lt.file[key], lt.pkgOf[fn] = fn, rel, own
 			lt.planned[key] = pkg
-			if over, ok := plan["method "+key]; ok {
+			if over, ok := plan["method "+funcKey(fn)]; ok {
 				lt.planned[key] = over
 			}
 			if fn.Recv != nil {
@@ -99,8 +106,9 @@ func loadLockTree(t *testing.T, root, plannedFile string) *lockTree {
 	return lt
 }
 
-// noteFields records each struct type's fields and their types.
-func (lt *lockTree) noteFields(d ast.Decl) {
+// noteFields records each struct type's fields and their types, each in
+// package pkg's terms.
+func (lt *lockTree) noteFields(pkg string, d ast.Decl) {
 	g, ok := d.(*ast.GenDecl)
 	if !ok || g.Tok != token.TYPE {
 		return
@@ -114,13 +122,13 @@ func (lt *lockTree) noteFields(d ast.Decl) {
 		m := map[string]string{}
 		for _, f := range st.Fields.List {
 			for _, n := range f.Names {
-				m[n.Name] = typeName(f.Type)
+				m[n.Name] = qualify(pkg, typeName(f.Type))
 			}
 			if len(f.Names) == 0 {
-				m[typeName(f.Type)] = typeName(f.Type) // embedded
+				m[typeName(f.Type)] = qualify(pkg, typeName(f.Type)) // embedded
 			}
 		}
-		lt.fields[ts.Name.Name] = m
+		lt.fields[pkg+"."+ts.Name.Name] = m
 	}
 }
 
@@ -143,17 +151,27 @@ func typeName(e ast.Expr) string {
 	return ""
 }
 
+// qualify is a type name in package pkg's terms: "pkg.T" for a name declared
+// there, unchanged for another package's ("deck.Deck") and for none ("").
+func qualify(pkg, t string) string {
+	if t == "" || strings.Contains(t, ".") {
+		return t
+	}
+	return pkg + "." + t
+}
+
 // env is a function's identifiers and their types: the receiver, the
 // parameters, and the locals assigned from a field, a literal or a
 // conversion the tree can read.
 func (lt *lockTree) env(fn *ast.FuncDecl) map[string]string {
+	pkg := lt.pkgOf[fn]
 	vars := map[string]string{}
 	if fn.Recv != nil && recvName(fn) != "" {
-		vars[recvName(fn)] = recvOf(fn)
+		vars[recvName(fn)] = qualify(pkg, recvOf(fn))
 	}
 	for _, f := range fn.Type.Params.List {
 		for _, n := range f.Names {
-			vars[n.Name] = typeName(f.Type)
+			vars[n.Name] = qualify(pkg, typeName(f.Type))
 		}
 	}
 	ast.Inspect(fn.Body, func(n ast.Node) bool {
@@ -163,7 +181,7 @@ func (lt *lockTree) env(fn *ast.FuncDecl) map[string]string {
 		}
 		for i, l := range as.Lhs {
 			if id, ok := l.(*ast.Ident); ok {
-				if typ := lt.exprType(vars, as.Rhs[i]); typ != "" || vars[id.Name] == "" {
+				if typ := lt.exprType(pkg, vars, as.Rhs[i]); typ != "" || vars[id.Name] == "" {
 					vars[id.Name] = typ // a local the walk cannot type is still a local
 				}
 			}
@@ -173,22 +191,22 @@ func (lt *lockTree) env(fn *ast.FuncDecl) map[string]string {
 	return vars
 }
 
-// exprType is the type of an expression where the tree can read it: an
-// identifier, a field, a literal, an address of one.
-func (lt *lockTree) exprType(vars map[string]string, e ast.Expr) string {
+// exprType is the type of an expression in package pkg where the tree can
+// read it: an identifier, a field, a literal, an address of one.
+func (lt *lockTree) exprType(pkg string, vars map[string]string, e ast.Expr) string {
 	switch e := e.(type) {
 	case *ast.Ident:
 		return vars[e.Name]
 	case *ast.SelectorExpr:
-		if t := lt.exprType(vars, e.X); t != "" {
+		if t := lt.exprType(pkg, vars, e.X); t != "" {
 			return lt.fields[t][e.Sel.Name]
 		}
 	case *ast.UnaryExpr:
-		return lt.exprType(vars, e.X)
+		return lt.exprType(pkg, vars, e.X)
 	case *ast.CompositeLit:
-		return typeName(e.Type)
+		return qualify(pkg, typeName(e.Type))
 	case *ast.ParenExpr:
-		return lt.exprType(vars, e.X)
+		return lt.exprType(pkg, vars, e.X)
 	}
 	return ""
 }
@@ -322,9 +340,10 @@ func takesSharedLock(fn *ast.FuncDecl) bool {
 // calls lists the functions a node calls in the tree, and the calls it makes
 // through a value. A function literal's body and a goroutine run later,
 // outside the section, and the lock's own Lock and Unlock are not calls under
-// it. A method call resolves by the type of what it is called on; one on
-// another package's type calls nothing of the tree's; one whose type the walk
-// cannot read resolves to every method of the tree with its name.
+// it. A method call resolves by the type of what it is called on, into
+// whichever of the tree's packages declares it; one on a type from outside the
+// tree calls nothing of the tree's; one whose type the walk cannot read
+// resolves to every method of the tree with its name.
 func calls(lt *lockTree, in *ast.FuncDecl, nodes []ast.Stmt) (callees []string, values []string) {
 	vars := lt.env(in)
 	for _, st := range nodes {
@@ -345,10 +364,11 @@ func calls(lt *lockTree, in *ast.FuncDecl, nodes []ast.Stmt) (callees []string, 
 
 // resolve is one call's callees, or its text when it is a call through a value.
 func (lt *lockTree) resolve(vars map[string]string, in *ast.FuncDecl, call *ast.CallExpr) ([]string, []string) {
+	pkg := lt.pkgOf[in]
 	switch f := call.Fun.(type) {
 	case *ast.Ident:
-		if _, ok := lt.funcs[f.Name]; ok {
-			return []string{f.Name}, nil
+		if _, ok := lt.funcs[pkg+"."+f.Name]; ok {
+			return []string{pkg + "." + f.Name}, nil
 		}
 		if _, ok := vars[f.Name]; ok {
 			return nil, []string{funcKey(in) + ": " + f.Name}
@@ -359,11 +379,14 @@ func (lt *lockTree) resolve(vars map[string]string, in *ast.FuncDecl, call *ast.
 			return nil, nil
 		}
 		if x, ok := f.X.(*ast.Ident); ok && lt.pkgs[x.Name] && vars[x.Name] == "" {
-			return nil, nil // a package's function
+			if _, ok := lt.funcs[x.Name+"."+f.Sel.Name]; ok && lt.tree[x.Name] {
+				return []string{x.Name + "." + f.Sel.Name}, nil // a function of another of the tree's packages
+			}
+			return nil, nil // a package's function from outside the tree
 		}
-		typ := lt.exprType(vars, f.X)
-		if strings.Contains(typ, ".") {
-			return nil, nil // a method of another package's type
+		typ := lt.exprType(pkg, vars, f.X)
+		if p, _, ok := strings.Cut(typ, "."); ok && !lt.tree[p] {
+			return nil, nil // a method of a type from outside the tree
 		}
 		if typ != "" {
 			if _, ok := lt.funcs[typ+"."+f.Sel.Name]; ok {
@@ -492,13 +515,17 @@ func judgeSection(lt *lockTree, key string, sec section) []string {
 // another is a deadlock -race cannot see. So no section under it reaches a
 // function that takes it again, no section calls into another package of the
 // planned layout, and every call it makes through a function value is one
-// recorded at B0. The planted fixture fails each rule; the tree's sections are
-// counted against a fixed floor.
+// recorded at B0. The walk follows a call into whichever of the tree's
+// packages declares its callee, so a section of the root's that reaches the
+// deck's or the map data's lock is seen as it was when they were one package
+// (0.19.6 A-78). The planted fixture fails each rule, across its two packages
+// too; the tree's sections are counted against a fixed floor.
 func TestNoSectionUnderTheSharedLockTakesItOrLeavesItsPackage(t *testing.T) {
 	fixture := loadLockTree(t, filepath.Join("testdata", "sharedlock", "fixture"), filepath.Join("testdata", "sharedlock", "fixture.tsv"))
 	_, planted := lockProblems(fixture)
 	got := strings.Join(planted, "\n")
-	for _, want := range []string{"takes it again", "crosses a package", "a call through a value not recorded", "is named for a caller holding the lock"} {
+	for _, want := range []string{"takes it again", "crosses a package", "a call through a value not recorded", "is named for a caller holding the lock",
+		"intoTheDeck (planned app) calls deck.Deck.Stop (planned deck)", "throughAFunction (planned app) calls deck.Halt (planned deck)", "deck.Deck.Stop takes it again"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the planted fixture was not caught by its %q case:\n%s", want, got)
 		}

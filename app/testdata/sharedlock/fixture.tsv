@@ -1,2 +1,3 @@
 file	app/x.go	app
+file	app/deck/deck.go	deck
 method	livePipelines.far	deck
