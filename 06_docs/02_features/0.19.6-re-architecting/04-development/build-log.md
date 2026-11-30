@@ -2236,3 +2236,21 @@ with the walk held to the caller's own package.
 | `cmd/watchpost/record_test.go` | A-78's whole-file claim on the fixture's second package | record | none | none recorded |
 
 The gate: `make verify` green, 2,313 s.
+
+## Before B7's move: `overClient`'s parameter renamed (D-104)
+
+**The rename (D-104).** `overClient`'s function parameter, `build`, is `sources`: what it builds is
+the layer's sources (`radarSourcesOver`, `tempSourcesOver`). P10-01's call graph, keyed by bare name,
+read the call to it as a call to `mapBuilder.build`, which calls `tuimaps.New`, read as the map data's
+`New`, which calls `overClient`: a loop by name alone, reported once B7's move brought `build` and
+`overClient` into the check's scope. D-32's rule of names: a function never calls another by its own
+bare name. A move commit changes no declaration (`TestTheTwoTreesDeclarationsAreConserved`), so the
+rename is a commit of its own before the move, the union re-captured: `overClient`'s one hash. `make
+p10` on it: 0 live, 0 unmatched, 0 unratified.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `app/mapradar.go` | `overClient`'s parameter `build` named `sources` | rename | none | none recorded |
+| `cmd/watchpost/testdata/union-decls.txt` | `overClient`'s hash | record | none | none |
+
+The gate: `make verify` green, 2,143 s.

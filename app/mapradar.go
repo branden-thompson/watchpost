@@ -141,13 +141,13 @@ func radarSourcesOver(c *httpx.Client) *radarSources {
 
 // overClient builds a layer's sources over one hardened client of their own:
 // the radar's and the temperature's (W8.5, W10.2).
-func overClient[T any](newClient func(string) (*httpx.Client, error), userAgent string, build func(*httpx.Client) T) (T, *httpx.Client, error) {
+func overClient[T any](newClient func(string) (*httpx.Client, error), userAgent string, sources func(*httpx.Client) T) (T, *httpx.Client, error) {
 	c, err := newClient(userAgent)
 	if err != nil {
 		var none T
 		return none, nil, err
 	}
-	return build(c), c, nil // the client too: its counters are the Status window's MAP STATUS (D-150)
+	return sources(c), c, nil // the client too: its counters are the Status window's MAP STATUS (D-150)
 }
 
 // sourceFor is the source for a region: IEM where the listener chose it and

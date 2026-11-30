@@ -360,3 +360,5 @@ says exactly what passed.
 | 2026-11-30T17:16:58Z | 0aabb4e0 | 42da8b21218c | verify | FAILED (exit 2) | 1483 |
 | 2026-11-30T18:30:46Z | 0aabb4e0 | 5dbafa27e928 | verify | green | 4358 |
 | 2026-11-30T19:18:39Z | d2540df7 | 651260b493d9 | verify | green | 2313 |
+| 2026-11-30T21:52:02Z | 2707b26e | 574245fe33b2 | verify | FAILED (exit 2) | 1550 |
+| 2026-11-30T22:30:10Z | 2707b26e | bcc6fe9b0890 | verify | green | 2143 |
