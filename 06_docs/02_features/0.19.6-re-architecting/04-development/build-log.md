@@ -2345,3 +2345,28 @@ declaration, so the rename went first, as a commit of its own on the move's base
 re-captured there; the move's tree carries the same hash.
 
 The second gate, on that fix: `make verify` green, 5,028 s.
+
+## B7's close: the inventory, the platforms, the plan's tests held, the sweep's inputs (A-80)
+
+**The inventory (D-36)** held on the move, with `06_docs/testinv/accept-B7.tsv` (above): every test
+and subtest kept with its outcome in each mode, 43 new, none removed.
+
+**The platforms (D-24).** `make test-platforms` on `47a67765`, 248 s: `app`, `app/internal/deck`
+and `app/internal/mapdata` green as linux and as darwin. The map data's `TestMain` is
+`apptest.Main` alone; it has no GOOS seam.
+
+**The plan's tests held (A-37).** B7 joins `landedBatches`; every test its section names is declared.
+The map data's density row is D-103's, at D-104's floor; `New`'s row is D-101's (D-32).
+
+**The sweep's inputs (A-80).** `BATCH_BASE=0493be71`, B6's closed commit; `derive` lists 19
+mutants. `SCOPED_PATHS` is `06_docs/mutants/scoped-paths-B7.tsv`, the 77 files the move took whole
+that stood at that base; `SCOPED_FUNCS` is `06_docs/perf/renames.tsv`. One report is expected, A-77's
+re-point of m183's anchor out of `app/stats.go`, a root file that stays (A-55 (4), D-69). A dry compare
+of the record's verdicts through the two maps names exactly this one. mRW3, which the record lacks,
+must be CAUGHT.
+
+**B7 in commits.** 5, the plan's 2: the close took one of its own, as B4's to B6's did (A-68), the
+shared lock's finding on B6 one (A-78), and D-104's rename one, so the move changed no declaration;
+the batch map says so. B7 closes on this commit's `make verify-full` and the scoped sweep.
+
+The close's gate: `make verify-full` green, 7,506 s.

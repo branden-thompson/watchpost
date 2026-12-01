@@ -2479,6 +2479,7 @@ each one's best mention (0.19.6 D-50).
 | A-78 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-230 and D-231 built (batch 50): (1) the names: propagation.NewService (the service's constructor), Fallback… |
 | A-79 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's move, as built (design AP-2, AP-4, AP-9; A-23, A-33, A-78; D-24, D-31, D-103, D-104). (1) git mv of the … |
 | A-79 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The G1 harness (batch 51; W10.2; D-141, D-208, D-227): (1) the arm not in use is watchpost with the map never… |
+| A-80 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's close and its sweep's inputs (A-55, A-68; D-24, D-32, D-69). BATCH_BASE=0493be71, B6's closed commit; 0a… |
 | A-80 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The G1 harness after its dry run (batch 52; W10.2; A-79): (1) a third arm, the map open in Forecast mode at t… |
 | A-81 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correction to D-241's evidence (the agent's error): D-241's question said G1's harness counted 2,880 minutes … |
 | A-82 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Go 1.27.3, under D-152 (batch 56): a new standard-library advisory, GO-2026-6809 (compromised intermediate ce… |
