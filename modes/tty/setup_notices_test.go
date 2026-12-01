@@ -26,9 +26,9 @@ func footerText(d Dashboard) []string {
 // its height, so neither the groups nor the controls move.
 func TestASettingsNoticeSitsAtTheBottom(t *testing.T) {
 	d := setupGolden(t, 133, 44, false, rowMapRainDetail)
-	d.mapModel.mapRainFull = false
+	d = rainFull(d, false)
 	coarseBody, coarseFoot := settingsText(d), footerText(d)
-	d.mapModel.mapRainFull = true
+	d = rainFull(d, true)
 	fullBody, fullFoot := settingsText(d), footerText(d)
 	if strings.Replace(coarseBody, "Coarse", "Full  ", 1) != fullBody { // the picker's own value aside
 		t.Errorf("the groups moved when the note appeared:\n%s\n---\n%s", coarseBody, fullBody)
@@ -36,7 +36,7 @@ func TestASettingsNoticeSitsAtTheBottom(t *testing.T) {
 	if strings.Contains(strings.Join(coarseFoot, "\n"), "Rain Day 4+") {
 		t.Error("Rain Day 4+'s notice shows while the coarse density is chosen")
 	}
-	if strings.Contains(fullBody, rainFullNote[:20]) {
+	if note := d.mapModel.Notices(MapRowNone)[1]; note.Label != "Rain Day 4+" || strings.Contains(fullBody, note.Text[:20]) {
 		t.Error("Rain Day 4+'s note is still in its group")
 	}
 	if len(coarseFoot) != len(fullFoot) {
@@ -126,7 +126,7 @@ func TestTheWindowKeepsOneHeightAsNoticesComeAndGo(t *testing.T) {
 		d := setupGolden(t, 133, 44, false, at)
 		d.cfg.HistoryUsage = func() string { return "Holds 12 MB" }
 		quiet := strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")
-		d.mapModel.mapRainFull, d.mapModel.mapTempNDFD = true, false
+		d = tempNDFD(rainFull(d, true), false)
 		d = d.applyHistoryCleared(historyClearedMsg{})
 		loud := strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")
 		if len(quiet) != len(loud) {

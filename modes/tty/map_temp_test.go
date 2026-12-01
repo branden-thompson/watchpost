@@ -97,30 +97,30 @@ func tempAnswer(asks *[]MapAsk) func(context.Context, MapAsk) MapTemperature {
 
 // openTempMap opens the map with radar and temperature, at 01:00 on a
 // Monday, the loop's newest frame five minutes before.
-func openTempMap(t *testing.T, radarOn bool, asks *[]MapAsk) Dashboard {
+func openTempMap(t *testing.T, radarOn bool, asks *[]MapAsk) host {
 	t.Helper()
 	return openTempMapWith(t, radarOn, true, asks)
 }
 
 // openTempMapWith is openTempMap with temperature on or off.
-func openTempMapWith(t *testing.T, radarOn, tempOn bool, asks *[]MapAsk) Dashboard {
+func openTempMapWith(t *testing.T, radarOn, tempOn bool, asks *[]MapAsk) host {
 	t.Helper()
 	return openFieldsMap(t, radarOn, tempOn, false, asks)
 }
 
 // openFieldsMap is openTempMap with temperature and wind each on or off.
-func openFieldsMap(t *testing.T, radarOn, tempOn, windOn bool, asks *[]MapAsk) Dashboard {
+func openFieldsMap(t *testing.T, radarOn, tempOn, windOn bool, asks *[]MapAsk) host {
 	t.Helper()
 	var asked []string
-	cfg := Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(asks)},
+	cfg := hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(asks)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: radarOn},
 			{Key: TemperatureLayer, Label: "Temperature", On: tempOn}, {Key: WindLayer, Label: "Wind", On: windOn},
 			{Key: RainLayer, Label: "Rain & snow"}, {Key: FeelsLayer, Label: "Feels like"}, {Key: WaveLayer, Label: "Waves"},
 			{Key: UVLayer, Label: "UV"}, {Key: AirLayer, Label: "Air quality"}}} // off: these are temperature's and wind's tests
-	d := mapDash(t, cfg)
+	d := mapHost(t, cfg)
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	return settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	return settleRadar(t, feedAndSettle(t, m), cmd)
 }
 
 func TestForecastStepsAreNowAndTheDays(t *testing.T) {
@@ -270,7 +270,7 @@ func TestForecastPlaybackStepsAndHoldsTheLastDay(t *testing.T) {
 	}
 	tick := func() {
 		mm, _ := d.Update(forecastTickMsg{gen: d.mapModel.mapPane.fcGen})
-		d = mm.(Dashboard)
+		d = mm
 	}
 	last := len(d.mapModel.forecastSteps(d.mapEnv())) - 1
 	for range last {
@@ -291,7 +291,7 @@ func TestForecastPlaybackStepsAndHoldsTheLastDay(t *testing.T) {
 	m, _, _ = d.handleMapKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 	d = m
 	mm, _ := d.Update(forecastTickMsg{gen: stale})
-	if d = mm.(Dashboard); d.mapModel.mapPane.fcPlaying || d.mapModel.mapPane.fcStep != 0 {
+	if d = mm; d.mapModel.mapPane.fcPlaying || d.mapModel.mapPane.fcStep != 0 {
 		t.Error("a tick of a stopped play moved the step")
 	}
 }
@@ -349,7 +349,7 @@ func TestTemperatureOffIsHeldNotDrawn(t *testing.T) {
 }
 
 // switchTemp switches temperature in the Overlays menu, and settles.
-func switchTemp(t *testing.T, d Dashboard) Dashboard {
+func switchTemp(t *testing.T, d host) host {
 	t.Helper()
 	d = pressCode(d, 'O', "O")
 	for i, r := range d.mapModel.overlayRows(d.mapEnv()) {
@@ -369,13 +369,13 @@ func switchTemp(t *testing.T, d Dashboard) Dashboard {
 func TestMovingThroughTheMenuAsksNothing(t *testing.T) {
 	var asks []MapAsk
 	var radarAsks []string
-	cfg := Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &radarAsks), MapTemperature: tempAnswer(&asks)},
+	cfg := hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &radarAsks), MapTemperature: tempAnswer(&asks)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true},
 			{Key: TemperatureLayer, Label: "Temperature", On: true}, {Key: UVLayer, Label: "UV"}, {Key: AirLayer, Label: "Air quality"}}}
-	d := mapDash(t, cfg)
+	d := mapHost(t, cfg)
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	d = settleRadar(t, feedAndSettle(t, m), cmd)
 	d = pressCode(d, 'O', "O")
 	calls := []string{}
 	d.mapModel.mapPane.calls = &calls
@@ -416,34 +416,6 @@ func TestARefusedLoopKeepsTheOneDrawn(t *testing.T) {
 	}
 	if strings.Contains(d.mapModel.mapPane.radarNote, "could not") {
 		t.Errorf("a refusal the listener cannot act on was said to them: %q (D-124)", d.mapModel.mapPane.radarNote)
-	}
-}
-
-// THE TEMPERATURE SOURCE IS ONE SETTING FOR BOTH MODES, NDFD ITS DEFAULT
-// (D-185, D-190): the Maps tab opens at NDFD; → chooses Open-Meteo, said
-// beside the row to be metered, and in the ask whichever mode the map is in;
-// the file keeps "open-meteo", and an empty or "ndfd" word opens at NDFD.
-func TestTheTemperatureSourceIsASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapTempSource)
-	body, _, _ := d.focusBody(d.opts())
-	if text := ttytest.StripANSI(strings.Join(body, "\n")); !strings.Contains(text, "Temperature -") || !strings.Contains(text, "NDFD (NWS)") || strings.Contains(text, "metered") {
-		t.Fatalf("the Maps tab has no temperature row at NDFD, the default (D-190):\n%s", text)
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if d.mapModel.mapTempNDFD || d.mapModel.tempSourceLabel() != "Open-Meteo" || d.mapModel.mapAsk(d.mapEnv()).TempNDFD {
-		t.Errorf("→ gave %q; want Open-Meteo, in the ask", d.mapModel.tempSourceLabel())
-	}
-	if text := strings.Join(footerText(d), "\n"); !strings.Contains(text, "metered") { // a notice (D-237)
-		t.Errorf("Open-Meteo chosen, nothing says it is metered (D-190):\n%s", text)
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapTempSource != "open-meteo" {
-		t.Errorf("esc wrote %q, want open-meteo", got.MapTempSource)
-	}
-	if !mapDash(t, Config{MapTempSource: "ndfd"}).mapModel.mapTempNDFD || !mapDash(t, Config{}).mapModel.mapTempNDFD || mapDash(t, Config{MapTempSource: "open-meteo"}).mapModel.mapTempNDFD {
-		t.Error("the file's word does not open the window as chosen")
 	}
 }
 
@@ -502,7 +474,7 @@ func TestTheForecastBadgeIsTheHUMLEADsLayout(t *testing.T) {
 func TestTheTemperatureKeyReads(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	t.Cleanup(func() { rendering.SetColorEnabledForTest(false) })
-	var d Dashboard
+	var d host
 	d.mapModel.mapPane.legend = []tuimaps.LegendEntry{{Preset: "temperature", Classes: []tuimaps.Class{
 		{Label: "59 to 68", Colour: tuimaps.RGB{R: 240, G: 232, B: 144}, Drawn: true},
 		{Label: "under -22", Colour: tuimaps.RGB{R: 34, B: 68}, Drawn: true}}}}
@@ -620,7 +592,7 @@ func TestTheLoopRowInForecastMode(t *testing.T) {
 // apart and show together; wind alone draws only its own.
 func TestWindSharesTheMapWithTemperature(t *testing.T) {
 	var asks []MapAsk
-	count := func(d Dashboard) (temp, wind int) {
+	count := func(d host) (temp, wind int) {
 		for id := range d.mapModel.mapPane.tempGiven {
 			switch {
 			case strings.HasPrefix(id, WindLayer+"/"):
@@ -853,62 +825,41 @@ func TestTheQuotaNoticeSitsLowerRightAndGivesWay(t *testing.T) {
 	}
 }
 
-// RAIN'S DAYS PAST NDFD'S REACH ARE COARSE BY DEFAULT (D-192): Settings ->
-// Maps offers Open-Meteo's full density for them, said to cost more where it
-// is chosen; the file keeps "full"; the ask carries it.
-func TestTheRainDensityIsASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapRainDetail)
-	body, _, _ := d.focusBody(d.opts())
-	if text := ttytest.StripANSI(strings.Join(body, "\n")); !strings.Contains(text, "Rain Day 4+ -") || !strings.Contains(text, "Coarse") {
-		t.Fatalf("the Maps tab has no rain density row at Coarse, the default (D-192):\n%s", text)
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if !d.mapModel.mapRainFull || !d.mapModel.mapAsk(d.mapEnv()).RainFull {
-		t.Error("→ did not choose the full density, in the ask")
-	}
-	if text := strings.Join(strings.Fields(strings.Join(footerText(d), "\n")), " "); !strings.Contains(text, "Full density asks Open-Meteo") { // a notice (D-237)
-		t.Errorf("the full density chosen, nothing says what it costs (D-23):\n%s", text)
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapRainDetail != "full" {
-		t.Errorf("esc wrote %q, want full", got.MapRainDetail)
-	}
-	if !mapDash(t, Config{MapRainDetail: "full"}).mapModel.mapRainFull || mapDash(t, Config{}).mapModel.mapRainFull {
+// TestTheRainDensityReachesTheAsk is the map's half of
+// TestTheRainDensityIsASetting (0.19.6 D-22): the file's word opens the map
+// as chosen, coarse by default, and the ask carries it.
+func TestTheRainDensityReachesTheAsk(t *testing.T) {
+	full, coarse := mapHost(t, hostConfig{MapRainDetail: "full"}), mapHost(t, hostConfig{})
+	if !full.mapModel.mapRainFull || coarse.mapModel.mapRainFull {
 		t.Error("the file's word does not open the window as chosen")
+	}
+	if !full.mapModel.mapAsk(full.mapEnv()).RainFull || coarse.mapModel.mapAsk(coarse.mapEnv()).RainFull {
+		t.Error("the ask does not carry the density chosen")
 	}
 }
 
-// HOW MANY CITIES UV ASKS EPA FOR IS A SETTING (D-202): 8, 24 or 48, 24 by
-// default; ←→ step through them, the ask carries the count, the row says what
-// it costs, and closing the window writes it - the next open shows it.
-func TestUVsCityCountIsASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapUVCities)
-	body, _, _ := d.focusBody(d.opts())
-	text := strings.Join(strings.Fields(ttytest.StripANSI(strings.Join(body, "\n"))), " ")
-	if !strings.Contains(text, "UV cities -") || !strings.Contains(text, "24") || d.mapModel.mapAsk(d.mapEnv()).UVCities != 24 {
-		t.Fatalf("the Maps tab has no UV cities row at 24, the default (D-202):\n%s", text)
+// TestTheTemperatureSourceReachesTheAsk is the map's half of
+// TestTheTemperatureSourceIsASetting (0.19.6 D-22): an empty or "ndfd" word
+// opens at NDFD and "open-meteo" at Open-Meteo, so named, and the ask
+// carries it.
+func TestTheTemperatureSourceReachesTheAsk(t *testing.T) {
+	if !mapHost(t, hostConfig{MapTempSource: "ndfd"}).mapModel.mapTempNDFD || !mapHost(t, hostConfig{}).mapModel.mapTempNDFD {
+		t.Error("an empty or ndfd word does not open at NDFD")
 	}
-	if notes := strings.Join(strings.Fields(strings.Join(footerText(d), "\n")), " "); !strings.Contains(notes, "EPA") || !strings.Contains(notes, "an hour") {
-		t.Errorf("nothing says what the count costs (D-23, a notice by D-237):\n%s", notes)
+	om := mapHost(t, hostConfig{MapTempSource: "open-meteo"})
+	if om.mapModel.mapTempNDFD || om.mapModel.tempSourceLabel() != "Open-Meteo" || om.mapModel.mapAsk(om.mapEnv()).TempNDFD {
+		t.Errorf("open-meteo opens at %q; want Open-Meteo, in the ask", om.mapModel.tempSourceLabel())
 	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if d.mapModel.mapAsk(d.mapEnv()).UVCities != 48 {
-		t.Errorf("→ from 24 asks for %d cities; want 48", d.mapModel.mapAsk(d.mapEnv()).UVCities)
-	}
-	m, _, _ = d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if d.mapModel.mapAsk(d.mapEnv()).UVCities != 8 {
-		t.Errorf("→ from 48 asks for %d cities; want 8, round again", d.mapModel.mapAsk(d.mapEnv()).UVCities)
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapUVCities != 8 {
-		t.Errorf("esc wrote %d, want 8", got.MapUVCities)
-	}
-	if MapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 48}))).UVCities != 48 || MapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 7}))).UVCities != 24 {
-		t.Error("the file's number does not open the window as chosen, or a number not offered is not the default")
+}
+
+// TestUVsCityCountReachesTheAsk is the map's half of TestUVsCityCountIsASetting
+// (0.19.6 D-22): the file's number opens the map as chosen, a number not
+// offered as the default, and the ask carries it.
+func TestUVsCityCountReachesTheAsk(t *testing.T) {
+	for _, c := range []struct{ saved, asked int }{{48, 48}, {8, 8}, {0, 24}, {7, 24}} { // bounded (P10-02)
+		d := mapHost(t, hostConfig{MapUVCities: c.saved})
+		if got := d.mapModel.mapAsk(d.mapEnv()).UVCities; got != c.asked {
+			t.Errorf("saved %d: the ask carries %d cities; want %d", c.saved, got, c.asked)
+		}
 	}
 }

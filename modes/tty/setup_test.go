@@ -50,7 +50,7 @@ func TestSetupFormNoKeyIsTheDefaultDataSet(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()}) // an existing watchlist stays, below the new default
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()}) // an existing watchlist stays, below the new default
 	model, _ = model.Update(tea.KeyPressMsg{Code: 's', Text: "s"})
 	view := ttytest.StripANSI(model.(Dashboard).View().Content)
 	for _, want := range []string{"› Default location:", "NASA FIRMS key:", "Key: ▌", "[tab] Next tab", "[enter] Next"} /* D-62: tab switches tabs */ {
@@ -317,7 +317,7 @@ func TestSetupFormShowsAStoredFIRMSKeyAndItsHealth(t *testing.T) {
 		t.Fatal(err)
 	}
 	var model tea.Model = m
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Providers = append(s2.Providers, snapshot.ProviderStatus{ID: "firms", Status: snapshot.ProviderOK, FetchedAt: time.Now()})
 	model, _ = model.Update(SnapshotMsg{Snap: s2})
 	model, _ = model.Update(tea.KeyPressMsg{Code: 's', Text: "s"})
@@ -340,7 +340,7 @@ func TestSetupFormShowsAStoredFIRMSKeyAndItsHealth(t *testing.T) {
 		t.Fatalf("empty key keeps the stored one; the kept default is saved: %q %+v", h.key, h.def)
 	}
 	// A rejected key says so, in the window, before the user hunts through [S].
-	s3 := snap()
+	s3 := ttytest.Snap()
 	s3.Providers = append(s3.Providers, snapshot.ProviderStatus{ID: "firms", Status: snapshot.ProviderDegraded})
 	s3.Warnings = []snapshot.Warning{{Code: "provider_error", Provider: "firms", Message: "firms: FIRMS rejected the MAP_KEY — open Setup ([s]) and paste it again"}}
 	model, _ = model.Update(SnapshotMsg{Snap: s3})
@@ -369,7 +369,7 @@ func TestReopeningSetupShowsTheCastThatWasSaved(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 
 	// V opens at the first correspondent row; → picks a voice for it. There is
 	// no mode radio and no enabling checkbox.

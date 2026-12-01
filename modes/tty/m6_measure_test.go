@@ -14,7 +14,7 @@ package tty
 // play (cmd/watchpost/measure_test.go). Here the Router and its dashboard run
 // in a real Bubble Tea program at 149x38, the renderer writing to nowhere,
 // with the map built on the embedded basemap and the radar answered by
-// radarFeed's twelve recorded IEM frames over the lower 48. The Observer is
+// dashRadarFeed's twelve recorded IEM frames over the lower 48. The Observer is
 // live as a publisher keeps it: the test snapshot is sent once a second, and
 // the dashboard's own clocks run. The map opens with g, 1 shows the lower 48,
 // and space plays the loop for WATCHPOST_VALIDATE_M6_SECS seconds (60 by
@@ -34,6 +34,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // stampedTiming is one interval and when it was said.
@@ -92,9 +93,9 @@ func TestMeasureM6InProcess(t *testing.T) {
 	tape := &timingTape{}
 	var radarMu sync.Mutex
 	asked := new([]string)
-	radar := radarFeed(t, "MRMS", asked)
-	d, err := NewDashboard(Config{Version: "0.18.0-measure", Map: &Hooks{NewMap: embeddedMap, Timed: tape.record, MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
-		radarMu.Lock() // radarFeed's record of asks is not shared-safe; the window asks off its own goroutine
+	radar := dashRadarFeed(t, "MRMS", asked)
+	d, err := NewDashboard(Config{Version: "0.18.0-measure", Map: &Hooks{NewMap: ttytest.EmbeddedMap, Timed: tape.record, MapFeed: alertFeed, MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
+		radarMu.Lock() // dashRadarFeed's record of asks is not shared-safe; the window asks off its own goroutine
 		defer radarMu.Unlock()
 		return radar(ctx, ask)
 	}},
@@ -122,7 +123,7 @@ func TestMeasureM6InProcess(t *testing.T) {
 
 	live, stopLive := context.WithCancel(context.Background())
 	defer stopLive()
-	p.Send(SnapshotMsg{Snap: placedSnap()})
+	p.Send(SnapshotMsg{Snap: ttytest.PlacedSnap()})
 	go func() {
 		for tk := time.NewTicker(time.Second); ; {
 			select {
@@ -130,7 +131,7 @@ func TestMeasureM6InProcess(t *testing.T) {
 				tk.Stop()
 				return
 			case <-tk.C:
-				p.Send(SnapshotMsg{Snap: placedSnap()})
+				p.Send(SnapshotMsg{Snap: ttytest.PlacedSnap()})
 			}
 		}
 	}()
@@ -141,7 +142,7 @@ func TestMeasureM6InProcess(t *testing.T) {
 	t.Logf("g: the alerts answered after %v", tape.waitFor(t, from, "open", "answered:feed", time.Minute)) // at the place the embedded basemap is a stand-in, never complete
 	from = tape.len()
 	press('1', "1")
-	t.Logf("1: the lower 48 settled after %v", tape.waitFor(t, from, string(mapRegionActs[0]), "settled", time.Minute))
+	t.Logf("1: the lower 48 settled after %v", tape.waitFor(t, from, "map.region.1", "settled", time.Minute))
 
 	from = tape.len()
 	press(' ', " ")

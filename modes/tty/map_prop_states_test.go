@@ -9,6 +9,7 @@ import (
 
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 	"github.com/branden-thompson/go-ionomaps/ionomapstest"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // statesDay is the replayed days' first day.
@@ -132,8 +133,7 @@ func TestTheLibrarysRealStatesAreSaid(t *testing.T) {
 			t.Errorf("five minutes on, said %v: %q (%v); want another reason and the denial said", soon.Reason, w, err)
 		}
 		var noted []string // the diagnostics name the denial once, as it begins
-		d := goldenDash(t, false)
-		ownHooks(&d).MapProblem = func(p string) { noted = append(noted, p) }
+		d := mapHost(t, hostConfig{Map: &Hooks{MapProblem: func(p string) { noted = append(noted, p) }}})
 		for _, snap := range []ionomaps.Snapshot{s, later} {
 			m := d
 			m.mapModel, _ = d.mapModel.applyPropUpdated(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: snap}}, d.mapEnv())
@@ -166,7 +166,7 @@ func TestTheLibrarysRealStatesAreSaid(t *testing.T) {
 	if !errors.Is(err, ionomaps.ErrNoField) {
 		t.Fatalf("a cold start without the solar file: %v; want no field", err)
 	}
-	d := goldenDash(t, false)
+	d := mapHost(t, hostConfig{})
 	d.mapModel.mapPane.propErr = err
 	if w := d.mapModel.propStatusWords(d.mapEnv()); !strings.Contains(w, "solar data could not be read") || !strings.Contains(w, "refreshes now") {
 		t.Errorf("a cold start without the solar file says %q; want what is lacking and the key that asks again", w)
@@ -181,8 +181,7 @@ func TestTheLibrarysRealStatesAreSaid(t *testing.T) {
 // (R3L-7) - and nothing is noted for a snapshot that refused none.
 func TestEveryRefusedReadingIsNoted(t *testing.T) {
 	var noted []string
-	d := goldenDash(t, false)
-	ownHooks(&d).MapProblem = func(p string) { noted = append(noted, p) }
+	d := mapHost(t, hostConfig{Map: &Hooks{MapProblem: func(p string) { noted = append(noted, p) }}})
 	apply := func(snap ionomaps.Snapshot) {
 		t.Helper()
 		m := d
@@ -198,7 +197,7 @@ func TestEveryRefusedReadingIsNoted(t *testing.T) {
 		}
 		return n
 	}
-	snap := propSnapAt(drawnAt, 18)
+	snap := ttytest.PropSnapAt(drawnAt, 18)
 	apply(snap)
 	if n := refusals(); n != 0 {
 		t.Fatalf("a snapshot that refused nothing noted %d refusals: %q", n, noted)

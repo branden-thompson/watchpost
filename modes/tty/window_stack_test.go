@@ -25,8 +25,8 @@ func pressEnter(d Dashboard) Dashboard {
 // does enter again.
 func TestDetailsFromTheMapReturnsToTheMap(t *testing.T) {
 	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
-	d = pressCode(d, ']', "]")
+	d, _ = dashKey(d, "g")
+	d = dashCode(d, ']', "]")
 	picked := d.selected
 	d = pressEnter(d)
 	if d.modal != modalDetails {
@@ -35,7 +35,7 @@ func TestDetailsFromTheMapReturnsToTheMap(t *testing.T) {
 	if d.selected != picked {
 		t.Error("the details are not the place picked on the map")
 	}
-	d, _ = pressKey(d, "esc")
+	d, _ = dashKey(d, "esc")
 	if d.modal != modalMap {
 		t.Fatalf("esc from the details went to window %d; want back to the map", d.modal)
 	}
@@ -43,7 +43,7 @@ func TestDetailsFromTheMapReturnsToTheMap(t *testing.T) {
 	if d = pressEnter(d); d.modal != modalMap {
 		t.Errorf("enter again from the details went to window %d; want back to the map", d.modal)
 	}
-	if d, _ = pressKey(d, "esc"); d.modal != modalNone || len(d.under) != 0 {
+	if d, _ = dashKey(d, "esc"); d.modal != modalNone || len(d.under) != 0 {
 		t.Errorf("esc from the map, nothing under it, left window %d and %d under", d.modal, len(d.under))
 	}
 }
@@ -52,12 +52,12 @@ func TestDetailsFromTheMapReturnsToTheMap(t *testing.T) {
 // it, then g - the map again - is the map below, not a second one above.
 func TestAWindowInTheStackIsReturnedToNotDoubled(t *testing.T) {
 	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
-	d, _ = pressKey(d, "?")
+	d, _ = dashKey(d, "g")
+	d, _ = dashKey(d, "?")
 	if d.modal != modalHelp || len(d.under) != 1 {
 		t.Fatalf("Help over the map: window %d, %d under", d.modal, len(d.under))
 	}
-	d, _ = pressKey(d, "g")
+	d, _ = dashKey(d, "g")
 	if d.modal != modalMap || len(d.under) != 0 {
 		t.Errorf("g from Help over the map: window %d, %d under; want the map, nothing under", d.modal, len(d.under))
 	}
@@ -67,7 +67,7 @@ func TestAWindowInTheStackIsReturnedToNotDoubled(t *testing.T) {
 // place's details is done - esc from the details does not reopen it.
 func TestASearchWindowIsNeverReturnedTo(t *testing.T) {
 	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
+	d, _ = dashKey(d, "g")
 	d = d.open(modalAdd).open(modalDetails)
 	if len(d.under) != 1 || d.under[0].modal != modalMap {
 		t.Fatalf("the stack under the details is %+v; want the map alone", d.under)
@@ -81,21 +81,19 @@ func TestASearchWindowIsNeverReturnedTo(t *testing.T) {
 // in Update, and its scroll is as it was left.
 func TestTheWindowReturnedToResumes(t *testing.T) {
 	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
+	d, _ = dashKey(d, "g")
+	drawn := d.mapModel.MemoKey(d.mapEnv()) // the map's draw, by generation, as its memo key carries it (0.19.6 D-22)
 	d.modalScroll = 3
 	d = pressEnter(d)
 	if d.modalScroll != 0 {
 		t.Error("the details opened at the map's scroll")
 	}
-	calls := []string{}
-	d.mapModel.mapPane.calls = &calls
-	gen := d.mapModel.mapPane.gen
-	d, _ = pressKey(d, "esc")
+	d, _ = dashKey(d, "esc")
 	if d.modalScroll != 3 {
 		t.Errorf("back on the map the scroll is %d; want 3, as left", d.modalScroll)
 	}
-	if d.mapModel.mapPane.gen == gen || !strings.Contains(strings.Join(calls, ","), "Render") {
-		t.Errorf("back on the map it was not drawn again: %v", calls)
+	if d.mapModel.MemoKey(d.mapEnv()) == drawn {
+		t.Error("back on the map it was not drawn again")
 	}
 }
 

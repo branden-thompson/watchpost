@@ -13,44 +13,31 @@ import (
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 )
 
-// stationsSnap is a snapshot at noon on 9 October, GloTEC the background,
-// fed by n stations, the oldest reading at 11:55, said early for the reason.
-func stationsSnap(n int, early ionomaps.Reason) ionomaps.Snapshot {
-	at := time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)
-	s := ionomaps.Snapshot{Computed: at, Now: ionomaps.Hour{At: at}, Reason: early,
-		Background: ionomaps.Backgrounds{FoF2: ionomaps.GloTEC, M3000: ionomaps.Climatology},
-		Inputs:     ionomaps.Inputs{GloTECValid: at.Add(-30 * time.Minute), Stations: n}}
-	if n > 0 {
-		s.Inputs.OldestReading = at.Add(-5 * time.Minute)
-	}
-	return s
-}
-
 // TestStationsNextAsksAgainAtOnce is go-ionomaps D-63 (watchpost D-183):
 // NOAA's snapshot said StationsNext is shown at once, said as asking GIRO's
 // stations, and the next update is asked straight away, not at the refresh
 // tick; any other snapshot waits for the tick.
 func TestStationsNextAsksAgainAtOnce(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.StationsNext)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.StationsNext)}}
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	msgs := propMsgs(cmd)
 	if len(msgs) != 1 {
 		t.Fatalf("P carried %d results; want one", len(msgs))
 	}
 	m, next := d.Update(msgs[0])
-	d = m.(Dashboard)
+	d = m
 	if words := ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())); !strings.Contains(words, "asking GIRO's stations") {
 		t.Errorf("NOAA's snapshot, stations next, says %q", words)
 	}
 	if again := propMsgs(next); len(again) != 1 || s.count() != 2 {
 		t.Fatalf("after StationsNext the update was asked %d times in all, its next result %d; want it asked again at once", s.count(), len(again))
 	}
-	s.answer = PropagationResult{Snapshot: stationsSnap(40, ionomaps.Fresh)}
+	s.answer = PropagationResult{Snapshot: ttytest.StationsSnap(40, ionomaps.Fresh)}
 	m, next = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: s.answer})
 	if propMsgs(next) != nil {
 		t.Error("a fresh snapshot asked again at once; it waits for the refresh tick")
 	}
-	d = m.(Dashboard)
+	d = m
 	words := ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv()))
 	if !strings.Contains(words, "40 stations, oldest 11:55 UTC") {
 		t.Errorf("a snapshot fed by 40 stations says %q", words)
@@ -62,12 +49,12 @@ func TestStationsNextAsksAgainAtOnce(t *testing.T) {
 // did; with none, the words say the background alone.
 func TestTheStationsAreCreditedWhenTheyFedIt(t *testing.T) {
 	d := propDash(t, &seam{}, true)
-	snap := stationsSnap(12, ionomaps.Fresh)
+	snap := ttytest.StationsSnap(12, ionomaps.Fresh)
 	d.mapModel.mapPane.propSnap = &snap
 	if got := strings.Join(d.mapModel.propBadges(false), " "); !strings.Contains(got, "GIRO") {
 		t.Errorf("12 stations fed the snapshot and the badges are %q", got)
 	}
-	none := stationsSnap(0, ionomaps.Fresh)
+	none := ttytest.StationsSnap(0, ionomaps.Fresh)
 	d.mapModel.mapPane.propSnap = &none
 	if got := strings.Join(d.mapModel.propBadges(false), " "); strings.Contains(got, "GIRO") {
 		t.Errorf("no stations fed the snapshot and the badges are %q", got)
@@ -86,11 +73,11 @@ func TestTheStationsAreCreditedWhenTheyFedIt(t *testing.T) {
 // and nothing fetched from NOAA is never "NOAA not reached" when NOAA
 // answered.
 func TestEverySnapshotsStateIsSaid(t *testing.T) {
-	paused, unfinished := stationsSnap(3, ionomaps.GIROPaused), stationsSnap(0, ionomaps.Unfinished)
-	unread, chosen := stationsSnap(0, ionomaps.Partial), stationsSnap(0, ionomaps.Fresh)
+	paused, unfinished := ttytest.StationsSnap(3, ionomaps.GIROPaused), ttytest.StationsSnap(0, ionomaps.Unfinished)
+	unread, chosen := ttytest.StationsSnap(0, ionomaps.Partial), ttytest.StationsSnap(0, ionomaps.Fresh)
 	unread.Inputs.Unread = []string{"GloTEC", "D-RAP"}
 	unread.Background.FoF2 = ionomaps.Climatology
-	offline := stationsSnap(0, ionomaps.Offline)
+	offline := ttytest.StationsSnap(0, ionomaps.Offline)
 	chosen.Inputs.NoStations = true
 	for _, c := range []struct {
 		s           ionomaps.Snapshot
@@ -183,7 +170,7 @@ func TestADeadlineIsSaidInWords(t *testing.T) {
 // recent readings, none held, or no stations by choice, it says nothing of
 // it; one station is said as one.
 func TestThinOrStaleStationsAreSaid(t *testing.T) {
-	snap := propSnapAt(drawnAt, 18)
+	snap := ttytest.PropSnapAt(drawnAt, 18)
 	snap.Inputs.StationsHeld, snap.Inputs.StationsRecent, snap.Inputs.NewestReading = 40, 40, drawnAt.Add(-5*time.Minute)
 	if w := snapshotWords(snap, 0); strings.Contains(w, "BEST APPROXIMATION") {
 		t.Errorf("every station recent: %q; want no notice", w)

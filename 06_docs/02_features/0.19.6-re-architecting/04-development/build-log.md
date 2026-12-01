@@ -2467,3 +2467,390 @@ m392, wrote `mapWant{}` into their replacement, a name the prep made `MapWant`; 
 matched, so the tree failed to compile only once each was applied. The four write `MapWant{}`.
 
 The fourth gate, on that fix: `make verify` green, 6,216 s.
+
+## B8's straddling tests rewired in place (D-83, D-109; A-82)
+
+The map's tests run on the test host (D-109) and the root's on a `Dashboard` through the map's exported
+seam, D-83's tests each by its class, before any file moves (A-82 (1), (2)). `modes/tty`'s tests stay
+in `modes/tty`: 60 change file, 34 are new, none is gone, so the inventory needs no accept row here.
+
+**What the kill check found.** The 200 mutants whose recorded killer moved or changed, each applied to
+a scratch copy with its first killer run: 194 caught, 6 survived. Each of the six had a killer that
+drove the root through the map's tests, which now drive the host instead, so the Dashboard's code the
+mutant breaks was no longer under it. A run of the whole package with each applied named what still
+catches it: m133, m267 and mMS2 a root test already there; mMS3, mMS4 and m729 only the router's
+property test, or nothing (m729). Three root tests are new, each seen failing under its mutant:
+`TestTheDashboardSavesFirstWhereTheMapAsks` (mMS3), `TestTheDashboardTakesTheMapsStepAfterItsAsks`
+(mMS4), `TestTheDashboardKeepsTheReadersPlace` (m729). The last needed a 14-row terminal: at 20 rows
+the words fit but for a few lines, the scroll sat at the words' end before and after, and the check
+passed under the mutant. The six and m262 re-pointed (A-82 (5)); each caught by its new killer.
+
+**The instruments.** The union of declarations re-captured: `modalOfMap` for the method it was, and
+`applyMapAsks`, which calls it. The probe over the tests: one crossing left, `updateGolden`, the
+move's (A-82 (6)).
+
+**The first gate failed** in `lint` after 1,771 s, on two findings in the tests: `between`, the age
+test's helper, left behind in the map's file when its one user moved to the root's, and a negated
+condition in `TestTheDashboardKeepsTheReadersPlace` that staticcheck writes by De Morgan's law. The
+helper moved with its user, whose message is its original again; the condition is rewritten. `make
+p10` then read the test support: `MsgsOf`'s recursion over nested batches (P10-01), now a loop over a
+stack with a bound of 4,096 commands, the same order; and the package's density, 0.10 across 39
+functions, under D-73's floor of 0.11 over 27, which D-110 amends.
+
+**The second gate**, on those fixes: `make verify` green, 4,934 s.
+
+**The changed-line table.** "Identifiers only" is a test or helper whose lines changed in names alone:
+the host's types for the Dashboard's, the test support's helpers for the root's own, the kit's
+surface. A row's mutants "after" were each applied with the row's test run.
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| `alerts_test.go` | 9 tests or helpers: `TestAKeyOpensAlertDetailsModal`, `TestAlertAreaHeightIsFixed`, `TestAlertBodyLivesBehindDetails`, `TestAlertModalBodyTextIsWhite`, `TestAlertModalPagesWithTonedTiles`, `TestAlertPagingKeys`, `TestAlertsSortMostSevereFirst`, `TestModalAlertTonesAndBoldTitles`, `TestPagingChipsMuteWhenInert` | setup, identifiers only | none | none |
+| `arrow_rows_test.go` | 1 test or helper: `unflashedSettings` | setup, identifiers only | none | none |
+| `bench_test.go` | 1 test or helper: `benchDash` | setup, identifiers only | none | none |
+| `bench_test.go` | `benchDashWith` | helper, new | — | none |
+| `body_test.go` | 2 tests or helpers: `TestEmptyStatesStandWhereTheTablesWill`, `TestHeaderIsATitledBox` | setup, identifiers only | none | none |
+| `config_reach_test.go` | 1 test or helper: `everySettingChanged` | setup, identifiers only | none | none |
+| `cursor_test.go` | `TestEveryFocusPointPlacesTheCursor` | setup | m636, m637, m638 | m636, m637, m638, caught |
+| `cursor_test.go` | `TestTheMapPlacesTheCursorOnItsWords` | setup, identifiers only | m639, m640 | m639, m640, caught |
+| `dashboard_test.go` | 3 tests or helpers: `SetMode`, `dash`, `dashWithHooks` | setup, identifiers only | none | none |
+| `detail_fire_test.go` | 1 test or helper: `TestDetailFireSectionAlwaysPresent` | setup, identifiers only | none | none |
+| `detail_marine_test.go` | 1 test or helper: `TestDetailMaritimeSectionForCoastalOnly` | setup, identifiers only | none | none |
+| `detail_seismic_test.go` | 3 tests or helpers: `TestDetailSeismicASCIIGlyphs`, `TestDetailSeismicTsunamiReadsWarning`, `detailWithSeismic` | setup, identifiers only | none | none |
+| `detail_test.go` | 5 tests or helpers: `TestDetailDividerEndsBeforeRail`, `TestDetailGridAlignsCurrentlyWithForecast`, `TestDetailHiLoColumnAlignsAndPads`, `TestDetailShowsStationAndDistance`, `TestDetailsOnRecentRowHydratesHourly` | setup, identifiers only | none | none |
+| `erase_test.go` | `TestBackspaceErasesALetterInEveryField` | setup | m655, m659, m660 | m655, m659, m660, caught |
+| `golden_test.go` | 2 tests or helpers: `goldenDash`, `setupGolden` | setup, identifiers only | none | none |
+| `golden_test.go` | `goldenDashWith`, `setupGoldenWith` | helper, new | — | none |
+| `held_clock_test.go` | 1 test or helper: `TestAnAgeIsReadAgainstAHeldClock` | setup, identifiers only | none | none |
+| `help_about_test.go` | 1 test or helper: `aboutFrame` | setup, identifiers only | none | none |
+| `help_about_test.go` | `TestTheMapHelpSaysThePictureIsBraille` | assertion | m608 | m608, caught |
+| `internal/ttytest/fixtures.go` | `EmbeddedMap`, `PlacedSnap`, `PropShaped`, `PropSnapAt`, `Snap`, `StationsSnap` | helper, new | — | none |
+| `internal/ttytest/helpers.go` | `CmdName`, `HeldTicks`, `IsBraille`, `IsTimer`, `MsgsOf`, `cmdMsg` | helper, new | — | none |
+| `m2_test.go` | 1 test or helper: `TestM2TheKeypressesToAssignACorrespondent` | setup, identifiers only | none | none |
+| `m6_measure_test.go` | `TestMeasureM6InProcess` | setup | none | none |
+| `map_badges_test.go` | 2 tests or helpers: `badgeMap`, `underTheMap` | setup, identifiers only | none | none |
+| `map_blend_golden_test.go` | `TestRadarOverAnAlertAtEachDepth` | setup | none | none |
+| `map_bound_test.go` | 2 tests or helpers: `TestNoFrameIsWiderThanTheRegion`, `driveEverywhere` | setup, identifiers only | none | none |
+| `map_bound_test.go` | `TestAPlaceInNoRegionIsAStatedState` | setup | none | none |
+| `map_clear_test.go` | 1 test or helper: `diskMapDash` | setup, identifiers only | none | none |
+| `map_clear_test.go` | `TestClearingLeavesTheDiskToTheAppsCommand` | setup | none | none |
+| `map_clear_test.go` | `TestClearingSaysACountAndWhereTheDetailIs` | setup | none | none |
+| `map_depth_test.go` | `TestTheColourDepthIsASetting` | setup, identifiers only | m436, m437, m438 | m436, m437, m438, caught |
+| `map_depth_test.go` | `TestTheMonochromeThemeDrawsTheMapWithoutColour` | setup, identifiers only | m607 | m607, caught |
+| `map_describe_test.go` | 2 tests or helpers: `TestAPlacesTimeIsReadThroughTheZoneCache`, `describedIn` | setup, identifiers only | none | none |
+| `map_describe_test.go` | `TestAUnitChangeRedrawsTheDescription` | assertion | none | none |
+| `map_detail_test.go` | 3 tests or helpers: `TestADetailLevelChangesThePicture`, `TestTheLevelIsAPresetAndTheSwitchesAreTheTruth`, `TestTheMenusDetailRowStepsTheLevel` | setup, identifiers only | none | none |
+| `map_detail_test.go` | `TestAnOldDetailWordReadsAsItsLevel` | new | — | none |
+| `map_events_test.go` | 3 tests or helpers: `TestEveryEventThatChangesTheFrameDrawsIt`, `assertFresh`, `openSettledMap` | setup, identifiers only | none | none |
+| `map_feed_test.go` | 1 test or helper: `feedAndSettle` | setup, identifiers only | none | none |
+| `map_feed_test.go` | `TestAStaleFeedIsDropped` | setup | none | none |
+| `map_feed_test.go` | `TestTheFeedFollowsTheData` | setup | none | none |
+| `map_feed_test.go` | `TestTheWindowDrawsTheFeed` | setup | none | none |
+| `map_feedflight_test.go` | 7 tests or helpers: `TestAFeedAskIsOneAtATime`, `TestAMoveAsksTheFeedOnceWhenItSettles`, `TestAStaleFeedAskIsCancelled`, `TestAnAnswerForAViewLeftIsNotDrawn`, `TestAnAnswerIsDrawnWhenOnlyTheMapsSizeChanged`, `TestTheAskSaysWhatIsSwitchedOff`, `feedAsks` | setup, identifiers only | none | none |
+| `map_feedflight_test.go` | `TestClosingTheMapTellsTheApp` | assertion | none | none |
+| `map_feels_test.go` | 3 tests or helpers: `TestTheAskSaysWhetherTheSeasStationsAreOn`, `chooseFeels`, `givenOf` | setup, identifiers only | none | none |
+| `map_flicker_test.go` | 3 tests or helpers: `TestAChangedAlertIsHandedInAgain`, `TestTheSameAlertAgainNeverDropsFromTheFrame`, `hasArea` | setup, identifiers only | none | none |
+| `map_floor_test.go` | 2 tests or helpers: `TestAMapNotDrawnIsReportedToTheInstrument`, `sizedMap` | setup, identifiers only | none | none |
+| `map_floor_test.go` | `TestTheMapFitsInsetToInset` | new | — | none |
+| `map_floor_test.go` | `TestTheMapKeepsItsFloorWhenTheTerminalCanHoldIt` | assertion | none | none |
+| `map_floor_test.go` | `TestTheNotesYieldWhereTheWindowCannot` | assertion | none | none |
+| `map_follows_test.go` | 4 tests or helpers: `TestAFullBoxSaysHowManyMore`, `TestTheBoxFollowsTheViewAwayFromThePlace`, `TestTheBoxListsTheAlertsInViewMostSevereFirst`, `boxText` | setup, identifiers only | none | none |
+| `map_golden_test.go` | `mapGolden` | helper, new | — | none |
+| `map_hooks_test.go` | 2 tests or helpers: `TestTheHookGuardSeesEachMisuse`, `ownHooks` | setup, identifiers only | none | none |
+| `map_host_test.go` | `Update`, `applyMapAsks`, `applyMapWant`, `close`, `handleMapKey`, `handleModalNav`, `handleNav`, `hostKeys`, `mapEnv`, `mapKey`, `mapShown`, `modalLines`, `modalMax`, `newHost`, `open`, `opts`, `pick`, `resume`, `route`, `saveCmd`, `selectedLocation`, `tellMapClosed`, `toggleMap`, `withMap`, `words` | helper, new | — | none |
+| `map_host_test.go` (from `map_model_test.go`) | `envOf` | moved, setup, identifiers only | none | none |
+| `map_host_test.go` (from `map_window_test.go`) | `pressKey` | moved, setup, identifiers only | none | none |
+| `map_host_test.go` (from `map_model_test.go`) | `withModel` | moved, setup, identifiers only | none | none |
+| `map_inview_test.go` | 2 tests or helpers: `TestTheAskCarriesTheView`, `TestTheFeedIsAskedOnceThePanningStops` | setup, identifiers only | none | none |
+| `map_keys_test.go` | 2 tests or helpers: `pressCode`, `twoPlaceSnap` | setup, identifiers only | none | none |
+| `map_keys_test.go` | `TestTheMapFollowsTheSelection` | assertion | none | none |
+| `map_keys_test.go` | `TestTheMapKeysAreActionsHelpShows` | assertion | none | none |
+| `map_keys_test.go` | `TestTheMapWindowOwnsItsKeys` | assertion | none | none |
+| `map_legend_test.go` | 2 tests or helpers: `TestTheLegendBoxIsRetired`, `legendDash` | setup, identifiers only | none | none |
+| `map_legend_test.go` | `TestClearMapDataEmptiesTheLiveMapAndAsksTheApp` | assertion | none | none |
+| `map_loading_test.go` | 2 tests or helpers: `TestTheAlertsAndTheLayersLandApart`, `unlandedDash` | setup, identifiers only | none | none |
+| `map_loops_test.go` | 4 tests or helpers: `TestAPanicInALibraryCallMarksTheMapFailed`, `TestAPanicInAMapCommandMarksTheMapFailed`, `assertMapFailed`, `pendingMap` | setup, identifiers only | none | none |
+| `map_menu_test.go` | 3 tests or helpers: `at`, `menuKey`, `menuMap` | setup, identifiers only | none | none |
+| `map_menu_test.go` | `TestSettingsKeepsOneTintToo` | setup | none | none |
+| `map_menu_test.go` | `TestTheMenuBlinkKeepsATickUntilItEnds` | assertion | none | none |
+| `map_menu_test.go` | `TestTheMenusPickersAreTheAppsPickers` | assertion | none | none |
+| `map_names_test.go` | 1 test or helper: `TestTheDescriptionHasOneName` | setup, identifiers only | none | none |
+| `map_names_test.go` | `TestEveryMapControlSaysItsState` | setup, identifiers only | m609, m610 | m609, m610, caught |
+| `map_names_test.go` | `TestTheOutlineDigitsAreKeyed` | assertion | m612 | m612, caught |
+| `map_names_test.go` | `TestTheOverflowLineNamesItsRemedy` | setup, identifiers only | m611 | m611, caught |
+| `map_names_test.go` (from `view_width_test.go`) | `TestTheTitleAndTheDescriptionNameOneArea` | moved, setup, identifiers only | m772 | m772, caught |
+| `map_night_test.go` | `TestALayerAddsItsSentence` | setup, identifiers only | m366, m367, m368 | m366, m367, m368, caught |
+| `map_night_test.go` | `TestDayNightIsAMapDetailOption` | setup | m199, m299, m300, m301, m302, m303, m306, m307 | m199, m299, m300, m301, m302, m303, m306, m307, caught |
+| `map_night_test.go` | `TestTheTerminatorIsDrawnForTheFieldsTime` | setup | m364, m485 | m364, m485, caught |
+| `map_nopicture_test.go` | 2 tests or helpers: `screenAfter`, `screenDash` | setup, identifiers only | none | none |
+| `map_nopicture_test.go` | `TestEveryMapKeyChangesTheScreen` | assertion | none | none |
+| `map_nopicture_test.go` | `TestTheMenusFocusStaysOnScreenWithoutAPicture` | assertion | none | none |
+| `map_nopicture_words_test.go` | `TestWithoutThePictureTheEdgeIsSaid` | setup, identifiers only | m633 | m633, caught |
+| `map_nopicture_words_test.go` | `TestWithoutThePictureTheStatusAndTimelineAreText` | setup, identifiers only | m632, m634 | m632, m634, caught |
+| `map_notes_test.go` | 1 test or helper: `TestALayersNotesShowWhileItIsOn` | setup, identifiers only | none | none |
+| `map_playback_test.go` | `TestForecastStepsAtThePlaybackSpeed` | setup, identifiers only | m624 | m624, caught |
+| `map_playback_test.go` | `TestPlaybackSpeedIsASettingOf500ByDefault` | assertion | none | none |
+| `map_playback_test.go` (from `motion_test.go`) | `TestReduceMotionStillsTheMap` | moved, setup | m613, m614 | m613, m614, caught |
+| `map_playback_test.go` | `reduced` | helper, new | — | none |
+| `map_prefs_test.go` | 3 tests or helpers: `TestALayerSwitchedOffIsNotDrawn`, `TestTheAlertLayersNotesGoWithIt`, `TestTheDefaultScaleOpensTheMapAsChosen` | setup, identifiers only | none | none |
+| `map_prefs_test.go` | `TestAnAlertInViewIsDescribedInFull` | setup | none | none |
+| `map_prefs_test.go` | `TestNearbyReadsInTheStationsUnits` | setup | none | none |
+| `map_prefs_test.go` | `TestTheCostWarningShowsBesideTheLayersAndOnTheMap` | assertion | none | none |
+| `map_prefs_test.go` | `TestTheEstimateIsAskedWhereItCanChange` | assertion | none | none |
+| `map_prefs_test.go` | `TestTheNearbySettingReachesTheDescription` | assertion | none | none |
+| `map_prop_ack_test.go` | 2 tests or helpers: `ackDash`, `ackPress` | setup, identifiers only | none | none |
+| `map_prop_ack_test.go` | `TestAChangedAcknowledgementShowsAgain` | setup, identifiers only | m132 | m132, caught |
+| `map_prop_ack_test.go` | `TestClosingTheAcknowledgementRecordsItSeen` | setup, identifiers only | m131 | m131, caught |
+| `map_prop_ack_test.go` | `TestOnlyEnterOrEscCloseIt` | setup, identifiers only | m130 | m130, caught |
+| `map_prop_ack_test.go` | `TestTheAcknowledgementReadsWithoutThePicture` | setup | none | none |
+| `map_prop_ack_test.go` | `TestTheAcknowledgementShowsBeforeTheFirstFetch` | assertion | m129 | m129, caught |
+| `map_prop_ack_test.go` | `TestTheCursorIsPlacedOnTheAcknowledgement` | assertion | none | none |
+| `map_prop_ahead_test.go` | 2 tests or helpers: `TestAnHourStepNeverWaitsForAnUpdate`, `stepAhead` | setup, identifiers only | none | none |
+| `map_prop_ahead_test.go` | `TestANewSnapshotMissesTheAnswerMemo` | setup, identifiers only | m213 | m213, caught |
+| `map_prop_ahead_test.go` | `TestARebuildAndBackIsAnsweredAgain` | setup, identifiers only | m430, m547 | m430, m547, caught |
+| `map_prop_ahead_test.go` | `TestAnHourAheadIsLabelledByTheHourShown` | setup, identifiers only | m455 | m455, caught |
+| `map_prop_ahead_test.go` | `TestAnHourAheadOfARebuiltSnapshotIsDropped` | setup, identifiers only | m524 | m524, caught |
+| `map_prop_alloc_test.go` | 2 tests or helpers: `propBench`, `settleWork` | setup, identifiers only | none | none |
+| `map_prop_alloc_test.go` | `TestAPropagationFrameAsksNoLibrary` | new | — | none |
+| `map_prop_centre_test.go` | 2 tests or helpers: `stationDash`, `workCentre` | setup, identifiers only | none | none |
+| `map_prop_centre_test.go` | `TestTheTargetSaysWhatIsUsable` | setup, identifiers only | m243, m244, m245, m275 | m243, m244, m245, m275, caught |
+| `map_prop_chart_test.go` | 3 tests or helpers: `chartDash`, `settled`, `workChart` | setup, identifiers only | none | none |
+| `map_prop_chart_test.go` | `TestAChartOpenedAsTheViewMovesIsWorkedOut` | setup, identifiers only | m596 | m596, caught |
+| `map_prop_chart_test.go` | `TestAPanAsksOnceItSettles` | setup, identifiers only | m434 | m434, caught |
+| `map_prop_chart_test.go` | `TestAPanSettledUnderAWindowIsAnsweredOnReturn` | setup, identifiers only | m477 | m477, caught |
+| `map_prop_chart_test.go` | `TestARebuiltSnapshotIsAnsweredAgain` | setup, identifiers only | m430 | m430, caught |
+| `map_prop_chart_test.go` | `TestARefreshAnsweredTooSoonKeepsItsAnswers` | setup, identifiers only | m454 | m454, caught |
+| `map_prop_chart_test.go` | `TestAnswersNeverBlockTheUI` | setup, identifiers only | m191, m192 | m191, m192, caught |
+| `map_prop_chart_test.go` | `TestBestBandsNameTheirLimit` | setup, identifiers only | m196, m197, m235 | m196, m197, m235, caught |
+| `map_prop_chart_test.go` | `TestEachBandIsFoundByItsName` | setup, identifiers only | m484 | m484, caught |
+| `map_prop_chart_test.go` | `TestEveryUIModeHasAMapRole` | assertion | m239 | m239, caught |
+| `map_prop_chart_test.go` | `TestTheChartsTargetKeysAreRebindable` | setup, identifiers only | m531 | m531, caught |
+| `map_prop_chart_test.go` | `TestTheDaysOpenHoursAreShown` | setup, identifiers only | m194 | m194, caught |
+| `map_prop_chart_test.go` | `TestTheNearVerticalRadiusIsASetting` | assertion | m195 | m195, caught |
+| `map_prop_draw_test.go` | 2 tests or helpers: `drawnDash`, `propGrid` | setup, identifiers only | none | none |
+| `map_prop_draw_test.go` | `TestAPropagationFieldCrossesTheSea` | setup, identifiers only | m145 | m145, caught |
+| `map_prop_draw_test.go` (from `cursor_test.go`) | `TestThePropagationModesFocusPointsPlaceTheCursor` | moved, assertion | none | none |
+| `map_prop_draw_test.go` | `TestURefreshesNowUnderTheThrottle` | setup, identifiers only | m147 | m147, caught |
+| `map_prop_find_test.go` | 2 tests or helpers: `placeIDs`, `typeFind` | setup, identifiers only | none | none |
+| `map_prop_find_test.go` | `TestACancelledFindCancelsItsRequest` | setup, identifiers only | m482 | m482, caught |
+| `map_prop_find_test.go` | `TestAFoundPlaceIsAnsweredAndNotKept` | assertion | m387, m388, m392, m440, m441, m442, m443 | m387, m388, m392, m440, m441, m442, m443, caught |
+| `map_prop_find_test.go` | `TestBackspaceErasesALetterInTheMapsFields` | new | — | none |
+| `map_prop_find_test.go` | `TestEscCancelsAFindInFlight` | setup, identifiers only | m420 | m420, caught |
+| `map_prop_find_test.go` | `TestFocusReturnsAfterAFind` | setup, identifiers only | m385, m390, m391 | m385, m390, m391, caught |
+| `map_prop_find_test.go` | `TestLeavingTheModeDropsAFindInFlight` | setup, identifiers only | m541 | m541, caught |
+| `map_prop_find_test.go` | `TestTheCentreIsNamedWhereverItIs` | setup, identifiers only | m400, m401 | m400, m401, caught |
+| `map_prop_freq_test.go` | 1 test or helper: `enterFreq` | setup, identifiers only | none | none |
+| `map_prop_freq_test.go` | `TestABadFrequencyIsSaidNotGuessed` | setup, identifiers only | m201, m205 | m201, m205, caught |
+| `map_prop_freq_test.go` | `TestHourStepsAskOneReachAtATime` | setup, identifiers only | m491, m492 | m491, m492, caught |
+| `map_prop_freq_test.go` | `TestYourFrequencyDrawsItsReach` | setup, identifiers only | m202, m206, m435 | m202, m206, m435, caught |
+| `map_prop_honesty_test.go` | 2 tests or helpers: `ageSnap`, `offsetSnap` | setup, identifiers only | none | none |
+| `map_prop_honesty_test.go` | `TestNoStationsIsASetting` | setup, identifiers only | m394, m395 | m394, m395, caught |
+| `map_prop_honesty_test.go` | `TestStatusShowsTheLiveAndTypicalOffset` | setup | m283, m284 | m283, m284, caught |
+| `map_prop_honesty_test.go` | `TestTheAgeIsTheOldestInputs` | setup, identifiers only | m321, m322, m327 | m321, m322, m327, caught |
+| `map_prop_honesty_test.go` | `TestTheBestFrequencyIsNamed` | setup, identifiers only | m271, m272, m273, m274 | m271, m272, m273, m274, caught |
+| `map_prop_honesty_test.go` | `TestTheConsoleAsksAsTheSharedSettingsSay` | new | — | none |
+| `map_prop_honesty_test.go` | `TestTheNoReadingsCorrectionIsASetting` | setup, identifiers only | m288, m289, m290 | m288, m289, m290, caught |
+| `map_prop_honesty_test.go` | `TestTheRefreshSettingStatesItsCost` | setup, identifiers only | m291, m292, m293, m294, m590 | m291, m292, m293, m294, m590, caught |
+| `map_prop_lower_test.go` | `TestTheChartIsAskedAnewForANewNoise` | setup, identifiers only | m231, m232 | m231, m232, caught |
+| `map_prop_lower_test.go` | `TestTheNoiseSettingIsTheUpdates` | setup, identifiers only | m229, m230, m234 | m229, m230, m234, caught |
+| `map_prop_menu_test.go` | 1 test or helper: `menuOn` | setup, identifiers only | none | none |
+| `map_prop_quality_test.go` | `TestAReleasedMapDropsTheOldSessionsTick` | setup, identifiers only | m169 | m169, caught |
+| `map_prop_quality_test.go` | `TestOnlyTheLatestRefreshTickAsks` | setup, identifiers only | m168 | m168, caught |
+| `map_prop_quality_test.go` | `TestTheSourcesBadgesSayWhatFedTheSnapshot` | setup, identifiers only | m180, m181, m422 | m180, m181, m422, caught |
+| `map_prop_rows_test.go` | `TestRoundFourMarksStandOut` | setup, identifiers only | m161, m162, m163, m165 | m161, m162, m163, m165, caught |
+| `map_prop_rows_test.go` | `TestThePropagationRowsFollowTheMock` | setup, identifiers only | m151, m157, m159, m160, m250 | m151, m157, m159, m160, m250, caught |
+| `map_prop_scales_test.go` | 2 tests or helpers: `chartText`, `scaled` | setup, identifiers only | none | none |
+| `map_prop_states_test.go` | `TestEveryRefusedReadingIsNoted` | setup | m560, m561, m564 | m560, m561, m564, caught |
+| `map_prop_states_test.go` | `TestTheLibrarysRealStatesAreSaid` | setup | m532, m533, m534, m535, m536 | m532, m533, m534, m535, m536, caught |
+| `map_prop_stations_test.go` | `TestEverySnapshotsStateIsSaid` | setup, identifiers only | m473, m474, m475, m511, m512 | m473, m474, m475, m511, m512, caught |
+| `map_prop_stations_test.go` | `TestStationsNextAsksAgainAtOnce` | setup, identifiers only | m218, m219, m717 | m218, m219, m717, caught |
+| `map_prop_stations_test.go` | `TestTheStationsAreCreditedWhenTheyFedIt` | setup, identifiers only | m220 | m220, caught |
+| `map_prop_stations_test.go` | `TestThinOrStaleStationsAreSaid` | setup, identifiers only | m578, m579, m580, m581 | m578, m579, m580, m581, caught |
+| `map_prop_test.go` | 3 tests or helpers: `TestNoRegionIsNamedInThePropagationMode`, `londonDash`, `pressMap` | setup, identifiers only | none | none |
+| `map_prop_test.go` | `TestEachModeDrawsOnlyItsLayers` | setup, identifiers only | m121, m127 | m121, m127, caught |
+| `map_prop_test.go` | `TestEachModeKeepsItsOwnBound` | setup, identifiers only | m123 | m123, caught |
+| `map_prop_test.go` | `TestTheModeIsNamedInEveryPath` | setup | none | none |
+| `map_prop_test.go` | `TestThePropagationModeIsAKeymapAction` | assertion | m122, m128 | m122, m128, caught |
+| `map_prop_test.go` | `TestThePropagationModePansAndZooms` | setup, identifiers only | m124 | m124, caught |
+| `map_prop_update_test.go` | 3 tests or helpers: `keyCmd`, `propMsgs`, `runProp` | setup, identifiers only | none | none |
+| `map_prop_update_test.go` | `TestNothingIsFetchedBeforeTheAcknowledgement` | setup, identifiers only | m140 | m140, caught |
+| `map_prop_update_test.go` | `TestTheModeRefreshesUnderAWindow` | setup, identifiers only | m598 | m598, caught |
+| `map_prop_update_test.go` | `TestTheModeRefreshesWhileOpen` | setup, identifiers only | m142 | m142, caught |
+| `map_prop_words_test.go` | 3 tests or helpers: `heldDash`, `propWordsFrom`, `refreshed` | setup, identifiers only | none | none |
+| `map_prop_words_test.go` | `TestAFailedAnswerSaysHowToAskAgain` | setup, identifiers only | m417, m418 | m417, m418, caught |
+| `map_prop_words_test.go` | `TestAKeptPlaceLaysOutNoWordsWhileNothingChanges` | setup | m480 | m480, caught |
+| `map_prop_words_test.go` | `TestARefreshIsSaidOnce` | setup, identifiers only | m331, m332, m333, m335 | m331, m332, m333, m335, caught |
+| `map_prop_words_test.go` | `TestARefreshKeepsTheReadersPlace` | setup, identifiers only | m410, m411 | m410, m411, caught |
+| `map_prop_words_test.go` | `TestTheWordsAndTheNightShareAMoment` | setup, identifiers only | m549 | m549, caught |
+| `map_property_test.go` | 3 tests or helpers: `TestThePrintedMapIsAFreshRender`, `secondMapLines`, `typeName` | setup, identifiers only | none | none |
+| `map_quake_test.go` | 6 tests or helpers: `TestABoundTheLibraryRefusesGoesToTheDiagnostics`, `TestAFramesWarningsReachTheDiagnostics`, `TestARefusedAlertUpdateKeepsTheAreaDrawn`, `TestAnUndrawnAreaIsTheDiagnosticsAlone`, `TestRefusalsGoToTheDiagnostics`, `TestTheUndrawnWordsFollowTheAlertLayer` | setup, identifiers only | none | none |
+| `map_quake_test.go` | `TestTheQuakesReachTheAsk` | new | — | none |
+| `map_radar_swap_test.go` | 1 test or helper: `budgetForOne` | setup, identifiers only | none | none |
+| `map_radar_test.go` | 16 tests or helpers: `TestALaterAskWaitsForTheLoop`, `TestALoopStillPreparingSaysLoadingWithItsSource`, `TestARegionLeftCancelsItsLoop`, `TestEveryPlaybackEventDrawsTheFrame`, `TestTheFrameRecorderTellsEachFrame`, `TestTheFrameRecordersTextIsKeptOnlyWhenAsked`, `TestTheLoopSaysWhenItIsAhead`, `TestTheNewestIsTheNewestObservedFrame`, `TestThePlaybackKeysDriveTheLoop`, `TestTheRadarIsAskedAgainForTheHoursAhead`, `TestTheRowsUnderTheMapAreTheMocks`, `TestTheScrubbersNowIsWhereNowIs`, `TestTheTimelineNeverMakesTheWindowScroll`, `openRadarMap`, `settleRadar`, `shiftKey` | setup, identifiers only | none | none |
+| `map_radar_test.go` | `TestTheHoursAheadReachTheAsk` | new | — | none |
+| `map_radar_test.go` | `TestTheLibrarysStampIsTheBadges` | new | — | none |
+| `map_radar_test.go` | `TestTheNewestFramesAgeIsAlwaysSaid` | assertion | none | none |
+| `map_radar_test.go` | `TestTheRadarSourceReachesTheAsk` | new | — | none |
+| `map_rain_test.go` | 5 tests or helpers: `TestTheHoursAheadNameOpenMeteo`, `menuHas`, `openRainMap`, `rainGiven`, `switchLayer` | setup, identifiers only | none | none |
+| `map_regions_test.go` | 8 tests or helpers: `TestAChipCrossesOnlyTheWayItPoints`, `TestPanningPastAnEdgeMovesToTheNeighbour`, `TestTheEdgeShowsItsNeighbourBeforeCrossing`, `TestTheRegionKeysAreShownWithTheControls`, `TestTheRegionKeysSnapToEachRegion`, `panUntilRegion`, `regionShown`, `untilChip` | setup, identifiers only | none | none |
+| `map_release_test.go` | 3 tests or helpers: `TestAMapClosedAWhileIsLetGo`, `TestAMapReopenedInTimeIsKept`, `findRelease` | setup, identifiers only | none | none |
+| `map_replies_test.go` | `TestEveryMapReplyIsTheMapWindows` | new | — | none |
+| `map_replies_test.go` | `mapMsgType` | helper, new | — | none |
+| `map_settings_test.go` | 4 tests or helpers: `TestBelowTheFloorTheNoticeCarriesTheDescription`, `TestTheConfigWordsOpenTheWindowAsChosen`, `TestTheDescriptionComesFirstWithThePicture`, `TestTheMapDrawsAtTheDocumentedFloor` | setup, identifiers only | none | none |
+| `map_settings_test.go` (from `setup_history_test.go`) | `TestEveryJoinedErrorIsCountedOnce` | moved | none | none |
+| `map_settings_test.go` | `TestEverySizeShowsAStatedStateAndNeverOverflows` | assertion | none | none |
+| `map_settings_test.go` | `TestMapsOffSaysSoAndBuildsNothing` | setup | none | none |
+| `map_split_sites_test.go` | 6 tests or helpers: `TestAFoundPlaceIsDrawnOnceTheFinderHasClosed`, `TestAPlaceKeptNeverScrollsPastTheWords`, `TestPgDnStopsAtTheWindowsLastPage`, `TestTheFrequencyEntryClosesBeforeTheMapIsDrawn`, `TestTheMenusScrollStopsAtTheTextsEnd`, `savedFirst` | setup, identifiers only | none | none |
+| `map_split_sites_test.go` | `TestAMenuSwitchIsSavedFirst` | setup | none | none |
+| `map_split_sites_test.go` | `TestAWeatherTintChosenInThePropagationModeIsSavedLast` | assertion | none | none |
+| `map_split_sites_test.go` | `TestPgDnKeepsTheMenusFocusInView` | setup, identifiers only | mMS6, mMS7 | mMS6, mMS7, caught |
+| `map_split_sites_test.go` | `TestTheAcknowledgementAndTheChartScrollAtTheFloor` | setup | none | none |
+| `map_split_sites_test.go` | `TestTheModeSwitchIsSavedFirst` | setup | none | none |
+| `map_station_test.go` | 3 tests or helpers: `near`, `serviceArea`, `stationMap` | setup, identifiers only | none | none |
+| `map_station_test.go` (from `map_prop_honesty_test.go`) | `TestInsteadOfTheMapIsShared` | moved, assertion | none | none |
+| `map_station_test.go` | `TestTheBroadcastersMapOffersNoPlaceKeys` | assertion | m263, m264, m265, m266 | m263, m264, m265, m266, caught |
+| `map_station_test.go` | `TestTheServiceAreaIsAlwaysDrawn` | setup | m257, m258, m259, m260, m261 | m257, m258, m259, m260, m261, caught |
+| `map_station_test.go` | `TestTheServiceAreaIsSaid` | setup, identifiers only | m268, m423 | m268, m423, caught |
+| `map_station_test.go` | `TestTheStationIsTheWatchlistsOwnRecord` | setup, identifiers only | m256 | m256, caught |
+| `map_status_test.go` | 5 tests or helpers: `TestTheOfflineNoteClearsWhenTheSourceReturns`, `TestTheWindowSaysWhatThePictureIs`, `answeredMap`, `offlineMap`, `statusLine` | setup, identifiers only | none | none |
+| `map_temp_test.go` | 8 tests or helpers: `TestForecastPlaybackStepsAndHoldsTheLastDay`, `TestMovingThroughTheMenuAsksNothing`, `TestTheTemperatureKeyReads`, `TestWindSharesTheMapWithTemperature`, `openFieldsMap`, `openTempMap`, `openTempMapWith`, `switchTemp` | setup, identifiers only | none | none |
+| `map_temp_test.go` | `TestTheRainDensityReachesTheAsk` | new | — | none |
+| `map_temp_test.go` | `TestTheTemperatureSourceReachesTheAsk` | new | — | none |
+| `map_temp_test.go` | `TestUVsCityCountReachesTheAsk` | new | — | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestAMoveIsNotSettledBeforeItsViewIsAsked` | moved, setup, identifiers only | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestASwitchIsTimedFromItsPress` | moved | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestAWarmReopenReachesM5` | moved, setup, identifiers only | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestAnAskStopsListeningOnceSettled` | moved | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestM5IsReachedUnderAStreamOfData` | moved, setup, identifiers only | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestTheInstrumentChangesNothingItMeasures` | moved, assertion | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestTheMapClockSaysHowLateATickLanded` | moved | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestTheMapTimesItsAsks` | moved | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `countOf` | moved | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `openTimedMap` | moved, setup, identifiers only | none | none |
+| `map_timing_test.go` (from `m6_measure_test.go`) | `record` | moved, setup, identifiers only | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `ticking` | moved | none | none |
+| `map_uat1_test.go` | 4 tests or helpers: `TestTheDescriptionBoxWaitsForA`, `TestTheTitleNamesWhatIsInView`, `bodyText`, `openMap` | setup, identifiers only | none | none |
+| `map_uat1_test.go` | `TestADetailSwitchChangesThePictureAndIsSaved` | assertion | none | none |
+| `map_uat1_test.go` | `TestTheControlsBoxBlinksThePressedKey` | assertion | none | none |
+| `map_uat1_test.go` | `TestTheMapKeepsItsRoomAtEighty` | new | — | none |
+| `map_uat1_test.go` | `TestTheOverlaysMenuSwitchesLayersAndDetail` | assertion | none | none |
+| `map_uat1b_test.go` | 2 tests or helpers: `TestTheBoxesLeaveTheFurnitureRowsAlone`, `TestThePicturesWindowNeverScrolls` | setup, identifiers only | none | none |
+| `map_uat1b_test.go` | `TestTheMapIsTheWindowLessItsBorders` | new | — | none |
+| `map_uat1c_test.go` | `TestEachDetailLayerIsAnEnabledRow` | assertion | none | none |
+| `map_uat1c_test.go` | `TestTheAlertCategoriesSwitchTheirAlerts` | assertion | none | none |
+| `map_viewbox_test.go` | 1 test or helper: `TestTheViewBoxIsTheLibrarysView` | setup, identifiers only | none | none |
+| `map_vision_test.go` | 2 tests or helpers: `TestEveryRampTheMapDrawsPassesTheVisionCheck`, `paintedGround` | setup, identifiers only | none | none |
+| `map_window_test.go` | 3 tests or helpers: `TestTheMapIsCentredOnTheSelection`, `TestTheMapReleasesOnClose`, `settleMap` | setup, identifiers only | none | none |
+| `map_window_test.go` | `TestNoSelectionIsAStatedState` | setup | none | none |
+| `map_window_test.go` | `TestTheMapIsDrawnInUpdate` | assertion | none | none |
+| `map_work_test.go` | 3 tests or helpers: `TestClosingTheMapJoinsItsWorkers`, `TestEveryCallButWorkIsOnTheUpdateGoroutine`, `TestTheMapAsksToBeDrawnWhenItSaysSo` | setup, identifiers only | none | none |
+| `memo_completeness_test.go` | 1 test or helper: `fixtureFor` | setup, identifiers only | none | none |
+| `modal_location_test.go` | 5 tests or helpers: `TestALookupDrawsAShimmeringRowBeforeItsDataLands`, `TestAPlaceWithoutAZipCanBeFavorited`, `TestFavoriteMutesAtTheWatchlistCap`, `TestLookupOpensDetailsOnTheLookedUpLocationFromTheFirstFrame`, `TestLookupWithEmptyRecentSurvivesAPriorityPublish` | setup, identifiers only | none | none |
+| `nav_test.go` | 1 test or helper: `TestNavigationMovesSelection` | setup, identifiers only | none | none |
+| `never_resolves_test.go` | 1 test or helper: `TestALocationTheFeedCannotServeStopsShimmering` | setup, identifiers only | none | none |
+| `observer_map_rows_test.go` (from `map_uat1c_test.go`) | `TestABlankRowSetsTheTabsOffThePage` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_prefs_test.go`) | `TestALayersRowIsAPickerAndTheArrowsWalkThem` | moved, assertion | none | none |
+| `observer_map_rows_test.go` | `TestEachDetailRowIsAnEnabledPicker` | new | — | none |
+| `observer_map_rows_test.go` (from `map_settings_test.go`) | `TestEachSurfaceHasItsTabs` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_legend_test.go`) | `TestSettingsStatesTheRetention` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_settings_test.go`) | `TestTheArrowsSwitchTabsUnlessTheRowTakesThem` | moved, setup | none | none |
+| `observer_map_rows_test.go` (from `map_prop_honesty_test.go`) | `TestTheConsolePropagationModeHonoursTheSharedSettings` | moved, assertion | m297 | m297, caught |
+| `observer_map_rows_test.go` (from `map_settings_test.go`) | `TestTheDescriptionPickerGoesBothWays` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_detail_test.go`) | `TestTheDetailLevelIsASettingAndReachesTheMap` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_badges_test.go`) | `TestTheDisclosureNamesEveryHostSentTheView` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_radar_test.go`) | `TestTheHoursAheadAreASetting` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_prefs_test.go`) | `TestTheLayersRowTogglesAndSaves` | moved, assertion | mMS5 | mMS5, caught |
+| `observer_map_rows_test.go` (from `map_radar_test.go`) | `TestTheLower48sRadarSourceIsASetting` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_settings_test.go`) | `TestTheMapRowsSaveWithTheDisplayPreferences` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_model_test.go`) | `TestTheMapsRowsFitTheSettingsView` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_inview_test.go`) | `TestTheMapsTabHasNoAlertScope` | moved | none | none |
+| `observer_map_rows_test.go` (from `map_prefs_test.go`) | `TestThePickersGoBackToo` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_quake_test.go`) | `TestTheQuakesAreASetting` | moved, assertion | none | none |
+| `observer_map_rows_test.go` | `TestTheRadiusRowIsTheObserversPicker` | new | — | none |
+| `observer_map_rows_test.go` (from `map_temp_test.go`) | `TestTheRainDensityIsASetting` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_prefs_test.go`) | `TestTheScaleAndNearbyRowsSave` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_temp_test.go`) | `TestTheTemperatureSourceIsASetting` | moved, assertion | none | none |
+| `observer_map_rows_test.go` (from `map_temp_test.go`) | `TestUVsCityCountIsASetting` | moved, assertion | none | none |
+| `observer_map_settings_test.go` | `TestASavedRadiusReachesTheOpenMap` | new | — | m262, caught |
+| `observer_map_settings_test.go` | `TestClearMapDataIsSettingsAndSaysWhatWent` | new | — | none |
+| `observer_map_settings_test.go` | `TestHelpKeysTheOutlineDigits` | new | — | none |
+| `observer_map_settings_test.go` | `TestHelpListsTheMapsKeys` | new | — | none |
+| `observer_map_settings_test.go` (from `map_badges_test.go`) | `TestMapStatusSaysWhetherTheMapWorks` | moved | none | none |
+| `observer_map_settings_test.go` | `TestOpeningSettingsAsksTheEstimate` | new | — | none |
+| `observer_map_settings_test.go` (from `map_uat1c_test.go`) | `TestSettingsIsNoWiderThanFourFifths` | moved | none | none |
+| `observer_map_settings_test.go` | `TestSettingsWarnsOfTheLayersCost` | new | — | none |
+| `observer_map_settings_test.go` | `TestTheBroadcastersHelpListsNoPlaceKeys` | new | — | m267, caught |
+| `observer_map_settings_test.go` (from `map_station_test.go`) | `TestTheConsoleKeysDoNotClash` | moved, setup | none | none |
+| `observer_map_settings_test.go` | `TestTheDashboardSavesFirstWhereTheMapAsks` | new | — | mMS3, caught |
+| `observer_map_settings_test.go` (from `map_prop_honesty_test.go`) | `TestTheSharedDeviceIsSaid` | moved | m295, m296 | m295, m296, caught |
+| `observer_map_settings_test.go` | `TestTheStatusWindowCarriesTheMapsNotes` | new | — | none |
+| `observer_map_settings_test.go` (from `map_uat1b_test.go`) | `TestWhatTheMapContactsIsInTheStatusWindow` | moved, assertion | none | none |
+| `observer_map_test.go` (from `map_model_test.go`) | `TestTheMapsWindowsTranslateBothWays` | moved, setup, identifiers only | mMS1 | mMS1, caught |
+| `observer_map_test.go` | `alertFeed`, `dashCode`, `dashKey`, `dashProp`, `dashRadarFeed`, `dashRadarMap`, `layerShown`, `openDashMap`, `propDashBench`, `rainFull`, `settleDash`, `tempNDFD` | helper, new | — | none |
+| `observer_map_test.go` (from `map_hooks_test.go`) | `configHooks` | moved | none | none |
+| `observer_map_test.go` (from `map_alloc_test.go`) | `mapBench` | moved, setup, identifiers only | none | none |
+| `observer_map_test.go` (from `map_window_test.go`) | `mapDash` | moved, setup, identifiers only | none | none |
+| `observer_map_test.go` (from `map_prop_update_test.go`) | `update` | moved, setup, identifiers only | none | none |
+| `observer_map_window_test.go` (from `map_prop_alloc_test.go`) | `BenchmarkFrame_133x44_MapPropagation` | moved, setup | none | none |
+| `observer_map_window_test.go` (from `map_alloc_test.go`) | `BenchmarkFrame_133x44_Map` | moved | none | none |
+| `observer_map_window_test.go` (from `map_window_test.go`) | `TestAKeysOverrideRebindsTheMap` | moved, setup, identifiers only | none | none |
+| `observer_map_window_test.go` (from `map_radar_test.go`) | `TestALongTitleGivesWayToTheTab` | moved, setup | none | none |
+| `observer_map_window_test.go` (from `map_feed_test.go`) | `TestARecentPlacesAlertsReachTheMap` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_prop_draw_test.go`) | `TestHelpFitsWithThePropagationKeys` | moved | m415 | m415, caught |
+| `observer_map_window_test.go` (from `map_window_test.go`) | `TestHelpListsTheMapKey` | moved | none | none |
+| `observer_map_window_test.go` (from `map_alloc_test.go`) | `TestMapFrameAllocBudget` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `TestMapWindowGoldens` | moved, setup | none | none |
+| `observer_map_window_test.go` (from `map_prop_alloc_test.go`) | `TestPropagationFrameAllocBudget` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_station_test.go`) | `TestTheConsoleOpensTheMapOnTheStation` | moved, assertion | m253, m254, m255 | m253, m254, m255, caught |
+| `observer_map_window_test.go` | `TestTheCursorStandsOnTheAcknowledgement` | new | — | m133, mMS2, caught |
+| `observer_map_window_test.go` | `TestTheDashboardKeepsTheReadersPlace` | new | — | m729, caught |
+| `observer_map_window_test.go` | `TestTheDashboardTakesTheMapsStepAfterItsAsks` | new | — | mMS4, caught |
+| `observer_map_window_test.go` | `TestTheDescriptionSettingIsOnTheConsole` | new | — | none |
+| `observer_map_window_test.go` | `TestTheFrameDrawsTheSettledMap` | new | — | none |
+| `observer_map_window_test.go` | `TestTheFrameReachesTheMapOnlyThroughItsDrawing` | new | — | none |
+| `observer_map_window_test.go` | `TestTheMapFrameNeverOverflows` | new | — | none |
+| `observer_map_window_test.go` (from `map_window_test.go`) | `TestTheMapKeyOpensAndClosesTheWindow` | moved, setup, identifiers only | none | none |
+| `observer_map_window_test.go` (from `map_uat1b_test.go`) | `TestTheMapRunsBorderToBorder` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_uat1_test.go`) | `TestTheMapWindowLeavesTheDashboardInSight` | moved, assertion | m248 | m248, caught |
+| `observer_map_window_test.go` (from `map_floor_test.go`) | `TestTheMapWindowRunsInsetToInset` | moved, assertion | m246, m247 | m246, m247, caught |
+| `observer_map_window_test.go` | `TestTheMapsBlinkKeepsATick` | new | — | none |
+| `observer_map_window_test.go` (from `map_prop_quality_test.go`) | `TestThePropagationAgeMovesWithTheClock` | moved, setup | m172 | m172, caught |
+| `observer_map_window_test.go` (from `map_prop_quality_test.go`) | `between` | helper, moved | none | none |
+| `observer_map_window_test.go` (from `map_radar_test.go`) | `TestTheRadarBadgeIsATab` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_work_test.go`) | `TestTheRouterClosesObserversMap` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_radar_test.go`) | `TestTheSourcesChipIsInTheUpperRight` | moved, setup | none | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `TestTheWidthInvariantCatchesAShear` | moved | none | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `cellOf` | moved | none | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `checkWidthGolden` | moved | none | none |
+| `observer_map_window_test.go` | `frameMapCalls`, `recvName` | helper, new | — | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `padCells` | moved | none | none |
+| `observer_map_window_test.go` (from `map_golden_test.go`) | `widthProblem` | moved | none | none |
+| `post_update_test.go` | `TestANonMapMessageStillReasksAStaleSnapshot` | setup | none | none |
+| `radio_kept_test.go` | 2 tests or helpers: `TestAKeptRepeatReachesTheRadioAtLaunch`, `TestTheRadioPanelsChoicesAreKept` | setup, identifiers only | none | none |
+| `radio_panel_test.go` | 7 tests or helpers: `TestMarqueeFollowsTheVoiceAndRepeatWiresThrough`, `TestMaxPlayerMarqueeFillsTheRowAfterTheLocation`, `TestRadioModeChipTogglesSynthAndNearestRelay`, `TestRadioSpaceTunesFocusedLocationAndStatusDrivesLabels`, `TestRepeatCyclesOffOneWatchlistAndTheRowFollowsTheDeck`, `TestSpaceRetunesToTheFocusedLocationNotStop`, `TestVisualizerAnimatesWhilePlayingAndSettlesAfter` | setup, identifiers only | none | none |
+| `relayfault_test.go` | 1 test or helper: `TestTheFocusedWayOutIsAlwaysOnScreen` | setup, identifiers only | none | none |
+| `router_lookup_test.go` | 1 test or helper: `typeOfMsg` | setup, identifiers only | none | none |
+| `router_lookup_test.go` | `TestEveryWindowReplyIsRoutedBackToTheWindow` | assertion | none | none |
+| `router_trace_test.go` | 2 tests or helpers: `traceDash`, `traceReplyName` | setup, identifiers only | none | none |
+| `settings_kept_test.go` | 2 tests or helpers: `TestTheUnitsKeysKeepTheirChoice`, `keptPrefs` | setup, identifiers only | none | none |
+| `setup_ascii_test.go` | 1 test or helper: `TestSetupSuggestionsCarryNoNonASCIIUnderASCII` | setup, identifiers only | none | none |
+| `setup_history_test.go` | `TestClearingTheHistoryAsksFirst` | setup | none | none |
+| `setup_notices_test.go` | `TestASettingsNoticeSitsAtTheBottom` | assertion | none | none |
+| `setup_notices_test.go` | `TestTheWindowKeepsOneHeightAsNoticesComeAndGo` | setup | none | none |
+| `setup_test.go` | 3 tests or helpers: `TestReopeningSetupShowsTheCastThatWasSaved`, `TestSetupFormNoKeyIsTheDefaultDataSet`, `TestSetupFormShowsAStoredFIRMSKeyAndItsHealth` | setup, identifiers only | none | none |
+| `setup_tick_test.go` | 1 test or helper: `TestEnterOnATextFieldMovesOnRatherThanSaving` | setup, identifiers only | none | none |
+| `status_sources_test.go` | 1 test or helper: `groupedStatus` | setup, identifiers only | none | none |
+| `status_test.go` | 5 tests or helpers: `TestAnUnmeasuredHostReadsNeutralNotFailed`, `TestStatusIsOneColumnAndFitsItsTerminal`, `TestStatusModalShowsRequestAndDumpRows`, `TestStatusModalWrapsNeverTruncates`, `statusWithMap` | setup, identifiers only | none | none |
+| `tick_test.go` | 3 tests or helpers: `TestStatusAgesAndDetailsLabelsMoveWithTheClock`, `TestTickArmedOnlyWhileAnimating`, `TestTickRearmsOnTheTransitionAndNeverTwice` | setup, identifiers only | none | none |
+| `timing_test.go` | `TestAKeyIsTimedToItsFrame` | setup | none | none |
+| `timing_test.go` | `TestTheFrameRateIsMeasured` | setup | none | none |
+| `uat_0827_test.go` | 4 tests or helpers: `TestBandsCollapseLastOnShortTerminals`, `TestFavoriteChipEnabledOnRecentRowsOnly`, `TestRecentRailTopRidesTheBandsBottomRow`, `TestUpdatedStampCarriesItsAgeAndColour` | setup, identifiers only | none | none |
+| `view_test.go` | 1 test or helper: `TestTheFloorFrameAt80x24` | setup, identifiers only | none | none |
+| `watchlist_scope_test.go` | 1 test or helper: `TestAnEmptyWatchlistTabExplainsItsScopeEvenWithLocationsSet` | setup, identifiers only | none | none |
+| `window_keys_test.go` | 1 test or helper: `TestAFormTakesEveryKey` | setup, identifiers only | none | none |
+| `window_keys_test.go` | `TestEveryWindowCanBeLeft` | setup, identifiers only | mMS2 | mMS2, caught |
+| `window_keys_test.go` | `TestTheWindowShownTakesItsKeysFirst` | assertion | none | none |
+| `window_stack_test.go` | 2 tests or helpers: `TestASearchWindowIsNeverReturnedTo`, `TestAWindowInTheStackIsReturnedToNotDoubled` | setup, identifiers only | none | none |
+| `window_stack_test.go` | `TestDetailsFromTheMapReturnsToTheMap` | setup | none | none |
+| `window_stack_test.go` | `TestTheWindowReturnedToResumes` | assertion | none | none |
+| the files they left | `cmdName` (map_uat1_test.go), `embeddedMap` (map_window_test.go), `heldTicks` (map_prop_update_test.go), `isBraille` (cursor_test.go), `isTimer` (map_uat1_test.go), `msgsOf` (map_uat1_test.go), `placedSnap` (map_window_test.go), `propShaped` (map_prop_alloc_test.go), `propSnapAt` (map_prop_draw_test.go), `snap` (dashboard_test.go), `stationsSnap` (map_prop_stations_test.go) | helper, gone to `ttytest` | none | none |

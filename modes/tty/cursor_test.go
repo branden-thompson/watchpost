@@ -70,7 +70,7 @@ func TestEveryFocusPointPlacesTheCursor(t *testing.T) {
 		if cell, _ := cursorCell(t, help.View()); strings.TrimSpace(cell) == "" {
 			t.Errorf("ascii %v: in Help the cursor is on a blank cell", ascii)
 		}
-		severe := pressCode(fresh(), 'w', "w")
+		severe := dashCode(fresh(), 'w', "w")
 		if severe.modal != modalSevere {
 			t.Fatalf("w opened window %d", severe.modal)
 		}
@@ -82,52 +82,24 @@ func TestEveryFocusPointPlacesTheCursor(t *testing.T) {
 			t.Errorf("ascii %v: in the search the cursor is on %q of %q; want the caret", ascii, cell, row)
 		}
 	}
-	menu := pressCode(openMap(t, Config{}, 133, 44), 'O', "O")
+	menu := dashCode(openDashMap(t, Config{}, 133, 44), 'O', "O")
 	if cell, row := cursorCell(t, menu.View()); cell != menu.opts().Glyphs().Pointer {
 		t.Errorf("in the Overlays menu the cursor is on %q of %q; want its focused row's pointer", cell, row)
 	}
 }
 
-// TestThePropagationModesFocusPointsPlaceTheCursor is D-362 for the four
-// D-110 named: the chart's target, the place finder's caret, the
-// frequency's caret, and the hour ahead, said on the map's words.
-func TestThePropagationModesFocusPointsPlaceTheCursor(t *testing.T) {
-	d := chartDash(t)
-	g := d.opts().Glyphs()
-	chart := pressMap(t, d, "B")
-	if cell, row := cursorCell(t, chart.View()); cell != g.Pointer {
-		t.Errorf("on the chart the cursor is on %q of %q; want the target's pointer", cell, row)
-	}
-	for key, want := range map[string]modal{"/": modalPropFind, "F": modalPropFreq} {
-		w := pressMap(t, d, key)
-		if w.modal != want {
-			t.Fatalf("%s opened window %d", key, w.modal)
-		}
-		if cell, row := cursorCell(t, w.View()); cell != g.Cursor {
-			t.Errorf("%s: the cursor is on %q of %q; want the field's caret", key, cell, row)
-		}
-	}
-	ahead, _, _ := d.handleMapKey(tea.KeyPressMsg{Code: tea.KeyRight, Mod: tea.ModShift})
-	if cell, row := cursorCell(t, ahead.View()); strings.TrimSpace(cell) == "" || strings.ContainsFunc(row, isBraille) {
-		t.Errorf("an hour ahead, the cursor is on %q of %q; want the map's words", cell, row)
-	}
-}
-
-// isBraille reports a braille cell, the picture's.
-func isBraille(r rune) bool { return r >= 0x2800 && r <= 0x28ff }
-
 // TestTheMapPlacesTheCursorOnItsWords is A-107 (12): with nothing else
 // focused, the map window's cursor is on the first line under the picture,
 // or on the Description box's first line while it is open.
 func TestTheMapPlacesTheCursorOnItsWords(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openDashMap(t, Config{}, 133, 44)
 	v := d.View()
 	cell, row := cursorCell(t, v)
 	lines := strings.Split(ttytest.StripANSI(v.Content), "\n")
-	if strings.TrimSpace(cell) == "" || strings.ContainsFunc(row, isBraille) || !strings.ContainsFunc(lines[v.Cursor.Y-1], isBraille) {
+	if strings.TrimSpace(cell) == "" || strings.ContainsFunc(row, ttytest.IsBraille) || !strings.ContainsFunc(lines[v.Cursor.Y-1], ttytest.IsBraille) {
 		t.Errorf("the cursor is on %q of %q; want the first line under the picture", cell, row)
 	}
-	box := pressCode(d, 'A', "A")
+	box := dashCode(d, 'A', "A")
 	if _, row := cursorCell(t, box.View()); !strings.Contains(row, "Oceanside, CA - Currently") {
 		t.Errorf("with the Description open the cursor is on %q; want its first line", row)
 	}

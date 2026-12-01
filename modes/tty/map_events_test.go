@@ -10,11 +10,12 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // openSettledMap is the window open on Oceanside with one alert that goes
 // stale in ten minutes, every piece of work landed.
-func openSettledMap(t *testing.T) Dashboard {
+func openSettledMap(t *testing.T) host {
 	t.Helper()
 	now := time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC)
 	feed := func(ctx context.Context, ask MapAsk) MapFeed {
@@ -22,7 +23,7 @@ func openSettledMap(t *testing.T) Dashboard {
 		f.Overlays[0].Valid, f.Overlays[0].Keeps = now.Add(-50*time.Minute), time.Hour
 		return f
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: feed}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: feed}})
 	d.now = func() time.Time { return now }
 	d, _ = pressKey(d, "g")
 	return feedAndSettle(t, d)
@@ -30,7 +31,7 @@ func openSettledMap(t *testing.T) Dashboard {
 
 // assertFresh is W2.5's property: the stored frame's counters are the
 // library's as they stand.
-func assertFresh(t *testing.T, d Dashboard, after string) {
+func assertFresh(t *testing.T, d host, after string) {
 	t.Helper()
 	m := d.mapModel.mapPane.m
 	if d.mapModel.mapPane.changed != m.Changed() || d.mapModel.mapPane.ticks != m.FrameTicks() {
@@ -46,37 +47,37 @@ func assertFresh(t *testing.T, d Dashboard, after string) {
 func TestEveryEventThatChangesTheFrameDrawsIt(t *testing.T) {
 	for _, row := range []struct {
 		name  string
-		event func(t *testing.T, d Dashboard) Dashboard
+		event func(t *testing.T, d host) host
 	}{
-		{"data: the feed lands", func(t *testing.T, d Dashboard) Dashboard {
-			m, _ := d.Update(SnapshotMsg{Snap: placedSnap()})
-			d = m.(Dashboard)
+		{"data: the feed lands", func(t *testing.T, d host) host {
+			m, _ := d.Update(hostSnapshot{Snap: ttytest.PlacedSnap()})
+			d = m
 			m, _ = d.Update(d.mapModel.mapFeedCmd(laneAlerts, d.mapEnv())())
-			return m.(Dashboard)
+			return m
 		}},
-		{"Work landing a tile", func(t *testing.T, d Dashboard) Dashboard {
+		{"Work landing a tile", func(t *testing.T, d host) host {
 			m, _ := d.Update(mapWorkedMsg{did: true})
-			return m.(Dashboard)
+			return m
 		}},
-		{"size", func(t *testing.T, d Dashboard) Dashboard {
+		{"size", func(t *testing.T, d host) host {
 			m, _ := d.Update(tea.WindowSizeMsg{Width: 150, Height: 46})
-			return m.(Dashboard)
+			return m
 		}},
-		{"selection", func(t *testing.T, d Dashboard) Dashboard { return pressCode(d, ']', "]") }},
-		{"pan", func(t *testing.T, d Dashboard) Dashboard {
+		{"selection", func(t *testing.T, d host) host { return pressCode(d, ']', "]") }},
+		{"pan", func(t *testing.T, d host) host {
 			m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-			return m.(Dashboard)
+			return m
 		}},
-		{"zoom", func(t *testing.T, d Dashboard) Dashboard { return pressCode(d, '+', "+") }},
-		{"units", func(t *testing.T, d Dashboard) Dashboard { return pressCode(d, 'c', "c") }},
-		{"the library's tick", func(t *testing.T, d Dashboard) Dashboard {
+		{"zoom", func(t *testing.T, d host) host { return pressCode(d, '+', "+") }},
+		{"units", func(t *testing.T, d host) host { return pressCode(d, 'c', "c") }},
+		{"the library's tick", func(t *testing.T, d host) host {
 			if d.mapModel.mapPane.tickAt.IsZero() {
 				t.Fatal("no tick is outstanding: this row measures nothing")
 			}
 			m, _ := d.Update(mapTickMsg{at: d.mapModel.mapPane.tickAt})
-			return m.(Dashboard)
+			return m
 		}},
-		{"a map Setting, on the next open", func(t *testing.T, d Dashboard) Dashboard {
+		{"a map Setting, on the next open", func(t *testing.T, d host) host {
 			d, _ = pressKey(d, "g")
 			d.mapModel.mapScale = mapScaleCounty
 			d, _ = pressKey(d, "g")

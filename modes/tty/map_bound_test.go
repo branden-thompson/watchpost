@@ -54,7 +54,7 @@ func inside(v mapView, r geo.Region) bool {
 
 // driveEverywhere pans and zooms as far as the keys go, and resizes, drawing
 // every step.
-func driveEverywhere(d Dashboard) Dashboard {
+func driveEverywhere(d host) host {
 	for range 12 {
 		d = pressCode(d, '-', "-")
 	}
@@ -65,7 +65,7 @@ func driveEverywhere(d Dashboard) Dashboard {
 	}
 	for _, size := range [][2]int{{200, 60}, {80, 24}, {133, 44}} {
 		m, _ := d.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-		d = m.(Dashboard)
+		d = m
 		for range 12 {
 			d = pressCode(d, '-', "-")
 		}
@@ -86,11 +86,11 @@ func TestNoFrameIsWiderThanTheRegion(t *testing.T) {
 		region   string
 	}{{"Oceanside, CA", 33.2, -117.38, geo.RegionContiguous}, {"Adak, AK", 51.88, -176.66, geo.RegionAlaska}, {"Hilo, HI", 19.72, -155.08, geo.RegionHawaii}} {
 		t.Run(c.name, func(t *testing.T) {
-			s := placedSnap()
+			s := ttytest.PlacedSnap()
 			s.Locations[0].Label, s.Locations[0].Lat, s.Locations[0].Lon = c.name, c.lat, c.lon
-			d := mapDash(t, Config{})
-			m, _ := d.Update(SnapshotMsg{Snap: s})
-			d = m.(Dashboard)
+			d := mapHost(t, hostConfig{})
+			m, _ := d.Update(hostSnapshot{Snap: s})
+			d = m
 			views := &[]mapView{}
 			d.mapModel.mapPane.views = views
 			d, _ = pressKey(d, "g")
@@ -118,15 +118,15 @@ func TestNoFrameIsWiderThanTheRegion(t *testing.T) {
 // TestAPlaceInNoRegionIsAStatedState is W4.1 (FR-2.5): the window says the
 // place is outside what the map covers, and draws no wider view instead.
 func TestAPlaceInNoRegionIsAStatedState(t *testing.T) {
-	s := placedSnap()
+	s := ttytest.PlacedSnap()
 	s.Locations[0].Label, s.Locations[0].Lat, s.Locations[0].Lon = "London", 51.5, -0.12
-	d := mapDash(t, Config{})
-	m, _ := d.Update(SnapshotMsg{Snap: s})
-	d = m.(Dashboard)
+	d := mapHost(t, hostConfig{})
+	m, _ := d.Update(hostSnapshot{Snap: s})
+	d = m
 	views := &[]mapView{}
 	d.mapModel.mapPane.views = views
 	d, _ = pressKey(d, "g")
-	out := ttytest.StripANSI(d.View().Content)
+	out := windowText(d)
 	if !strings.Contains(out, "London is outside") {
 		t.Errorf("a place in no region is not stated:\n%s", out)
 	}

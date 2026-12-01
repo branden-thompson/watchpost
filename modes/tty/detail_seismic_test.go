@@ -16,7 +16,7 @@ import (
 func detailWithSeismic(t *testing.T, ss *snapshot.SeismicState) string {
 	t.Helper()
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Seismic = ss
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
 	d := m2.(Dashboard)
@@ -87,7 +87,7 @@ func TestDetailSeismicASCIIGlyphs(t *testing.T) {
 		{Mag: 2.8, Place: "c", DepthKm: 3, At: now.Add(-26 * time.Hour), DistanceKm: 6, Bearing: "SSW"},
 	}}
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Seismic = ss
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
 	d := m2.(Dashboard)
@@ -125,7 +125,7 @@ func TestDetailSeismicTsunamiReadsWarning(t *testing.T) {
 	// Under --ascii the warn label uses an ASCII hyphen, never a unicode em-dash
 	// (REVIEW P5).
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Seismic = ss
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
 	d := m2.(Dashboard)

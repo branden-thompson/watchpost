@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -20,14 +21,16 @@ func otherThan[T comparable](choices []T, def T) T {
 }
 
 // keptPrefs is every display preference at a value other than its default:
-// what a listener who has chosen everything has on file.
+// what a listener who has chosen everything has on file. The map's are
+// values its pickers offer, written as the file has them (0.19.6 D-22): one
+// no longer offered is not kept, which fails the round trip below.
 func keptPrefs() UIPrefs {
 	return UIPrefs{Units: "metric", Clock: "mil", ReduceMotion: true, Maps: "off", MapDescription: "instead", MapScale: "county",
-		MapNearbyKm: otherThan(mapNearbyChoices, mapNearbyDefaultKm), MapRadarSource: "iem", MapTempSource: "open-meteo",
-		MapRainDetail: "full", MapUVCities: 48, MapRadarAhead: otherThan(radarAheadChoices, radarAheadDefault),
-		MapPropRadius: otherThan(propRadiusChoices, propRadiusDefaultKm), MapPropNoise: "quiet-rural",
+		MapNearbyKm: 5, MapRadarSource: "iem", MapTempSource: "open-meteo",
+		MapRainDetail: "full", MapUVCities: 48, MapRadarAhead: 1,
+		MapPropRadius: 200, MapPropNoise: "quiet-rural",
 		MapPropRefresh: "on-demand", MapPropNoReadings: "corrected", MapPropStations: "none", MapColourDepth: "256",
-		MapPlaybackMs: playbackKey(otherThan(playbackChoices, defaultPlayback)), MapQuakeFeed: otherThan(quakeFeeds, quakeFeedDefault), MapLayers: map[string]bool{RadarLayer: false},
+		MapPlaybackMs: 1000, MapQuakeFeed: "2.5_day", MapLayers: map[string]bool{RadarLayer: false},
 		MapDetail: map[string]bool{"parks": true}, MapDetailLevel: "full"}
 }
 
@@ -97,7 +100,7 @@ func TestTheUnitsKeysKeepTheirChoice(t *testing.T) {
 	if cmd == nil {
 		t.Fatal("[c] saved nothing")
 	}
-	for _, msg := range msgsOf(t, cmd) {
+	for _, msg := range ttytest.MsgsOf(t, cmd) {
 		_, _ = m.(Dashboard).Update(msg)
 	}
 	if saved == nil || saved.Units != "metric" {

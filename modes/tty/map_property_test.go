@@ -14,6 +14,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // propertyRuns is how many random sequences are tried: two hundred in every
@@ -24,10 +25,10 @@ var propertyRuns = 200
 
 // secondMapLines renders what the window should show from a new map given
 // the window's inputs: its size, bound, view, units, nearby and overlays.
-func secondMapLines(t *testing.T, d Dashboard, feed func(context.Context, MapAsk) MapFeed) []string {
+func secondMapLines(t *testing.T, d host, feed func(context.Context, MapAsk) MapFeed) []string {
 	t.Helper()
 	size := d.mapModel.mapBodySize(d.mapEnv())
-	m2, err := embeddedMap(size)
+	m2, err := ttytest.EmbeddedMap(size)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,8 +74,8 @@ func secondMapLines(t *testing.T, d Dashboard, feed func(context.Context, MapAsk
 func TestThePrintedMapIsAFreshRender(t *testing.T) {
 	now := time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC)
 	feed := boxFeed(-117.6, -117.1, false)
-	fresh := func() Dashboard { // a window of its own per run: runs share no map
-		d := mapDash(t, Config{Map: &Hooks{MapFeed: feed}})
+	fresh := func() host { // a window of its own per run: runs share no map
+		d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: feed}})
 		d.now = func() time.Time { return now }
 		d, _ = pressKey(d, "g")
 		return feedAndSettle(t, d)
@@ -95,13 +96,13 @@ func TestThePrintedMapIsAFreshRender(t *testing.T) {
 			case k < 8:
 				msg = sizes[rng.IntN(len(sizes))]
 			case k < 9:
-				msg = SnapshotMsg{Snap: placedSnap()}
+				msg = hostSnapshot{Snap: ttytest.PlacedSnap()}
 			default:
 				msg = mapTickMsg{at: d.mapModel.mapPane.tickAt}
 			}
 			trail = append(trail, typeName(msg))
 			m, _ := d.Update(msg)
-			d = m.(Dashboard)
+			d = m
 		}
 		d = feedAndSettle(t, d)
 		if !d.mapModel.mapFits(d.mapEnv()) {
@@ -121,7 +122,7 @@ func typeName(msg tea.Msg) string {
 		return "key " + v.String()
 	case tea.WindowSizeMsg:
 		return "size"
-	case SnapshotMsg:
+	case hostSnapshot:
 		return "data"
 	case mapTickMsg:
 		return "tick"

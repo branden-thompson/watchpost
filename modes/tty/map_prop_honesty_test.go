@@ -8,6 +8,7 @@ package tty
 
 import (
 	"errors"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"strings"
 	"testing"
@@ -45,7 +46,7 @@ func TestTheBestFrequencyIsNamed(t *testing.T) {
 		}
 	}
 	chart := pressMap(t, chartDash(t), "B")
-	text := ttytest.StripANSI(strings.Join(chart.mapModel.propChartLines(Dashboard{}.opts(), chart.mapEnv()), "\n"))
+	text := ttytest.StripANSI(strings.Join(chart.mapModel.propChartLines(host{}.opts(), chart.mapEnv()), "\n"))
 	if !strings.Contains(text, "· best ~") && !strings.Contains(text, "· none serves") {
 		t.Errorf("no chart row names a best frequency:\n%s", text)
 	}
@@ -88,32 +89,9 @@ func TestEachRowShowsItsNearestStation(t *testing.T) {
 
 // offsetSnap is a snapshot with an offset.
 func offsetSnap(o ionomaps.Offset) ionomaps.Snapshot {
-	s := stationsSnap(6, ionomaps.Fresh)
+	s := ttytest.StationsSnap(6, ionomaps.Fresh)
 	s.Offset = o
 	return s
-}
-
-// TestStatusShowsTheLiveAndTypicalOffset is FR-5.4 (D-105): the Status
-// window says the live offset beside its typical value and spread, and the
-// diagnostics record each live offset; with none live, why.
-func TestStatusShowsTheLiveAndTypicalOffset(t *testing.T) {
-	var noted []string
-	s := &seam{answer: PropagationResult{Snapshot: offsetSnap(ionomaps.Offset{LiveMHz: -0.62, TypicalMHz: -0.51, SpreadMHz: 0.23, Measured: true})}}
-	d := propDash(t, s, true)
-	ownHooks(&d).MapProblem = func(p string) { noted = append(noted, p) }
-	d.cfg.MapSources = []MapSource{{Name: "GIRO", Host: "lgdc.uml.edu", Badge: "GIRO"}}
-	d, cmd := keyCmd(t, d, "P")
-	d = runProp(t, d, cmd)
-	status := strings.Join(d.mapWords(200), " ")
-	if !strings.Contains(status, "live -0.62 MHz; typical -0.51 MHz, spread 0.23") {
-		t.Errorf("the Status window does not say the live offset beside its typical: %q", status)
-	}
-	if !strings.Contains(strings.Join(noted, "\n"), "live -0.62 MHz") {
-		t.Errorf("the diagnostics have no record of the live offset: %q", noted)
-	}
-	if w := propOffsetWords(ionomaps.Offset{TypicalMHz: -0.51, SpreadMHz: 0.23, Corrected: true}); !strings.Contains(w, "no live offset") || !strings.Contains(w, "typical offset is applied") {
-		t.Errorf("with no live offset: %q", w)
-	}
 }
 
 // TestAnUnusualOffsetIsSaid is FR-5.4 (D-105): a live offset more than two
@@ -153,7 +131,7 @@ func TestAnUnusualOffsetIsSaid(t *testing.T) {
 // with it, and a snapshot asked without it is asked again; it round-trips
 // the file.
 func TestTheNoReadingsCorrectionIsASetting(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	if s.opts[0].CorrectNoReadings || noReadingsLabel(d.mapModel.mapPropCorrect) != "GloTEC as is" {
@@ -182,7 +160,7 @@ func TestTheNoReadingsCorrectionIsASetting(t *testing.T) {
 // with it, a snapshot asked otherwise is asked again, and it round-trips the
 // file.
 func TestNoStationsIsASetting(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	if s.opts[0].NoStations || stationsLabel(d.mapModel.mapPropNoGIRO) != "GIRO" || !strings.Contains(stationsNote(false), "non-commercial") {
@@ -207,7 +185,7 @@ func TestNoStationsIsASetting(t *testing.T) {
 // refresh-now key, each with its measured cost; the open mode's tick follows
 // it, none on demand.
 func TestTheRefreshSettingStatesItsCost(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	if d.mapModel.propRefreshLabel() != "Hourly" || d.mapModel.mapPane.propSess.tickEvery != time.Hour {
@@ -235,82 +213,10 @@ func TestTheRefreshSettingStatesItsCost(t *testing.T) {
 	}
 }
 
-// TestTheSharedDeviceIsSaid is FR-2.2 (D-80, D-85): on the Broadcaster,
-// Help and the Settings window's Broadcaster tab say the broadcast and a
-// screen reader share the default sound output; Observer's Help does not.
-func TestTheSharedDeviceIsSaid(t *testing.T) {
-	d := mapDash(t, Config{})
-	if strings.Contains(strings.Join(d.helpLines(d.opts()), " "), sharedDeviceNote) {
-		t.Error("Observer's Help speaks of the broadcast's sound output")
-	}
-	d.surface = SurfaceBroadcaster
-	if help := strings.Join(d.helpLines(d.opts()), " "); !strings.Contains(strings.Join(strings.Fields(help), " "), "the same one a screen reader speaks on") {
-		t.Errorf("the console's Help does not say the device is shared:\n%s", help)
-	}
-	d = d.openSetup()
-	for range setupTabs() { // at most once round the tabs
-		if d.setupTab() == tabBroadcaster {
-			break
-		}
-		m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyTab})
-		d = m.(Dashboard)
-	}
-	if d.setupTab() != tabBroadcaster {
-		t.Fatal("Tab never reached the Broadcaster tab")
-	}
-	said := false
-	for _, s := range d.tabNoticeSlots() {
-		said = said || s.notice.text == sharedDeviceNote
-	}
-	if !said {
-		t.Error("the Broadcaster tab does not say the device is shared")
-	}
-}
-
-// TestTheConsolePropagationModeHonoursTheSharedSettings is FR-2.3 (D-121):
-// "Instead of the map", the refresh and the no-readings correction are one
-// Setting each across both UI modes, the near-vertical radius Observer's
-// alone; on the console the update is asked with the correction and ticks by
-// the refresh.
-func TestTheConsolePropagationModeHonoursTheSharedSettings(t *testing.T) {
-	for _, id := range []setupRowID{rowMapDesc, rowMapPropRefresh, rowMapPropReadings} {
-		if setupTable()[id].scope != scopeShared {
-			t.Errorf("row %d is not one Setting for both UI modes (D-121)", id)
-		}
-	}
-	if setupTable()[rowMapPropRadius].scope != scopeObserver {
-		t.Error("the near-vertical radius is not Observer's alone: the Broadcaster keeps its service radius")
-	}
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
-	d := propDash(t, s, true)
-	d.surface, d.mapModel.mapPropCorrect, d.mapModel.mapPropRefresh = SurfaceBroadcaster, true, refreshHourly
-	d, cmd := keyCmd(t, d, "P")
-	d = runProp(t, d, cmd)
-	if !s.opts[0].CorrectNoReadings || d.mapModel.mapPane.propSess.tickEvery != time.Hour {
-		t.Errorf("on the console the update was asked with %+v and ticks every %v", s.opts[0], d.mapModel.mapPane.propSess.tickEvery)
-	}
-}
-
-// TestInsteadOfTheMapIsShared is FR-2.3 (D-121): the description's Setting
-// is drawn and applied on the console as on Observer: "Instead of the map"
-// chosen there gives the console's map the words in its place.
-func TestInsteadOfTheMapIsShared(t *testing.T) {
-	d := stationMap(t, Config{MapDescription: "instead"})
-	if d.mapModel.mapDesc != mapDescInstead {
-		t.Fatalf("the console's map does not hold the shared Setting: %v", d.mapModel.mapDesc)
-	}
-	if d.mapModel.mapPicture(d.mapEnv()) {
-		t.Error("with \"Instead of the map\" chosen the console's map still draws its picture")
-	}
-	if !d.shownOnSurface(rowMapDesc) {
-		t.Error("the Setting is not drawn on the console")
-	}
-}
-
 // ageSnap is a snapshot computed at now, its GloTEC grid valid gridAgo
 // earlier, and its oldest GIRO reading readingAgo earlier (none for zero).
 func ageSnap(now time.Time, gridAgo, readingAgo time.Duration) ionomaps.Snapshot {
-	s := propSnapAt(now, 18)
+	s := ttytest.PropSnapAt(now, 18)
 	s.Inputs.GloTECValid = now.Add(-gridAgo)
 	if readingAgo > 0 {
 		s.Inputs.Stations, s.Inputs.OldestReading = 4, now.Add(-readingAgo)
@@ -324,7 +230,7 @@ func ageSnap(now time.Time, gridAgo, readingAgo time.Duration) ionomaps.Snapshot
 // alone, that is said in its place.
 func TestTheAgeIsTheOldestInputs(t *testing.T) {
 	now := time.Date(2026, 10, 16, 12, 0, 0, 0, time.UTC)
-	d := Dashboard{now: func() time.Time { return now }}
+	d := host{now: func() time.Time { return now }}
 	for _, c := range []struct {
 		snap ionomaps.Snapshot
 		says string
@@ -434,5 +340,45 @@ func TestTheFallbackIsNamed(t *testing.T) {
 	s.Inputs.Stations, s.Inputs.OldestReading = 0, time.Time{}
 	if block := ttytest.StripANSI(strings.Join(d.mapModel.propBlock(d.mapModel.scrubW(d.mapEnv()), d.mapEnv()), "\n")); !strings.Contains(block, "(climatology)") {
 		t.Errorf("the climatology alone is not said on the mode line:\n%s", block)
+	}
+}
+
+// TestStatusShowsTheLiveAndTypicalOffset is FR-5.4 (D-105): the Status
+// window says the live offset beside its typical value and spread, and the
+// diagnostics record each live offset; with none live, why. The map's
+// words the Status window says are AppendStatusNotes's (0.19.6 D-22); that
+// the window carries them is TestTheStatusWindowCarriesTheMapsNotes's.
+func TestStatusShowsTheLiveAndTypicalOffset(t *testing.T) {
+	var noted []string
+	s := &seam{answer: PropagationResult{Snapshot: offsetSnap(ionomaps.Offset{LiveMHz: -0.62, TypicalMHz: -0.51, SpreadMHz: 0.23, Measured: true})}}
+	d := openMap(t, hostConfig{Map: &Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil },
+		MapProblem: func(p string) { noted = append(noted, p) }}, PropagationAck: propAckVersion}, 133, 44)
+	d.ticks = ttytest.HeldTicks
+	d, cmd := keyCmd(t, d, "P")
+	d = runProp(t, d, cmd)
+	status := strings.Join(d.mapModel.AppendStatusNotes(nil, d.mapEnv()), " ")
+	if !strings.Contains(status, "live -0.62 MHz; typical -0.51 MHz, spread 0.23") {
+		t.Errorf("the Status window does not say the live offset beside its typical: %q", status)
+	}
+	if !strings.Contains(strings.Join(noted, "\n"), "live -0.62 MHz") {
+		t.Errorf("the diagnostics have no record of the live offset: %q", noted)
+	}
+	if w := propOffsetWords(ionomaps.Offset{TypicalMHz: -0.51, SpreadMHz: 0.23, Corrected: true}); !strings.Contains(w, "no live offset") || !strings.Contains(w, "typical offset is applied") {
+		t.Errorf("with no live offset: %q", w)
+	}
+}
+
+// TestTheConsoleAsksAsTheSharedSettingsSay is the map's half of
+// TestTheConsolePropagationModeHonoursTheSharedSettings (0.19.6 D-22): on
+// the console the update is asked with the correction and ticks by the
+// refresh.
+func TestTheConsoleAsksAsTheSharedSettingsSay(t *testing.T) {
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
+	d := propDash(t, s, true)
+	d.surface, d.mapModel.mapPropCorrect, d.mapModel.mapPropRefresh = frame.SurfaceBroadcaster, true, refreshHourly
+	d, cmd := keyCmd(t, d, "P")
+	d = runProp(t, d, cmd)
+	if !s.opts[0].CorrectNoReadings || d.mapModel.mapPane.propSess.tickEvery != time.Hour {
+		t.Errorf("on the console the update was asked with %+v and ticks every %v", s.opts[0], d.mapModel.mapPane.propSess.tickEvery)
 	}
 }

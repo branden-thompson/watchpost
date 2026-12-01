@@ -13,16 +13,16 @@ import (
 
 // stepAhead presses a key that steps the hours and works out the hour it
 // armed, as the app's command would.
-func stepAhead(t *testing.T, d Dashboard, key string) Dashboard {
+func stepAhead(t *testing.T, d host, key string) host {
 	t.Helper()
 	m, _ := d.Update(mapKeyMsg(t, key))
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propAheadAsked = 0 // the harness dropped the command the Update armed: ask again
 	var cmd tea.Cmd
 	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	if cmd != nil {
 		m, _ = d.Update(cmd())
-		d = m.(Dashboard)
+		d = m
 	}
 	return d
 }
@@ -104,7 +104,7 @@ func TestAnHourStepNeverWaitsForAnUpdate(t *testing.T) {
 	d, s := drawnDash(t)
 	asked := s.count()
 	m, cmd := d.Update(mapKeyMsg(t, "shift+right"))
-	if runProp(t, m.(Dashboard), cmd); s.count() != asked {
+	if runProp(t, m, cmd); s.count() != asked {
 		t.Errorf("an hour step asked for an update: %d asks, %d before", s.count(), asked)
 	}
 }
@@ -120,7 +120,7 @@ func TestANewSnapshotMissesTheAnswerMemo(t *testing.T) {
 	next := *d.mapModel.mapPane.propSnap
 	next.Computed = next.Computed.Add(10 * time.Minute)
 	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: next}})
-	d = m.(Dashboard)
+	d = m
 	if len(d.mapModel.mapPane.propAheadSnaps) != 0 {
 		t.Error("the hours ahead of the old snapshot were kept for the new one")
 	}
@@ -131,7 +131,7 @@ func TestANewSnapshotMissesTheAnswerMemo(t *testing.T) {
 	var cmd tea.Cmd
 	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	m, _ = d.Update(cmd()) // the hour ahead lands; the Update asks for the chart of the new snapshot
-	if d = m.(Dashboard); d.mapModel.mapPane.propChartAsked.made.computed != next.Computed {
+	if d = m; d.mapModel.mapPane.propChartAsked.made.computed != next.Computed {
 		t.Error("the chart was not asked again for the new snapshot")
 	}
 }
@@ -184,8 +184,8 @@ func TestAnHourAheadCarriesNoDisturbance(t *testing.T) {
 func TestAnHourAheadIsLabelledByTheHourShown(t *testing.T) {
 	d, _ := drawnDash(t)
 	next := drawnAt.Add(40 * time.Minute)
-	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: propSnapAt(next, 18)}})
-	d = stepAhead(t, m.(Dashboard), "shift+right")
+	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: ttytest.PropSnapAt(next, 18)}})
+	d = stepAhead(t, m, "shift+right")
 	if label := d.mapModel.propAheadLabel(33.2, -117.38); !strings.HasPrefix(label, "+1 h 09:00 UTC") {
 		t.Errorf("a snapshot made at 08:40 labels its first hour ahead %q; the hour shown, 09:00", label)
 	}
@@ -199,7 +199,7 @@ func TestAnHourAheadIsLabelledByTheHourShown(t *testing.T) {
 func TestAnHourAheadOfARebuiltSnapshotIsDropped(t *testing.T) {
 	d := chartDash(t)
 	m, _ := d.Update(mapKeyMsg(t, "shift+right"))
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propAheadAsked = 0
 	var cmd tea.Cmd
 	d.mapModel, cmd = d.mapModel.ArmPropAhead()
@@ -209,9 +209,9 @@ func TestAnHourAheadOfARebuiltSnapshotIsDropped(t *testing.T) {
 	rebuilt := *d.mapModel.mapPane.propSnap
 	rebuilt.Noise = ionomaps.NoiseRural // the same moment, another noise: another snapshot (D-187)
 	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: rebuilt}, correct: d.mapModel.mapPane.propSnapCorrect})
-	d = m.(Dashboard)
+	d = m
 	m, _ = d.Update(cmd())
-	d = m.(Dashboard)
+	d = m
 	if _, kept := d.mapModel.mapPane.propAheadSnaps[1]; kept {
 		t.Error("the hour ahead of the snapshot before the rebuild was kept for the rebuilt one")
 	}
@@ -228,7 +228,7 @@ func TestARebuildAndBackIsAnsweredAgain(t *testing.T) {
 		t.Fatal("control: no chart shown before the rebuilds")
 	}
 	m, _ := d.Update(mapKeyMsg(t, "shift+right"))
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propAheadAsked = 0
 	var cmd tea.Cmd
 	d.mapModel, cmd = d.mapModel.ArmPropAhead()
@@ -240,13 +240,13 @@ func TestARebuildAndBackIsAnsweredAgain(t *testing.T) {
 	other.Noise = ionomaps.NoiseRural // the same moment, another noise (D-187)
 	for _, s := range []ionomaps.Snapshot{other, first} {
 		m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: s}, correct: d.mapModel.mapPane.propSnapCorrect})
-		d = m.(Dashboard)
+		d = m
 	}
 	if d.mapModel.propChartShown(d.mapEnv()) {
 		t.Error("the chart worked out before the rebuilds is shown for the snapshot rebuilt back")
 	}
 	m, _ = d.Update(cmd())
-	d = m.(Dashboard)
+	d = m
 	if _, kept := d.mapModel.mapPane.propAheadSnaps[1]; kept {
 		t.Error("the hour ahead asked before the rebuilds was kept for the snapshot rebuilt back")
 	}

@@ -27,11 +27,11 @@ func TestOnlyTheLatestRefreshTickAsks(t *testing.T) {
 		t.Fatalf("U asked %d in all; want a second ask", s.count())
 	}
 	m, cmd := d.Update(first)
-	if d = runProp(t, m.(Dashboard), cmd); s.count() != 2 {
+	if d = runProp(t, m, cmd); s.count() != 2 {
 		t.Errorf("the tick set before U asked too: %d asks; one chain of ticks, not two", s.count())
 	}
 	m, cmd = d.Update(propTickMsg{gen: d.mapModel.mapPane.propGen, seq: d.mapModel.mapPane.propTickSeq})
-	if runProp(t, m.(Dashboard), cmd); s.count() != 3 {
+	if runProp(t, m, cmd); s.count() != 3 {
 		t.Errorf("the latest tick asked %d in all; want a third ask", s.count())
 	}
 }
@@ -49,7 +49,7 @@ func TestAReleasedMapDropsTheOldSessionsTick(t *testing.T) {
 	d = runProp(t, d, cmd)
 	asked := s.count()
 	m, cmd := d.Update(stale)
-	if runProp(t, m.(Dashboard), cmd); s.count() != asked {
+	if runProp(t, m, cmd); s.count() != asked {
 		t.Errorf("a tick from before the release asked again (%d asks, %d before)", s.count(), asked)
 	}
 }
@@ -66,43 +66,6 @@ func TestAReopenedMapDrawsNoPropagationField(t *testing.T) {
 	if d.mapModel.mapMode(d.mapEnv()) == modePropagation || len(d.mapModel.mapPane.propGiven) != 0 || len(d.mapModel.mapPane.nightGiven) != 0 {
 		t.Errorf("reopened in mode %d with %d Propagation overlays and %d nights still drawn (Day / night is off)", d.mapModel.mapMode(d.mapEnv()), len(d.mapModel.mapPane.propGiven), len(d.mapModel.mapPane.nightGiven))
 	}
-}
-
-// TestThePropagationAgeMovesWithTheClock is D-166: the snapshot's age and
-// its tone follow the clock with the window open and nothing else changing.
-func TestThePropagationAgeMovesWithTheClock(t *testing.T) {
-	at := time.Now().UTC().Truncate(time.Minute)
-	clock := at.Add(20 * time.Second)
-	s := &seam{answer: PropagationResult{Snapshot: propSnapAt(at, 18)}}
-	var asked []string // radar configured, as the app's is: the block under the map is drawn only with its timeline
-	d := openMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, MapRadar: radarFeed(t, "MRMS", &asked)}, PropagationAck: propAckVersion}, 133, 44)
-	d.now = func() time.Time { return clock }
-	d, cmd := keyCmd(t, d, "P")
-	d = runProp(t, d, cmd)
-	d.mapModel.mapPane.flash = "" // P's blink spent: the age alone needs the tick now, and the frame is memoised without it
-	if !strings.Contains(ttytest.StripANSI(d.View().Content), "(data 30 min old)") {
-		t.Fatal("the fixture's grid, valid 30 min before its snapshot, is not said 30 min old")
-	}
-	if !d.tickNeeded() {
-		t.Error("no tick is armed while the age is shown: it would not move")
-	}
-	clock = at.Add(2*time.Minute + 10*time.Second)
-	if view := ttytest.StripANSI(d.View().Content); !strings.Contains(view, "(data 32 min old)") {
-		t.Errorf("two minutes on, the frame still says %q", between(view, "COMPUTED", "noise"))
-	}
-}
-
-// between is the text of s from one mark to the next, for a short message.
-func between(s, from, to string) string {
-	i := strings.Index(s, from)
-	if i < 0 {
-		return ""
-	}
-	j := strings.Index(s[i:], to)
-	if j < 0 {
-		return s[i:]
-	}
-	return s[i : i+j]
 }
 
 // TestAWeatherTintFromPropagationAsksOnce is FR-4.2 and the Open-Meteo
@@ -157,7 +120,7 @@ func TestTheNoteRowsAreCountedAsDrawn(t *testing.T) {
 func TestTheSourcesBadgesSayWhatFedTheSnapshot(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
-	climatology := propSnapAt(time.Now().UTC(), 18)
+	climatology := ttytest.PropSnapAt(time.Now().UTC(), 18)
 	climatology.Background.FoF2 = ionomaps.Climatology
 	for _, c := range []struct {
 		name string
@@ -165,7 +128,7 @@ func TestTheSourcesBadgesSayWhatFedTheSnapshot(t *testing.T) {
 		lit  map[string]bool
 	}{
 		{"no snapshot", nil, map[string]bool{"SWPC": false, "PYIRI": false, "IGRF-14": false}},
-		{"foF2 from GloTEC", ptr(propSnapAt(time.Now().UTC(), 18)), map[string]bool{"SWPC": true, "PYIRI": true, "IGRF-14": true}},
+		{"foF2 from GloTEC", ptr(ttytest.PropSnapAt(time.Now().UTC(), 18)), map[string]bool{"SWPC": true, "PYIRI": true, "IGRF-14": true}},
 		{"foF2 from the climatology", &climatology, map[string]bool{"SWPC": false, "PYIRI": true, "IGRF-14": true}},
 	} {
 		d := propDash(t, &seam{answer: PropagationResult{Err: errors.New("offline")}}, true)

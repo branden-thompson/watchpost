@@ -33,7 +33,7 @@ func TestAnAgeIsReadAgainstAHeldClock(t *testing.T) {
 			t.Errorf("%s: %s reads an age from a wall-clock snapshot with the dashboard's clock not held (set d.now)", name, fn)
 		}
 	}
-	planted := []byte("package tty\n\nfunc TestPlanted(t *testing.T) {\n\ts := propSnapAt(time." + "Now(), 18)\n\t_ = \"(data 42 min old)\"\n\t_ = s\n}\n") // split, so this file is not itself the catch
+	planted := []byte("package tty\n\nfunc TestPlanted(t *testing.T) {\n\ts := ttytest.PropSnapAt(time." + "Now(), 18)\n\t_ = \"(data 42 min old)\"\n\t_ = s\n}\n") // split, so this file is not itself the catch
 	if got := unheldAges(t, "planted_test.go", planted); len(got) != 1 {
 		t.Errorf("a planted unheld age was not caught: %v", got)
 	}

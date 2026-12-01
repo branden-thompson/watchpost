@@ -12,48 +12,13 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
-
-	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
-
-// TestTheDetailLevelIsASettingAndReachesTheMap: Weather's preset - Standard
-// (D-144) - by default; → on the row moves it to All, which reaches the
-// library and is written; the list marks what the level leaves out.
-func TestTheDetailLevelIsASettingAndReachesTheMap(t *testing.T) {
-	d, got := uiDash(t, rowMapDetailLevel)
-	if d.mapModel.mapDetailLevel.String() != "weather" {
-		t.Fatalf("an empty file opens at %v, want weather", d.mapModel.mapDetailLevel)
-	}
-	body, _, _ := d.focusBody(d.opts())
-	text := ttytest.StripANSI(strings.Join(body, "\n"))
-	for _, want := range []string{"Detail -", "Standard", "(county zoom)", "(state zoom)"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("the Maps tab does not show %q:\n%s", want, text)
-		}
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if d.mapModel.mapDetailLevel.String() != "full" {
-		t.Errorf("→ went to %v, want full - All (D-144)", d.mapModel.mapDetailLevel)
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapDetailLevel != "full" {
-		t.Errorf("esc wrote %q, want full", got.MapDetailLevel)
-	}
-	if detailLevelByKey("standard").String() != "full" {
-		t.Error("a saved Standard - the old level between Weather and Full - is not All (D-144)")
-	}
-	if detailLevelByKey("nonsense").String() != "weather" {
-		t.Error("an unknown word is not the default")
-	}
-}
 
 // TestTheMenusDetailRowStepsTheLevel: space on the menu's level row steps it
 // and the library is told at once.
 func TestTheMenusDetailRowStepsTheLevel(t *testing.T) {
 	calls := &[]string{}
-	d := mapDash(t, Config{MapLayers: alertLayers, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{MapLayers: alertLayers, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	d.mapModel.mapPane.calls = calls
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
@@ -80,7 +45,7 @@ func TestTheMenusDetailRowStepsTheLevel(t *testing.T) {
 // never drawn and never offered.
 func TestTheLevelIsAPresetAndTheSwitchesAreTheTruth(t *testing.T) {
 	calls := &[]string{}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	d.mapModel.mapPane.calls = calls
 	d, _ = pressKey(d, "g")
 	joined := strings.Join(*calls, " ")
@@ -118,11 +83,24 @@ func TestTheLevelIsAPresetAndTheSwitchesAreTheTruth(t *testing.T) {
 // TestADetailLevelChangesThePicture: the level reaches the library, so
 // Essential draws without the place names Weather draws.
 func TestADetailLevelChangesThePicture(t *testing.T) {
-	d := openMap(t, Config{MapDescription: "off"}, 133, 44)
+	d := openMap(t, hostConfig{MapDescription: "off"}, 133, 44)
 	before := strings.Join(d.mapModel.mapPane.lines, "\n")
 	d.mapModel = d.mapModel.cycleDetailLevel(false, d.mapEnv()) // Weather to Essential
 	d = settleMap(t, withModel(d, d.mapModel.renderMap(d.mapEnv())))
 	if strings.Join(d.mapModel.mapPane.lines, "\n") == before {
 		t.Error("Essential drew the picture Weather drew")
+	}
+}
+
+// TestAnOldDetailWordReadsAsItsLevel is the map's half of
+// TestTheDetailLevelIsASettingAndReachesTheMap (0.19.6 D-22): a saved
+// Standard - the old level between Weather and Full - is All (D-144), and an
+// unknown word the default.
+func TestAnOldDetailWordReadsAsItsLevel(t *testing.T) {
+	if detailLevelByKey("standard").String() != "full" {
+		t.Error("a saved Standard - the old level between Weather and Full - is not All (D-144)")
+	}
+	if detailLevelByKey("nonsense").String() != "weather" {
+		t.Error("an unknown word is not the default")
 	}
 }

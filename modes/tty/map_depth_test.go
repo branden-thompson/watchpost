@@ -19,8 +19,8 @@ func TestTheColourDepthIsASetting(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
 	t.Setenv("COLORTERM", "")
 	t.Setenv("TERM", "xterm-256color")
-	d := openMap(t, Config{}, 133, 44)
-	frame := func(d Dashboard) string {
+	d := openMap(t, hostConfig{}, 133, 44)
+	frame := func(d host) string {
 		return strings.Join(withModel(d, d.mapModel.renderMap(d.mapEnv())).mapModel.mapPane.lines, "\n")
 	}
 	truecolor, palette := "38;2;", "38;5;"
@@ -62,8 +62,8 @@ func TestTheMonochromeThemeDrawsTheMapWithoutColour(t *testing.T) {
 	t.Setenv("TERM", "xterm-256color")
 	was := render.ThemeName()
 	t.Cleanup(func() { render.SetTheme(was) })
-	d := openMap(t, Config{}, 133, 44)
-	frame := func(d Dashboard) string {
+	d := openMap(t, hostConfig{}, 133, 44)
+	frame := func(d host) string {
 		return strings.Join(withModel(d, d.mapModel.renderMap(d.mapEnv())).mapModel.mapPane.lines, "\n")
 	}
 	truecolor, palette := "38;2;", "38;5;"

@@ -45,7 +45,8 @@ func TestTheHistorysRetentionIsChosenOnTheDataTab(t *testing.T) {
 // open it owns the keys; esc leaves everything recorded; enter clears, and
 // the row says so.
 func TestClearingTheHistoryAsksFirst(t *testing.T) {
-	d := setupGolden(t, 133, 44, false, rowHistoryClear)
+	var problems []string
+	d := setupGoldenWith(t, 133, 44, false, rowHistoryClear, &Hooks{MapProblem: func(p string) { problems = append(problems, p) }})
 	cleared := 0
 	d.cfg.ClearHistory = func() error { cleared++; return nil }
 	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: ' ', Text: " "})
@@ -71,8 +72,6 @@ func TestClearingTheHistoryAsksFirst(t *testing.T) {
 	if cleared != 1 || !strings.Contains(m.setup.note, "Cleared: recording") {
 		t.Errorf("cleared %d times, the note %q", cleared, m.setup.note)
 	}
-	var problems []string
-	ownHooks(&d).MapProblem = func(p string) { problems = append(problems, p) }
 	m, _ = d.update(historyClearedMsg{err: errors.Join(errors.New("remove /home/someone/x: permission denied"), errors.New("remove /home/someone/y: busy"))})
 	if note := m.setup.note; !strings.Contains(note, "Partly cleared: 2 could not be removed") || strings.Contains(note, "/home/") {
 		t.Errorf("a failed clear says %q; want a count and where the detail is, never a path (IS-M8)", note)
@@ -137,18 +136,5 @@ func TestRaisingARetentionSaysWhatItCosts(t *testing.T) {
 	m, _, _ = d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyLeft})
 	if d = m; d.setup.raise != nil || historyLabel(historyHourChoices, d.setup.history.Hours) != "72 hours" {
 		t.Error("a shorter window asked, or was not taken")
-	}
-}
-
-// TestEveryJoinedErrorIsCountedOnce: errors joined within joins are each one
-// failure, in order.
-func TestEveryJoinedErrorIsCountedOnce(t *testing.T) {
-	a, b, c := errors.New("a"), errors.New("b"), errors.New("c")
-	got := leafErrors(errors.Join(a, errors.Join(b, nil, c)))
-	if len(got) != 3 || got[0] != a || got[1] != b || got[2] != c {
-		t.Errorf("leafErrors gave %v; want a, b, c", got)
-	}
-	if leafErrors(nil) != nil {
-		t.Error("no error gave failures")
 	}
 }

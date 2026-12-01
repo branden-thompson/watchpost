@@ -1,6 +1,7 @@
 package tty
 
 import (
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"regexp"
@@ -12,7 +13,7 @@ import (
 )
 
 // workCentre runs the centre's command, when one is due, and applies it.
-func workCentre(t *testing.T, d Dashboard) Dashboard {
+func workCentre(t *testing.T, d host) host {
 	t.Helper()
 	d = settled(t, d)
 	d.mapModel.mapPane.propCentreAsked = propCentreKey{}
@@ -22,16 +23,16 @@ func workCentre(t *testing.T, d Dashboard) Dashboard {
 		return d
 	}
 	m, _ := d.Update(cmd())
-	return m.(Dashboard)
+	return m
 }
 
 // stationDash is chartDash on the Broadcaster (D-193): the station the
 // origin - here none is set, so the selected place, said - and the map's
 // centre the target.
-func stationDash(t *testing.T) Dashboard {
+func stationDash(t *testing.T) host {
 	t.Helper()
 	d := chartDash(t)
-	d.surface = SurfaceBroadcaster
+	d.surface = frame.SurfaceBroadcaster
 	return workChart(t, withModel(d, d.mapModel.renderMap(d.mapEnv())))
 }
 
@@ -133,7 +134,7 @@ func TestTheTargetSaysWhatIsUsable(t *testing.T) {
 		}
 	}
 	named()
-	var d Dashboard
+	var d host
 	if got := d.mapModel.propTarget(bands); len(got) != 2 || got[0] != "nothing usable at 100 W · MUF 16.0 MHz · LUF 4.0 MHz" || got[1] != "best ~13.6 MHz (30m), 85% of the MUF" {
 		t.Errorf("no band open: %q", got)
 	}

@@ -835,7 +835,7 @@ func (Dashboard).apiSummary 0f8160e852bf
 func (Dashboard).applyCastSaved d67dfbd74981
 func (Dashboard).applyCommitted 4a556a8f38fe
 func (Dashboard).applyHistoryCleared d44d22fd1ae4
-func (Dashboard).applyMapAsks 23b5323256a3
+func (Dashboard).applyMapAsks 137df862ee6a
 func (Dashboard).applyMapWant f05b57109c22
 func (Dashboard).applyOnCloseCmds f034ff95fec1
 func (Dashboard).applyRadioStatus 6c6c5f53fd0b
@@ -1273,7 +1273,6 @@ func (MapEnv).cols 6c50fd792a51
 func (MapEnv).lent f3ae2c1fae21
 func (MapEnv).modalWidth 469b5e6bb582
 func (MapEnv).rows cd6927ea7b3e
-func (MapModal).modal f511c1d00af8
 func (MapModel).AlertsShown b21fcab49f8c
 func (MapModel).Answer 8f83e1d98fa5
 func (MapModel).AppendStatusNotes 13bb39a1d657
@@ -2631,6 +2630,7 @@ func missingRow 32d657617786
 func mmdd fdd49238e472
 func modalAlertTone 43cade5948b1
 func modalHelperWidth b43067d7a614
+func modalOfMap 526ece00d7e5
 func narrateDebug c3d185607b6f
 func ndfdRecord 5b009018eb30
 func nearWords 4cbf365d4572

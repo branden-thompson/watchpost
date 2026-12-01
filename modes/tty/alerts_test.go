@@ -16,7 +16,7 @@ import (
 
 func TestAlertPagingKeys(t *testing.T) {
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = append(s2.Locations[0].Alerts,
 		snapshot.Alert{Event: "Flash Flood Warning", Severity: "severe", Headline: "second"})
 	m, _ = m.Update(SnapshotMsg{Snap: s2})
@@ -34,7 +34,7 @@ func TestAlertAreaHeightIsFixed(t *testing.T) {
 	// location has no alert, so the layout below it never jumps.
 	m := dash(t)
 	withAlert := strings.Count(m.View().Content, "\n")
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = nil
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
 	withoutAlert := strings.Count(m2.View().Content, "\n")
@@ -59,7 +59,7 @@ func TestAlertBodyLivesBehindDetails(t *testing.T) {
 	// headline lives behind [A] ("dive in for details"), so a long body
 	// neither wraps nor bounces the module height on the dashboard.
 	m := dash(t)
-	long := snap()
+	long := ttytest.Snap()
 	long.Locations[0].Alerts = []snapshot.Alert{{Event: "Extreme Heat Watch", Severity: "severe",
 		Headline: "dangerously hot conditions with temperatures up to 112 expected across the inland valleys through Friday evening"}}
 	m2, _ := m.Update(SnapshotMsg{Snap: long})
@@ -78,7 +78,7 @@ func TestAlertsSortMostSevereFirst(t *testing.T) {
 	// UAT 16.2: index 0 is always the worst active alert - the module's
 	// first page and the name tint agree (Los Angeles case).
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = []snapshot.Alert{
 		{Event: "Heat Advisory", Severity: "minor", Headline: "advisory first in feed"},
 		{Event: "Flash Flood Warning", Severity: "severe", Headline: "warning buried second"},
@@ -114,7 +114,7 @@ func TestPagingChipsMuteWhenInert(t *testing.T) {
 	if got := headerMuted(one.View().Content); got != 2 {
 		t.Fatalf("single alert mutes ← and →, got %d", got)
 	}
-	two := snap()
+	two := ttytest.Snap()
 	two.Locations[0].Alerts = append(two.Locations[0].Alerts,
 		snapshot.Alert{Event: "Flash Flood Warning", Severity: "severe", Headline: "second"})
 	m, _ := one.Update(SnapshotMsg{Snap: two})
@@ -134,7 +134,7 @@ func TestAKeyOpensAlertDetailsModal(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	onset := time.Date(2026, 8, 24, 11, 0, 0, 0, time.UTC)
 	ends := onset.Add(30 * time.Hour)
 	s2.Locations[0].Alerts = []snapshot.Alert{{
@@ -172,7 +172,7 @@ func TestAlertModalPagesWithTonedTiles(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = []snapshot.Alert{
 		{Event: "Heat Advisory", Severity: "minor", Headline: "advisory"},
 		{Event: "Flash Flood Warning", Severity: "severe", Headline: "warning"},
@@ -235,7 +235,7 @@ func TestModalAlertTonesAndBoldTitles(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = []snapshot.Alert{
 		{Event: "Flash Flood Warning", Severity: "severe", Description: "Warning prose."},
 		{Event: "Heat Advisory", Severity: "minor", Description: "Advisory prose."},
@@ -265,7 +265,7 @@ func TestAlertModalBodyTextIsWhite(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = []snapshot.Alert{{Event: "Heat Advisory", Severity: "minor", Headline: "h",
 		AreaDesc: "Coastal Areas", Description: "Hot afternoon.", Instruction: "Hydrate."}}
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})

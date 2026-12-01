@@ -82,7 +82,7 @@ func TestDetailHiLoColumnAlignsAndPads(t *testing.T) {
 	// UAT 28.1/28.2: TODAY's HIGH/LOW lands on the forecast rows' column;
 	// temps occupy fixed 5-cell slots so 2- and 3-digit values align.
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Daily = []snapshot.Daily{
 		{Date: "2026-08-24", TempMax: new(36.7), TempMin: new(36.7), Condition: "clear"}, // 98°F / 98°F
 		{Date: "2026-08-25", TempMax: new(42.2), TempMin: new(37.8), Condition: "rain"},  // 108°F / 100°F
@@ -111,7 +111,7 @@ func TestDetailGridAlignsCurrentlyWithForecast(t *testing.T) {
 	// UAT 32.1/32.5: CURRENTLY temps sit on the FORECAST condition column;
 	// humidity sits on the HIGH/LOW column.
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Harmonized.Feels = new(24.4)
 	s2.Locations[0].Harmonized.HumidityPct = new(float64(65))
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
@@ -153,7 +153,7 @@ func TestDetailDividerEndsBeforeRail(t *testing.T) {
 	// UAT 66 (supersedes 33.1): the divider runs to 3 cells before the
 	// vertical scroll rail; alert text wraps to that same right edge.
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Alerts = []snapshot.Alert{{Event: "Heat Advisory", Severity: "minor",
 		Description: strings.Repeat("Dangerous heat across the valleys and foothills. ", 6) + "\n\n* " + strings.Repeat("BULLET TEXT THAT WRAPS ", 6)}}
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
@@ -183,7 +183,7 @@ func TestDetailShowsStationAndDistance(t *testing.T) {
 	// UAT 60.2: the observing station and its distance are always one
 	// drill-in away, on the CURRENTLY grid (label / col 14 / col 37).
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Harmonized.Source = snapshot.SourceInfo{Provider: "nws", ModelOrStation: "KCRQ", DistanceKm: new(5.7)}
 	m2, _ := m.Update(SnapshotMsg{Snap: s2})
 	d := m2.(Dashboard)
@@ -211,8 +211,8 @@ func TestDetailsOnRecentRowHydratesHourly(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
-	rs := snap()
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Lat = "Recent Town", 35.0
 	rs.Locations[0].Hourly = nil
 	model, _ = model.Update(RecentSnapshotMsg{Snap: rs})

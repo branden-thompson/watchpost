@@ -11,25 +11,11 @@ import (
 	tea "charm.land/bubbletea/v2"
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
-
-// propSnapAt is a snapshot whose hour holds a field of each layer over the
-// world's 2° grid: MUF(3000) mhz and foF2 a third of it, every cell with data.
-func propSnapAt(at time.Time, mhz float32) ionomaps.Snapshot {
-	field := func(v float32) ionomaps.Field {
-		f := ionomaps.Field{West: -180, South: -90, East: 180, North: 90, Cols: 180, Rows: 90, Values: make([]float32, 180*90)}
-		for i := range f.Values {
-			f.Values[i] = v
-		}
-		return f
-	}
-	return ionomaps.Snapshot{Computed: at, Now: ionomaps.Hour{At: at, MUF3000: field(mhz), FoF2: field(mhz / 3)},
-		Background: ionomaps.Backgrounds{FoF2: ionomaps.GloTEC, M3000: ionomaps.Climatology}, Inputs: ionomaps.Inputs{GloTECValid: at.Add(-30 * time.Minute), F107Mean: 150},
-		Scales: ionomaps.Scales{Valid: at}} // NOAA's scales read, all at 0
-}
 
 // drawnAt is the moment drawnDash's snapshot is made and its clock reads:
 // one in the morning at Oceanside in October, the absorption at its least,
@@ -39,9 +25,9 @@ var drawnAt = time.Date(2026, 10, 11, 8, 0, 0, 0, time.UTC)
 
 // drawnDash is the map in the Propagation mode with a snapshot drawn, its
 // clock held at drawnAt.
-func drawnDash(t *testing.T) (Dashboard, *seam) {
+func drawnDash(t *testing.T) (host, *seam) {
 	t.Helper()
-	s := &seam{answer: PropagationResult{Snapshot: propSnapAt(drawnAt, 18)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.PropSnapAt(drawnAt, 18)}}
 	d := propDash(t, s, true)
 	d.now = func() time.Time { return drawnAt }
 	d, cmd := keyCmd(t, d, "P")
@@ -49,7 +35,7 @@ func drawnDash(t *testing.T) (Dashboard, *seam) {
 }
 
 // propGrid is the one Propagation grid handed to the library, and its preset.
-func propGrid(t *testing.T, d Dashboard) *tuimaps.Grid {
+func propGrid(t *testing.T, d host) *tuimaps.Grid {
 	t.Helper()
 	var grids []*tuimaps.Grid
 	for _, o := range d.mapModel.mapPane.propGiven {
@@ -97,7 +83,7 @@ func TestAPropagationFieldCrossesTheSea(t *testing.T) {
 	if g := propGrid(t, d); !g.OverWater {
 		t.Error("the Propagation field stops at the shore")
 	}
-	f := propSnapAt(time.Now(), 9).Now.MUF3000
+	f := ttytest.PropSnapAt(time.Now(), 9).Now.MUF3000
 	f.NoData = ionomaps.Bitset{}
 	if g := fieldGrid(f); len(g.Values) != 180*90 || math.IsNaN(g.Values[5]) {
 		t.Fatalf("a whole field converted to %d values, the sixth %v", len(g.Values), g.Values[5])
@@ -140,27 +126,6 @@ func TestEveryPropagationControlIsAnAction(t *testing.T) {
 	}
 }
 
-// TestHelpFitsWithThePropagationKeys is W2.4: Help with the new rows lists
-// every map row and fits the terminal at the floor and at the 133x44 size.
-func TestHelpFitsWithThePropagationKeys(t *testing.T) {
-	for _, size := range [][2]int{{80, 24}, {133, 44}} {
-		d := mapDash(t, Config{})
-		m, _ := d.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-		d = m.(Dashboard).open(modalHelp)
-		text := strings.Join(strings.Fields(ttytest.StripANSI(strings.Join(d.modalLines(), " "))), " ") // wrapped at the floor: read as one text
-		for _, want := range []string{"R Radar Mode, space Play, </> Forecast Hi-Lo", "⇧← Back, ⇧→ On (an hour in Propagation), n Now", "P Propagation, L Layer, U Refresh, / Find", "+/= Zoom In"} {
-			if !strings.Contains(text, want) {
-				t.Errorf("%dx%d: Help lacks %q", size[0], size[1], want)
-			}
-		}
-		for _, l := range strings.Split(ttytest.StripANSI(d.View().Content), "\n") {
-			if w := len([]rune(l)); w > size[0] {
-				t.Errorf("%dx%d: a line of the frame with Help open is %d wide: %q", size[0], size[1], w, l)
-			}
-		}
-	}
-}
-
 // TestEachControlsStateIsSaid is W2.4 (FR-1.14): the chips say the layer
 // drawn and that the mode is on; the status says an update in flight.
 func TestEachControlsStateIsSaid(t *testing.T) {
@@ -187,7 +152,7 @@ func TestEachControlsStateIsSaid(t *testing.T) {
 // early answer is said with its reason.
 func TestURefreshesNowUnderTheThrottle(t *testing.T) {
 	d, s := drawnDash(t)
-	early := propSnapAt(time.Now().UTC().Truncate(time.Minute), 18)
+	early := ttytest.PropSnapAt(time.Now().UTC().Truncate(time.Minute), 18)
 	early.Reason = ionomaps.TooSoon
 	s.mu.Lock()
 	s.answer = PropagationResult{Snapshot: early}
@@ -206,4 +171,38 @@ func TestURefreshesNowUnderTheThrottle(t *testing.T) {
 		t.Error("U with an update in flight asked again")
 	}
 	_ = d.mapModel.stopPropagation(d.mapEnv())
+}
+
+// TestThePropagationModesFocusPointsPlaceTheCursor is D-362 for the four
+// D-110 named, as the map draws them for the Dashboard's cursor to find
+// (0.19.6 D-22): the chart's target with the row pointer, the place finder's
+// and the frequency's fields with the caret, and an hour ahead the map's
+// words under the picture. That the cursor goes where these marks are is the
+// root's cursor tests'.
+func TestThePropagationModesFocusPointsPlaceTheCursor(t *testing.T) {
+	d := chartDash(t)
+	g := d.opts().Glyphs()
+	chart := pressMap(t, d, "B")
+	if !slices.ContainsFunc(chart.modalLines(), func(l string) bool { _, ok := frame.FocusMark(l, g.Pointer); return ok }) {
+		t.Error("the chart draws no row pointer on its target")
+	}
+	for key, want := range map[string]MapModal{"/": MapModalPropFind, "F": MapModalPropFreq} {
+		w := pressMap(t, d, key)
+		if w.modal != want {
+			t.Fatalf("%s opened window %d", key, w.modal)
+		}
+		if !slices.ContainsFunc(w.modalLines(), func(l string) bool { return strings.Contains(l, g.Cursor) }) {
+			t.Errorf("%s: the field draws no caret", key)
+		}
+	}
+	ahead, _, _ := d.handleMapKey(tea.KeyPressMsg{Code: tea.KeyRight, Mod: tea.ModShift})
+	lines, under := ahead.modalLines(), false
+	for i := 1; i < len(lines); i++ { // the picture's last row, then words (P10-02)
+		if strings.ContainsFunc(lines[i-1], ttytest.IsBraille) && !strings.ContainsFunc(lines[i], ttytest.IsBraille) && strings.TrimSpace(ttytest.StripANSI(lines[i])) != "" {
+			under = true
+		}
+	}
+	if !under {
+		t.Error("an hour ahead, the map draws no words under its picture")
+	}
 }

@@ -7,8 +7,6 @@ package tty
 // D-65).
 
 import (
-	"reflect"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -23,37 +21,24 @@ import (
 )
 
 // openMap is the window open at a size with one alert over Oceanside.
-func openMap(t testing.TB, cfg Config, w, h int) Dashboard {
+func openMap(t testing.TB, cfg hostConfig, w, h int) host {
 	t.Helper()
-	if h := configHooks(&cfg); h.MapFeed == nil {
-		h.MapFeed = boxFeed(-117.6, -117.1, false)
+	hooks := Hooks{}
+	if cfg.Map != nil {
+		hooks = *cfg.Map
 	}
-	d := mapDash(t, cfg)
+	if hooks.MapFeed == nil {
+		hooks.MapFeed = boxFeed(-117.6, -117.1, false)
+	}
+	cfg.Map = &hooks
+	d := mapHost(t, cfg)
 	m, _ := d.Update(tea.WindowSizeMsg{Width: w, Height: h})
-	d, _ = pressKey(m.(Dashboard), "g")
+	d, _ = pressKey(m, "g")
 	return feedAndSettle(t, d)
 }
 
-func bodyText(d Dashboard) string {
+func bodyText(d host) string {
 	return ttytest.StripANSI(strings.Join(d.mapModel.mapBodyLines(d.mapEnv()), "\n"))
-}
-
-// TestTheMapWindowLeavesTheDashboardInSight is U1-13 as D-194 widens it: on
-// a large terminal the window is 85% of its width, so the dashboard shows
-// either side, and inside the insets top and bottom; on a small one it still
-// leaves the 69×12 map room (FR-1.4).
-func TestTheMapWindowLeavesTheDashboardInSight(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
-	if w := d.modalWidth(); w != 133*85/100 {
-		t.Errorf("at 133 columns the window is %d wide; want 85%%, %d", w, 133*85/100)
-	}
-	if rows := len(strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")); rows > 44-frame.TopInset-frame.BottomInset {
-		t.Errorf("at 44 rows the window is %d tall; past the insets' %d", rows, 44-frame.TopInset-frame.BottomInset)
-	}
-	small := openMap(t, Config{MapDescription: "off"}, 80, 24)
-	if !small.mapModel.mapFits(small.mapEnv()) {
-		t.Errorf("at 80×24 the map is %+v, under the floor", small.mapModel.mapBodySize(small.mapEnv()))
-	}
 }
 
 // TestTheDescriptionBoxWaitsForA is U1-7 and D-63 as D-87 amends it (UAT-2
@@ -61,7 +46,7 @@ func TestTheMapWindowLeavesTheDashboardInSight(t *testing.T) {
 // map's upper left with its words in the window's first rows and the map
 // around it; A closes it; the next open is closed again.
 func TestTheDescriptionBoxWaitsForA(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openMap(t, hostConfig{}, 133, 44)
 	if strings.Contains(bodyText(d), "Oceanside, CA - Currently:") {
 		t.Fatal("the box is open on opening (D-87: it waits for A)")
 	}
@@ -96,39 +81,9 @@ func TestTheDescriptionBoxWaitsForA(t *testing.T) {
 	if strings.Contains(bodyText(d), "Oceanside, CA - Currently:") {
 		t.Error("the next open opened the box (D-87: closed on every open)")
 	}
-	instead := openMap(t, Config{MapDescription: "instead"}, 133, 44)
+	instead := openMap(t, hostConfig{MapDescription: "instead"}, 133, 44)
 	if strings.Contains(bodyText(instead), "┌─ Description") || !strings.Contains(bodyText(instead), "Oceanside, CA - Currently:") {
 		t.Error("instead of the picture, the words are not the full text")
-	}
-}
-
-// TestTheControlsBoxBlinksThePressedKey is U1-11: a box over the map's lower
-// right shows the map's keys, and the one pressed blinks, as the other chips
-// do, until the tick after its blink ends.
-func TestTheControlsBoxBlinksThePressedKey(t *testing.T) {
-	t.Setenv("TERM", "xterm-256color") // a blink is an inversion: it shows only in colour
-	rendering.SetColorEnabledForTest(true)
-	t.Cleanup(rendering.ResetColorEnabledForTest)
-	d := openMap(t, Config{}, 133, 44)
-	text := bodyText(d)
-	for _, want := range []string{"Controls", "←", "→", "↑", "↓", "+", "-"} {
-		if !strings.Contains(text, want) {
-			t.Errorf("the controls box does not show %q", want)
-		}
-	}
-	before := strings.Join(d.mapModel.controlsBox(d.mapEnv()), "\n")
-	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m.(Dashboard)
-	if d.mapModel.mapPane.flash != actMapPanRight || !d.tickNeeded() {
-		t.Fatalf("→ blinks %q (tick needed %v)", d.mapModel.mapPane.flash, d.tickNeeded())
-	}
-	if strings.Join(d.mapModel.controlsBox(d.mapEnv()), "\n") == before {
-		t.Error("the pressed chip is drawn as it was")
-	}
-	d.mapModel.mapPane.flashEnd = time.Now().Add(-time.Millisecond)
-	d = d.applyTick()
-	if d.mapModel.mapPane.flash != "" {
-		t.Error("the blink did not end on the tick after it expired")
 	}
 }
 
@@ -145,7 +100,7 @@ func TestTheTitleNamesWhatIsInView(t *testing.T) {
 		}
 		return "California"
 	}
-	d := openMap(t, Config{Map: &Hooks{MapAreaName: namer}}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{MapAreaName: namer}}, 133, 44)
 	if got := d.mapModel.Title(d.mapEnv()); got != "Map · Southern California · Oceanside, CA" {
 		t.Errorf("at the state scale the title is %q", got)
 	}
@@ -157,12 +112,12 @@ func TestTheTitleNamesWhatIsInView(t *testing.T) {
 	}
 	for range 12 {
 		m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-		d = m.(Dashboard)
+		d = m
 	}
 	if got := d.mapModel.Title(d.mapEnv()); strings.Contains(got, "· Oceanside, CA") && got != "Map · Oceanside, CA" {
 		t.Errorf("panned away, the title still names the place: %q", got)
 	}
-	if got := MapModel.Title(envOf(openMap(t, Config{}, 133, 44))); got != "Map · Oceanside, CA" {
+	if got := MapModel.Title(envOf(openMap(t, hostConfig{}, 133, 44))); got != "Map · Oceanside, CA" {
 		t.Errorf("with no namer the title is %q, want the place", got)
 	}
 }
@@ -173,7 +128,7 @@ func TestTheTitleNamesWhatIsInView(t *testing.T) {
 // and is written with the map's Settings.
 func TestTheOverlaysMenuSwitchesLayersAndDetail(t *testing.T) {
 	calls := &[]string{}
-	d := mapDash(t, Config{MapLayers: alertLayers, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{MapLayers: alertLayers, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	d.mapModel.mapPane.calls = calls
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
@@ -197,19 +152,19 @@ func TestTheOverlaysMenuSwitchesLayersAndDetail(t *testing.T) {
 	}
 	for range slices.Index(rows, "roads") {
 		m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyDown})
-		d = m.(Dashboard)
+		d = m
 	}
 	if now, _ := d.mapModel.mapPane.m.Centre(); now != centre {
 		t.Error("↓ panned the map while the menu was open")
 	}
 	*calls = nil
 	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	d = m.(Dashboard)
+	d = m
 	if !strings.Contains(strings.Join(*calls, " "), "Layers:roads:off") {
 		t.Errorf("space on Major roads did not reach the library: %v", *calls)
 	}
-	if on, ok := d.uiForSave().MapDetail["roads"]; !ok || on {
-		t.Errorf("the choice is not written with the map's Settings: %v", d.uiForSave().MapDetail)
+	if on, ok := d.mapModel.Saved().Detail["roads"]; !ok || on {
+		t.Errorf("the choice is not written with the map's Settings: %v", d.mapModel.Saved().Detail)
 	}
 	d = pressCode(d, 'O', "O")
 	if strings.Contains(bodyText(d), "Parks from") {
@@ -217,69 +172,13 @@ func TestTheOverlaysMenuSwitchesLayersAndDetail(t *testing.T) {
 	}
 }
 
-// msgsOf runs a command, and a batch's commands, and returns what they say.
-//
-// A TIMER IS NOT WAITED OUT, AND NOTHING ELSE IS ABANDONED. A tea.Tick's
-// command sleeps its interval, and these tests do not look for it past a
-// moment. Every other command runs to its end: a short fixed budget per
-// command would drop the late ones silently - and under -race the radar's
-// decode takes ~600 ms, so its answer would be dropped while its goroutine
-// kept writing the map the test then reads. A command that does not end
-// within cmdLimit fails the test, loudly.
-func msgsOf(t *testing.T, cmd tea.Cmd) []tea.Msg {
-	t.Helper()
-	if cmd == nil {
-		return nil
-	}
-	limit := cmdLimit
-	if isTimer(cmd) {
-		limit = 200 * time.Millisecond
-	}
-	out := make(chan tea.Msg, 1)
-	go func() { out <- cmd() }()
-	select {
-	case msg := <-out:
-		if batch, ok := msg.(tea.BatchMsg); ok {
-			var all []tea.Msg
-			for _, c := range batch {
-				all = append(all, msgsOf(t, c)...)
-			}
-			return all
-		}
-		return []tea.Msg{msg}
-	case <-time.After(limit):
-		if limit != cmdLimit {
-			return nil // a timer, not waited out
-		}
-		t.Fatalf("a command did not end within %v: %s", cmdLimit, cmdName(cmd))
-		return nil
-	}
-}
-
-// cmdLimit is how long msgsOf waits for a command that is not a timer: far
-// past any honest one, so reaching it is a hang, not a slow machine.
-const cmdLimit = 30 * time.Second
-
-// isTimer: the command is bubbletea's Tick or Every, which sleep by design.
-func isTimer(cmd tea.Cmd) bool {
-	n := cmdName(cmd)
-	return strings.HasPrefix(n, "charm.land/bubbletea/v2.Tick.") || strings.HasPrefix(n, "charm.land/bubbletea/v2.Every.")
-}
-
-func cmdName(cmd tea.Cmd) string {
-	if f := runtime.FuncForPC(reflect.ValueOf(cmd).Pointer()); f != nil {
-		return f.Name()
-	}
-	return "?"
-}
-
 // TestADetailSwitchChangesThePictureAndIsSaved: switching a detail layer in
 // the menu redraws the map without it, and the choice is written at once -
 // there is no Settings window to close.
 func TestADetailSwitchChangesThePictureAndIsSaved(t *testing.T) {
-	var saved UIPrefs
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
-	d.cfg.SetUI = func(p UIPrefs) error { saved = p; return nil }
+	var saved MapWords
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d.cfg.Save = func(p MapWords) error { saved = p; return nil }
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	before := strings.Join(d.mapModel.mapPane.lines, "\n")
@@ -297,10 +196,51 @@ func TestADetailSwitchChangesThePictureAndIsSaved(t *testing.T) {
 	if strings.Join(d.mapModel.mapPane.lines, "\n") == before {
 		t.Error("switching the borders off left the picture as it was")
 	}
-	for _, msg := range msgsOf(t, cmd) {
-		if _, ok := msg.(uiSavedMsg); ok && saved.MapDetail != nil && !saved.MapDetail["borders"] {
+	for _, msg := range ttytest.MsgsOf(t, cmd) {
+		if _, ok := msg.(hostSaved); ok && saved.Detail != nil && !saved.Detail["borders"] {
 			return
 		}
 	}
-	t.Errorf("the switch was not written: %+v", saved.MapDetail)
+	t.Errorf("the switch was not written: %+v", saved.Detail)
+}
+
+// TestTheMapKeepsItsRoomAtEighty is the map's half of
+// TestTheMapWindowLeavesTheDashboardInSight (0.19.6 D-22): on a small
+// terminal the window still leaves the 69×12 map room (FR-1.4).
+func TestTheMapKeepsItsRoomAtEighty(t *testing.T) {
+	small := openMap(t, hostConfig{MapDescription: "off"}, 80, 24)
+	if !small.mapModel.mapFits(small.mapEnv()) {
+		t.Errorf("at 80×24 the map is %+v, under the floor", small.mapModel.mapBodySize(small.mapEnv()))
+	}
+}
+
+// TestTheControlsBoxBlinksThePressedKey is U1-11: a box over the map's lower
+// right shows the map's keys, and the one pressed blinks, as the other chips
+// do, until the tick after its blink ends; that the Dashboard keeps that
+// tick is TestTheMapsBlinkKeepsATick's (0.19.6 D-22).
+func TestTheControlsBoxBlinksThePressedKey(t *testing.T) {
+	t.Setenv("TERM", "xterm-256color") // a blink is an inversion: it shows only in colour
+	rendering.SetColorEnabledForTest(true)
+	t.Cleanup(rendering.ResetColorEnabledForTest)
+	d := openMap(t, hostConfig{}, 133, 44)
+	text := bodyText(d)
+	for _, want := range []string{"Controls", "←", "→", "↑", "↓", "+", "-"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the controls box does not show %q", want)
+		}
+	}
+	before := strings.Join(d.mapModel.controlsBox(d.mapEnv()), "\n")
+	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
+	d = m
+	if d.mapModel.mapPane.flash != actMapPanRight || !d.mapModel.Blinking() {
+		t.Fatalf("→ blinks %q (blinking %v)", d.mapModel.mapPane.flash, d.mapModel.Blinking())
+	}
+	if strings.Join(d.mapModel.controlsBox(d.mapEnv()), "\n") == before {
+		t.Error("the pressed chip is drawn as it was")
+	}
+	d.mapModel.mapPane.flashEnd = time.Now().Add(-time.Millisecond)
+	d, _ = d.Update(frame.TickMsg{})
+	if d.mapModel.mapPane.flash != "" {
+		t.Error("the blink did not end on the tick after it expired")
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
@@ -43,7 +44,7 @@ func TestM2TheKeypressesToAssignACorrespondent(t *testing.T) {
 
 	var model tea.Model = d
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 
 	// From the DASHBOARD: V deep-links into Settings at the correspondents
 	// (MVS-D-3), the cast switch goes on, the Alerts row takes a voice, and esc

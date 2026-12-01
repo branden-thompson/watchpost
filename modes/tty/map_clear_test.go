@@ -12,13 +12,13 @@ import (
 	"strings"
 	"testing"
 
-	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // diskMapDash is the map open with a disk cache at dir holding one tile
-// file, then closed into Settings on Clear map data.
-func diskMapDash(t *testing.T, cfg Config, dir string) Dashboard {
+// file, then closed, as Settings is opened over it to clear it.
+func diskMapDash(t *testing.T, cfg hostConfig, dir string) host {
 	t.Helper()
 	tile := filepath.Join(dir, "v1", "source", "3", "1-2.pbf")
 	if err := os.MkdirAll(filepath.Dir(tile), 0o700); err != nil {
@@ -28,9 +28,14 @@ func diskMapDash(t *testing.T, cfg Config, dir string) Dashboard {
 		t.Fatal(err)
 	}
 	disk := func(m *tuimaps.Map) error { return m.CacheRoot(dir, 1<<20) }
-	h := configHooks(&cfg)
+	var hooks Hooks
+	if cfg.Map != nil {
+		hooks = *cfg.Map
+	}
+	cfg.Map = &hooks
+	h := &hooks
 	h.NewMap = func(size tuimaps.Size) (*tuimaps.Map, error) {
-		m, err := embeddedMap(size)
+		m, err := ttytest.EmbeddedMap(size)
 		if err == nil {
 			err = disk(m)
 		}
@@ -39,11 +44,11 @@ func diskMapDash(t *testing.T, cfg Config, dir string) Dashboard {
 	if h.MapDisk == nil {
 		h.MapDisk = disk
 	}
-	d := mapDash(t, cfg)
+	d := mapHost(t, cfg)
 	d, _ = pressKey(d, "g")
 	d = settleMap(t, d)
 	d, _ = pressKey(d, "esc")
-	return d.openSetupAt(rowMapClear)
+	return d
 }
 
 // TestClearingLeavesTheDiskToTheAppsCommand is PF-4: the UI goroutine
@@ -53,20 +58,19 @@ func diskMapDash(t *testing.T, cfg Config, dir string) Dashboard {
 func TestClearingLeavesTheDiskToTheAppsCommand(t *testing.T) {
 	dir := t.TempDir()
 	attached := 0
-	d := diskMapDash(t, Config{Map: &Hooks{ClearMapData: func() MapCleared { return MapCleared{Files: 1} }, MapDisk: func(m *tuimaps.Map) error {
+	d := diskMapDash(t, hostConfig{Map: &Hooks{ClearMapData: func() MapCleared { return MapCleared{Files: 1} }, MapDisk: func(m *tuimaps.Map) error {
 		attached++
 		return m.CacheRoot(dir, 1<<20)
 	}}}, dir)
-	m, cmd, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	d = m
+	mm, cmd, w := d.mapModel.ClearData() // Clear map data, as Settings' row asks it
+	d = d.withMap(mm, w)
 	if _, err := os.Stat(filepath.Join(dir, "v1", "source", "3", "1-2.pbf")); err != nil {
 		t.Errorf("the UI goroutine unlinked the disk cache's tiles: %v", err)
 	}
 	if use := d.mapModel.mapPane.m.CacheUse(); use.Disk.Limit != 0 {
 		t.Error("the live map still holds the disk cache the app is emptying")
 	}
-	m, _ = d.update(cmd())
-	d = m
+	d, _ = d.Update(cmd())
 	if attached != 1 || d.mapModel.mapPane.m.CacheUse().Disk.Limit == 0 {
 		t.Errorf("after the app's answer the disk cache was named %d times; want the live map keeping tiles on disk again", attached)
 	}
@@ -79,12 +83,12 @@ func TestClearingSaysACountAndWhereTheDetailIs(t *testing.T) {
 	var said []string
 	failed := errors.Join(errors.New("remove /Users/someone/Library/Caches/watchpost/map/v1/a.pbf: permission denied"),
 		errors.New("remove /Users/someone/Library/Caches/watchpost/map-http/b: permission denied"))
-	d := diskMapDash(t, Config{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }, ClearMapData: func() MapCleared { return MapCleared{Files: 7, Zones: 3, Err: failed} }}}, t.TempDir())
-	m, cmd, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	d = m
+	d := diskMapDash(t, hostConfig{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }, ClearMapData: func() MapCleared { return MapCleared{Files: 7, Zones: 3, Err: failed} }}}, t.TempDir())
+	mm, cmd, w := d.mapModel.ClearData() // Clear map data, as Settings' row asks it
+	d = d.withMap(mm, w)
 	d.mapModel.mapPane.clearErr = errors.New("the map is closed") // the live map's own purge refused (IS-M5)
-	m, _ = d.update(cmd())
-	notes := strings.Join(footerText(m), "\n")
+	d, _ = d.Update(cmd())
+	notes := d.note // what the map asks the Settings window to say beside its row (0.19.6 D-22)
 	if strings.Contains(notes, "/Users/") || strings.Contains(notes, "permission denied") {
 		t.Errorf("the listener is shown the OS's errors:\n%s", notes)
 	}

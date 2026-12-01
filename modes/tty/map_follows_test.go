@@ -46,12 +46,12 @@ func viewFeed(_ context.Context, _ MapAsk) MapFeed {
 }
 
 // boxText is the Description box's words as one run.
-func boxText(d Dashboard) string {
+func boxText(d host) string {
 	return unwrapped(ttytest.StripANSI(strings.Join(d.mapModel.descriptionBox(d.mapModel.mapBodySize(d.mapEnv()), d.mapEnv()), "\n")))
 }
 
 func TestTheBoxListsTheAlertsInViewMostSevereFirst(t *testing.T) {
-	d := openMap(t, Config{Map: &Hooks{MapFeed: viewFeed}}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{MapFeed: viewFeed}}, 133, 44)
 	text := boxText(d)
 	for _, want := range []string{"Oceanside, CA - Currently:", "Red Flag Warning in effect for Imperial County", "Gale Warning in effect for Santa Monica Basin"} {
 		if !strings.Contains(text, want) {
@@ -73,11 +73,11 @@ func TestTheBoxFollowsTheViewAwayFromThePlace(t *testing.T) {
 		}
 		return "Southern California"
 	}
-	d := openMap(t, Config{Map: &Hooks{MapFeed: viewFeed, MapAreaName: namer}}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{MapFeed: viewFeed, MapAreaName: namer}}, 133, 44)
 	d = pressCode(d, '1', "1")
 	for range 30 { // east, until Oceanside is behind
 		m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-		d = m.(Dashboard)
+		d = m
 		if !d.mapModel.viewBox(d.mapModel.mapBodySize(d.mapEnv())).Contains(33.2, -117.38) {
 			break
 		}
@@ -91,7 +91,7 @@ func TestTheBoxFollowsTheViewAwayFromThePlace(t *testing.T) {
 		t.Errorf("before the moved view's alerts land, the box says:\n%s\nwant them loading, never none (D-266)", text)
 	}
 	m, _ := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen}) // the view stood still: its alerts are asked and land
-	d = feedAndSettle(t, m.(Dashboard))
+	d = feedAndSettle(t, m)
 	text := boxText(d)
 	if strings.Contains(text, "Oceanside") || strings.Contains(text, "Currently") {
 		t.Errorf("away from the place, the box still speaks of it:\n%s", text)
@@ -120,7 +120,7 @@ func TestAFullBoxSaysHowManyMore(t *testing.T) {
 		}
 		return f
 	}
-	d := openMap(t, Config{Map: &Hooks{MapFeed: feed}}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{MapFeed: feed}}, 133, 44)
 	text := boxText(d)
 	if !strings.Contains(text, "more in view") {
 		t.Errorf("thirty alerts fill the box and it does not say how many more:\n%s", text)

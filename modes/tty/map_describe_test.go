@@ -45,17 +45,17 @@ func describedDash(t *testing.T, feed func(context.Context, MapAsk) MapFeed) str
 // describedIn is describedDash in a unit system.
 func describedIn(t *testing.T, feed func(context.Context, MapAsk) MapFeed, units render.Units) string {
 	t.Helper()
-	d := mapDash(t, Config{ASCII: true, Map: &Hooks{MapFeed: feed}})
+	d := mapHost(t, hostConfig{ASCII: true, Map: &Hooks{MapFeed: feed}})
 	d.units = units
-	s := placedSnap()
+	s := ttytest.PlacedSnap()
 	s.Locations[0].TZ = "America/Los_Angeles"
 	s.Locations[0].Alerts = []snapshot.Alert{{ID: "w1", Event: "Wind Warning", Severity: "Severe", Expires: windExpires,
 		AreaDesc: "San Diego County Coastal Areas; Orange County Coastal Areas; Los Angeles County Beaches"}}
-	m, _ := d.Update(SnapshotMsg{Snap: s})
-	d = m.(Dashboard)
+	m, _ := d.Update(hostSnapshot{Snap: s})
+	d = m
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
-	return unwrapped(ttytest.StripANSI(d.View().Content))
+	return unwrapped(windowText(d))
 }
 
 // unwrapped is the window's words as one run: each line's text between the
@@ -142,16 +142,16 @@ func TestTheDescriptionFollowsTheUnits(t *testing.T) {
 // TestAUnitChangeRedrawsTheDescription is D-45's units row (W2.3): switching
 // units with the map open redraws it, so the description's distances follow.
 func TestAUnitChangeRedrawsTheDescription(t *testing.T) {
-	d := mapDash(t, Config{ASCII: true, Map: &Hooks{MapFeed: boxFeed(-117.30, -117.0, false)}})
+	d := mapHost(t, hostConfig{ASCII: true, Map: &Hooks{MapFeed: boxFeed(-117.30, -117.0, false)}})
 	d.units = render.UnitF
-	s := placedSnap()
+	s := ttytest.PlacedSnap()
 	s.Locations[0].Alerts = []snapshot.Alert{{ID: "w1", Event: "Wind Warning", Severity: "Severe", Expires: windExpires}}
-	m, _ := d.Update(SnapshotMsg{Snap: s})
-	d = m.(Dashboard)
+	m, _ := d.Update(hostSnapshot{Snap: s})
+	d = m
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	d = pressCode(d, 'c', "c")
-	if out := ttytest.StripANSI(d.View().Content); !strings.Contains(out, "°C") {
+	if out := windowText(d); !strings.Contains(out, "°C") {
 		t.Errorf("after c the description still says:\n%s", out)
 	}
 }
@@ -174,7 +174,7 @@ func TestTheAreasAreTheServicesOwnFirstTwo(t *testing.T) {
 // on the View path - through platform/tz's memo, never a zoneinfo read each
 // time (B3 UAT 74's rule). A zone nothing else uses must land in the memo.
 func TestAPlacesTimeIsReadThroughTheZoneCache(t *testing.T) {
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	before := zones.Cached()
 	at := time.Date(2026, 8, 24, 20, 0, 0, 0, time.UTC)
 	got := d.mapModel.untilWords(snapshot.Location{TZ: "Pacific/Chatham"}, at, d.mapEnv())

@@ -25,7 +25,7 @@ import (
 
 // propWordsFrom are the description's lines from the Propagation mode's
 // first on: the place's own heading and the map's lines before it aside.
-func propWordsFrom(t *testing.T, d Dashboard) []string {
+func propWordsFrom(t *testing.T, d host) []string {
 	t.Helper()
 	all := d.mapModel.describeLinesAll(d.mapEnv())
 	for i, l := range all {
@@ -65,7 +65,7 @@ func targetLine(lines []string, name string) int {
 }
 
 // heldDash is stationDash with a frequency held and the centre answered.
-func heldDash(t *testing.T) Dashboard {
+func heldDash(t *testing.T) host {
 	t.Helper()
 	d := stationDash(t)
 	d.mapModel.mapPane.propFreqMHz, d.mapModel.mapPane.propFreqLabel = 7.2, "7.2 MHz"
@@ -213,12 +213,12 @@ func TestTheStatusIsSaidWithoutThePicture(t *testing.T) {
 }
 
 // refreshed is drawnDash with a second update applied, five minutes on.
-func refreshed(t *testing.T, d Dashboard) Dashboard {
+func refreshed(t *testing.T, d host) host {
 	t.Helper()
 	later := drawnAt.Add(5 * time.Minute)
 	d.now = func() time.Time { return later }
-	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: propSnapAt(later, 18)}})
-	return m.(Dashboard)
+	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: ttytest.PropSnapAt(later, 18)}})
+	return m
 }
 
 // TestARefreshKeepsTheReadersPlace is FR-3.6 (D-127) and D-211: a reader
@@ -233,8 +233,8 @@ func TestARefreshKeepsTheReadersPlace(t *testing.T) {
 	d.mapModel.mapDesc = mapDescInstead
 	d.mapModel.mapPane.menuAt = 2
 	m, _ := d.Update(tea.WindowSizeMsg{Width: 100, Height: 20}) // the words longer than the window
-	d = m.(Dashboard)
-	rowOf := func(d Dashboard, prefix string) int {
+	d = m
+	rowOf := func(d host, prefix string) int {
 		for i, l := range d.modalLines() {
 			if strings.HasPrefix(strings.TrimSpace(render.Plain(l)), prefix) {
 				return i
@@ -243,7 +243,7 @@ func TestARefreshKeepsTheReadersPlace(t *testing.T) {
 		t.Fatalf("no row begins %q:\n%s", prefix, strings.Join(d.modalLines(), "\n"))
 		return -1
 	}
-	kept := func(d Dashboard, prefix string) bool {
+	kept := func(d host, prefix string) bool {
 		at, end := rowOf(d, prefix), max(len(d.modalLines())-d.modalMax(), 0)
 		return d.modalScroll == at || (d.modalScroll == end && at > end && at < end+d.modalMax())
 	}
@@ -268,8 +268,8 @@ func TestARefreshKeepsTheReadersPlace(t *testing.T) {
 	d.mapModel.mapPane.wordsAt, _ = d.mapModel.wordsTop(d.mapEnv())
 	later := drawnAt.Add(10 * time.Minute)
 	d.now = func() time.Time { return later }
-	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: propSnapAt(later, 18)}})
-	d = m.(Dashboard)
+	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: ttytest.PropSnapAt(later, 18)}})
+	d = m
 	if lineWith(d.modalLines(), "being worked out") < 0 {
 		t.Fatal("control: after a refresh the targets are not being worked out again")
 	}
@@ -277,7 +277,7 @@ func TestARefreshKeepsTheReadersPlace(t *testing.T) {
 		t.Errorf("once answered again, North America's sentence is at row %d and the scroll %d; at the top", rowOf(d, "North America: "), d.modalScroll)
 	}
 	m, _ = d.Update(mapKeyMsg(t, "pgup"))
-	if d = m.(Dashboard); d.mapModel.mapPane.wordsAt.keys != nil && slices.Contains(d.mapModel.mapPane.wordsAt.keys, "target:North America") && d.modalScroll > 0 {
+	if d = m; d.mapModel.mapPane.wordsAt.keys != nil && slices.Contains(d.mapModel.mapPane.wordsAt.keys, "target:North America") && d.modalScroll > 0 {
 		t.Errorf("after the reader's own scroll the place kept is still %v", d.mapModel.mapPane.wordsAt.keys)
 	}
 }
@@ -298,9 +298,9 @@ func TestARefreshIsSaidOnce(t *testing.T) {
 	first := propDash(t, &seam{}, true)
 	first.now = func() time.Time { return drawnAt }
 	first = pressMap(t, first, "P")
-	for _, snap := range []ionomaps.Snapshot{stationsSnap(0, ionomaps.StationsNext), stationsSnap(12, ionomaps.Fresh)} {
+	for _, snap := range []ionomaps.Snapshot{ttytest.StationsSnap(0, ionomaps.StationsNext), ttytest.StationsSnap(12, ionomaps.Fresh)} {
 		m, _ := first.Update(propUpdatedMsg{gen: first.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: snap}})
-		first = m.(Dashboard)
+		first = m
 	}
 	if w := strings.Join(propWordsFrom(t, first), "\n"); strings.Contains(w, "updated at") {
 		t.Errorf("GIRO's stations following NOAA's field at once are said as a refresh:\n%s", w)
@@ -497,7 +497,7 @@ func TestAFailedAnswerSaysHowToAskAgain(t *testing.T) {
 		t.Errorf("the chart window does not say how to ask again:\n%s", chart)
 	}
 	m, _ := d.Update(mapKeyMsg(t, d.mapModel.firstKey(actMapRefresh)))
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.propChart.err != nil || d.mapModel.mapPane.propReach.err != nil || d.mapModel.mapPane.propCentre.err != nil || d.mapModel.mapPane.propChart.key != (propChartKey{}) {
 		t.Error("the refresh key left a failed answer held, so it is never asked again")
 	}
@@ -551,20 +551,20 @@ func TestAKeptPlaceLaysOutNoWordsWhileNothingChanges(t *testing.T) {
 	d := chartDash(t)
 	d.mapModel.mapDesc = mapDescInstead
 	m, _ := d.Update(tea.WindowSizeMsg{Width: 100, Height: 20})
-	d = m.(Dashboard)
+	d = m
 	d.modalScroll = 3
 	d.mapModel.mapPane.wordsAt, _ = d.mapModel.wordsTop(d.mapEnv())
-	m, _ = d.Update(struct{}{}) // anchors the place
-	d = m.(Dashboard)
+	m, _ = d.Update(hostIdle{}) // anchors the place
+	d = m
 	kept := d.modalScroll
 	d.modalScroll = 0 // moved by nothing the words are made from
-	m, _ = d.Update(struct{}{})
-	if d = m.(Dashboard); d.modalScroll != 0 {
+	m, _ = d.Update(hostIdle{})
+	if d = m; d.modalScroll != 0 {
 		t.Errorf("a message that changed nothing laid the words out again: the scroll moved to %d", d.modalScroll)
 	}
 	d.mapModel.mapPane.gen++ // an answer, a refresh or an hour step
-	m, _ = d.Update(struct{}{})
-	if d = m.(Dashboard); d.modalScroll != kept {
+	m, _ = d.Update(hostIdle{})
+	if d = m; d.modalScroll != kept {
 		t.Errorf("after the words changed the place is at %d; found again at %d", d.modalScroll, kept)
 	}
 }
@@ -597,8 +597,8 @@ func TestTheWordsAndTheNightShareAMoment(t *testing.T) {
 	if turn.IsZero() || !at.Truncate(nightStep).Before(turn) {
 		t.Fatalf("control: the turn at %v falls on the night's step; the check needs one inside a step", turn)
 	}
-	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: propSnapAt(at, 18)}, correct: d.mapModel.mapPane.propSnapCorrect})
-	d = m.(Dashboard)
+	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: ttytest.PropSnapAt(at, 18)}, correct: d.mapModel.mapPane.propSnapCorrect})
+	d = m
 	drawn := tuimaps.DaylightAt(place, d.mapModel.propNightMoment(d.mapEnv()))
 	if drawn.Day == tuimaps.DaylightAt(place, at).Day {
 		t.Fatalf("control: the drawn moment %v and the hour's %v say the same", d.mapModel.propNightMoment(d.mapEnv()), at)

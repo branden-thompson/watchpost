@@ -10,7 +10,7 @@ import (
 )
 
 // menuOn opens the Overlays menu with its cursor on a row, by key.
-func menuOn(t *testing.T, d Dashboard, key string) Dashboard {
+func menuOn(t *testing.T, d host, key string) host {
 	t.Helper()
 	if !d.mapModel.mapPane.menuOn {
 		d = pressMap(t, d, "O")

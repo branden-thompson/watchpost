@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
@@ -24,78 +25,32 @@ var reykjavik = snapshot.LocationRef{Label: "Reykjavik, IS", Lat: 64.1, Lon: -21
 
 // typeFind presses / and types a query, then Enter, running the find it
 // asks for; it returns the dashboard after the answer.
-func typeFind(t *testing.T, d Dashboard, query string) Dashboard {
+func typeFind(t *testing.T, d host, query string) host {
 	t.Helper()
 	d = pressMap(t, d, "/")
-	if d.modal != modalPropFind {
+	if d.modal != MapModalPropFind {
 		t.Fatalf("/ opened window %v; want the place finder (FR-1.10)", d.modal)
 	}
 	for _, r := range query {
 		m, _ := d.Update(mapKeyMsg(t, string(r)))
-		d = m.(Dashboard)
+		d = m
 	}
 	m, cmd := d.Update(mapKeyMsg(t, "enter"))
-	d = m.(Dashboard)
+	d = m
 	if cmd == nil {
 		t.Fatal("Enter asked no find")
 	}
 	m, _ = d.Update(cmd())
-	return m.(Dashboard)
+	return m
 }
 
 // placeIDs are the places the map marks.
-func placeIDs(d Dashboard) []string {
+func placeIDs(d host) []string {
 	var ids []string
 	for _, p := range d.mapModel.mapPane.m.Places() {
 		ids = append(ids, p.ID)
 	}
 	return ids
-}
-
-// TestAFoundPlaceIsAnsweredAndNotKept is FR-1.9 and FR-1.10 (D-27, D-204):
-// on the Observer a place found anywhere - here one no weather region covers
-// - is marked, joins the chart as a target row beside the continents,
-// answered from the origin, and is said; the map stays where it was, so the
-// origin is still its centre; and nothing is kept: no commit, the recent
-// places as they were, and leaving the mode takes the mark and the row off.
-func TestAFoundPlaceIsAnsweredAndNotKept(t *testing.T) {
-	d := chartDash(t)
-	commits := 0
-	d.cfg.Commit = func(_, _ []snapshot.LocationRef) error { commits++; return nil }
-	asked := ""
-	ownHooks(&d).FindPlace = func(_ context.Context, q string) (snapshot.LocationRef, error) { asked = q; return reykjavik, nil }
-	recent := len(d.recentLocations())
-	before, _ := d.mapModel.mapPane.m.Centre()
-	origin := d.mapModel.mapPane.propOrigin.at
-	d = typeFind(t, d, "Reykjavik")
-	if asked != "Reykjavik" {
-		t.Errorf("the finder was asked %q", asked)
-	}
-	if c, _ := d.mapModel.mapPane.m.Centre(); c != before || d.mapModel.mapPane.propOrigin.at != origin {
-		t.Errorf("the find moved the map to %+v (origin %+v); on the Observer it stays at %+v (D-204)", c, d.mapModel.mapPane.propOrigin.at, before)
-	}
-	if !slices.Contains(placeIDs(d), foundPlaceID) {
-		t.Errorf("the found place is not marked: %v", placeIDs(d))
-	}
-	d = workChart(t, d)
-	names, rows := d.mapModel.propChartRows()
-	if len(names) != 2+len(propanswers.Continents) || names[len(names)-1] != reykjavik.Label || len(rows[len(rows)-1].Bands) == 0 {
-		t.Fatalf("the chart's rows are %v; the continents, then the place found, answered", names)
-	}
-	if k := d.mapModel.mapPane.propChart.key; k.origin != origin {
-		t.Errorf("the found place is answered from %+v; from the origin %+v", k.origin, origin)
-	}
-	words := strings.Join(propWordsFrom(t, d), "\n")
-	if !strings.Contains(words, "Found Reykjavik, IS: marked on the map and answered with the targets, and not kept.") || !strings.Contains(words, "\nReykjavik, IS: ") {
-		t.Errorf("the words do not say the place found, or its line:\n%s", words)
-	}
-	if commits != 0 || len(d.recentLocations()) != recent {
-		t.Errorf("the found place was kept: %d commits, %d recent places (were %d)", commits, len(d.recentLocations()), recent)
-	}
-	d = pressMap(t, d, "P") // the Propagation mode left
-	if d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) {
-		t.Errorf("leaving the mode kept the found place: %v, %v", d.mapModel.mapPane.propFound, placeIDs(d))
-	}
 }
 
 // TestFocusReturnsAfterAFind is FR-1.10: the map has the focus again once a
@@ -108,27 +63,27 @@ func TestFocusReturnsAfterAFind(t *testing.T) {
 		return snapshot.LocationRef{}, errors.New("no match in the offline index - try a city, coordinates or a grid locator")
 	}
 	d = typeFind(t, d, "nowhere at all")
-	if d.modal != modalPropFind || !strings.Contains(strings.Join(d.mapModel.propFindLines(d.opts()), "\n"), "no match in the offline index") {
+	if d.modal != MapModalPropFind || !strings.Contains(strings.Join(d.mapModel.propFindLines(d.opts()), "\n"), "no match in the offline index") {
 		t.Fatalf("a failed find: window %v, lines %q", d.modal, d.mapModel.propFindLines(d.opts()))
 	}
 	if lines := strings.Join(strings.Fields(strings.Join(d.mapModel.propFindLines(d.opts()), " ")), " "); !strings.Contains(lines, "press Enter to try") {
 		t.Errorf("a failed find does not say Enter tries again (AX-10): %q", lines)
 	}
-	if m, _ := d.Update(mapKeyMsg(t, "esc")); m.(Dashboard).modal != modalMap {
-		t.Errorf("Esc left window %v; the map", m.(Dashboard).modal)
+	if m, _ := d.Update(mapKeyMsg(t, "esc")); m.modal != MapModalMap {
+		t.Errorf("Esc left window %v; the map", m.modal)
 	}
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	d = typeFind(t, d, "Reykjavik")
-	if d.modal != modalMap {
+	if d.modal != MapModalMap {
 		t.Errorf("after a place was found the focus is on window %v; the map", d.modal)
 	}
 	late := snapshot.LocationRef{Label: "An earlier find's answer", Lat: 1, Lon: 1}
-	if m, _ := d.Update(propFoundMsg{seq: d.mapModel.mapPane.propFindSeq - 1, ref: late}); m.(Dashboard).mapModel.mapPane.propFound.Label != reykjavik.Label {
-		t.Errorf("an earlier find's answer, arriving late, replaced the place found: %v", m.(Dashboard).mapModel.mapPane.propFound)
+	if m, _ := d.Update(propFoundMsg{seq: d.mapModel.mapPane.propFindSeq - 1, ref: late}); m.mapModel.mapPane.propFound.Label != reykjavik.Label {
+		t.Errorf("an earlier find's answer, arriving late, replaced the place found: %v", m.mapModel.mapPane.propFound)
 	}
 	d = pressMap(t, d, "/")
 	m, _ := d.Update(mapKeyMsg(t, "enter"))
-	if d = m.(Dashboard); d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || d.modal != modalMap {
+	if d = m; d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || d.modal != MapModalMap {
 		t.Errorf("an empty Enter left the mark: %v, %v, window %v", d.mapModel.mapPane.propFound, placeIDs(d), d.modal)
 	}
 }
@@ -175,7 +130,7 @@ func TestTheCentreIsNamedWhereverItIs(t *testing.T) {
 		}
 		return "", ""
 	}
-	pan := func(d Dashboard, lat, lon float64) Dashboard {
+	pan := func(d host, lat, lon float64) host {
 		t.Helper()
 		if err := d.mapModel.mapPane.m.Recentre(tuimaps.LonLat{Lon: lon, Lat: lat}); err != nil {
 			t.Fatal(err)
@@ -215,17 +170,17 @@ func TestEscCancelsAFindInFlight(t *testing.T) {
 	d = pressMap(t, d, "/")
 	for _, r := range "Reykjavik" {
 		m, _ := d.Update(mapKeyMsg(t, string(r)))
-		d = m.(Dashboard)
+		d = m
 	}
 	m, cmd := d.Update(mapKeyMsg(t, "enter"))
-	d = m.(Dashboard)
+	d = m
 	m, _ = d.Update(mapKeyMsg(t, "esc"))
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.propFindBusy {
 		t.Error("Esc left the find busy")
 	}
 	m, _ = d.Update(cmd())
-	d = m.(Dashboard)
+	d = m
 	after, _ := d.mapModel.mapPane.m.Centre()
 	if d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || after != before {
 		t.Errorf("a find cancelled with Esc still landed: %v, %v, centre %+v (was %+v)", d.mapModel.mapPane.propFound, placeIDs(d), after, before)
@@ -246,10 +201,10 @@ func TestACancelledFindCancelsItsRequest(t *testing.T) {
 	d = pressMap(t, d, "/")
 	for _, r := range "Reykjavik" {
 		m, _ := d.Update(mapKeyMsg(t, string(r)))
-		d = m.(Dashboard)
+		d = m
 	}
 	m, find := d.Update(mapKeyMsg(t, "enter"))
-	d = m.(Dashboard)
+	d = m
 	if find == nil {
 		t.Fatal("control: Enter asked nothing")
 	}
@@ -263,8 +218,8 @@ func TestACancelledFindCancelsItsRequest(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Error("Esc left the find's lookup running")
 	}
-	if m.(Dashboard).modal != modalMap {
-		t.Errorf("Esc left window %v", m.(Dashboard).modal)
+	if m.modal != MapModalMap {
+		t.Errorf("Esc left window %v", m.modal)
 	}
 }
 
@@ -300,10 +255,10 @@ func TestLeavingTheModeDropsAFindInFlight(t *testing.T) {
 	d = pressMap(t, d, "/")
 	for _, r := range "Reykjavik" {
 		m, _ := d.Update(mapKeyMsg(t, string(r)))
-		d = m.(Dashboard)
+		d = m
 	}
 	m, find := d.Update(mapKeyMsg(t, "enter"))
-	d = m.(Dashboard)
+	d = m
 	if find == nil {
 		t.Fatal("control: Enter asked nothing")
 	}
@@ -319,9 +274,81 @@ func TestLeavingTheModeDropsAFindInFlight(t *testing.T) {
 		t.Fatal("leaving the mode left the find's lookup running")
 	}
 	m, _ = d.Update(<-answer)
-	d = m.(Dashboard)
+	d = m
 	after, _ := d.mapModel.mapPane.m.Centre()
 	if d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || after != before {
 		t.Errorf("a find in flight as the mode was left still landed: %v, %v, centre %+v (was %+v)", d.mapModel.mapPane.propFound, placeIDs(d), after, before)
+	}
+}
+
+// TestAFoundPlaceIsAnsweredAndNotKept is FR-1.9 and FR-1.10 (D-27, D-204):
+// on the Observer a place found anywhere - here one no weather region covers
+// - is marked, joins the chart as a target row beside the continents,
+// answered from the origin, and is said; the map stays where it was, so the
+// origin is still its centre; and nothing is kept: no commit, the recent
+// places as they were (0.19.6 D-22), and leaving the mode takes the mark and the row off.
+func TestAFoundPlaceIsAnsweredAndNotKept(t *testing.T) {
+	d := chartDash(t) // the host commits nothing: what is kept is the recent places the map's wants reach (0.19.6 D-22)
+	asked := ""
+	ownHooks(&d).FindPlace = func(_ context.Context, q string) (snapshot.LocationRef, error) { asked = q; return reykjavik, nil }
+	recent := len(d.recentLocations())
+	before, _ := d.mapModel.mapPane.m.Centre()
+	origin := d.mapModel.mapPane.propOrigin.at
+	d = typeFind(t, d, "Reykjavik")
+	if asked != "Reykjavik" {
+		t.Errorf("the finder was asked %q", asked)
+	}
+	if c, _ := d.mapModel.mapPane.m.Centre(); c != before || d.mapModel.mapPane.propOrigin.at != origin {
+		t.Errorf("the find moved the map to %+v (origin %+v); on the Observer it stays at %+v (D-204)", c, d.mapModel.mapPane.propOrigin.at, before)
+	}
+	if !slices.Contains(placeIDs(d), foundPlaceID) {
+		t.Errorf("the found place is not marked: %v", placeIDs(d))
+	}
+	d = workChart(t, d)
+	names, rows := d.mapModel.propChartRows()
+	if len(names) != 2+len(propanswers.Continents) || names[len(names)-1] != reykjavik.Label || len(rows[len(rows)-1].Bands) == 0 {
+		t.Fatalf("the chart's rows are %v; the continents, then the place found, answered", names)
+	}
+	if k := d.mapModel.mapPane.propChart.key; k.origin != origin {
+		t.Errorf("the found place is answered from %+v; from the origin %+v", k.origin, origin)
+	}
+	words := strings.Join(propWordsFrom(t, d), "\n")
+	if !strings.Contains(words, "Found Reykjavik, IS: marked on the map and answered with the targets, and not kept.") || !strings.Contains(words, "\nReykjavik, IS: ") {
+		t.Errorf("the words do not say the place found, or its line:\n%s", words)
+	}
+	if len(d.recentLocations()) != recent {
+		t.Errorf("the found place was kept: %d recent places (were %d)", len(d.recentLocations()), recent)
+	}
+	d = pressMap(t, d, "P") // the Propagation mode left
+	if d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) {
+		t.Errorf("leaving the mode kept the found place: %v, %v", d.mapModel.mapPane.propFound, placeIDs(d))
+	}
+}
+
+// TestBackspaceErasesALetterInTheMapsFields is the map's half of
+// TestBackspaceErasesALetterInEveryField (0.19.6 D-83): backspace in the
+// Propagation finder and the frequency's field takes off the last letter,
+// a wide one whole.
+func TestBackspaceErasesALetterInTheMapsFields(t *testing.T) {
+	backspace := tea.KeyPressMsg{Code: tea.KeyBackspace}
+	d := mapHost(t, hostConfig{})
+	for _, c := range []struct {
+		name   string
+		window MapModal
+		field  func(mm *MapModel) *string
+		text   string
+		want   string
+	}{
+		{"the Propagation finder", MapModalPropFind, func(mm *MapModel) *string { return &mm.mapPane.propFindQuery }, "Peñ", "Pe"},
+		{"the frequency's field", MapModalPropFreq, func(mm *MapModel) *string { return &mm.mapPane.propFreqQuery }, "14.07ñ", "14.07"},
+	} { // the map's two fields (P10-02)
+		mm := d.mapModel
+		*c.field(&mm) = c.text
+		e := d.mapEnv()
+		e.Window = c.window
+		out, _, _, _ := mm.Press(c.window, backspace, e)
+		if got := *c.field(&out); got != c.want {
+			t.Errorf("%s: backspace on %q leaves %q, want %q", c.name, c.text, got, c.want)
+		}
 	}
 }

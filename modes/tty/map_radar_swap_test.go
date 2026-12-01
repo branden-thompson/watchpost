@@ -39,7 +39,7 @@ func renamed(r MapRadar, box string, frames int) MapRadar {
 // next loop, less one byte: the held loop fits, and the held loop and the
 // next one together do not. The library says by how much a hand-in goes
 // over, so the figure is read from a refusal made at a budget of one.
-func budgetForOne(t *testing.T, d Dashboard, next tuimaps.Overlay) {
+func budgetForOne(t *testing.T, d host, next tuimaps.Overlay) {
 	t.Helper()
 	var err error
 	d.mapModel.mapPane.call("SetImageBudget", func() { _ = d.mapModel.mapPane.m.SetImageBudget(1) })

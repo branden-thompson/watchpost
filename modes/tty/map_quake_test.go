@@ -10,45 +10,10 @@ import (
 	"testing"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
-	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
-
-// TestTheQuakesAreASetting is D-122: M2.5+ over the past week by default;
-// → steps the past day, then M1.0+'s week and day, and round again; the
-// file's word opens as chosen, anything else as the default; the ask
-// carries the feed's name and the clock.
-func TestTheQuakesAreASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapQuakes)
-	body, _, _ := d.focusBody(d.opts())
-	if text := ttytest.StripANSI(strings.Join(body, "\n")); !strings.Contains(text, "Quakes -") || !strings.Contains(text, "M2.5+, past week") {
-		t.Fatalf("the Maps tab has no quakes row at M2.5+, past week:\n%s", text)
-	}
-	for _, want := range []string{"2.5_day", "1.0_week", "1.0_day", "2.5_week"} {
-		m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-		d = m
-		if d.mapModel.mapQuakeFeed != want || d.mapModel.mapAsk(d.mapEnv()).QuakeFeed != want {
-			t.Errorf("→ gave %q (asked %q); want %q", d.mapModel.mapQuakeFeed, d.mapModel.mapAsk(d.mapEnv()).QuakeFeed, want)
-		}
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapQuakeFeed != "2.5_day" {
-		t.Errorf("esc wrote %q, want 2.5_day", got.MapQuakeFeed)
-	}
-	if mapDash(t, Config{MapQuakeFeed: "1.0_day"}).mapModel.mapQuakeFeed != "1.0_day" || mapDash(t, Config{}).mapModel.mapQuakeFeed != "2.5_week" || mapDash(t, Config{MapQuakeFeed: "all_month"}).mapModel.mapQuakeFeed != "2.5_week" {
-		t.Error("the file's word does not open as chosen, or a word not offered is not the default")
-	}
-	d.clockFmt = render.ClockByKey("24h")
-	if d.mapModel.mapAsk(d.mapEnv()).Clock != render.ClockByKey("24h") {
-		t.Error("the ask does not carry the listener's clock")
-	}
-}
 
 // TestRefusalsGoToTheDiagnostics is UAT-2 U2-29 and D-124: overlays the
 // library refuses are ours to fix, not the listener's - a note each ran the
@@ -56,7 +21,7 @@ func TestTheQuakesAreASetting(t *testing.T) {
 // diagnostics are told once a layer, by its name.
 func TestRefusalsGoToTheDiagnostics(t *testing.T) {
 	var problems []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: "quake", Label: "Earthquakes", On: true}}})
 	d, _ = pressKey(d, "g")
 	var bad []tuimaps.Overlay
@@ -107,7 +72,7 @@ func TestTheAppsProblemsReachTheDiagnostics(t *testing.T) {
 // many alerts share them, and again only after they went and came back.
 func TestAnUndrawnAreaIsTheDiagnosticsAlone(t *testing.T) {
 	var problems []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}}})
 	d, _ = pressKey(d, "g")
 	gale := "Gale Warning: Clarence Strait could not be drawn (0 of 1 zones shown). Guajome Park, CA does not lie in it."
@@ -133,13 +98,13 @@ func TestAnUndrawnAreaIsTheDiagnosticsAlone(t *testing.T) {
 // handed keeps them while the alert areas are on, and drops them with the
 // areas' other words when they are off.
 func TestTheUndrawnWordsFollowTheAlertLayer(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}}})
 	feed := MapFeed{Undrawn: []string{"Gale Warning: Clarence Strait could not be drawn"}}
 	if got := d.mapModel.feedForLayers(feed, d.mapEnv()).Undrawn; len(got) != 1 {
 		t.Errorf("with the alert areas on, the undrawn words are %q", got)
 	}
-	off := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
+	off := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: false}}})
 	if got := off.mapModel.feedForLayers(feed, off.mapEnv()).Undrawn; len(got) != 0 {
 		t.Errorf("with the alert areas off, the undrawn words are %q", got)
@@ -164,7 +129,7 @@ func TestALibraryWarningReachesTheDiagnostics(t *testing.T) {
 // diagnostics.
 func TestAFramesWarningsReachTheDiagnostics(t *testing.T) {
 	var problems []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: "quake", Label: "Earthquakes", On: true}}})
 	d, _ = pressKey(d, "g")
 	point := func(id string) tuimaps.Overlay {
@@ -186,7 +151,7 @@ func TestAFramesWarningsReachTheDiagnostics(t *testing.T) {
 // diagnostics.
 func TestARefusedAlertUpdateKeepsTheAreaDrawn(t *testing.T) {
 	var problems []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}}})
 	d, _ = pressKey(d, "g")
 	d.mapModel = d.mapModel.setFeed(boxFeed(-117.6, -117.1, false)(context.Background(), MapAsk{}), d.mapEnv())
@@ -207,12 +172,29 @@ func TestARefusedAlertUpdateKeepsTheAreaDrawn(t *testing.T) {
 // never the listener.
 func TestABoundTheLibraryRefusesGoesToTheDiagnostics(t *testing.T) {
 	var problems []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapProblem: func(p string) { problems = append(problems, p) }}})
 	d, _ = pressKey(d, "g")
 	d.mapModel.mapPane.region.S, d.mapModel.mapPane.region.N = d.mapModel.mapPane.region.N, d.mapModel.mapPane.region.S // south above north: no box
 	problems = nil
 	d.mapModel.boundMap(d.mapEnv())
 	if len(problems) != 1 || !strings.HasPrefix(problems[0], "Map bound:") {
 		t.Errorf("the diagnostics were told %q; want the refused bound once", problems)
+	}
+}
+
+// TestTheQuakesReachTheAsk is the map's half of TestTheQuakesAreASetting
+// (0.19.6 D-22): the file's word opens as chosen, a word not offered as the
+// default, and the ask carries the feed's name and the listener's clock.
+func TestTheQuakesReachTheAsk(t *testing.T) {
+	for _, c := range []struct{ saved, feed string }{{"1.0_day", "1.0_day"}, {"", "2.5_week"}, {"all_month", "2.5_week"}} { // bounded (P10-02)
+		d := mapHost(t, hostConfig{MapQuakeFeed: c.saved})
+		if d.mapModel.mapQuakeFeed != c.feed || d.mapModel.mapAsk(d.mapEnv()).QuakeFeed != c.feed {
+			t.Errorf("saved %q: opens at %q; want %q, in the ask", c.saved, d.mapModel.mapQuakeFeed, c.feed)
+		}
+	}
+	d := mapHost(t, hostConfig{})
+	d.clockFmt = render.ClockByKey("24h")
+	if d.mapModel.mapAsk(d.mapEnv()).Clock != render.ClockByKey("24h") {
+		t.Error("the ask does not carry the listener's clock")
 	}
 }

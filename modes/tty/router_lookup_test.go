@@ -9,11 +9,13 @@ import (
 	"errors"
 	"go/ast"
 	"go/token"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 
 	"github.com/branden-thompson/watchpost/platform/declset"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -136,6 +138,11 @@ func TestAValidLocationSearchedFromTheConsoleLands(t *testing.T) {
 // the surface that reads it, or a cadence excused with its reason, as the kit's
 // TickMsg is (0.19.6 B2). And an excuse for a type that has moved or gone is an
 // excuse for nothing, which fails rather than lingers.
+//
+// THE MAP'S REPLIES ARE THE MAP'S TO NAME (0.19.6 D-83): its files are read by
+// TestEveryMapReplyIsTheMapWindows, which holds that MapAnswers names each;
+// here a reply the open map sends is carried to Observer because MapAnswers
+// names it.
 func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	// The two TICK messages are Observer's own animation cadence, not an answer
 	// owed to an open window. They are excused with their reason, not omitted.
@@ -166,12 +173,15 @@ func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	}
 	seen := map[string]bool{}
 
-	_, files, err := declset.Tree(".")
+	fset, files, err := declset.Tree(".")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var found int
 	for _, f := range files {
+		if strings.HasPrefix(filepath.Base(fset.Position(f.Pos()).Filename), "map_") {
+			continue // the map's, read by TestEveryMapReplyIsTheMapWindows
+		}
 		for _, d := range f.Decls {
 			gd, ok := d.(*ast.GenDecl)
 			if !ok || gd.Tok != token.TYPE {
@@ -211,6 +221,19 @@ func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	if found == 0 {
 		t.Fatal("the guard found no unexported Msg types at all: it is measuring nothing")
 	}
+	_, cmd := dashKey(mapDash(t, Config{}), "g")
+	named := 0
+	for _, msg := range ttytest.MsgsOf(t, cmd) { // what the opened map sends (P10-02)
+		if MapAnswers(msg) {
+			named++
+			if !observerScoped(msg) {
+				t.Errorf("%T is a reply the map names that the Router does not carry back to Observer", msg)
+			}
+		}
+	}
+	if named == 0 {
+		t.Fatal("control: the opened map sent no reply MapAnswers names, so this proves nothing of the map's")
+	}
 	for _, names := range []map[string]string{excused, inputs} {
 		for name := range names {
 			if !seen[name] {
@@ -233,25 +256,7 @@ func typeOfMsg(t *testing.T, name string) reflect.Type {
 		"uiSavedMsg":        uiSavedMsg{},
 		"locatePauseMsg":    locatePauseMsg{},
 		"locateVerdictMsg":  locateVerdictMsg{},
-		"mapWorkedMsg":      mapWorkedMsg{},
-		"mapTickMsg":        mapTickMsg{},        // 0.18.0 W2.2: the map's clock is owed to its window, not a cadence
-		"mapViewSettledMsg": mapViewSettledMsg{}, // 0.18.0 D-66: the view's settling asks its window's alerts
-		"mapFeedMsg":        mapFeedMsg{},
-		"mapRadarMsg":       mapRadarMsg{},
-		"mapRadarAgainMsg":  mapRadarAgainMsg{}, // D-204: the hours ahead owed are asked again by the map window
-		"mapTempMsg":        mapTempMsg{},       // W10
-		"forecastTickMsg":   forecastTickMsg{},  // D-94: Forecast mode's playback is owed to the map window
-		"mapClearedMsg":     mapClearedMsg{},
 		"historyClearedMsg": historyClearedMsg{},
-		"mapReleaseMsg":     mapReleaseMsg{},  // D-221: the map's release is owed to its window, whichever surface is shown
-		"propUpdatedMsg":    propUpdatedMsg{}, // 0.19.0 W4.1: the Propagation mode's update is owed to the map window
-		"propTickMsg":       propTickMsg{},    // and its refresh tick
-		"propChartMsg":      propChartMsg{},   // W5.1: the chart's answers, owed to the map and its chart window
-		"propReachMsg":      propReachMsg{},   // W5.2: the frequency's reach, owed to the map
-		"propFoundMsg":      propFoundMsg{},   // FR-1.10: a find's answer, owed to the map and its finder
-		"propAheadMsg":      propAheadMsg{},   // W5.4: the hour ahead, owed to the map
-		"propCentreMsg":     propCentreMsg{},  // W5.4: the centre's answer, owed to the map
-		"mapPanicMsg":       mapPanicMsg{},    // QA-11: a map command stopped a panic, and its window is marked failed
 	}
 	v, ok := known[name]
 	if !ok {

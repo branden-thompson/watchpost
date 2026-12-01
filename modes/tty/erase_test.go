@@ -90,18 +90,6 @@ func TestBackspaceErasesALetterInEveryField(t *testing.T) {
 			}
 			return out.setup.radiusMi, ""
 		}, "25", "2"},
-		{"the Propagation finder", func(s string) (string, string) {
-			d := base
-			d.mapModel.mapPane.propFindQuery = s
-			m, _ := d.handlePropFindKey(backspace)
-			return m.mapModel.mapPane.propFindQuery, ""
-		}, "Peñ", "Pe"},
-		{"the frequency's field", func(s string) (string, string) {
-			d := base
-			d.mapModel.mapPane.propFreqQuery = s
-			m, _ := d.handlePropFreqKey(backspace)
-			return m.mapModel.mapPane.propFreqQuery, ""
-		}, "14.07ñ", "14.07"},
 		{"the card's new position", func(s string) (string, string) {
 			r := NewRouter(base)
 			r.observer.cardMoveTo, r.observer.cardErr = s, "positions 1 to 8"

@@ -211,7 +211,7 @@ func TestHeaderIsATitledBox(t *testing.T) {
 	// narrow widths shorten the stamp, then the controls, before anything
 	// could overflow.
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Providers = []snapshot.ProviderStatus{
 		{ID: "nws", Status: snapshot.ProviderOK, FetchedAt: time.Now()},
 		{ID: "ndbc", Status: snapshot.ProviderDegraded, FetchedAt: time.Now()},
@@ -279,7 +279,7 @@ func TestEmptyStatesStandWhereTheTablesWill(t *testing.T) {
 	if nv := ttytest.StripANSI(narrow.(Dashboard).View().Content); !strings.Contains(nv, "to your Watchlist") {
 		t.Fatalf("narrow: the message wraps, never truncates:\n%s", nv)
 	}
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	// THE TABLE IS THERE, ASKED THE WAY THE EMPTY STATE IS ASKED.
 	// `CONDITIONS` is the header the assertion above already uses to mean "no
 	// table yet", which makes the pair say one thing; the stencil band is no

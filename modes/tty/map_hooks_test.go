@@ -21,20 +21,9 @@ import (
 // Copies of a Dashboard share one *Hooks, so a write through the pointer
 // would reach every copy, the one a test compares against included; a write
 // to an unset Config field reached only the copy written (0.19.6 A-31).
-func ownHooks(d *Dashboard) *Hooks {
+func ownHooks(d *host) *Hooks {
 	h := *d.mapModel.mapHooks
 	d.mapModel.mapHooks = &h
-	return &h
-}
-
-// configHooks gives cfg hooks of its own to change before NewDashboard: a
-// copy of the ones it carries, or new ones.
-func configHooks(cfg *Config) *Hooks {
-	var h Hooks
-	if cfg.Map != nil {
-		h = *cfg.Map
-	}
-	cfg.Map = &h
 	return &h
 }
 
@@ -64,13 +53,13 @@ func TestTheHookGuardSeesEachMisuse(t *testing.T) {
 		src  string
 		want int
 	}{
-		{"func (d Dashboard) f() { d.mapHooks.MapFeed = nil }", 1},
+		{"func (d host) f() { d.mapHooks.MapFeed = nil }", 1},
 		{"func f(c Config) { c.Map.Timed = nil }", 2}, // the write, and Config.Map named
 		{"func f(c Config) *Hooks { return c.Map }", 1},
-		{"func (d Dashboard) f() Dashboard { d.mapHooks = &Hooks{}; return d }", 1},
-		{"func (d Dashboard) f() bool { return d.mapHooks.MapFeed == nil }", 0},
-		{"func f(d Dashboard) { ownHooks(&d).MapFeed = nil }", 0},
-		{"func f() Config { return Config{Map: &Hooks{MapFeed: nil}} }", 0},
+		{"func (d host) f() host { d.mapHooks = &Hooks{}; return d }", 1},
+		{"func (d host) f() bool { return d.mapHooks.MapFeed == nil }", 0},
+		{"func f(d host) { ownHooks(&d).MapFeed = nil }", 0},
+		{"func f() Config { return hostConfig{Map: &Hooks{MapFeed: nil}} }", 0},
 		{"import tuimaps \"github.com/branden-thompson/go-tuimaps\"\n\nfunc f(m *tuimaps.Map) bool { return m == nil }", 0},
 	} {
 		name := filepath.Join(t.TempDir(), "plant.go")

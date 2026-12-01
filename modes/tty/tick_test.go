@@ -26,8 +26,8 @@ func armedAfter(t *testing.T, m tea.Model, msg tea.Msg) (tea.Model, bool) {
 }
 
 func TestTickArmedOnlyWhileAnimating(t *testing.T) {
-	loaded := snap() // observation + daily present: nothing loads
-	loading := snap()
+	loaded := ttytest.Snap() // observation + daily present: nothing loads
+	loading := ttytest.Snap()
 	loading.Locations[0].Daily = nil // the shimmer row
 
 	rows := []struct {
@@ -76,7 +76,7 @@ func TestTickRearmsOnTheTransitionAndNeverTwice(t *testing.T) {
 	if m.(Dashboard).tickArmed {
 		t.Fatal("a loaded snapshot with the radio off arms nothing")
 	}
-	loading := snap()
+	loading := ttytest.Snap()
 	loading.Locations[0].Daily = nil
 	m, armed := armedAfter(t, m, SnapshotMsg{Snap: loading})
 	if !armed {
@@ -88,7 +88,7 @@ func TestTickRearmsOnTheTransitionAndNeverTwice(t *testing.T) {
 		t.Fatal("a tick already in flight: no second one (never two tickers)")
 	}
 	// The data lands: the tick that fires next is the last one.
-	next, _ = next.Update(SnapshotMsg{Snap: snap()})
+	next, _ = next.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	_, cmd = next.Update(frame.TickMsg{})
 	if cmd != nil {
 		t.Fatal("nothing animates after the row loaded: the tick stops")
@@ -123,7 +123,7 @@ func TestMarqueeAdvancesAcrossTicksWithVizOff(t *testing.T) {
 
 func TestStatusAgesAndDetailsLabelsMoveWithTheClock(t *testing.T) {
 	d := dash(t).(Dashboard)
-	old := snap()
+	old := ttytest.Snap()
 	old.Providers[0].FetchedAt = time.Now().Add(-90 * time.Second)
 	d.snap = old
 	d.modal = modalStatus

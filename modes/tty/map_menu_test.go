@@ -10,6 +10,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
@@ -17,7 +18,7 @@ import (
 )
 
 // menuMap is the map with every group's layers registered, in Forecast mode.
-func menuMap(t *testing.T) Dashboard {
+func menuMap(t *testing.T) host {
 	t.Helper()
 	var asks []MapAsk
 	d := openTempMap(t, false, &asks)
@@ -27,7 +28,7 @@ func menuMap(t *testing.T) Dashboard {
 }
 
 // at puts the menu's cursor on a row by its key.
-func at(t *testing.T, d Dashboard, key string) Dashboard {
+func at(t *testing.T, d host, key string) host {
 	t.Helper()
 	for i, r := range d.mapModel.overlayRows(d.mapEnv()) {
 		if r.key == key {
@@ -40,7 +41,7 @@ func at(t *testing.T, d Dashboard, key string) Dashboard {
 }
 
 // menuKey is a key to the open menu.
-func menuKey(t *testing.T, d Dashboard, key string) Dashboard {
+func menuKey(t *testing.T, d host, key string) host {
 	t.Helper()
 	mm, w, ok := d.mapModel.handleOverlaysKey(key, d.mapEnv())
 	if !ok {
@@ -142,17 +143,43 @@ func TestTheFireRowChoosesWhatIsDrawn(t *testing.T) {
 	}
 }
 
+// TestEveryBoxIsDrawnOnce is the menu's boxes two to a line: a box drawn
+// beside the one before it is not drawn again on a line of its own.
+func TestEveryBoxIsDrawnOnce(t *testing.T) {
+	d := menuMap(t)
+	plain := ttytest.StripANSI(strings.Join(d.mapModel.overlaysBox(d.mapEnv()), "\n"))
+	boxes := 0
+	for _, r := range d.mapModel.overlayRows(d.mapEnv()) {
+		if r.kind == menuRadio || r.kind == menuGroup || r.kind == menuFire || r.kind == menuPreset {
+			continue
+		}
+		boxes++
+		on := d.mapModel.detailOn(r.key)
+		if r.overlay {
+			on = d.mapModel.ticked(r.key, d.mapEnv())
+		}
+		cell := regexp.MustCompile(regexp.QuoteMeta(ttytest.StripANSI(controls.CheckMark(d.opts(), on))+" "+r.label) + `( |$)`)
+		if n := len(cell.FindAllStringIndex(plain, -1)); n != 1 {
+			t.Errorf("the box %q is drawn %d times:\n%s", r.label, n, plain)
+		}
+	}
+	if boxes < 4 {
+		t.Fatalf("the fixture has %d boxes; this test measures nothing", boxes)
+	}
+}
+
 // TestSettingsKeepsOneTintToo is D-119, D-137 and D-139 in the Settings
 // window's Layers row: switching UV on there switches temperature off, as the
 // menu does.
 func TestSettingsKeepsOneTintToo(t *testing.T) {
 	d := menuMap(t)
+	at := 0 // the Settings window's cursor on the UV row
 	for i, l := range d.cfg.MapLayers {
 		if l.Key == UVLayer {
-			d.setup.layerAt = i
+			at = i
 		}
 	}
-	d = d.withMap(d.mapModel.toggleLayer(d.setup.layerAt, d.mapEnv()))
+	d = d.withMap(d.mapModel.toggleLayer(at, d.mapEnv()))
 	if !d.mapModel.ticked(UVLayer, d.mapEnv()) || d.mapModel.ticked(TemperatureLayer, d.mapEnv()) || d.mapModel.ticked(FeelsLayer, d.mapEnv()) {
 		t.Errorf("Settings: UV %v, temperature %v; want UV alone", d.mapModel.ticked(UVLayer, d.mapEnv()), d.mapModel.ticked(TemperatureLayer, d.mapEnv()))
 	}
@@ -182,7 +209,7 @@ func TestTheMenusPickersAreTheAppsPickers(t *testing.T) {
 		t.Errorf("the Fire row is %q; want the picker, Named", ttytest.StripANSI(fire))
 	}
 	d.mapModel.mapPane.menuFlashEnd = d.mapModel.mapPane.menuFlashEnd.Add(-time.Hour)
-	if got := d.applyTick(); got.mapModel.mapPane.menuFlash != controls.FlashNone || strings.Contains(strings.Join(got.mapModel.overlaysBox(got.mapEnv()), ""), lit) {
+	if got, _ := d.Update(frame.TickMsg{}); got.mapModel.mapPane.menuFlash != controls.FlashNone || strings.Contains(strings.Join(got.mapModel.overlaysBox(got.mapEnv()), ""), lit) {
 		t.Error("the tick after the blink's window did not end it")
 	}
 	d = at(t, d, WindLayer)
@@ -192,43 +219,17 @@ func TestTheMenusPickersAreTheAppsPickers(t *testing.T) {
 }
 
 // TestTheMenuBlinkKeepsATickUntilItEnds is W14's C-3: the Overlays menu's
-// picker blink is cleared by the tick (applyTick), so a tick must be armed
-// while it shows - as Settings' picker blink keeps one. Nothing else here
-// needs a tick, which the control asserts, so the blink alone must.
+// picker blink is cleared by the tick, so the map says it is blinking while
+// it shows - as Settings' picker blink does - and the Dashboard keeps a tick
+// armed for it (TestTheMapsBlinkKeepsATick, 0.19.6 D-22).
 func TestTheMenuBlinkKeepsATickUntilItEnds(t *testing.T) {
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	d, _ = pressKey(d, "g")
-	d.setTicker(nil)
-	if d.tickNeeded() {
-		t.Fatal("control: something else keeps a tick armed here, so this test proves nothing")
+	if d.mapModel.Blinking() {
+		t.Fatal("control: the map blinks already, so this test proves nothing")
 	}
 	d.mapModel.mapPane.menuFlash, d.mapModel.mapPane.menuFlashEnd = controls.FlashRight, time.Now().Add(time.Second)
-	if !d.tickNeeded() {
-		t.Error("the menu's blink shows with no tick armed: nothing will clear it")
-	}
-}
-
-// TestEveryBoxIsDrawnOnce is the menu's boxes two to a line: a box drawn
-// beside the one before it is not drawn again on a line of its own.
-func TestEveryBoxIsDrawnOnce(t *testing.T) {
-	d := menuMap(t)
-	plain := ttytest.StripANSI(strings.Join(d.mapModel.overlaysBox(d.mapEnv()), "\n"))
-	boxes := 0
-	for _, r := range d.mapModel.overlayRows(d.mapEnv()) {
-		if r.kind == menuRadio || r.kind == menuGroup || r.kind == menuFire || r.kind == menuPreset {
-			continue
-		}
-		boxes++
-		on := d.mapModel.detailOn(r.key)
-		if r.overlay {
-			on = d.mapModel.ticked(r.key, d.mapEnv())
-		}
-		cell := regexp.MustCompile(regexp.QuoteMeta(ttytest.StripANSI(controls.CheckMark(d.opts(), on))+" "+r.label) + `( |$)`)
-		if n := len(cell.FindAllStringIndex(plain, -1)); n != 1 {
-			t.Errorf("the box %q is drawn %d times:\n%s", r.label, n, plain)
-		}
-	}
-	if boxes < 4 {
-		t.Fatalf("the fixture has %d boxes; this test measures nothing", boxes)
+	if !d.mapModel.Blinking() {
+		t.Error("the menu's blink shows and the map does not say it blinks: nothing will clear it")
 	}
 }

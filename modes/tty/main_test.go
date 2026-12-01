@@ -15,7 +15,7 @@ import (
 //
 // FOUR TESTS SET time.Local THEMSELVES, and restored it after: a write to a
 // global that time.Now reads, while timers left sleeping by earlier tests (a
-// tea.Tick's command, which msgsOf does not wait out) called time.Now on their
+// tea.Tick's command, which ttytest.MsgsOf does not wait out) called time.Now on their
 // own goroutines. -race caught it (W14, 2026-09-29), in
 // TestAVoiceNoteFromTheDeckIsDrawnUnderTheRowThatAskedForIt, one run in three.
 // Every one of them wanted UTC - the goldens' stamps the same on every machine -

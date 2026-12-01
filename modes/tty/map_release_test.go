@@ -6,6 +6,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 )
@@ -16,7 +17,7 @@ import (
 // the next open builds a new map.
 func TestAMapClosedAWhileIsLetGo(t *testing.T) {
 	builds := 0
-	d := mapDash(t, Config{Map: &Hooks{NewMap: func(s tuimaps.Size) (*tuimaps.Map, error) { builds++; return embeddedMap(s) }}})
+	d := mapHost(t, hostConfig{Map: &Hooks{NewMap: func(s tuimaps.Size) (*tuimaps.Map, error) { builds++; return ttytest.EmbeddedMap(s) }}})
 	d.mapModel.mapReleaseAfter = time.Millisecond
 	d, _ = pressKey(d, "g")
 	if d.mapModel.mapPane.m == nil || builds != 1 {
@@ -31,7 +32,7 @@ func TestAMapClosedAWhileIsLetGo(t *testing.T) {
 		t.Fatal("closing the map scheduled no release")
 	}
 	m, _ := d.Update(rel)
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.m != nil || len(d.mapModel.mapPane.given) != 0 || len(d.mapModel.mapPane.radarGiven) != 0 || len(d.mapModel.mapPane.tempGiven) != 0 {
 		t.Error("the released window still holds its map or what it handed it")
 	}
@@ -52,7 +53,7 @@ func TestAMapClosedAWhileIsLetGo(t *testing.T) {
 // release lets it go.
 func TestAMapReopenedInTimeIsKept(t *testing.T) {
 	builds := 0
-	d := mapDash(t, Config{Map: &Hooks{NewMap: func(s tuimaps.Size) (*tuimaps.Map, error) { builds++; return embeddedMap(s) }}})
+	d := mapHost(t, hostConfig{Map: &Hooks{NewMap: func(s tuimaps.Size) (*tuimaps.Map, error) { builds++; return ttytest.EmbeddedMap(s) }}})
 	d.mapModel.mapReleaseAfter = time.Millisecond
 	d, _ = pressKey(d, "g")
 	d, cmd := pressKey(d, "esc")
@@ -62,19 +63,19 @@ func TestAMapReopenedInTimeIsKept(t *testing.T) {
 	}
 	d, _ = pressKey(d, "g") // reopened before the release came
 	m, _ := d.Update(first)
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.m == nil || builds != 1 {
 		t.Fatal("a map open again was let go by the release its earlier close scheduled")
 	}
 	d, cmd = pressKey(d, "esc")
 	second, _ := findRelease(t, cmd)
 	m, _ = d.Update(first) // the first close's, after a second close
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.m == nil {
 		t.Error("an earlier close's release let the map go")
 	}
 	m, _ = d.Update(second)
-	if m.(Dashboard).mapModel.mapPane.m != nil {
+	if m.mapModel.mapPane.m != nil {
 		t.Error("the newest close's release did not let it go")
 	}
 }
@@ -82,7 +83,7 @@ func TestAMapReopenedInTimeIsKept(t *testing.T) {
 // findRelease runs a command's messages and finds the release among them.
 func findRelease(t *testing.T, cmd tea.Cmd) (mapReleaseMsg, bool) {
 	t.Helper()
-	for _, msg := range msgsOf(t, cmd) {
+	for _, msg := range ttytest.MsgsOf(t, cmd) {
 		if r, ok := msg.(mapReleaseMsg); ok {
 			return r, true
 		}

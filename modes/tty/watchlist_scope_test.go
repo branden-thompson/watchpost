@@ -38,7 +38,7 @@ func TestAnEmptyWatchlistTabExplainsItsScopeEvenWithLocationsSet(t *testing.T) {
 			// dash(t) for both and silently tested one case twice.
 			var d Dashboard
 			if tc.withSnap {
-				m, _ := dash(t).(Dashboard).Update(SnapshotMsg{Snap: snap()})
+				m, _ := dash(t).(Dashboard).Update(SnapshotMsg{Snap: ttytest.Snap()})
 				d = m.(Dashboard)
 			} else {
 				m, err := NewDashboard(Config{Version: "t"})

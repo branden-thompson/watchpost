@@ -99,12 +99,12 @@ func TestFavoriteMutesAtTheWatchlistCap(t *testing.T) {
 	defer rendering.SetColorEnabledForTest(false)
 	h := &fakeHooks{}
 	m := dashWithHooks(t, h)
-	full := snap()
+	full := ttytest.Snap()
 	for i := range 9 {
 		full.Locations = append(full.Locations, snapshot.Location{Label: fmt.Sprintf("City %d", i), Zip: fmt.Sprintf("100%02d", i)})
 	}
 	m, _ = m.Update(SnapshotMsg{Snap: full})
-	rs := snap()
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Zip = "Recent City", "99999"
 	m, _ = m.Update(RecentSnapshotMsg{Snap: rs})
 	for range 10 { // onto the recent row
@@ -133,7 +133,7 @@ func TestFavoriteMutesAtTheWatchlistCap(t *testing.T) {
 // (HUM LEAD UAT 2026-08-28).
 func TestLookupOpensDetailsOnTheLookedUpLocationFromTheFirstFrame(t *testing.T) {
 	m := dash(t)
-	rs := snap()
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Zip = "Ridgecrest, CA", "93555"
 	m, _ = m.Update(RecentSnapshotMsg{Snap: rs})
 	m, _ = m.Update(tea.KeyPressMsg{Code: 'l', Text: "l"})
@@ -151,7 +151,7 @@ func TestLookupOpensDetailsOnTheLookedUpLocationFromTheFirstFrame(t *testing.T) 
 	}
 	// The rebuilt RECENT list arrives with the location at the top: the
 	// placeholder gives way to the data.
-	landed := snap()
+	landed := ttytest.Snap()
 	landed.Locations = append([]snapshot.Location{{Label: "Escondido, CA", Zip: "92025", TZ: "America/Los_Angeles"}}, landed.Locations...)
 	m, _ = m.Update(RecentSnapshotMsg{Snap: landed})
 	d = m.(Dashboard)
@@ -176,7 +176,7 @@ func TestLookupWithEmptyRecentSurvivesAPriorityPublish(t *testing.T) {
 	m, _ = m.Update(tea.KeyPressMsg{Code: 'l', Text: "l"})
 	ref := snapshot.LocationRef{Label: "Lookup City", Zip: "99999"}
 	m, _ = m.Update(resolvedMsg{mode: "lookup", ref: ref})
-	m, _ = m.Update(SnapshotMsg{Snap: snap()}) // a priority publish lands meanwhile
+	m, _ = m.Update(SnapshotMsg{Snap: ttytest.Snap()}) // a priority publish lands meanwhile
 	d := m.(Dashboard)
 	if d.lookupRef == nil || d.modal != modalDetails || !strings.Contains(ttytest.StripANSI(d.detailsModal(d.opts())), "Lookup City") {
 		t.Fatalf("the lookup keeps its focus: pending=%v modal=%v", d.lookupRef != nil, d.modal)
@@ -203,7 +203,7 @@ func TestLookupWithEmptyRecentSurvivesAPriorityPublish(t *testing.T) {
 // fills in where it is.
 func TestALookupDrawsAShimmeringRowBeforeItsDataLands(t *testing.T) {
 	m := dash(t)
-	rs := snap()
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Zip = "Ridgecrest, CA", "93555"
 	m, _ = m.Update(RecentSnapshotMsg{Snap: rs})
 	before := m.(Dashboard).numRecent()
@@ -235,7 +235,7 @@ func TestALookupDrawsAShimmeringRowBeforeItsDataLands(t *testing.T) {
 	}
 
 	// When the data lands the placeholder gives way — no doubled row.
-	landed := snap()
+	landed := ttytest.Snap()
 	landed.Locations = append([]snapshot.Location{{Label: "Escondido, CA", Zip: "92025", TZ: "America/Los_Angeles"}}, landed.Locations...)
 	m, _ = m.Update(RecentSnapshotMsg{Snap: landed})
 	d = m.(Dashboard)
@@ -251,10 +251,10 @@ func TestALookupDrawsAShimmeringRowBeforeItsDataLands(t *testing.T) {
 func TestAPlaceWithoutAZipCanBeFavorited(t *testing.T) {
 	h := &fakeHooks{}
 	m := dashWithHooks(t, h)
-	watch := snap()
+	watch := ttytest.Snap()
 	watch.Locations = append(watch.Locations, snapshot.Location{Label: "Guajome Park, CA", Lat: 33.2472, Lon: -117.2711})
 	m, _ = m.Update(SnapshotMsg{Snap: watch})
-	rs := snap()
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Zip, rs.Locations[0].Lat, rs.Locations[0].Lon = "Lake Henshaw, CA", "", 33.2350, -116.7600
 	m, _ = m.Update(RecentSnapshotMsg{Snap: rs})
 	for range 2 { // onto the recent row
@@ -272,7 +272,7 @@ func TestAPlaceWithoutAZipCanBeFavorited(t *testing.T) {
 		t.Fatalf("ctrl+a must favorite the lake: %+v", h.committed)
 	}
 
-	same := snap()
+	same := ttytest.Snap()
 	same.Locations[0].Label, same.Locations[0].Zip, same.Locations[0].Lat, same.Locations[0].Lon = "Guajome Park, CA", "", 33.2472, -117.2711
 	m, _ = m.Update(RecentSnapshotMsg{Snap: same})
 	if m.(Dashboard).canAddFocused() {

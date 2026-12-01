@@ -84,10 +84,16 @@ func benchLoc(i int, days int, alert bool) snapshot.Location {
 // 50 recent, colour on.
 func benchDash(tb testing.TB, w, h int) tea.Model {
 	tb.Helper()
+	return benchDashWith(tb, w, h, Config{Version: "bench"})
+}
+
+// benchDashWith is benchDash built from cfg: the map's hooks, say.
+func benchDashWith(tb testing.TB, w, h int, cfg Config) tea.Model {
+	tb.Helper()
 	tb.Setenv("TERM", "xterm-256color")
 	rendering.SetColorEnabledForTest(true)
 	tb.Cleanup(rendering.ResetColorEnabledForTest)
-	m, err := NewDashboard(Config{Version: "bench"})
+	m, err := NewDashboard(cfg)
 	if err != nil {
 		tb.Fatal(err)
 	}

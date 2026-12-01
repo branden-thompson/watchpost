@@ -6,12 +6,12 @@ package tty
 
 import (
 	"math"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -25,7 +25,7 @@ var bonsall = snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.28, Lon: -117.2
 
 // stationMap is the map opened on the Broadcaster, the transmitter and a
 // 100-mile service radius set unless the config sets its own.
-func stationMap(t *testing.T, cfg Config) Dashboard {
+func stationMap(t *testing.T, cfg hostConfig) host {
 	t.Helper()
 	if cfg.Transmitter == nil {
 		tx := bonsall
@@ -34,69 +34,23 @@ func stationMap(t *testing.T, cfg Config) Dashboard {
 	if cfg.ServiceRadiusMi == 0 {
 		cfg.ServiceRadiusMi = 100
 	}
-	d := mapDash(t, cfg)
-	d.surface = SurfaceBroadcaster
+	d := mapHost(t, cfg)
+	d.surface = frame.SurfaceBroadcaster
 	d, _ = pressKey(d, "g")
 	return feedAndSettle(t, d)
 }
 
 // near reports whether the map's centre is within a hundredth of a degree of
 // a place.
-func near(d Dashboard, lat, lon float64) bool {
+func near(d host, lat, lon float64) bool {
 	c, _ := d.mapModel.mapPane.m.Centre()
 	return math.Abs(c.Lat-lat) < 0.01 && math.Abs(c.Lon-lon) < 0.01
-}
-
-// TestTheConsoleOpensTheMapOnTheStation is FR-2.1 (D-195): on the console, g
-// opens the map window - with no window open and over one - on the station:
-// the transmitter set in Settings.
-func TestTheConsoleOpensTheMapOnTheStation(t *testing.T) {
-	tx := bonsall
-	base := NewRouter(mapDash(t, Config{Transmitter: &tx, ServiceRadiusMi: 100}))
-	base.active, base.observer.surface = SurfaceBroadcaster, SurfaceBroadcaster
-	for _, keys := range [][]string{{"g"}, {"a", "g"}, {"a", "S", "g"}} {
-		r := base
-		for _, k := range keys {
-			r = press(t, r, k)
-		}
-		t.Cleanup(r.observer.mapModel.Release)
-		if r.observer.modal != modalMap || r.observer.mapModel.mapPane.m == nil {
-			t.Errorf("%v on the console: the window shown is %v, not the map", keys, r.observer.modal)
-			continue
-		}
-		if !near(r.observer, tx.Lat, tx.Lon) {
-			c, _ := r.observer.mapModel.mapPane.m.Centre()
-			t.Errorf("%v: the map is on %v; the station is at %.2f, %.2f", keys, c, tx.Lat, tx.Lon)
-		}
-	}
-}
-
-// TestTheConsoleKeysDoNotClash is FR-2.1: no console key means two things,
-// and g is the map's on the console as on Observer (D-56).
-func TestTheConsoleKeysDoNotClash(t *testing.T) {
-	owner := map[string]term.Action{}
-	for act, b := range broadcasterKeyMap() {
-		for _, k := range b.Keys {
-			if other, ok := owner[k]; ok {
-				t.Errorf("%q is bound to both %s and %s on the console", k, other, act)
-			}
-			owner[k] = act
-		}
-	}
-	if owner["g"] != actMap {
-		t.Errorf("g on the console is %q, not the map", owner["g"])
-	}
-	d := stationMap(t, Config{})
-	help := ttytest.StripANSI(strings.Join(d.helpLines(d.opts()), "\n"))
-	if !regexp.MustCompile(`\bg\s+- Map\b`).MatchString(help) {
-		t.Errorf("the console's Help does not list the map's key:\n%s", help)
-	}
 }
 
 // serviceArea checks the service area and the tower are handed in: a zone of
 // the service radius around the station, held by the library, the tower
 // marked.
-func serviceArea(t *testing.T, mode string, d Dashboard, lat, lon, mi float64) {
+func serviceArea(t *testing.T, mode string, d host, lat, lon, mi float64) {
 	t.Helper()
 	o, ok := d.mapModel.mapPane.zoneGiven[serviceAreaID]
 	if !ok || len(o.Features) != 1 {
@@ -113,82 +67,16 @@ func serviceArea(t *testing.T, mode string, d Dashboard, lat, lon, mi float64) {
 	}
 }
 
-// TestTheServiceAreaIsAlwaysDrawn is FR-2.1 (D-195): on the Broadcaster the
-// service area and the tower are drawn in Radar mode, in Forecast mode and in
-// the Propagation mode, and follow a new radius saved in Settings; Observer's
-// map has neither.
-func TestTheServiceAreaIsAlwaysDrawn(t *testing.T) {
-	d := stationMap(t, Config{})
-	serviceArea(t, "radar", d, bonsall.Lat, bonsall.Lon, 100)
-	serviceArea(t, "forecast", pressMap(t, d, "R"), bonsall.Lat, bonsall.Lon, 100)
-	prop := chartDash(t) // the Propagation mode, opened on Observer, then swapped to the console
-	tx := bonsall
-	prop.cfg.Transmitter, prop.cfg.ServiceRadiusMi, prop.surface = &tx, 100, SurfaceBroadcaster
-	prop.mapModel = prop.mapModel.renderMap(prop.mapEnv())
-	serviceArea(t, "propagation", prop, bonsall.Lat, bonsall.Lon, 100)
-	if !near(prop, bonsall.Lat, bonsall.Lon) {
-		t.Error("a swap to the console with the map open leaves the map off the station")
-	}
-	d.cfg.SetServiceRadius, d.cfg.ServiceRadiusMinMi, d.cfg.ServiceRadiusMaxMi = func(int) {}, 10, 500
-	d.setup.serviceMi = "60"
-	serviceArea(t, "saved", d.commitToModel(), bonsall.Lat, bonsall.Lon, 60)
-	obs := openMap(t, Config{ServiceRadiusMi: 100}, 133, 44)
-	if len(obs.mapModel.mapPane.zoneGiven) != 0 || slices.ContainsFunc(obs.mapModel.mapPane.m.Places(), func(p tuimaps.Place) bool { return p.ID == towerPlaceID }) {
-		t.Error("Observer's map draws the station's service area or tower")
-	}
-}
-
-// TestTheBroadcastersMapOffersNoPlaceKeys is FR-2.4 (D-195): on the
-// Broadcaster [ and ] do not move the map off the station, the controls box
-// says what the red ring is in their place and Help does not list them;
-// Observer's map steps through its places.
-func TestTheBroadcastersMapOffersNoPlaceKeys(t *testing.T) {
-	two := placedSnap()
-	two.Locations = append(two.Locations, snapshot.Location{Label: "Escondido, CA", Zip: "92025", Lat: 33.12, Lon: -117.09})
-	open := func(surface Surface) Dashboard {
-		tx := bonsall
-		d := mapDash(t, Config{Transmitter: &tx, ServiceRadiusMi: 100})
-		m, _ := d.Update(SnapshotMsg{Snap: two})
-		d = m.(Dashboard)
-		d.surface = surface
-		d, _ = pressKey(d, "g")
-		return feedAndSettle(t, d)
-	}
-	bc := open(SurfaceBroadcaster)
-	moved := pressMap(t, bc, "]")
-	if moved.selected != bc.selected || !near(moved, bonsall.Lat, bonsall.Lon) {
-		t.Error("] on the Broadcaster's map moved it off the station")
-	}
-	if box := ttytest.StripANSI(strings.Join(bc.mapModel.controlsBox(bc.mapEnv()), "\n")); strings.Contains(box, "place") || !strings.Contains(box, "red: service") {
-		t.Errorf("the Broadcaster's controls box offers the place keys, or does not say the red ring:\n%s", box)
-	}
-	for _, r := range MapHelpRows(bc.helpKeys(), false) { // the keys Help lists on the Broadcaster (D-195)
-		if r.Keys == "" && r.Help == "" {
-			t.Error("the Broadcaster's Help lists an empty row for keys it does not bind")
-		}
-	}
-	if help := ttytest.StripANSI(strings.Join(bc.helpLines(bc.opts()), "\n")); strings.Contains(help, "Next Location") || !strings.Contains(help, " MAP") || !strings.Contains(help, "Pan") {
-		t.Errorf("the Broadcaster's Help lists the place keys, or not the map's group:\n%s", help)
-	}
-	obs := open(SurfaceObserver)
-	if stepped := pressMap(t, obs, "]"); stepped.selected == obs.selected {
-		t.Error("control: ] on Observer's map does not step to the next place, so this proves nothing")
-	}
-	if box := ttytest.StripANSI(strings.Join(obs.mapModel.controlsBox(obs.mapEnv()), "\n")); !strings.Contains(box, "place") {
-		t.Errorf("Observer's controls box does not offer the place keys:\n%s", box)
-	}
-}
-
 // TestTheServiceAreaIsSaid is FR-2.4 (D-195, FR-3.1): without the picture the
 // words say the circle is the station's service area, its radius and its
 // tower - not its colour, which the map draws only where it draws colour
 // (AX-12); Observer's say nothing of one.
 func TestTheServiceAreaIsSaid(t *testing.T) {
-	words := strings.Join(MapModel.describeLinesAll(envOf(stationMap(t, Config{}))), " ")
+	words := strings.Join(MapModel.describeLinesAll(envOf(stationMap(t, hostConfig{}))), " ")
 	if !strings.Contains(words, "The circle around Bonsall, CA is the station's service area: ") || strings.Contains(words, "red") {
 		t.Errorf("the words do not say the service area: %q", words)
 	}
-	if obs := strings.Join(MapModel.describeLinesAll(envOf(openMap(t, Config{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
+	if obs := strings.Join(MapModel.describeLinesAll(envOf(openMap(t, hostConfig{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
 		t.Errorf("Observer's words speak of a service area: %q", obs)
 	}
 }
@@ -217,8 +105,8 @@ func TestTheNearVerticalAnswersUseTheServiceRadius(t *testing.T) {
 // watched place is that place's own record, so its alerts and conditions
 // come with it; one elsewhere is the place Settings gave.
 func TestTheStationIsTheWatchlistsOwnRecord(t *testing.T) {
-	d := mapDash(t, Config{})
-	d.surface = SurfaceBroadcaster
+	d := mapHost(t, hostConfig{})
+	d.surface = frame.SurfaceBroadcaster
 	own := d.snap.Locations[0]
 	d.cfg.Transmitter = &snapshot.LocationRef{Label: "the station", Lat: own.Lat, Lon: own.Lon}
 	if got := d.mapModel.stationPlace(d.mapEnv()); got != &d.snap.Locations[0] || d.mapModel.noTransmitter(d.mapEnv()) {
@@ -232,5 +120,89 @@ func TestTheStationIsTheWatchlistsOwnRecord(t *testing.T) {
 	d.cfg.Transmitter = nil
 	if got := d.mapModel.stationPlace(d.mapEnv()); got != d.selectedLocation() || !d.mapModel.noTransmitter(d.mapEnv()) {
 		t.Errorf("with no transmitter the station is %+v; the selected place, standing in", got)
+	}
+}
+
+// TestTheServiceAreaIsAlwaysDrawn is FR-2.1 (D-195): on the Broadcaster the
+// service area and the tower are drawn in Radar mode, in Forecast mode and in
+// the Propagation mode, and follow a new radius saved in Settings; Observer's
+// map has neither. That Settings' save reaches the open map is
+// TestASavedRadiusReachesTheOpenMap's (0.19.6 D-22).
+func TestTheServiceAreaIsAlwaysDrawn(t *testing.T) {
+	d := stationMap(t, hostConfig{})
+	serviceArea(t, "radar", d, bonsall.Lat, bonsall.Lon, 100)
+	serviceArea(t, "forecast", pressMap(t, d, "R"), bonsall.Lat, bonsall.Lon, 100)
+	prop := chartDash(t) // the Propagation mode, opened on Observer, then swapped to the console
+	tx := bonsall
+	prop.cfg.Transmitter, prop.cfg.ServiceRadiusMi, prop.surface = &tx, 100, frame.SurfaceBroadcaster
+	prop.mapModel = prop.mapModel.renderMap(prop.mapEnv())
+	serviceArea(t, "propagation", prop, bonsall.Lat, bonsall.Lon, 100)
+	if !near(prop, bonsall.Lat, bonsall.Lon) {
+		t.Error("a swap to the console with the map open leaves the map off the station")
+	}
+	d.cfg.ServiceRadiusMi = 60 // saved in Settings
+	d.mapModel = d.mapModel.StationMoved(d.mapEnv())
+	serviceArea(t, "saved", d, bonsall.Lat, bonsall.Lon, 60)
+	obs := openMap(t, hostConfig{ServiceRadiusMi: 100}, 133, 44)
+	if len(obs.mapModel.mapPane.zoneGiven) != 0 || slices.ContainsFunc(obs.mapModel.mapPane.m.Places(), func(p tuimaps.Place) bool { return p.ID == towerPlaceID }) {
+		t.Error("Observer's map draws the station's service area or tower")
+	}
+}
+
+// TestTheBroadcastersMapOffersNoPlaceKeys is FR-2.4 (D-195): on the
+// Broadcaster [ and ] do not move the map off the station, the controls box
+// says what the red ring is in their place and the keys Help lists leave them
+// out; Observer's map steps through its places. That Help draws so is
+// TestTheBroadcastersHelpListsNoPlaceKeys's (0.19.6 D-22).
+func TestTheBroadcastersMapOffersNoPlaceKeys(t *testing.T) {
+	two := ttytest.PlacedSnap()
+	two.Locations = append(two.Locations, snapshot.Location{Label: "Escondido, CA", Zip: "92025", Lat: 33.12, Lon: -117.09})
+	open := func(surface frame.Surface) host {
+		tx := bonsall
+		d := mapHost(t, hostConfig{Transmitter: &tx, ServiceRadiusMi: 100})
+		d, _ = d.Update(hostSnapshot{Snap: two})
+		d.surface = surface
+		d, _ = pressKey(d, "g")
+		return feedAndSettle(t, d)
+	}
+	bc := open(frame.SurfaceBroadcaster)
+	moved := pressMap(t, bc, "]")
+	if moved.selected != bc.selected || !near(moved, bonsall.Lat, bonsall.Lon) {
+		t.Error("] on the Broadcaster's map moved it off the station")
+	}
+	if box := ttytest.StripANSI(strings.Join(bc.mapModel.controlsBox(bc.mapEnv()), "\n")); strings.Contains(box, "place") || !strings.Contains(box, "red: service") {
+		t.Errorf("the Broadcaster's controls box offers the place keys, or does not say the red ring:\n%s", box)
+	}
+	keys := term.KeyMap{}
+	bc.mapModel.KeysInto(keys, bc.mapEnv()) // the keys Help lists on the Broadcaster (D-195)
+	for _, r := range MapHelpRows(keys, false) {
+		if r.Keys == "" && r.Help == "" {
+			t.Error("the Broadcaster's Help lists an empty row for keys it does not bind")
+		}
+		if strings.Contains(r.Help, "Next Location") {
+			t.Errorf("the Broadcaster's Help lists the place keys: %+v", r)
+		}
+	}
+	obs := open(frame.SurfaceObserver)
+	if stepped := pressMap(t, obs, "]"); stepped.selected == obs.selected {
+		t.Error("control: ] on Observer's map does not step to the next place, so this proves nothing")
+	}
+	if box := ttytest.StripANSI(strings.Join(obs.mapModel.controlsBox(obs.mapEnv()), "\n")); !strings.Contains(box, "place") {
+		t.Errorf("Observer's controls box does not offer the place keys:\n%s", box)
+	}
+}
+
+// TestInsteadOfTheMapIsShared is FR-2.3 (D-121): the description's Setting
+// is drawn and applied on the console as on Observer: "Instead of the map"
+// chosen there gives the console's map the words in its place. That the
+// Setting is drawn on the console is TestTheDescriptionSettingIsOnTheConsole's
+// (0.19.6 D-22).
+func TestInsteadOfTheMapIsShared(t *testing.T) {
+	d := stationMap(t, hostConfig{MapDescription: "instead"})
+	if d.mapModel.mapDesc != mapDescInstead {
+		t.Fatalf("the console's map does not hold the shared Setting: %v", d.mapModel.mapDesc)
+	}
+	if d.mapModel.mapPicture(d.mapEnv()) {
+		t.Error("with \"Instead of the map\" chosen the console's map still draws its picture")
 	}
 }

@@ -21,9 +21,9 @@ import (
 // the map's height as in the weather mode it came from.
 func TestThePropagationRowsFollowTheMock(t *testing.T) {
 	computed := time.Now().UTC().Add(-12 * time.Minute).Truncate(time.Minute)
-	s := &seam{answer: PropagationResult{Snapshot: propSnapAt(computed, 18)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.PropSnapAt(computed, 18)}}
 	var asked []string // radar configured, as the app's is: the rows under the map are drawn only with its timeline
-	d := openMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, MapRadar: radarFeed(t, "MRMS", &asked)}, PropagationAck: propAckVersion}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{PropagationUpdate: s.update, MapRadar: radarFeed(t, "MRMS", &asked)}, PropagationAck: propAckVersion}, 133, 44)
 	d.now = func() time.Time { return computed.Add(12 * time.Minute) } // the ages read the same at any minute the test starts
 	if !d.mapModel.radarTimelineOn() {
 		t.Fatal("the fixture holds no timeline rows: the rows under the map would not be drawn")
@@ -56,7 +56,7 @@ func TestThePropagationRowsFollowTheMock(t *testing.T) {
 		}
 	}
 	st := d // a name that fits its column: the answers stand under NOW (D-163)
-	st.surface, st.cfg.Transmitter = SurfaceBroadcaster, &snapshot.LocationRef{Label: "KXYZ", Lat: 33.2, Lon: -117.3}
+	st.surface, st.cfg.Transmitter = frame.SurfaceBroadcaster, &snapshot.LocationRef{Label: "KXYZ", Lat: 33.2, Lon: -117.3}
 	st = workChart(t, withModel(st, st.mapModel.renderMap(st.mapEnv())))
 	short := st.mapModel.propBlock(st.mapModel.scrubW(st.mapEnv()), st.mapEnv())
 	at := strings.Index(short[3], "NOW")
@@ -146,7 +146,7 @@ func TestRoundFourMarksStandOut(t *testing.T) {
 		says string
 	}{{20 * time.Second, "(data 30 min old)"}, {9 * time.Minute, "(data 39 min old)"}, {105 * time.Minute, "(STALE: data 2 h 15 min old)"}} { // FR-5.1: the fixture's grid is valid 30 min before its snapshot; past 2 h is stale on Hourly, the default
 		now := time.Now()
-		s := &seam{answer: PropagationResult{Snapshot: propSnapAt(now.Add(-c.age), 27)}}
+		s := &seam{answer: PropagationResult{Snapshot: ttytest.PropSnapAt(now.Add(-c.age), 27)}}
 		held := propDash(t, s, true)
 		held.now = func() time.Time { return now } // the age reads the same however long the test runs
 		d, cmd := keyCmd(t, held, "P")

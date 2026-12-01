@@ -13,24 +13,24 @@ import (
 
 // enterFreq presses F, types text and presses Enter, then works out the
 // reach the Update armed, as the app's command would.
-func enterFreq(t *testing.T, d Dashboard, text string) Dashboard {
+func enterFreq(t *testing.T, d host, text string) host {
 	t.Helper()
 	d = pressMap(t, d, "F")
-	if d.modal != modalPropFreq {
+	if d.modal != MapModalPropFreq {
 		t.Fatalf("F opened window %v; want the frequency entry (D-178)", d.modal)
 	}
 	for _, r := range text {
 		m, _ := d.Update(mapKeyMsg(t, string(r)))
-		d = m.(Dashboard)
+		d = m
 	}
 	m, _ := d.Update(mapKeyMsg(t, "enter"))
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propReachAsked = propReachKey{} // the harness dropped the command the Update armed: ask again
 	var cmd tea.Cmd
 	d.mapModel, cmd = d.mapModel.ArmPropReach(d.mapEnv())
 	if cmd != nil {
 		m, _ = d.Update(cmd())
-		d = m.(Dashboard)
+		d = m
 	}
 	return d
 }
@@ -41,7 +41,7 @@ func enterFreq(t *testing.T, d Dashboard, text string) Dashboard {
 // MHz skips the place's own area and reaches 3,000 km away.
 func TestYourFrequencyDrawsItsReach(t *testing.T) {
 	d := enterFreq(t, chartDash(t), "14.2")
-	if d.modal != modalMap || d.mapModel.mapPane.propFreqMHz != 14.2 {
+	if d.modal != MapModalMap || d.mapModel.mapPane.propFreqMHz != 14.2 {
 		t.Fatalf("after Enter: window %v, %v MHz held; want the map, 14.2", d.modal, d.mapModel.mapPane.propFreqMHz)
 	}
 	o, ok := d.mapModel.mapPane.propGiven["propagation/reach"]
@@ -107,12 +107,12 @@ func TestABadFrequencyIsSaidNotGuessed(t *testing.T) {
 		d := pressMap(t, held, "F")
 		for _, r := range bad {
 			m, _ := d.Update(mapKeyMsg(t, string(r)))
-			d = m.(Dashboard)
+			d = m
 		}
 		m, _ := d.Update(mapKeyMsg(t, "enter"))
-		d = m.(Dashboard)
+		d = m
 		text := ttytest.StripANSI(strings.Join(d.mapModel.propFreqLines(d.opts()), "\n"))
-		if d.modal != modalPropFreq || !strings.Contains(text, errFreqWords) {
+		if d.modal != MapModalPropFreq || !strings.Contains(text, errFreqWords) {
 			t.Errorf("%q: window %v, the entry says:\n%s", bad, d.modal, text)
 		}
 		if strings.Contains(strings.ReplaceAll(text, "MHz or band: "+bad, ""), bad) {
@@ -122,7 +122,7 @@ func TestABadFrequencyIsSaidNotGuessed(t *testing.T) {
 			t.Errorf("%q: the frequency held moved to %v", bad, d.mapModel.mapPane.propFreqMHz)
 		}
 		m, _ = d.Update(mapKeyMsg(t, "esc"))
-		if back := m.(Dashboard); back.modal != modalMap || back.mapModel.mapPane.propFreqMHz != 7.188 {
+		if back := m; back.modal != MapModalMap || back.mapModel.mapPane.propFreqMHz != 7.188 {
 			t.Errorf("%q: Esc left window %v holding %v MHz", bad, back.modal, back.mapModel.mapPane.propFreqMHz)
 		}
 	}
@@ -179,7 +179,7 @@ func TestHourStepsAskOneReachAtATime(t *testing.T) {
 		t.Error("a second reach was asked while the first was in flight")
 	}
 	m, _ := d.Update(propReachMsg{reach: propReach{key: first}}) // the first answered, its hour now passed
-	if d = m.(Dashboard); d.mapModel.mapPane.propReachAsked != latest {
+	if d = m; d.mapModel.mapPane.propReachAsked != latest {
 		t.Errorf("once the first was answered, the latest hour's reach was not asked: asked %+v", d.mapModel.mapPane.propReachAsked.hour)
 	}
 }

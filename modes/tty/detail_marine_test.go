@@ -14,7 +14,7 @@ func TestDetailMaritimeSectionForCoastalOnly(t *testing.T) {
 	// B3 UAT 29: MARINE rows render only when marine data exists — swell
 	// heading + height in display units, sea state, buoy water temp.
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations[0].Marine = &snapshot.Marine{
 		SwellHeight: new(0.6096), SwellDirDeg: new(float64(280)), WaveHeight: new(0.9), WavePeriod: new(float64(14)),
 		WaterTemp: new(23.3), Buoy: "46224", BuoyDistanceKM: new(float64(9)),

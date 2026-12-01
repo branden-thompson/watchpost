@@ -63,6 +63,6 @@ func TestRadarOverAnAlertAtEachDepth(t *testing.T) {
 				}
 			}
 		}
-		checkGolden(t, "map-radar-over-alert-"+dp.name+".golden", frame)
+		mapGolden(t, "map-radar-over-alert-"+dp.name+".golden", frame)
 	}
 }

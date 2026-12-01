@@ -1,6 +1,7 @@
 package tty
 
 import (
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"strings"
@@ -57,7 +58,7 @@ func TestAClosedBandIsDrawnByItsKind(t *testing.T) {
 // the snapshot's noise, so a rebuilt snapshot at the same time is answered
 // anew.
 func TestTheNoiseSettingIsTheUpdates(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
+	s := &seam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	if len(s.noises) != 1 || s.noises[0] != ionomaps.NoiseResidential {
@@ -83,7 +84,7 @@ func TestTheNoiseSettingIsTheUpdates(t *testing.T) {
 	if runProp(t, d, again); s.noises[len(s.noises)-1] != ionomaps.NoiseCity {
 		t.Errorf("the update after choosing City was asked with %v", s.noises[len(s.noises)-1])
 	}
-	city := stationsSnap(0, ionomaps.Fresh)
+	city := ttytest.StationsSnap(0, ionomaps.Fresh)
 	city.Noise = ionomaps.NoiseCity
 	d.mapModel.mapPane.propSnap = &city
 	if _, again := d.mapModel.ArmPropOptions(d.mapEnv()); again != nil {
@@ -110,7 +111,7 @@ func TestTheChartIsAskedAnewForANewNoise(t *testing.T) {
 	if again == key || again.made.opts.Noise != ionomaps.NoiseQuietRural {
 		t.Errorf("the chart's key %+v did not change with the noise", again)
 	}
-	d.surface = SurfaceBroadcaster // the centre is answered as a target on the Broadcaster (D-193)
+	d.surface = frame.SurfaceBroadcaster // the centre is answered as a target on the Broadcaster (D-193)
 	if c, _ := d.mapModel.propCentreWanted(d.mapEnv()); c.made.opts.Noise != ionomaps.NoiseQuietRural {
 		t.Errorf("the centre's key carries noise %v", c.made.opts.Noise)
 	}

@@ -19,7 +19,7 @@ import (
 
 // chartDash is the map in the Propagation mode with a snapshot drawn and the
 // chart's answers worked out, as the command the Update armed works them.
-func chartDash(t *testing.T) Dashboard {
+func chartDash(t *testing.T) host {
 	t.Helper()
 	d, _ := drawnDash(t)
 	return workChart(t, d)
@@ -28,18 +28,18 @@ func chartDash(t *testing.T) Dashboard {
 // settled is the dashboard once its view has stood still: the settle tick
 // the harness dropped, delivered (P-1: an answer from or to the centre waits
 // for it).
-func settled(t *testing.T, d Dashboard) Dashboard {
+func settled(t *testing.T, d host) host {
 	t.Helper()
-	if d.mapModel.mapPane.viewGen == d.mapModel.mapPane.viewAsked || d.modal != modalMap {
+	if d.mapModel.mapPane.viewGen == d.mapModel.mapPane.viewAsked || d.modal != MapModalMap {
 		return d
 	}
 	m, _ := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
-	return m.(Dashboard)
+	return m
 }
 
 // workChart runs the chart's command and applies it: the one the last
 // Update armed, which the harness that fed it dropped, asked again.
-func workChart(t *testing.T, d Dashboard) Dashboard {
+func workChart(t *testing.T, d host) host {
 	t.Helper()
 	d = settled(t, d)
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
@@ -49,7 +49,7 @@ func workChart(t *testing.T, d Dashboard) Dashboard {
 		return d
 	}
 	m, _ := d.Update(cmd())
-	return m.(Dashboard)
+	return m
 }
 
 // TestTheContinentsAreTheDefaultTargets is FR-1.9 (D-25, A-45): with no
@@ -84,7 +84,7 @@ func TestTheContinentsAreTheDefaultTargets(t *testing.T) {
 // foF2 and each target's the path's MUF, each with its value.
 func TestBestBandsNameTheirLimit(t *testing.T) {
 	d := pressMap(t, chartDash(t), "B")
-	if d.modal != modalPropChart {
+	if d.modal != MapModalPropChart {
 		t.Fatalf("B opened window %v; want the chart (D-176)", d.modal)
 	}
 	text := ttytest.StripANSI(strings.Join(d.mapModel.propChartLines(d.opts(), d.mapEnv()), "\n"))
@@ -94,7 +94,7 @@ func TestBestBandsNameTheirLimit(t *testing.T) {
 		}
 	}
 	m, _ := d.Update(mapKeyMsg(t, "esc"))
-	if back := m.(Dashboard); back.modal != modalMap {
+	if back := m; back.modal != MapModalMap {
 		t.Errorf("Esc left window %v; the chart closes back to the map", back.modal)
 	}
 }
@@ -119,7 +119,7 @@ func TestTheDaysOpenHoursAreShown(t *testing.T) {
 		}
 	}
 	m, _ := d.Update(mapKeyMsg(t, "down"))
-	if got := m.(Dashboard).mapModel.mapPane.propChartRow; got != 1 {
+	if got := m.mapModel.mapPane.propChartRow; got != 1 {
 		t.Errorf("down moved the chart's target to %d; want 1, the first continent", got)
 	}
 }
@@ -157,7 +157,7 @@ func TestAChartOpenedAsTheViewMovesIsWorkedOut(t *testing.T) {
 		t.Fatal("control: a pan leaves the view settling")
 	}
 	d, _ = keyCmd(t, d, "B")
-	if d.modal != modalPropChart {
+	if d.modal != MapModalPropChart {
 		t.Fatalf("B opened window %v; want the chart", d.modal)
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
@@ -234,15 +234,15 @@ func TestTheOriginFollowsTheUIMode(t *testing.T) {
 // from, so a mode added later (Analyst, D-27) cannot inherit them silently;
 // an unruled one is Observer's.
 func TestEveryUIModeHasAMapRole(t *testing.T) {
-	for s := Surface(0); s < numSurfaces; s++ {
+	for s := frame.Surface(0); s < frame.NumSurfaces; s++ {
 		if r := mapRoles[s]; r.place == mapPlaceUnruled || r.prop.origin == propOriginUnruled {
 			t.Errorf("UI mode %d has no map role: rule its place and Propagation origin in mapRoles (D-193, D-195)", s)
 		}
 	}
-	if MapModel.mapRole(envOf(Dashboard{surface: numSurfaces})) != mapRoles[SurfaceObserver] {
+	if MapModel.mapRole(envOf(host{surface: frame.NumSurfaces})) != mapRoles[frame.SurfaceObserver] {
 		t.Error("an unruled UI mode does not fall back to Observer's role")
 	}
-	if MapModel.propRole(envOf(Dashboard{surface: numSurfaces})).origin != propFromCentre {
+	if MapModel.propRole(envOf(host{surface: frame.NumSurfaces})).origin != propFromCentre {
 		t.Error("an unruled UI mode does not explore from the centre")
 	}
 }
@@ -268,7 +268,7 @@ func TestAnswersNeverBlockTheUI(t *testing.T) {
 		t.Error("the chart was asked twice for the same snapshot and place")
 	}
 	older := propChartMsg{chart: propChart{key: propChartKey{radiusKm: 1}, targets: make([]ionomaps.Answer, len(propanswers.Continents))}}
-	if m, _ := d.Update(older); len(m.(Dashboard).mapModel.mapPane.propChart.targets) != 0 {
+	if m, _ := d.Update(older); len(m.mapModel.mapPane.propChart.targets) != 0 {
 		t.Error("an answer to an older ask was kept over the one asked for")
 	}
 }
@@ -295,12 +295,10 @@ func TestTheNightIsDrawnOnThePropagationMap(t *testing.T) {
 }
 
 // TestTheNearVerticalRadiusIsASetting is FR-1.15 (D-100, A-18, D-121): the
-// Maps tab offers 200, 400 or 600 km, 400 by default, the Observer's alone;
-// the block, the chart and the answers follow it, and it is saved.
+// picker offers 200, 400 or 600 km, 400 by default; the block, the chart and
+// the answers follow it, and it is saved. That it is a Maps picker, the
+// Observer's alone, is TestTheRadiusRowIsTheObserversPicker's (0.19.6 D-22).
 func TestTheNearVerticalRadiusIsASetting(t *testing.T) {
-	if r := setupTable()[rowMapPropRadius]; r.group != groupMap || r.scope != scopeObserver || r.kind != rowPicker {
-		t.Fatalf("the radius row is %+v; want a Maps picker, the Observer's (D-121)", r)
-	}
 	if propRadiusByKm(0) != 400 || propRadiusByKm(250) != 400 || propRadiusByKm(600) != 600 {
 		t.Error("the file's radius is read wrongly: 400 by default, any value not offered the default")
 	}
@@ -324,8 +322,8 @@ func TestTheNearVerticalRadiusIsASetting(t *testing.T) {
 	if !strings.Contains(block, "Local, to ~600 km (NVIS)") {
 		t.Errorf("the block does not say the Setting's radius:\n%s", block)
 	}
-	if p := d.uiForSave(); p.MapPropRadius != 600 {
-		t.Errorf("the radius saved is %d; want 600", p.MapPropRadius)
+	if p := d.mapModel.Saved(); p.PropRadius != 600 {
+		t.Errorf("the radius saved is %d; want 600", p.PropRadius)
 	}
 }
 
@@ -369,9 +367,9 @@ func TestARebuiltSnapshotIsAnsweredAgain(t *testing.T) {
 	d := chartDash(t)
 	d.mapModel.mapPane.propFreqMHz, d.mapModel.mapPane.propFreqLabel = 7.2, "7.2 MHz"
 	before := d.mapModel.mapPane.propChart.key
-	rebuilt := propSnapAt(d.mapModel.mapPane.propSnap.Computed, 25) // the same moment, other values
+	rebuilt := ttytest.PropSnapAt(d.mapModel.mapPane.propSnap.Computed, 25) // the same moment, other values
 	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: rebuilt}, correct: !d.mapModel.mapPane.propSnapCorrect})
-	d = m.(Dashboard)
+	d = m
 	if !d.mapModel.mapPane.propSnap.Computed.Equal(before.made.computed) {
 		t.Fatal("control: the rebuilt snapshot is not of the same moment")
 	}
@@ -394,14 +392,14 @@ func TestAPanAsksOnceItSettles(t *testing.T) {
 	d := chartDash(t)
 	for range 4 {
 		m, _ := d.Update(mapKeyMsg(t, "right"))
-		d = m.(Dashboard)
+		d = m
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{} // what the harness's dropped commands had asked
 	if _, cmd := d.mapModel.ArmPropChart(d.mapEnv()); cmd != nil {
 		t.Error("the chart was asked while the view was still moving")
 	}
 	m, _ := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
 	if _, cmd := d.mapModel.ArmPropChart(d.mapEnv()); cmd == nil {
 		t.Error("the chart was not asked once the view stood still")
@@ -421,12 +419,12 @@ func TestARefreshAnsweredTooSoonKeepsItsAnswers(t *testing.T) {
 	again := *d.mapModel.mapPane.propSnap
 	again.Reason = ionomaps.TooSoon
 	m, _ := d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: again}, correct: d.mapModel.mapPane.propSnapCorrect})
-	d = m.(Dashboard)
+	d = m
 	if d.mapModel.mapPane.propBuilt != built || len(d.mapModel.mapPane.propAheadSnaps) == 0 {
 		t.Errorf("a refresh answered too soon counted as another snapshot (built %d, was %d) or dropped the hours ahead (%d)", d.mapModel.mapPane.propBuilt, built, len(d.mapModel.mapPane.propAheadSnaps))
 	}
 	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: again}, correct: !d.mapModel.mapPane.propSnapCorrect})
-	if d = m.(Dashboard); d.mapModel.mapPane.propBuilt == built || len(d.mapModel.mapPane.propAheadSnaps) != 0 {
+	if d = m; d.mapModel.mapPane.propBuilt == built || len(d.mapModel.mapPane.propAheadSnaps) != 0 {
 		t.Error("a snapshot rebuilt with the correction switched is kept as the one held")
 	}
 }
@@ -440,21 +438,21 @@ func TestAPanSettledUnderAWindowIsAnsweredOnReturn(t *testing.T) {
 	d := pressMap(t, chartDash(t), "right")
 	gen := d.mapModel.mapPane.viewGen
 	d = pressMap(t, d, "F")
-	if d.modal != modalPropFreq {
+	if d.modal != MapModalPropFreq {
 		t.Fatalf("control: F opened window %v", d.modal)
 	}
 	m, cmd := d.Update(mapViewSettledMsg{gen: gen})
-	d = m.(Dashboard)
+	d = m
 	if cmd == nil || d.mapModel.mapPane.viewAsked == gen {
 		t.Fatal("a settle tick under the window was dropped, or asked for a view the map does not show")
 	}
 	m, _ = d.Update(mapKeyMsg(t, "esc"))
-	d = m.(Dashboard)
-	if d.modal != modalMap {
+	d = m
+	if d.modal != MapModalMap {
 		t.Fatalf("control: esc left window %v", d.modal)
 	}
 	m, _ = d.Update(mapViewSettledMsg{gen: gen}) // the tick it waited with
-	d = m.(Dashboard)
+	d = m
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
 	if _, ask := d.mapModel.ArmPropChart(d.mapEnv()); d.mapModel.mapPane.viewAsked != gen || ask == nil {
 		t.Errorf("back at the map the view is not answered: asked %d of %d, chart asked %v", d.mapModel.mapPane.viewAsked, gen, ask != nil)
@@ -466,7 +464,7 @@ func TestAPanSettledUnderAWindowIsAnsweredOnReturn(t *testing.T) {
 // and a band the answer lacks is blank; the typical day's rows are named by
 // their bands; the bands and their edges are go-ionomaps' own.
 func TestEachBandIsFoundByItsName(t *testing.T) {
-	var d Dashboard
+	var d host
 	cells := ttytest.StripANSI(d.mapModel.propBandCells([]ionomaps.BandStatus{{Band: ionomaps.Band20m, Status: ionomaps.Open}}, d.mapEnv()))
 	if len([]rune(cells)) != 3*len(hfBands) {
 		t.Fatalf("the row is %d cells for %d bands: %q", len([]rune(cells)), len(hfBands), cells)
@@ -492,7 +490,7 @@ func TestEachBandIsFoundByItsName(t *testing.T) {
 // the mode, and Help lists the keys as bound.
 func TestTheChartsTargetKeysAreRebindable(t *testing.T) {
 	d := pressMap(t, chartDash(t), "B")
-	if d.modal != modalPropChart {
+	if d.modal != MapModalPropChart {
 		t.Fatalf("B opened window %v; want the chart", d.modal)
 	}
 	keys, err := chartKeysFrom(term.KeyMap{actChartNext: {Keys: []string{"j"}}, actChartPrev: {Keys: []string{"k"}}, actMapPanUp: {Keys: []string{"w"}}})
@@ -502,7 +500,7 @@ func TestTheChartsTargetKeysAreRebindable(t *testing.T) {
 	d.mapModel.chartKeys = keys
 	press := func(key string) int {
 		m, _ := d.Update(mapKeyMsg(t, key))
-		d = m.(Dashboard)
+		d = m
 		return d.mapModel.mapPane.propChartRow
 	}
 	if row := press("j"); row != 1 {

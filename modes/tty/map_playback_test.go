@@ -10,12 +10,14 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // TestPlaybackSpeedIsASettingOf500ByDefault is D-361: the row's choices, its
 // default, the file's word for each, and the save.
 func TestPlaybackSpeedIsASettingOf500ByDefault(t *testing.T) {
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	if d.mapModel.mapPlayback != 500*time.Millisecond || playbackLabel(d.mapModel.mapPlayback) != "500 ms a frame" {
 		t.Fatalf("by default the speed is %v, %q", d.mapModel.mapPlayback, playbackLabel(d.mapModel.mapPlayback))
 	}
@@ -25,18 +27,18 @@ func TestPlaybackSpeedIsASettingOf500ByDefault(t *testing.T) {
 			t.Errorf("choice %d is %v; want %v ms", i, c, want[i])
 		}
 	}
-	if d = d.withMap(d.mapModel.cycleMapPlayback(true)); d.mapModel.mapPlayback != 400*time.Millisecond || d.uiForSave().MapPlaybackMs != 400 {
-		t.Errorf("one step on is %v, saved as %d", d.mapModel.mapPlayback, d.uiForSave().MapPlaybackMs)
+	if d = d.withMap(d.mapModel.cycleMapPlayback(true)); d.mapModel.mapPlayback != 400*time.Millisecond || d.mapModel.Saved().PlaybackMs != 400 {
+		t.Errorf("one step on is %v, saved as %d", d.mapModel.mapPlayback, d.mapModel.Saved().PlaybackMs)
 	}
-	if d = d.withMap(d.mapModel.cycleMapPlayback(false)); d.uiForSave().MapPlaybackMs != 0 {
-		t.Errorf("the default is saved as %d; want it left out", d.uiForSave().MapPlaybackMs)
+	if d = d.withMap(d.mapModel.cycleMapPlayback(false)); d.mapModel.Saved().PlaybackMs != 0 {
+		t.Errorf("the default is saved as %d; want it left out", d.mapModel.Saved().PlaybackMs)
 	}
 	for ms, speed := range map[int]time.Duration{0: 500 * time.Millisecond, 1000: time.Second, 200: 200 * time.Millisecond, 123: 500 * time.Millisecond} {
 		if got := playbackByKey(ms); got != speed {
 			t.Errorf("the file's %d reads as %v; want %v", ms, got, speed)
 		}
 	}
-	if got := mapDash(t, Config{MapPlaybackMs: 750}).mapModel.mapPlayback; got != 750*time.Millisecond {
+	if got := mapHost(t, hostConfig{MapPlaybackMs: 750}).mapModel.mapPlayback; got != 750*time.Millisecond {
 		t.Errorf("a file saying 750 opens at %v", got)
 	}
 }
@@ -81,15 +83,44 @@ func TestForecastStepsAtThePlaybackSpeed(t *testing.T) {
 	last := len(d.mapModel.forecastSteps(d.mapEnv())) - 1
 	for range last {
 		mm, _ := d.Update(forecastTickMsg{gen: d.mapModel.mapPane.fcGen})
-		d = mm.(Dashboard)
+		d = mm
 	}
 	held := 0
 	for d.mapModel.mapPane.fcStep == last && held < 10 {
 		mm, _ := d.Update(forecastTickMsg{gen: d.mapModel.mapPane.fcGen})
-		d = mm.(Dashboard)
+		d = mm
 		held++
 	}
 	if held != forecastHoldSteps(500*time.Millisecond) {
 		t.Errorf("at 500 ms the last day held %d ticks; want %d, 2 s", held, forecastHoldSteps(500*time.Millisecond))
 	}
+}
+
+// TestReduceMotionStillsTheMap is D-360: Reduce motion on, the library's ReduceMotion is on, so
+// the radar's loop does not play and says why; Forecast mode does not play.
+func TestReduceMotionStillsTheMap(t *testing.T) {
+	var asked []string
+	d := reduced(openRadarMap(t, "MRMS", &asked))
+	d.mapModel = d.mapModel.renderMap(d.mapEnv())
+	m, _, _ := d.handleMapKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	d = m
+	if st := d.mapModel.mapPane.m.Loop(); st.Playing || st.Off != tuimaps.OffReduceMotion {
+		t.Errorf("space under Reduce motion left the loop %+v", st)
+	}
+	if row := ttytest.StripANSI(strings.Join(d.mapModel.scrubRows(d.mapModel.mapTextW(d.mapEnv()), d.mapEnv()), "\n")); !strings.Contains(row, "REDUCE MOTION") {
+		t.Errorf("the timeline does not say why the loop is still:\n%s", row)
+	}
+	var asks []MapAsk
+	f := reduced(openTempMap(t, false, &asks))
+	if m, cmd, _ := f.handleMapKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "}); m.mapModel.mapPane.fcPlaying || cmd != nil {
+		t.Error("space under Reduce motion played the forecast")
+	}
+}
+
+// reduced is h with Reduce motion switched on, as the Dashboard switches it
+// for the map.
+func reduced(h host) host {
+	h.reduceMotion = true
+	h.mapModel = h.mapModel.MotionChanged(h.mapEnv())
+	return h
 }

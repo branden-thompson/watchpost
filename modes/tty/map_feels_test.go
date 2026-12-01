@@ -15,7 +15,7 @@ import (
 )
 
 // givenOf counts the grids of a layer handed in.
-func givenOf(d Dashboard, layer string) int {
+func givenOf(d host, layer string) int {
 	n := 0
 	for id := range d.mapModel.mapPane.tempGiven {
 		if strings.HasPrefix(id, layer+"/") {
@@ -27,7 +27,7 @@ func givenOf(d Dashboard, layer string) int {
 
 // chooseFeels is → on the Temperature row, Feels like, and space on it
 // while it is not the tint chosen (U2-39, D-142).
-func chooseFeels(t *testing.T, d Dashboard) Dashboard {
+func chooseFeels(t *testing.T, d host) host {
 	t.Helper()
 	d = pressCode(d, 'O', "O")
 	for i, r := range d.mapModel.overlayRows(d.mapEnv()) {
@@ -130,7 +130,7 @@ func TestWavesAreTheirOwnRow(t *testing.T) {
 // are off by default and the ask says so - the app asks for them only while
 // on; switched on, the ask says that.
 func TestTheAskSaysWhetherTheSeasStationsAreOn(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: BuoyLayer, Label: "Buoys"}, {Key: TideLayer, Label: "Tides"}}})
 	d, _ = pressKey(d, "g")
 	if a := d.mapModel.mapAsk(d.mapEnv()); a.Buoys || a.Tides {

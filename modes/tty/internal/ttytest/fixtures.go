@@ -8,9 +8,13 @@ package ttytest
 
 import (
 	"fmt"
+	"math"
 	"testing"
 	"time"
 
+	ionomaps "github.com/branden-thompson/go-ionomaps"
+	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/go-tuimaps/assets"
 	"github.com/branden-thompson/watchpost/platform/category"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -186,4 +190,84 @@ func Loaded(t testing.TB, n int, observed time.Time) LoadedStation {
 		Transmitter: snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.28, Lon: -117.23},
 		RadiusMi:    100, Pool: pool, Recent: &snapshot.Snapshot{Locations: locs}, Lineup: l,
 	}
+}
+
+// Snap is the dashboard's test snapshot: one watched place, Oceanside, CA, with
+// its conditions, two days and a severe watch, from an answered provider.
+func Snap() *snapshot.Snapshot {
+	obs := time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC)
+	return &snapshot.Snapshot{
+		SchemaVersion: snapshot.SchemaVersion, GeneratedAt: obs,
+		Locations: []snapshot.Location{{
+			Label: "Oceanside, CA", Zip: "92057",
+			Harmonized: snapshot.Conditions{Temp: new(22.8), Condition: "clear",
+				Source: snapshot.SourceInfo{Provider: "nws"}},
+			Daily: []snapshot.Daily{
+				{Date: "2026-08-24", TempMax: new(23.9), TempMin: new(17.2), Condition: "clear"},
+				{Date: "2026-08-25", TempMax: new(25.0), TempMin: new(18.0), Condition: "rain"},
+			},
+			Alerts: []snapshot.Alert{{Event: "Extreme Heat Watch", Severity: "severe", Headline: "until Friday"}},
+		}},
+		Providers: []snapshot.ProviderStatus{{ID: "nws", Status: snapshot.ProviderOK, FetchedAt: obs}}, // answered: counts ✔ (REVIEW C5)
+	}
+}
+
+// PlacedSnap is the test snapshot with its one location placed where it is.
+func PlacedSnap() *snapshot.Snapshot {
+	s := Snap()
+	s.Locations[0].Lat, s.Locations[0].Lon = 33.2, -117.38 // Oceanside, CA
+	return s
+}
+
+// EmbeddedMap is a map with the library's embedded tiles and no source: it
+// draws a basemap and reaches nothing at all.
+func EmbeddedMap(size tuimaps.Size) (*tuimaps.Map, error) {
+	return tuimaps.New(tuimaps.WithSize(size.Cols, size.Rows), tuimaps.Embed(assets.Tile, assets.MaxZoom))
+}
+
+// StationsSnap is a snapshot at noon on 9 October, GloTEC the background,
+// fed by n stations, the oldest reading at 11:55, said early for the reason.
+func StationsSnap(n int, early ionomaps.Reason) ionomaps.Snapshot {
+	at := time.Date(2026, 10, 9, 12, 0, 0, 0, time.UTC)
+	s := ionomaps.Snapshot{Computed: at, Now: ionomaps.Hour{At: at}, Reason: early,
+		Background: ionomaps.Backgrounds{FoF2: ionomaps.GloTEC, M3000: ionomaps.Climatology},
+		Inputs:     ionomaps.Inputs{GloTECValid: at.Add(-30 * time.Minute), Stations: n}}
+	if n > 0 {
+		s.Inputs.OldestReading = at.Add(-5 * time.Minute)
+	}
+	return s
+}
+
+// PropSnapAt is a snapshot whose hour holds a field of each layer over the
+// world's 2° grid: MUF(3000) mhz and foF2 a third of it, every cell with data.
+func PropSnapAt(at time.Time, mhz float32) ionomaps.Snapshot {
+	field := func(v float32) ionomaps.Field {
+		f := ionomaps.Field{West: -180, South: -90, East: 180, North: 90, Cols: 180, Rows: 90, Values: make([]float32, 180*90)}
+		for i := range f.Values {
+			f.Values[i] = v
+		}
+		return f
+	}
+	return ionomaps.Snapshot{Computed: at, Now: ionomaps.Hour{At: at, MUF3000: field(mhz), FoF2: field(mhz / 3)},
+		Background: ionomaps.Backgrounds{FoF2: ionomaps.GloTEC, M3000: ionomaps.Climatology}, Inputs: ionomaps.Inputs{GloTECValid: at.Add(-30 * time.Minute), F107Mean: 150},
+		Scales: ionomaps.Scales{Valid: at}} // NOAA's scales read, all at 0
+}
+
+// PropShaped is PropSnapAt's snapshot with its MUF(3000) shaped as a
+// recorded map is, go-tuiMaps' benchmark field (D-261, D-282): highest on the
+// day side, its crests either side of the equator, structure along the
+// longitudes and two closed patches, 4 to 30 MHz; foF2 a third of it.
+func PropShaped(at time.Time) ionomaps.Snapshot {
+	s := PropSnapAt(at, 18)
+	r := math.Pi / 180
+	for i := range s.Now.MUF3000.Values {
+		lat, lon := 89-2*float64(i/180), -179+2*float64(i%180)
+		day := 1 + 0.6*math.Cos((lon-30)*r)
+		crests := 1 + 0.25*math.Cos(4*lat*r)
+		v := 6 + 14*math.Cos(lat*r)*day*crests + 2*math.Sin(4*lon*r)*math.Cos(3*lat*r)
+		v += 5*math.Exp(-((lat-35)*(lat-35)+(lon+100)*(lon+100))/150) - 4*math.Exp(-((lat+30)*(lat+30)+(lon-140)*(lon-140))/200)
+		s.Now.MUF3000.Values[i] = float32(min(max(v, 4), 30))
+		s.Now.FoF2.Values[i] = s.Now.MUF3000.Values[i] / 3
+	}
+	return s
 }

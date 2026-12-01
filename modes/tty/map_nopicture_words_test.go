@@ -28,7 +28,7 @@ func TestWithoutThePictureTheStatusAndTimelineAreText(t *testing.T) {
 	if got := bodyText(m); !strings.Contains(got, "PLAYING") {
 		t.Errorf("play is not said at once without the picture:\n%s", got)
 	}
-	loading := mapDash(t, Config{Map: &Hooks{NewMap: offlineMap}, MapDescription: "instead"})
+	loading := mapHost(t, hostConfig{Map: &Hooks{NewMap: offlineMap}, MapDescription: "instead"})
 	loading, _ = pressKey(loading, "g")
 	if got := bodyText(loading); !strings.Contains(got, mapLoadingText) {
 		t.Errorf("a view still loading is not said without the picture:\n%s", got)
@@ -39,7 +39,7 @@ func TestWithoutThePictureTheStatusAndTimelineAreText(t *testing.T) {
 // text says the region beyond and that the next press crosses, in words a
 // terminal without the picture's arrows can print.
 func TestWithoutThePictureTheEdgeIsSaid(t *testing.T) {
-	d := openMap(t, Config{MapDescription: "off"}, 133, 44)
+	d := openMap(t, hostConfig{MapDescription: "off"}, 133, 44)
 	d = untilChip(t, pressCode(d, '1', "1"), tea.KeyRight)
 	d.mapModel.mapDesc = mapDescInstead
 	if got := bodyText(d); !strings.Contains(got, "At the east edge: press again to cross to US Caribbean.") {

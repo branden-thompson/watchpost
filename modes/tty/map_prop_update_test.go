@@ -48,50 +48,38 @@ func (s *seam) count() int { s.mu.Lock(); defer s.mu.Unlock(); return s.asked }
 
 // propDash is the map open on Oceanside with the Propagation update seam, the
 // acknowledgement seen or not.
-func propDash(t *testing.T, s *seam, seen bool) Dashboard {
+func propDash(t *testing.T, s *seam, seen bool) host {
 	t.Helper()
 	ack := 0
 	if seen {
 		ack = propAckVersion
 	}
-	d := openMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}, PropagationAck: ack}, 133, 44)
-	d.ticks = heldTicks
+	d := openMap(t, hostConfig{Map: &Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}, PropagationAck: ack}, 133, 44)
+	d.ticks = ttytest.HeldTicks
 	return d
-}
-
-// heldTick is a timed message a test's model armed: the command answers at
-// once with this, so a test reads that a tick was armed without waiting it out.
-type heldTick struct {
-	after time.Duration
-	msg   tea.Msg
-}
-
-// heldTicks is the tick maker the Propagation tests give the model.
-func heldTicks(d time.Duration, m tea.Msg) tea.Cmd {
-	return func() tea.Msg { return heldTick{after: d, msg: m} }
 }
 
 // keyCmd presses a key and returns the model and the command it asked for,
 // unrun.
-func keyCmd(t testing.TB, d Dashboard, key string) (Dashboard, tea.Cmd) {
+func keyCmd(t testing.TB, d host, key string) (host, tea.Cmd) {
 	t.Helper()
 	m, cmd := d.Update(mapKeyMsg(t, key))
-	return m.(Dashboard), cmd
+	return m, cmd
 }
 
 // runProp runs a command and feeds every Propagation result it carries back
 // through Update; ticks and other waits are not run.
-func runProp(t testing.TB, d Dashboard, cmd tea.Cmd) Dashboard {
+func runProp(t testing.TB, d host, cmd tea.Cmd) host {
 	t.Helper()
 	for _, msg := range propMsgs(cmd) {
 		m, _ := d.Update(msg)
-		d = m.(Dashboard)
+		d = m
 	}
 	return d
 }
 
 // propMsgs runs a command's batch, keeping only the Propagation results. A
-// tick the model armed answers at once as a heldTick and is left unrun, so
+// tick the model armed answers at once as a ttytest.HeldTick and is left unrun, so
 // "an answer came" and "a tick was armed" are told apart by type, never by a
 // clock (0.19.5 Q2.11, RN-9). A command that blocks anyway is named, not
 // waited on silently.
@@ -105,7 +93,7 @@ func propMsgs(cmd tea.Cmd) []tea.Msg {
 	select {
 	case msg = <-done:
 	case <-time.After(10 * time.Second):
-		panic("propMsgs: a command blocked for 10 s; route its tick through Dashboard.after")
+		panic("propMsgs: a command blocked for 10 s; route its tick through host.after")
 	}
 	switch v := msg.(type) {
 	case tea.BatchMsg:
@@ -144,7 +132,7 @@ func TestThePropagationModeFetchesNothingUntilOpened(t *testing.T) {
 func TestNothingIsFetchedBeforeTheAcknowledgement(t *testing.T) {
 	s := &seam{answer: PropagationResult{Err: errors.New("offline")}}
 	d, cmd := keyCmd(t, propDash(t, s, false), "P")
-	if d = runProp(t, d, cmd); d.modal != modalPropAck || s.count() != 0 {
+	if d = runProp(t, d, cmd); d.modal != MapModalPropAck || s.count() != 0 {
 		t.Fatalf("with the acknowledgement up (window %d) the update was asked %d times", d.modal, s.count())
 	}
 	d, cmd = keyCmd(t, d, "enter")
@@ -202,13 +190,13 @@ func TestTheModeRefreshesWhileOpen(t *testing.T) {
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	m, cmd := d.Update(propTickMsg{gen: d.mapModel.mapPane.propGen, seq: d.mapModel.mapPane.propTickSeq})
-	if d = runProp(t, m.(Dashboard), cmd); s.count() != 2 {
+	if d = runProp(t, m, cmd); s.count() != 2 {
 		t.Fatalf("the refresh tick asked %d times in all; want twice", s.count())
 	}
 	stale := propTickMsg{gen: d.mapModel.mapPane.propGen, seq: d.mapModel.mapPane.propTickSeq}
 	d, _ = keyCmd(t, d, "P") // left
 	m, cmd = d.Update(stale)
-	if runProp(t, m.(Dashboard), cmd); s.count() != 2 {
+	if runProp(t, m, cmd); s.count() != 2 {
 		t.Errorf("a tick from before the mode was left asked again (%d)", s.count())
 	}
 	d, cmd = keyCmd(t, d, "P") // a new session, its update answered: none in flight
@@ -216,11 +204,11 @@ func TestTheModeRefreshesWhileOpen(t *testing.T) {
 		t.Fatalf("re-entering asked %d in all, busy %v", s.count(), d.mapModel.mapPane.propSess.busy)
 	}
 	m, cmd = d.Update(stale)
-	if runProp(t, m.(Dashboard), cmd); s.count() != 3 {
+	if runProp(t, m, cmd); s.count() != 3 {
 		t.Errorf("an old session's tick asked again in the new one (%d)", s.count())
 	}
 	m, cmd = d.Update(propTickMsg{gen: stale.gen, seq: d.mapModel.mapPane.propTickSeq}) // the old session's, at the live tick's number: only its session tells it apart
-	if runProp(t, m.(Dashboard), cmd); s.count() != 3 {
+	if runProp(t, m, cmd); s.count() != 3 {
 		t.Errorf("a tick from a session since left, at the live tick's number, asked again (%d)", s.count())
 	}
 }
@@ -233,11 +221,11 @@ func TestTheModeRefreshesUnderAWindow(t *testing.T) {
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	d, _ = keyCmd(t, d, "B")
-	if d.modal != modalPropChart {
+	if d.modal != MapModalPropChart {
 		t.Fatalf("B opened window %v; want the chart over the map", d.modal)
 	}
 	m, cmd := d.Update(propTickMsg{gen: d.mapModel.mapPane.propGen, seq: d.mapModel.mapPane.propTickSeq})
-	if runProp(t, m.(Dashboard), cmd); s.count() != 2 {
+	if runProp(t, m, cmd); s.count() != 2 {
 		t.Fatalf("the refresh tick under the chart asked %d times in all; want twice", s.count())
 	}
 }

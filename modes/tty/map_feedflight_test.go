@@ -8,6 +8,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // feedAsks counts the feed answers a command's messages carry: each is one
@@ -15,7 +16,7 @@ import (
 func feedAsks(t *testing.T, cmd tea.Cmd) []mapFeedMsg {
 	t.Helper()
 	var out []mapFeedMsg
-	for _, m := range msgsOf(t, cmd) {
+	for _, m := range ttytest.MsgsOf(t, cmd) {
 		if f, ok := m.(mapFeedMsg); ok && f.lane == laneAlerts { // the alerts' lane; the layers' keeps the same rule (D-268)
 			out = append(out, f)
 		}
@@ -30,11 +31,11 @@ func feedAsks(t *testing.T, cmd tea.Cmd) []mapFeedMsg {
 // snapshots nothing would ever be drawn (W14's C-1).
 func TestAFeedAskIsOneAtATime(t *testing.T) {
 	asked := 0
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
 	d, open := pressKey(d, "g")
 	for range 3 { // three publishes while the opening's ask is in flight
-		m, cmd := d.Update(SnapshotMsg{Snap: placedSnap()})
-		d = m.(Dashboard)
+		m, cmd := d.Update(hostSnapshot{Snap: ttytest.PlacedSnap()})
+		d = m
 		if n := len(feedAsks(t, cmd)); n != 0 {
 			t.Fatalf("new data asked the feed %d times with an ask in flight", n)
 		}
@@ -44,7 +45,7 @@ func TestAFeedAskIsOneAtATime(t *testing.T) {
 		t.Fatalf("the opening asked %d times, want once", len(answers))
 	}
 	m, cmd := d.Update(answers[0])
-	d = m.(Dashboard)
+	d = m
 	if _, drawn := d.mapModel.mapPane.given["alert/Wind Warning"]; !drawn {
 		t.Error("the answer for the place and view in view was not drawn")
 	}
@@ -53,7 +54,7 @@ func TestAFeedAskIsOneAtATime(t *testing.T) {
 		t.Fatalf("after the answer, %d asks followed; want the one the new data wanted", len(again))
 	}
 	m, cmd = d.Update(again[0])
-	d = m.(Dashboard)
+	d = m
 	if n := len(feedAsks(t, cmd)); n != 0 {
 		t.Errorf("with nothing new wanted, the answer asked again %d times", n)
 	}
@@ -76,14 +77,14 @@ func TestAStaleFeedAskIsCancelled(t *testing.T) {
 		}
 		return MapFeed{Notes: []string{"fresh"}}
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: feed}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: feed}})
 	d, open := pressKey(d, "g")
 	stale := make(chan tea.Msg, 4)
 	go runEach(open, stale) // the opening's commands, each on its own goroutine as Bubble Tea runs them
 	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m.(Dashboard)
+	d = m
 	m, cmd := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
-	d = m.(Dashboard)
+	d = m
 	select {
 	case <-cancelled:
 	case <-time.After(5 * time.Second):
@@ -91,7 +92,7 @@ func TestAStaleFeedAskIsCancelled(t *testing.T) {
 	}
 	for msg := range stale { // the alerts' lane's late answer; the layers' may land first
 		m, _ = d.Update(msg)
-		d = m.(Dashboard)
+		d = m
 		if f, ok := msg.(mapFeedMsg); ok && f.lane == laneAlerts {
 			break
 		}
@@ -106,7 +107,7 @@ func TestAStaleFeedAskIsCancelled(t *testing.T) {
 		t.Fatalf("the settled view asked %d times, want once", len(fresh))
 	}
 	m, _ = d.Update(fresh[0])
-	d = m.(Dashboard)
+	d = m
 	if len(d.mapModel.mapPane.notes) != 1 || d.mapModel.mapPane.notes[0] != "fresh" {
 		t.Errorf("the new view's answer was not drawn: %v", d.mapModel.mapPane.notes)
 	}
@@ -134,24 +135,24 @@ func runEach(cmd tea.Cmd, out chan<- tea.Msg) {
 // once.
 func TestAMoveAsksTheFeedOnceWhenItSettles(t *testing.T) {
 	asked := 0
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	for _, key := range []tea.KeyPressMsg{{Code: tea.KeyRight}, {Code: '+', Text: "+"}, {Code: '1', Text: "1"}} {
 		m, cmd := d.Update(key)
-		d = m.(Dashboard)
+		d = m
 		if n := len(feedAsks(t, cmd)); n != 0 {
 			t.Errorf("%s asked the feed %d times before the view settled", key.String(), n)
 		}
 		m, cmd = d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
-		d = m.(Dashboard)
+		d = m
 		asks := feedAsks(t, cmd)
 		if len(asks) != 1 {
 			t.Errorf("%s's settle asked %d times, want once", key.String(), len(asks))
 			continue
 		}
 		m, _ = d.Update(asks[0])
-		d = m.(Dashboard)
+		d = m
 	}
 }
 
@@ -164,20 +165,20 @@ func TestAnAnswerForAViewLeftIsNotDrawn(t *testing.T) {
 		calls++
 		return MapFeed{Notes: []string{fmt.Sprint("answer ", calls)}}
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: feed}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: feed}})
 	d, open := pressKey(d, "g")
 	answers := feedAsks(t, open) // asked for the view as it opened
 	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m.(Dashboard)
+	d = m
 	m, _ = d.Update(answers[0]) // lands after the pan, before its settle tick
-	d = m.(Dashboard)
+	d = m
 	for _, n := range d.mapModel.mapPane.notes {
 		if n == "answer 1" {
 			t.Error("the answer for the view the pan left was drawn")
 		}
 	}
 	m, cmd := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
-	d = m.(Dashboard)
+	d = m
 	if n := len(feedAsks(t, cmd)); n != 1 {
 		t.Errorf("the settled view asked %d times, want once", n)
 	}
@@ -190,7 +191,7 @@ func TestAnAnswerForAViewLeftIsNotDrawn(t *testing.T) {
 // viewGen.
 func TestAnAnswerIsDrawnWhenOnlyTheMapsSizeChanged(t *testing.T) {
 	asked := 0
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: squareFeed(&asked, "Wind Warning")}})
 	d, open := pressKey(d, "g")
 	answers := feedAsks(t, open)
 	before := d.mapModel.mapAsk(d.mapEnv()).View
@@ -199,7 +200,7 @@ func TestAnAnswerIsDrawnWhenOnlyTheMapsSizeChanged(t *testing.T) {
 		t.Fatal("control: the notes did not change the map's size, so this proves nothing")
 	}
 	m, _ := d.Update(answers[0])
-	d = m.(Dashboard)
+	d = m
 	if _, drawn := d.mapModel.mapPane.given["alert/Wind Warning"]; !drawn {
 		t.Error("an answer was dropped because the map's size changed, with no move")
 	}
@@ -209,7 +210,7 @@ func TestAnAnswerIsDrawnWhenOnlyTheMapsSizeChanged(t *testing.T) {
 // D-160: the feed's ask carries the Fire and Quakes rows and the alert
 // switches as the listener set them, so what is off is never fetched.
 func TestTheAskSaysWhatIsSwitchedOff(t *testing.T) {
-	d := mapDash(t, Config{MapLayers: []MapLayer{{Key: AlertLayer, On: true}, {Key: FireLayer, On: true}, {Key: QuakeLayer, On: true}}})
+	d := mapHost(t, hostConfig{MapLayers: []MapLayer{{Key: AlertLayer, On: true}, {Key: FireLayer, On: true}, {Key: QuakeLayer, On: true}}})
 	if a := d.mapModel.mapAsk(d.mapEnv()); !a.Fire || !a.Quakes || a.AlertsOff || len(a.AlertCategoriesOff) != 0 {
 		t.Fatalf("with everything on the ask says %+v", a)
 	}
@@ -230,15 +231,15 @@ func TestTheAskSaysWhatIsSwitchedOff(t *testing.T) {
 // window opened over it (D-106's stack), which returns to it.
 func TestClosingTheMapTellsTheApp(t *testing.T) {
 	closed := 0
-	d := mapDash(t, Config{Map: &Hooks{MapClosed: func() { closed++ }}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapClosed: func() { closed++ }}})
 	d, _ = pressKey(d, "g")
-	d, _ = pressKey(d, "?") // Help over the map: the map is under it, not closed
+	d = d.open(hostOther) // a window of the Dashboard's over the map, Help say: the map is under it, not closed (0.19.6 D-22)
 	if closed != 0 {
 		t.Fatalf("a window opened over the map was taken for its closing (%d)", closed)
 	}
-	d, _ = pressKey(d, "esc") // back to the map
-	if closed != 0 || d.modal != modalMap {
-		t.Fatalf("returning to the map closed it (%d times, modal %s)", closed, modalName(d.modal))
+	d = d.close() // back to the map
+	if closed != 0 || d.modal != MapModalMap {
+		t.Fatalf("returning to the map closed it (%d times, window %d)", closed, d.modal)
 	}
 	d, _ = pressKey(d, "esc") // the map closed
 	if closed != 1 {

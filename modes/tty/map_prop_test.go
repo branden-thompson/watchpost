@@ -15,61 +15,14 @@ import (
 
 // pressMap presses a key the map binds and settles what it asked for. An
 // acknowledgement it opens is closed with Enter, as a listener would.
-func pressMap(t *testing.T, d Dashboard, key string) Dashboard {
+func pressMap(t *testing.T, d host, key string) host {
 	t.Helper()
 	m, cmd := d.Update(mapKeyMsg(t, key))
-	if d = m.(Dashboard); d.modal == modalPropAck {
+	if d = m; d.modal == MapModalPropAck {
 		m, _ = d.Update(mapKeyMsg(t, "enter"))
-		d = m.(Dashboard)
+		d = m
 	}
 	return settleRadar(t, feedAndSettle(t, d), cmd)
-}
-
-// TestThePropagationModeIsAKeymapAction is W2.1 (FR-1.1, D-153, D-154): P
-// is a map action Help lists and [keys] can rebind; it enters the
-// Propagation mode from Radar or Forecast and returns to the mode it came
-// from; R leaves it to Radar; it is never saved, so the next open is the
-// weather mode last used.
-func TestThePropagationModeIsAKeymapAction(t *testing.T) {
-	b := defaultMapKeyMap()[actMapProp]
-	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(MapActions, actMapProp) {
-		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(MapActions, actMapProp))
-	}
-	var help []string
-	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
-		help = append(help, r.Keys+"  "+r.Help)
-	}
-	if text := strings.Join(help, "\n"); !strings.Contains(text, "P") || !strings.Contains(text, "Propagation") {
-		t.Errorf("Help does not list P and the Propagation mode:\n%s", text)
-	}
-	if keys, err := mapKeysFrom(term.KeyMap{actMapProp: {Keys: []string{"ctrl+p"}}}); err != nil || !slices.Equal(keys[actMapProp].Keys, []string{"ctrl+p"}) {
-		t.Errorf("[keys] did not rebind P: %v, %v", keys[actMapProp].Keys, err)
-	}
-	for _, from := range []struct {
-		name  string
-		radar bool
-		want  mapMode
-	}{{"Radar", true, modeRadar}, {"Forecast", false, modeForecast}} {
-		var asks []MapAsk
-		d := openTempMap(t, from.radar, &asks)
-		choice := d.mapModel.mapLayerChoice
-		if d = pressMap(t, d, "P"); d.mapModel.mapMode(d.mapEnv()) != modePropagation {
-			t.Fatalf("from %s, P gave mode %d", from.name, d.mapModel.mapMode(d.mapEnv()))
-		}
-		if d.mapModel.mapLayerChoice != choice || d.setup.uiDirty {
-			t.Errorf("from %s, the Propagation mode was saved (D-154)", from.name)
-		}
-		if d = pressMap(t, d, "P"); d.mapModel.mapMode(d.mapEnv()) != from.want {
-			t.Errorf("P from the Propagation mode gave %d; want %s again", d.mapModel.mapMode(d.mapEnv()), from.name)
-		}
-		if d = pressMap(t, pressMap(t, d, "P"), "R"); d.mapModel.mapMode(d.mapEnv()) != modeRadar {
-			t.Errorf("from %s, R in the Propagation mode gave %d; want Radar (D-153)", from.name, d.mapModel.mapMode(d.mapEnv()))
-		}
-		d = pressMap(t, pressMap(t, d, "P"), "g") // closed in the Propagation mode
-		if d = pressMap(t, d, "g"); d.mapModel.mapMode(d.mapEnv()) != modeRadar {
-			t.Errorf("from %s, the map reopened in mode %d; want the weather mode last used (D-154)", from.name, d.mapModel.mapMode(d.mapEnv()))
-		}
-	}
 }
 
 // TestTheModeIsNamedInEveryPath is W2.1 (FR-1.1): with the picture, with
@@ -78,7 +31,7 @@ func TestThePropagationModeIsAKeymapAction(t *testing.T) {
 func TestTheModeIsNamedInEveryPath(t *testing.T) {
 	for _, mode := range screenModes {
 		d := pressMap(t, screenDash(t, mode.desc, mode.ascii), "P")
-		screen := ttytest.StripANSI(d.View().Content)
+		screen := windowText(d)
 		if !strings.Contains(screen, "PROPAGATION") {
 			t.Errorf("%s: the window does not name the Propagation mode:\n%s", mode.name, screen)
 		}
@@ -100,7 +53,7 @@ func TestEachModeDrawsOnlyItsLayers(t *testing.T) {
 	}
 	asked := len(asks)
 	m, _ := d.Update(mapKeyMsg(t, "P"))
-	if now := m.(Dashboard); len(now.mapModel.mapPane.given) != 0 {
+	if now := m; len(now.mapModel.mapPane.given) != 0 {
 		t.Errorf("the Propagation mode drew %d weather areas before the feed's next answer", len(now.mapModel.mapPane.given))
 	}
 	d = pressMap(t, d, "P")
@@ -128,7 +81,7 @@ func TestEachModeDrawsOnlyItsLayers(t *testing.T) {
 // is held to no region - its frames go past Oceanside's - and on leaving it
 // every frame is inside a region again, the place's or a neighbour's.
 func TestEachModeKeepsItsOwnBound(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openMap(t, hostConfig{}, 133, 44)
 	region := d.mapModel.mapPane.region
 	views := &[]mapView{}
 	d.mapModel.mapPane.views = views
@@ -167,7 +120,7 @@ func TestEachModeKeepsItsOwnBound(t *testing.T) {
 // TestThePropagationModePansAndZooms is W2.2 (FR-1.7): it zooms out past
 // any region's least zoom, to the whole world, and pans across an ocean.
 func TestThePropagationModePansAndZooms(t *testing.T) {
-	d := pressMap(t, openMap(t, Config{}, 133, 44), "P")
+	d := pressMap(t, openMap(t, hostConfig{}, 133, 44), "P")
 	least := regionFitZoom(d.mapModel.mapPane.region, d.mapModel.mapBodySize(d.mapEnv()))
 	for range 12 {
 		d = pressCode(d, '-', "-")
@@ -189,12 +142,12 @@ func TestThePropagationModePansAndZooms(t *testing.T) {
 
 // londonDash is the map's dashboard with London, a place in no region,
 // selected.
-func londonDash(t *testing.T) Dashboard {
+func londonDash(t *testing.T) host {
 	t.Helper()
-	s := placedSnap()
+	s := ttytest.PlacedSnap()
 	s.Locations[0].Label, s.Locations[0].Lat, s.Locations[0].Lon = "London", 51.5, -0.12
-	m, _ := mapDash(t, Config{}).Update(SnapshotMsg{Snap: s})
-	return m.(Dashboard)
+	m, _ := mapHost(t, hostConfig{}).Update(hostSnapshot{Snap: s})
+	return m
 }
 
 // TestAPlaceOutsideEveryRegionOpensThePropagationMode is W2.3 (FR-1.3): a
@@ -241,7 +194,7 @@ func TestTheOutsideMessageNamesThePropagationKey(t *testing.T) {
 // region in the Propagation mode, unbound, and a pan at the world's edge
 // shows no neighbour's chip.
 func TestNoRegionIsNamedInThePropagationMode(t *testing.T) {
-	d := pressMap(t, openMap(t, Config{}, 133, 44), "P")
+	d := pressMap(t, openMap(t, hostConfig{}, 133, 44), "P")
 	d = pressCode(d, '2', "2") // Alaska
 	if c, _ := d.mapModel.mapPane.m.Centre(); c.Lat < 50 {
 		t.Errorf("2 in the Propagation mode left the view at %v, not Alaska", c)
@@ -254,5 +207,52 @@ func TestNoRegionIsNamedInThePropagationMode(t *testing.T) {
 	}
 	if _, ok := geo.RegionNumbered(2); !ok {
 		t.Fatal("no region 2")
+	}
+}
+
+// TestThePropagationModeIsAKeymapAction is W2.1 (FR-1.1, D-153, D-154): P
+// is a map action Help lists and [keys] can rebind; it enters the
+// Propagation mode from Radar or Forecast and returns to the mode it came
+// from; R leaves it to Radar; it is never saved, so the next open is the
+// weather mode last used.
+func TestThePropagationModeIsAKeymapAction(t *testing.T) {
+	b := defaultMapKeyMap()[actMapProp]
+	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(MapActions, actMapProp) {
+		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(MapActions, actMapProp))
+	}
+	var help []string
+	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
+		help = append(help, r.Keys+"  "+r.Help)
+	}
+	if text := strings.Join(help, "\n"); !strings.Contains(text, "P") || !strings.Contains(text, "Propagation") {
+		t.Errorf("Help does not list P and the Propagation mode:\n%s", text)
+	}
+	if keys, err := mapKeysFrom(term.KeyMap{actMapProp: {Keys: []string{"ctrl+p"}}}); err != nil || !slices.Equal(keys[actMapProp].Keys, []string{"ctrl+p"}) {
+		t.Errorf("[keys] did not rebind P: %v, %v", keys[actMapProp].Keys, err)
+	}
+	for _, from := range []struct {
+		name  string
+		radar bool
+		want  mapMode
+	}{{"Radar", true, modeRadar}, {"Forecast", false, modeForecast}} {
+		var asks []MapAsk
+		d := openTempMap(t, from.radar, &asks)
+		choice := d.mapModel.mapLayerChoice
+		if d = pressMap(t, d, "P"); d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+			t.Fatalf("from %s, P gave mode %d", from.name, d.mapModel.mapMode(d.mapEnv()))
+		}
+		if d.mapModel.mapLayerChoice != choice || d.uiDirty {
+			t.Errorf("from %s, the Propagation mode was saved (D-154)", from.name)
+		}
+		if d = pressMap(t, d, "P"); d.mapModel.mapMode(d.mapEnv()) != from.want {
+			t.Errorf("P from the Propagation mode gave %d; want %s again", d.mapModel.mapMode(d.mapEnv()), from.name)
+		}
+		if d = pressMap(t, pressMap(t, d, "P"), "R"); d.mapModel.mapMode(d.mapEnv()) != modeRadar {
+			t.Errorf("from %s, R in the Propagation mode gave %d; want Radar (D-153)", from.name, d.mapModel.mapMode(d.mapEnv()))
+		}
+		d = pressMap(t, pressMap(t, d, "P"), "g") // closed in the Propagation mode
+		if d = pressMap(t, d, "g"); d.mapModel.mapMode(d.mapEnv()) != modeRadar {
+			t.Errorf("from %s, the map reopened in mode %d; want the weather mode last used (D-154)", from.name, d.mapModel.mapMode(d.mapEnv()))
+		}
 	}
 }

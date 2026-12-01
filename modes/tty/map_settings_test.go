@@ -4,53 +4,24 @@ package tty
 // rows, what they change, and what the window shows at every size.
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
-	"github.com/mattn/go-runewidth"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
-// TestTheMapRowsSaveWithTheDisplayPreferences is W1.10 (FR-9.1): maps on or
-// off and the description's mode are rows of the WATCHPOST UI group, live
-// when chosen and written with the group on close.
-func TestTheMapRowsSaveWithTheDisplayPreferences(t *testing.T) {
-	d, got := uiDash(t, rowMapDesc)
-	m0, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m0
-	if d.mapModel.mapDesc != mapDescInstead {
-		t.Errorf("→ on the description's picker did not move it on: %v", d.mapModel.mapDesc)
-	}
-	d.setup.focus = rowMapsOn
-	d = d.setupSpace()
-	if !d.mapModel.mapsOff {
-		t.Error("space on the maps row did not switch maps off")
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapDescription != "instead" || got.Maps != "off" {
-		t.Errorf("esc wrote %+v; want the map description instead and maps off", *got)
-	}
-	body, _, _ := d.focusBody(d.opts())
-	lines := strings.Join(body, "\n")
-	for _, want := range []string{"Maps -", "Disabled", "Description -", "Instead of the map"} {
-		if !strings.Contains(lines, want) {
-			t.Errorf("the WATCHPOST UI group does not show %q", want)
-		}
-	}
-}
-
 // TestTheConfigWordsOpenTheWindowAsChosen is W1.10's round trip: what the file
 // says is what the window opens with.
 func TestTheConfigWordsOpenTheWindowAsChosen(t *testing.T) {
-	d := mapDash(t, Config{Maps: "off", MapDescription: "off"})
+	d := mapHost(t, hostConfig{Maps: "off", MapDescription: "off"})
 	if !d.mapModel.mapsOff || d.mapModel.mapDesc != mapDescOff {
 		t.Errorf("maps off and description off in the file opened as %v, %v", d.mapModel.mapsOff, d.mapModel.mapDesc)
 	}
-	if d := mapDash(t, Config{}); d.mapModel.mapsOff || d.mapModel.mapDesc != mapDescWith {
+	if d := mapHost(t, hostConfig{}); d.mapModel.mapsOff || d.mapModel.mapDesc != mapDescWith {
 		t.Errorf("an empty file opened as maps off %v, description %v; want on, with the picture", d.mapModel.mapsOff, d.mapModel.mapDesc)
 	}
 }
@@ -59,9 +30,9 @@ func TestTheConfigWordsOpenTheWindowAsChosen(t *testing.T) {
 // says so in one line and no map is built.
 func TestMapsOffSaysSoAndBuildsNothing(t *testing.T) {
 	built := 0
-	d := mapDash(t, Config{Maps: "off", Map: &Hooks{NewMap: func(size tuimaps.Size) (*tuimaps.Map, error) { built++; return embeddedMap(size) }}})
+	d := mapHost(t, hostConfig{Maps: "off", Map: &Hooks{NewMap: func(size tuimaps.Size) (*tuimaps.Map, error) { built++; return ttytest.EmbeddedMap(size) }}})
 	d, _ = pressKey(d, "g")
-	out := ttytest.StripANSI(d.View().Content)
+	out := windowText(d)
 	if !strings.Contains(out, "Maps are off. Turn them on in Settings (s), on the Maps tab.") { // the switch's tab (D-262)
 		t.Errorf("with maps off the window does not say so, and where to turn them on:\n%s", out)
 	}
@@ -80,7 +51,7 @@ func TestTheDescriptionComesFirstWithThePicture(t *testing.T) {
 		words, braille bool
 	}{{"", true, true}, {"instead", true, false}, {"off", false, true}} {
 		t.Run("mode "+c.mode, func(t *testing.T) {
-			d := mapDash(t, Config{MapDescription: c.mode, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+			d := mapHost(t, hostConfig{MapDescription: c.mode, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 			d, _ = pressKey(d, "g")
 			d = feedAndSettle(t, d)
 			if c.mode == "" {
@@ -104,9 +75,9 @@ func TestTheDescriptionComesFirstWithThePicture(t *testing.T) {
 // body under 69x12 is never drawn; the window names the size it needs and
 // has, and carries the description.
 func TestBelowTheFloorTheNoticeCarriesTheDescription(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	m, _ := d.Update(tea.WindowSizeMsg{Width: 70, Height: 22})
-	d = m.(Dashboard)
+	d = m
 	calls := &[]string{}
 	d.mapModel.mapPane.calls = calls
 	d, _ = pressKey(d, "g")
@@ -129,9 +100,9 @@ func TestBelowTheFloorTheNoticeCarriesTheDescription(t *testing.T) {
 // at 80x24 a 69x12 map fits, the description off and on (scrolling then).
 func TestTheMapDrawsAtTheDocumentedFloor(t *testing.T) {
 	for _, mode := range []string{"off", "with"} {
-		d := mapDash(t, Config{MapDescription: mode, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+		d := mapHost(t, hostConfig{MapDescription: mode, Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 		m, _ := d.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
-		d = m.(Dashboard)
+		d = m
 		d, _ = pressKey(d, "g")
 		d = feedAndSettle(t, d)
 		if !d.mapModel.mapFits(d.mapEnv()) {
@@ -146,15 +117,16 @@ func TestTheMapDrawsAtTheDocumentedFloor(t *testing.T) {
 
 // TestEverySizeShowsAStatedStateAndNeverOverflows is W1.5 and W1.6's sweep
 // (FR-1.4, FR-1.9): from 20x10 to 200x80 every frame is a map at least 69x12
-// or words, and no line is wider than the terminal.
+// or words; that no line of the frame is wider than the terminal is
+// TestTheMapFrameNeverOverflows's (0.19.6 D-22).
 func TestEverySizeShowsAStatedStateAndNeverOverflows(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	for w := 20; w <= 200; w += 9 {
 		for h := 10; h <= 80; h += 7 {
 			m, _ := d.Update(tea.WindowSizeMsg{Width: w, Height: h})
-			sized := m.(Dashboard)
+			sized := m
 			body := ttytest.StripANSI(strings.Join(sized.mapModel.mapBodyLines(sized.mapEnv()), "\n"))
 			if strings.TrimSpace(body) == "" {
 				t.Fatalf("%dx%d: the window body is empty", w, h)
@@ -166,72 +138,19 @@ func TestEverySizeShowsAStatedStateAndNeverOverflows(t *testing.T) {
 			if !hasMap && !strings.ContainsAny(body, "abcdefghijklmnopqrstuvwxyz") {
 				t.Errorf("%dx%d: no map and no words", w, h)
 			}
-			for _, l := range strings.Split(ttytest.StripANSI(sized.renderModal(sized.opts())), "\n") {
-				if n := runewidth.StringWidth(l); n > w {
-					t.Fatalf("%dx%d: a line is %d wide", w, h, n)
-				}
-			}
 		}
 	}
 }
 
-// TestTheDescriptionPickerGoesBothWays: → and ← walk the three modes in
-// opposite directions, and wrap.
-func TestTheDescriptionPickerGoesBothWays(t *testing.T) {
-	d, _ := uiDash(t, rowMapDesc)
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyLeft})
-	if got := m.mapModel.mapDesc; got != mapDescOff {
-		t.Errorf("← from with the picture went to %v, want off", got)
+// TestEveryJoinedErrorIsCountedOnce: errors joined within joins are each one
+// failure, in order.
+func TestEveryJoinedErrorIsCountedOnce(t *testing.T) {
+	a, b, c := errors.New("a"), errors.New("b"), errors.New("c")
+	got := leafErrors(errors.Join(a, errors.Join(b, nil, c)))
+	if len(got) != 3 || got[0] != a || got[1] != b || got[2] != c {
+		t.Errorf("leafErrors gave %v; want a, b, c", got)
 	}
-}
-
-// TestTheArrowsSwitchTabsUnlessTheRowTakesThem is D-62: on a row that does not
-// operate with the arrows, → and ← switch tabs (as in [w]); a focused picker
-// keeps them; tab and shift+tab switch tabs from any row.
-func TestTheArrowsSwitchTabsUnlessTheRowTakesThem(t *testing.T) {
-	d, _ := uiDash(t, rowUnitsImperial) // a radio row, on Watchpost UI (D-71)
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	if got := m.setupTab(); got != tabRadio {
-		t.Errorf("→ on a radio row went to %s, want Watchpost Radio", got.Label())
-	}
-	m, _, _ = d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyLeft})
-	if got := m.setupTab(); got != tabData {
-		t.Errorf("← on Watchpost UI went to %s, want Data", got.Label())
-	}
-	d.setup.focus = firstOfGroup(groupData)
-	m, _, _ = d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyLeft})
-	if got := m.setupTab(); got != tabMapLayers && d.rowTakesLeftRight() == false {
-		t.Errorf("← on Data went to %s, want Map Layers (wrapping)", got.Label())
-	}
-	p, _ := uiDash(t, rowTheme) // a picker keeps the arrows
-	m, _, _ = p.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	if got := m.setupTab(); got != tabUI {
-		t.Errorf("→ on the theme picker left for %s", got.Label())
-	}
-	m, _ = p.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyTab})
-	if got := m.setupTab(); got != tabRadio {
-		t.Errorf("tab on the theme picker went to %s, want Watchpost Radio", got.Label())
-	}
-}
-
-// TestEachSurfaceHasItsTabs is D-62 as D-70 and D-71 amend it: every
-// surface shows every tab - Data, Watchpost UI, Watchpost Radio, Broadcaster,
-// Maps - "the same across ALL UI modes".
-func TestEachSurfaceHasItsTabs(t *testing.T) {
-	all := []setupTab{tabData, tabUI, tabRadio, tabBroadcaster, tabMaps, tabMapLayers}
-	for surface, want := range map[Surface][]setupTab{SurfaceObserver: all, SurfaceBroadcaster: all} {
-		d, _ := uiDash(t, rowTheme)
-		d.surface = surface
-		got := d.tabsShown()
-		if len(got) != len(want) {
-			t.Errorf("surface %v shows %v, want %v", surface, got, want)
-			continue
-		}
-		for i := range want {
-			if got[i] != want[i] {
-				t.Errorf("surface %v shows %v, want %v", surface, got, want)
-				break
-			}
-		}
+	if leafErrors(nil) != nil {
+		t.Error("no error gave failures")
 	}
 }

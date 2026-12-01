@@ -17,83 +17,6 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
-// TestABlankRowSetsTheTabsOffThePage is U1-30: where the window has the room,
-// the row under the tabs is empty.
-func TestABlankRowSetsTheTabsOffThePage(t *testing.T) {
-	d, _ := uiDash(t, rowMapsOn)
-	lines := strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")
-	if !strings.Contains(lines[1], "Maps ]") {
-		t.Fatalf("the tabs are not the first row: %q", lines[1])
-	}
-	if strings.Trim(lines[2], "│ ") != "" {
-		t.Errorf("the row under the tabs is %q, want it empty", lines[2])
-	}
-}
-
-// TestEachDetailLayerIsAnEnabledRow is U1-35: each detail layer is a row of
-// its own, "← Enabled →" as every other on/off row; ←, → and space each
-// switch it; the choice reaches the saved Settings.
-func TestEachDetailLayerIsAnEnabledRow(t *testing.T) {
-	for i, l := range mapDetailLayers() {
-		id := rowMapDetailBorders + setupRowID(i)
-		d, got := uiDash(t, id)
-		body, _, _ := d.focusBody(d.opts())
-		row := ""
-		for _, line := range body {
-			if s := ttytest.StripANSI(line); strings.Contains(s, l.label+" -") {
-				row = s
-			}
-		}
-		was := d.mapModel.detailOn(l.key) // the Weather preset's (D-79)
-		words := map[bool]string{true: "Enabled", false: "Disabled"}
-		if !strings.Contains(row, "←") || !strings.Contains(row, words[was]) || !strings.Contains(row, "→") {
-			t.Fatalf("%s: the row is %q, not the picker at %s", l.key, row, words[was])
-		}
-		for _, key := range []tea.KeyPressMsg{{Code: tea.KeyRight}, {Code: tea.KeyLeft}} {
-			m, _, _ := d.setupRowKey(key)
-			if m.mapModel.detailOn(l.key) == was {
-				t.Errorf("%s: %s left it as it was", l.key, key.String())
-			}
-		}
-		d = d.setupSpace()
-		if d.mapModel.detailOn(l.key) == was {
-			t.Errorf("%s: space left it as it was", l.key)
-		}
-		body, _, _ = d.focusBody(d.opts())
-		if !strings.Contains(ttytest.StripANSI(strings.Join(body, "\n")), words[!was]) {
-			t.Errorf("%s: switched, the row does not say %s", l.key, words[!was])
-		}
-		if m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight}); m.mapModel.detailOn(l.key) != was {
-			t.Errorf("%s: → did not switch it back", l.key)
-		}
-		m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-		drain(t, m, cmd)
-		if on, ok := got.MapDetail[l.key]; !ok || on == was {
-			t.Errorf("%s: esc wrote %v", l.key, got.MapDetail)
-		}
-	}
-}
-
-// TestSettingsIsNoWiderThanFourFifths is U1-36: at every size the window is
-// no wider than 80% of the terminal, or the one-column floor on a terminal
-// too small for that.
-func TestSettingsIsNoWiderThanFourFifths(t *testing.T) {
-	for _, size := range [][2]int{{133, 44}, {160, 50}, {100, 30}, {80, 24}} {
-		d, _ := uiDash(t, rowMapsOn)
-		m, _ := d.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-		d = m.(Dashboard)
-		for _, tab := range d.tabsShown() {
-			on := d
-			if id, ok := d.firstRowOfTab(tab); ok {
-				on.setup.focus = id
-			}
-			if w, most := on.modalWidth(), max(setupOneColWidth, size[0]*80/100); w > most {
-				t.Errorf("%dx%d tab %d: the window is %d wide, over %d", size[0], size[1], tab, w, most)
-			}
-		}
-	}
-}
-
 // TestTheWaterSwitchIsTheLakes is UAT-1 U1-39 (go-tuiMaps D-85): the switch
 // takes the lakes and inland water, and says so; the sea and its coast are
 // the library's to keep, so no row offers them.
@@ -129,9 +52,9 @@ func TestTheAlertCategoriesSwitchTheirAlerts(t *testing.T) {
 		}
 		return f
 	}
-	var saved UIPrefs
-	d := mapDash(t, Config{MapLayers: alertLayers, Map: &Hooks{MapFeed: feed}})
-	d.cfg.SetUI = func(p UIPrefs) error { saved = p; return nil }
+	var saved MapWords
+	d := mapHost(t, hostConfig{MapLayers: alertLayers, Map: &Hooks{MapFeed: feed}})
+	d.cfg.Save = func(p MapWords) error { saved = p; return nil }
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	if len(d.mapModel.mapPane.given) != 2 {
@@ -154,10 +77,34 @@ func TestTheAlertCategoriesSwitchTheirAlerts(t *testing.T) {
 	if _, ok := d.mapModel.mapPane.given["alert/warnings/w"]; !ok {
 		t.Error("switching Advisories off took the warning too")
 	}
-	for _, msg := range msgsOf(t, cmd) {
-		if _, ok := msg.(uiSavedMsg); ok && saved.MapLayers != nil && !saved.MapLayers[AlertCategorySwitch("advisories")] {
+	for _, msg := range ttytest.MsgsOf(t, cmd) {
+		if _, ok := msg.(hostSaved); ok && saved.Layers != nil && !saved.Layers[AlertCategorySwitch("advisories")] {
 			return
 		}
 	}
-	t.Errorf("the switch was not written: %+v", saved.MapLayers)
+	t.Errorf("the switch was not written: %+v", saved.Layers)
+}
+
+// TestEachDetailLayerIsAnEnabledRow is U1-35 as the map holds it: each detail
+// layer is a row of its own, and ← and → each switch it and touch the Settings window to save it;
+// that the row is drawn "← Enabled →" and space switches it too is
+// TestEachDetailRowIsAnEnabledPicker's (0.19.6 D-22).
+func TestEachDetailLayerIsAnEnabledRow(t *testing.T) {
+	for i, l := range mapDetailLayers() {
+		d := mapHost(t, hostConfig{})
+		row := MapRowDetailBorders + MapRow(i)
+		was := d.mapModel.detailOn(l.key) // the Weather preset's (D-79)
+		for _, forward := range []bool{true, false} {
+			m, w, ok := d.mapModel.SettingArrow(forward, row, 0, d.mapEnv())
+			if !ok || m.detailOn(l.key) == was {
+				t.Errorf("%s: an arrow (forward %v) left it as it was", l.key, forward)
+			}
+			if !w.Settings.Touched {
+				t.Errorf("%s: switched, the Settings window is not touched to save it", l.key)
+			}
+			if on, saved := m.Saved().Detail[l.key]; !saved || on == was {
+				t.Errorf("%s: switched, the saved detail is %v", l.key, m.Saved().Detail)
+			}
+		}
+	}
 }

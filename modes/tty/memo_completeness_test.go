@@ -203,11 +203,10 @@ func fixtureFor(t *testing.T, m modal) Dashboard {
 		// location sits at 0,0, where the map is open sea and draws nothing that
 		// could show a key missing; Oceanside draws a coast, two cities, a scale
 		// and the credit.
-		ownHooks(&d).NewMap = embeddedMap
-		next, _ := d.Update(SnapshotMsg{Snap: placedSnap()})
-		d = next.(Dashboard).toggleMap()
-		t.Cleanup(d.mapModel.Release)
-		return settleMap(t, d)
+		md := mapDash(t, Config{Version: "0.1.0-test"}) // the library's map embedded, the place placed
+		md.now = d.now
+		md, cmd := md.toggleMap().takeCmd()
+		return settleDash(t, md, cmd)
 	case modalRelayFault:
 		return d.openRelayFault(RelaySilentMsg{Candidates: []RelayCandidate{
 			{Label: "KEC62 San Diego CA 162.400 MHz - 12 mi", Key: "a"},

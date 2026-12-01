@@ -18,7 +18,7 @@ import (
 // projection - fails here instead of "Alerts in view" quietly asking for the
 // wrong box.
 func TestTheViewBoxIsTheLibrarysView(t *testing.T) {
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	d, _ = pressKey(d, "g")
 	m := d.mapModel.mapPane.m
 	if m == nil {

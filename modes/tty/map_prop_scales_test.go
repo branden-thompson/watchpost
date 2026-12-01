@@ -15,7 +15,7 @@ import (
 
 // scaled is chartDash with NOAA's scales as given, read at the snapshot's
 // time.
-func scaled(t *testing.T, sc ionomaps.Scales) Dashboard {
+func scaled(t *testing.T, sc ionomaps.Scales) host {
 	t.Helper()
 	d := chartDash(t)
 	snap := *d.mapModel.mapPane.propSnap
@@ -25,7 +25,7 @@ func scaled(t *testing.T, sc ionomaps.Scales) Dashboard {
 }
 
 // chartText is the chart window's text, plain.
-func chartText(d Dashboard) string {
+func chartText(d host) string {
 	return ttytest.StripANSI(strings.Join(d.mapModel.propChartLines(d.opts(), d.mapEnv()), "\n"))
 }
 

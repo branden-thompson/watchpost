@@ -52,15 +52,15 @@ func radarFeed(t testing.TB, source string, asked *[]string) func(context.Contex
 
 // settleRadar runs the radar's asks and the work they start until nothing
 // more is asked.
-func settleRadar(t *testing.T, d Dashboard, cmd tea.Cmd) Dashboard {
+func settleRadar(t *testing.T, d host, cmd tea.Cmd) host {
 	t.Helper()
 	for range 6 {
 		var next []tea.Cmd
-		for _, msg := range msgsOf(t, cmd) {
+		for _, msg := range ttytest.MsgsOf(t, cmd) {
 			switch msg.(type) {
 			case mapRadarMsg, mapTempMsg, mapWorkedMsg: // every answer goes back through Update, the work's too
 				m, c := d.Update(msg)
-				d, next = m.(Dashboard), append(next, c)
+				d, next = m, append(next, c)
 			}
 		}
 		if len(next) == 0 {
@@ -71,12 +71,12 @@ func settleRadar(t *testing.T, d Dashboard, cmd tea.Cmd) Dashboard {
 	return settleMap(t, d)
 }
 
-func openRadarMap(t *testing.T, source string, asked *[]string) Dashboard {
+func openRadarMap(t *testing.T, source string, asked *[]string) host {
 	t.Helper()
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, source, asked)}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, source, asked)}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	return settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	return settleRadar(t, feedAndSettle(t, m), cmd)
 }
 
 func TestTheRadarIsShownWhole(t *testing.T) {
@@ -93,25 +93,6 @@ func TestTheRadarIsShownWhole(t *testing.T) {
 	}
 	if !strings.Contains(ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())), "Radar   MRMS≈  ") {
 		t.Errorf("the status line does not say the loop: %q", ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())))
-	}
-}
-
-func TestTheSourcesChipIsInTheUpperRight(t *testing.T) {
-	t.Setenv("TERM", "xterm-256color")
-	rendering.SetColorEnabledForTest(true)
-	t.Cleanup(rendering.ResetColorEnabledForTest)
-	var asked []string
-	for source, ground := range map[string]render.Token{"MRMS": render.MapRadarMRMSBG, "IEM": render.MapRadarIEMBG} {
-		d := openRadarMap(t, source, &asked)
-		row := strings.Split(d.mapWindow(d.opts()), "\n")[1] // the tab's row (D-120)
-		plain := ttytest.StripANSI(row)
-		face := map[string]string{"MRMS": "MRMS≈", "IEM": "IEM"}[source] // MRMS's colours approximate (D-132)
-		if !strings.Contains(plain, "  "+face+"    ") || !strings.HasSuffix(strings.TrimRight(plain, " "), "│") {
-			t.Errorf("%s: the tab's row is %q, no chip at its right", source, plain)
-		}
-		if !strings.Contains(row, render.Tok(ground)) {
-			t.Errorf("%s: the chip is not on its own ground", source)
-		}
 	}
 }
 
@@ -142,11 +123,11 @@ func TestThePlaybackKeysDriveTheLoop(t *testing.T) {
 		t.Error("'n' did not return to the newest")
 	}
 	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	if !m.(Dashboard).mapModel.mapPane.m.Loop().Playing {
+	if !m.mapModel.mapPane.m.Loop().Playing {
 		t.Error("space did not play")
 	}
-	m, _ = m.(Dashboard).Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	if m.(Dashboard).mapModel.mapPane.m.Loop().Playing {
+	m, _ = m.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if m.mapModel.mapPane.m.Loop().Playing {
 		t.Error("space again did not stop")
 	}
 	var help []string
@@ -158,31 +139,6 @@ func TestThePlaybackKeysDriveTheLoop(t *testing.T) {
 	}
 }
 
-func TestTheLower48sRadarSourceIsASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapRadarSource)
-	body, _, _ := d.focusBody(d.opts())
-	if text := ttytest.StripANSI(strings.Join(body, "\n")); !strings.Contains(text, "Radar -") || !strings.Contains(text, "MRMS") {
-		t.Fatalf("the Maps tab has no radar row at MRMS:\n%s", text)
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if !d.mapModel.mapRadarIEM || d.mapModel.radarSourceLabel() != "IEM (lower 48)" || !d.mapModel.mapAsk(d.mapEnv()).RadarIEM {
-		t.Errorf("→ gave %q; want IEM for the lower 48, in the ask", d.mapModel.radarSourceLabel())
-	}
-	if back, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyLeft}); back.mapModel.mapRadarIEM {
-		t.Error("← did not go back to MRMS")
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapRadarSource != "iem" {
-		t.Errorf("esc wrote %q, want iem", got.MapRadarSource)
-	}
-	if mapDash(t, Config{MapRadarSource: "iem"}).mapModel.mapRadarIEM != true || mapDash(t, Config{}).mapModel.mapRadarIEM {
-		t.Error("the file's word does not open the window as chosen")
-	}
-	_ = geo.RegionContiguous
-}
-
 // TestTheNewestFramesAgeIsAlwaysSaid is W8.8 (FR-5.4, M3): the loop's line
 // says how old the newest frame is, and marks it stale past ten minutes -
 // never hidden; with MRMS the note under the map says its colours are
@@ -192,7 +148,7 @@ func TestTheNewestFramesAgeIsAlwaysSaid(t *testing.T) {
 	d := openRadarMap(t, "MRMS", &asked)
 	d.mapModel.mapPane.radarNote = "MRMS radar's colours are approximate: its scale is read from its legend."
 	d.mapModel = d.mapModel.renderMap(d.mapEnv())
-	if line := strings.ToUpper(ttytest.StripANSI(d.View().Content)); !strings.Contains(line, "NEWEST 5 MIN AGO") || strings.Contains(line, "STALE") { // as drawn: the timeline, which the status line gives way to (D-86)
+	if line := strings.ToUpper(windowText(d)); !strings.Contains(line, "NEWEST 5 MIN AGO") || strings.Contains(line, "STALE") { // as drawn: the timeline, which the status line gives way to (D-86)
 		t.Errorf("five minutes on, the line is %q", line)
 	}
 	if !strings.Contains(bodyText(d), "approximate") {
@@ -200,7 +156,7 @@ func TestTheNewestFramesAgeIsAlwaysSaid(t *testing.T) {
 	}
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 30, 0, 0, time.UTC) }
 	d.mapModel = d.mapModel.renderMap(d.mapEnv())
-	if line := strings.ToUpper(ttytest.StripANSI(d.View().Content)); !strings.Contains(line, "35 MIN AGO, STALE") {
+	if line := strings.ToUpper(windowText(d)); !strings.Contains(line, "35 MIN AGO, STALE") {
 		t.Errorf("thirty-five minutes on, the line is %q", line)
 	}
 }
@@ -210,13 +166,13 @@ func TestTheNewestFramesAgeIsAlwaysSaid(t *testing.T) {
 // library's (W2.5's freshness).
 func TestEveryPlaybackEventDrawsTheFrame(t *testing.T) {
 	var asked []string
-	for name, event := range map[string]func(Dashboard) Dashboard{
-		"step back": func(d Dashboard) Dashboard { return shiftKey(d, tea.KeyLeft) },
-		"play": func(d Dashboard) Dashboard {
+	for name, event := range map[string]func(host) host{
+		"step back": func(d host) host { return shiftKey(d, tea.KeyLeft) },
+		"play": func(d host) host {
 			m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-			return m.(Dashboard)
+			return m
 		},
-		"the radar lands": func(d Dashboard) Dashboard {
+		"the radar lands": func(d host) host {
 			r := radarFeed(t, "IEM", &asked)(context.Background(), d.mapModel.mapAsk(d.mapEnv()))
 			r.Overlays[0].Image.Frames = r.Overlays[0].Image.Frames[1:] // a refresh: the loop changed
 			m := d
@@ -236,9 +192,9 @@ func TestEveryPlaybackEventDrawsTheFrame(t *testing.T) {
 }
 
 // shiftKey presses shift and an arrow: the timeline's step keys (D-86).
-func shiftKey(d Dashboard, code rune) Dashboard {
+func shiftKey(d host, code rune) host {
 	m, _ := d.Update(tea.KeyPressMsg{Code: code, Mod: tea.ModShift})
-	return m.(Dashboard)
+	return m
 }
 
 // TestALaterAskWaitsForTheLoop is D-85: while the loop is being fetched, a
@@ -246,9 +202,9 @@ func shiftKey(d Dashboard, code rune) Dashboard {
 // asked once the answer lands, which is applied.
 func TestALaterAskWaitsForTheLoop(t *testing.T) {
 	var asked []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked)}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked)}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = feedAndSettle(t, m.(Dashboard))
+	d = feedAndSettle(t, m)
 	if !d.mapModel.mapPane.radarBusy || !strings.Contains(ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())), "Radar loading") {
 		t.Fatalf("while the loop loads the line is %q (busy %v)", ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())), d.mapModel.mapPane.radarBusy)
 	}
@@ -258,14 +214,14 @@ func TestALaterAskWaitsForTheLoop(t *testing.T) {
 		t.Fatal("a second ask started while the first was running")
 	}
 	var answer mapRadarMsg
-	for _, msg := range msgsOf(t, cmd) {
+	for _, msg := range ttytest.MsgsOf(t, cmd) {
 		if r, ok := msg.(mapRadarMsg); ok {
 			answer = r
 		}
 	}
 	mm, next := d.mapModel.applyMapRadar(answer, d.mapEnv())
 	m = withModel(d, mm)
-	d = m.(Dashboard)
+	d = m
 	if len(d.mapModel.mapPane.radarGiven) == 0 {
 		t.Fatal("the answer was not applied")
 	}
@@ -330,7 +286,7 @@ func TestTheTimelineNeverMakesTheWindowScroll(t *testing.T) {
 	for _, size := range [][2]int{{133, 44}, {100, 30}, {80, 24}} {
 		d := openRadarMap(t, "MRMS", &asked)
 		m, _ := d.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-		md := m.(Dashboard)
+		md := m
 		d = settleMap(t, withModel(md, md.mapModel.renderMap(md.mapEnv())))
 		if n, most := len(d.modalLines()), d.modalMax(); n > most {
 			t.Errorf("%dx%d: the window's body is %d lines against %d: it scrolls", size[0], size[1], n, most)
@@ -375,11 +331,11 @@ func TestTheRowsUnderTheMapAreTheMocks(t *testing.T) {
 	t.Cleanup(rendering.ResetColorEnabledForTest)
 	var asked []string
 	cost := func(MapAsk, func(string) bool) MapCost { return MapCost{Bytes: 2_300_000, Requests: 197} }
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapCost: cost},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapCost: cost},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	d = settleRadar(t, feedAndSettle(t, m), cmd)
 	lines := d.mapModel.mapBodyLines(d.mapEnv())
 	plain := make([]string, len(lines))
 	for i, l := range lines {
@@ -470,58 +426,11 @@ func TestALoopStillPreparingSaysLoadingWithItsSource(t *testing.T) {
 	t.Setenv("TERM", "xterm-256color")
 	rendering.SetColorEnabledForTest(true)
 	t.Cleanup(rendering.ResetColorEnabledForTest)
-	d := openMap(t, Config{Map: &Hooks{MapRadar: radarFeed(t, "IEM", &[]string{})}, MapLayers: []MapLayer{{Key: RadarLayer, Label: "Radar", On: true}}}, 133, 44)
+	d := openMap(t, hostConfig{Map: &Hooks{MapRadar: radarFeed(t, "IEM", &[]string{})}, MapLayers: []MapLayer{{Key: RadarLayer, Label: "Radar", On: true}}}, 133, 44)
 	d.mapModel.mapPane.radarSource = "IEM"
 	got := d.mapModel.radarStatus(d.mapEnv())
 	if !strings.Contains(ttytest.StripANSI(got), "Radar   IEM   loading") || !strings.Contains(got, render.Tok(render.MapRadarIEMBG)) {
 		t.Errorf("a loop not yet prepared reads %q", got)
-	}
-}
-
-// TestTheRadarBadgeIsATab is D-92 as D-120 redraws it: one line, a tab
-// joined to the map frame's top right - the frame's top edge opens into it,
-// its bottom edge closes into the frame's right side - reading RADAR DATA,
-// the source's chip in its colours, and the frame's time in the listener's
-// clock, STALE before it when the newest frame is old. The library's stamp is
-// handed to it (go-tuiMaps D-87).
-func TestTheRadarBadgeIsATab(t *testing.T) {
-	t.Setenv("TERM", "xterm-256color")
-	rendering.SetColorEnabledForTest(true)
-	t.Cleanup(rendering.ResetColorEnabledForTest)
-	var asked []string
-	calls := &[]string{}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked)},
-		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
-	d.mapModel.mapPane.calls = calls
-	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
-	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
-	if !strings.Contains(strings.Join(*calls, " "), "ShowStamp:false") {
-		t.Error("the library's stamp was not handed to the badge")
-	}
-	rows := strings.Split(d.mapWindow(d.opts()), "\n")
-	plain := func(i int) string { return strings.TrimRight(ttytest.StripANSI(rows[i]), " ") }
-	words := " RADAR DATA    MRMS≈    12:55 AM "
-	top, tab, foot := plain(0), plain(1), plain(2)
-	at := strings.Index(tab, "│"+words+"│")
-	if at < 0 || !strings.HasSuffix(tab, "│"+words+"│") {
-		t.Fatalf("the tab's row is %q; want it to end │%s│", tab, words)
-	}
-	cells := []rune(top)
-	col := len([]rune(tab[:at]))
-	if col >= len(cells) || string(cells[col]) != "┬" || !strings.HasSuffix(top, "┐") {
-		t.Errorf("the frame's top edge is %q; want it to open into the tab with ┬ above its left side", top)
-	}
-	if !strings.HasSuffix(foot, "└"+strings.Repeat("─", len([]rune(words)))+"┤") {
-		t.Errorf("the tab's bottom is %q; want it to close into the frame's right side with ┤", foot)
-	}
-	if !strings.Contains(rows[1], render.Tok(render.MapRadarMRMSBG)) {
-		t.Error("the badge's chip is not in the source's colours")
-	}
-	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 30, 0, 0, time.UTC) }
-	d.mapModel = d.mapModel.renderMap(d.mapEnv())
-	if tab := ttytest.StripANSI(strings.Split(d.mapWindow(d.opts()), "\n")[1]); !strings.Contains(tab, "STALE 12:55 AM") {
-		t.Errorf("an old loop's tab reads %q", tab)
 	}
 }
 
@@ -554,11 +463,11 @@ func aheadFeed(t *testing.T) func(context.Context, MapAsk) MapRadar {
 // ahead, the badge reads RADAR FCST with HRRR's chip, and the loop's row
 // leads FORECAST; back at now, the radar again.
 func TestTheLoopSaysWhenItIsAhead(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	d = settleRadar(t, feedAndSettle(t, m), cmd)
 	if st := d.mapModel.mapPane.m.Loop(); st.Count != 16 || st.Forecast {
 		t.Fatalf("the loop is %d frames, at a forecast %v; want 12 observed and 4 ahead, opened at now", st.Count, st.Forecast)
 	}
@@ -577,31 +486,8 @@ func TestTheLoopSaysWhenItIsAhead(t *testing.T) {
 		t.Errorf("ahead of now the loop's row is %q; want it to lead FORECAST HRRR", row)
 	}
 	m, _, _ = d.handleMapKey(tea.KeyPressMsg{Code: 'n', Text: "n"})
-	if d = m.(Dashboard); d.mapModel.mapPane.m.Loop().Forecast || !strings.Contains(badge(), "RADAR DATA") {
+	if d = m; d.mapModel.mapPane.m.Loop().Forecast || !strings.Contains(badge(), "RADAR DATA") {
 		t.Error("n did not return to now")
-	}
-}
-
-// TestTheHoursAheadAreASetting is D-114: 3 hours by default; → steps 6, 12,
-// 1; the file's number opens as chosen; the ask carries it.
-func TestTheHoursAheadAreASetting(t *testing.T) {
-	d, got := uiDash(t, rowMapRadarAhead)
-	body, _, _ := d.focusBody(d.opts())
-	if text := ttytest.StripANSI(strings.Join(body, "\n")); !strings.Contains(text, "Radar ahead -") || !strings.Contains(text, "3 hours") {
-		t.Fatalf("the Maps tab has no hours-ahead row at 3 hours:\n%s", text)
-	}
-	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
-	d = m
-	if d.mapModel.mapRadarAhead != 6 || d.mapModel.mapAsk(d.mapEnv()).RadarAhead != 6 {
-		t.Errorf("→ gave %d; want 6, in the ask", d.mapModel.mapRadarAhead)
-	}
-	m, cmd := d.handleSetupKey(tea.KeyPressMsg{Code: tea.KeyEscape})
-	drain(t, m, cmd)
-	if got.MapRadarAhead != 6 {
-		t.Errorf("esc wrote %d, want 6", got.MapRadarAhead)
-	}
-	if mapDash(t, Config{MapRadarAhead: 12}).mapModel.mapRadarAhead != 12 || mapDash(t, Config{}).mapModel.mapRadarAhead != 3 || mapDash(t, Config{MapRadarAhead: 5}).mapModel.mapRadarAhead != 3 {
-		t.Error("the file's number does not open as chosen, or a number not offered is not the default")
 	}
 }
 
@@ -611,11 +497,11 @@ func TestTheHoursAheadAreASetting(t *testing.T) {
 // (FR-5.4). The newest is the newest observed frame, in the row, the status
 // line and the badge.
 func TestTheNewestIsTheNewestObservedFrame(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = shiftKey(settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd), tea.KeyRight)
+	d = shiftKey(settleRadar(t, feedAndSettle(t, m), cmd), tea.KeyRight)
 	if row := ttytest.StripANSI(d.mapModel.loopRow(d.mapModel.scrubW(d.mapEnv()), d.mapEnv())); !strings.Contains(row, "NEWEST 5 MIN AGO") {
 		t.Errorf("ahead of now the loop's row is %q; want the newest observed frame's age, 5 minutes", row)
 	}
@@ -631,29 +517,6 @@ func TestTheNewestIsTheNewestObservedFrame(t *testing.T) {
 	}
 }
 
-// TestALongTitleGivesWayToTheTab is D-120 in a narrow window: the tab keeps
-// its words - the moment and STALE are never hidden (FR-5.4) - and the
-// window's title, shortened if it must be, ends before the tab begins.
-func TestALongTitleGivesWayToTheTab(t *testing.T) {
-	var asked []string
-	d := openRadarMap(t, "MRMS", &asked)
-	d.width, d.height = 80, 24
-	d.mapModel.mapPane.title = "the contiguous United States " + d.opts().Glyphs().Dot + " Oceanside, California, far too long a name"
-	rows := strings.Split(ttytest.StripANSI(d.mapWindow(d.opts())), "\n")
-	top := []rune(strings.TrimRight(rows[0], " "))
-	tee := strings.LastIndex(string(top), "┬")
-	if tee < 0 || !strings.Contains(rows[1], "  MRMS≈  ") {
-		t.Fatalf("at 80 columns the tab is gone:\n%s\n%s", rows[0], rows[1])
-	}
-	before := strings.TrimRight(string(top)[:tee], "─")
-	if !strings.HasPrefix(string(top), "┌── Map") || !strings.HasSuffix(string(top)[:tee], "─") || strings.HasSuffix(before, "┬") {
-		t.Errorf("the title runs into the tab: %q", string(top))
-	}
-	if !strings.Contains(before, "…") {
-		t.Errorf("the shortened title %q does not say it was shortened", before)
-	}
-}
-
 // TestTheScrubbersNowIsWhereNowIs is UAT-2 U2-33: the loop's frames are five
 // minutes apart observed and fifteen ahead, so a cursor placed by frame number
 // against NOW placed by time would draw the newest observed frame two-thirds
@@ -661,11 +524,11 @@ func TestALongTitleGivesWayToTheTab(t *testing.T) {
 // cursor is on NOW, a forecast frame lies past it, the oldest at the start and
 // the newest at the end.
 func TestTheScrubbersNowIsWhereNowIs(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: aheadFeed(t)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	d = settleRadar(t, feedAndSettle(t, m), cmd)
 	s, ok := d.mapModel.radarScrubber(d.mapEnv())
 	if !ok || len(s.ticks) != 1 {
 		t.Fatalf("the scrubber is %+v (%v); want NOW's tick", s, ok)
@@ -704,9 +567,9 @@ func TestARegionLeftCancelsItsLoop(t *testing.T) {
 		}
 		return loop(ctx, ask)
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radar}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radar}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	m, _ := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = feedAndSettle(t, m.(Dashboard))
+	d = feedAndSettle(t, m)
 	d = pressCode(d, '1', "1")
 	d.mapModel.mapPane.radarBusy = false // the lower 48's loop, asked afresh and left running
 	var first tea.Cmd
@@ -730,7 +593,7 @@ func TestARegionLeftCancelsItsLoop(t *testing.T) {
 	msg := (<-landed).(mapRadarMsg)
 	mm, next := d.mapModel.applyMapRadar(msg, d.mapEnv())
 	m = withModel(d, mm)
-	d = m.(Dashboard)
+	d = m
 	if len(d.mapModel.mapPane.radarGiven) != 0 {
 		t.Errorf("the left region's answer was handed to the map: %v", d.mapModel.mapPane.radarGiven)
 	}
@@ -745,12 +608,12 @@ func TestARegionLeftCancelsItsLoop(t *testing.T) {
 func TestTheFrameRecorderTellsEachFrame(t *testing.T) {
 	var asked []string
 	var frames []MapFrame
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapFrame: func(f MapFrame) { frames = append(frames, f) }},
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapFrame: func(f MapFrame) { frames = append(frames, f) }},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}},
 	})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	settleRadar(t, feedAndSettle(t, m), cmd)
 	if len(frames) == 0 {
 		t.Fatal("no frame was told")
 	}
@@ -767,12 +630,12 @@ func TestTheFrameRecordersTextIsKeptOnlyWhenAsked(t *testing.T) {
 	for _, asked := range []bool{false, true} {
 		var frames []MapFrame
 		var asks []string
-		d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asks), MapFrameText: asked, MapFrame: func(f MapFrame) { frames = append(frames, f) }},
+		d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asks), MapFrameText: asked, MapFrame: func(f MapFrame) { frames = append(frames, f) }},
 			MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}},
 		})
 		d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 		m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-		settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+		settleRadar(t, feedAndSettle(t, m), cmd)
 		last := frames[len(frames)-1]
 		if got := last.Text != "" && last.Spans != nil; got != asked {
 			t.Errorf("asked %v: the text and spans kept %v", asked, got)
@@ -790,7 +653,7 @@ func TestTheRadarIsAskedAgainForTheHoursAhead(t *testing.T) {
 	var asked []string
 	feed := radarFeed(t, "MRMS", &asked)
 	owed := true
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
 		r := feed(ctx, ask)
 		if owed {
 			r.AheadIn, owed = 50*time.Millisecond, false
@@ -800,17 +663,17 @@ func TestTheRadarIsAskedAgainForTheHoursAhead(t *testing.T) {
 	})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = feedAndSettle(t, m.(Dashboard))
+	d = feedAndSettle(t, m)
 	var again tea.Msg
 	for range 8 { // the answers, the work, and the ask again they schedule
 		var next []tea.Cmd
-		for _, msg := range msgsOf(t, cmd) {
+		for _, msg := range ttytest.MsgsOf(t, cmd) {
 			switch msg.(type) {
 			case mapRadarAgainMsg:
 				again = msg
 			case mapRadarMsg, mapWorkedMsg:
 				m, c := d.Update(msg)
-				d, next = m.(Dashboard), append(next, c)
+				d, next = m, append(next, c)
 			}
 		}
 		if again != nil || len(next) == 0 {
@@ -825,8 +688,50 @@ func TestTheRadarIsAskedAgainForTheHoursAhead(t *testing.T) {
 		t.Error("the time to ask again for a region left asked the radar")
 	}
 	m, cmd = d.Update(again)
-	settleRadar(t, m.(Dashboard), cmd)
+	settleRadar(t, m, cmd)
 	if len(asked) != 2 {
 		t.Errorf("the radar was asked %d times; want the first ask and the one for the hours ahead", len(asked))
+	}
+}
+
+// TestTheLibrarysStampIsTheBadges is the map's half of TestTheRadarBadgeIsATab
+// (0.19.6 D-22): the library's own stamp is handed to the badge, which draws
+// the frame's time.
+func TestTheLibrarysStampIsTheBadges(t *testing.T) {
+	var asked []string
+	calls := &[]string{}
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked)},
+		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d.mapModel.mapPane.calls = calls
+	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
+	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
+	settleRadar(t, feedAndSettle(t, m), cmd)
+	if !strings.Contains(strings.Join(*calls, " "), "ShowStamp:false") {
+		t.Error("the library's stamp was not handed to the badge")
+	}
+}
+
+// TestTheHoursAheadReachTheAsk is the map's half of TestTheHoursAheadAreASetting
+// (0.19.6 D-22): the file's number opens as chosen, a number not offered as
+// the default, 3, and the ask carries it.
+func TestTheHoursAheadReachTheAsk(t *testing.T) {
+	for _, c := range []struct{ saved, ahead int }{{12, 12}, {0, 3}, {5, 3}} { // bounded (P10-02)
+		d := mapHost(t, hostConfig{MapRadarAhead: c.saved})
+		if d.mapModel.mapRadarAhead != c.ahead || d.mapModel.mapAsk(d.mapEnv()).RadarAhead != c.ahead {
+			t.Errorf("saved %d: opens at %d; want %d, in the ask", c.saved, d.mapModel.mapRadarAhead, c.ahead)
+		}
+	}
+}
+
+// TestTheRadarSourceReachesTheAsk is the map's half of
+// TestTheLower48sRadarSourceIsASetting (0.19.6 D-22): "iem" opens at IEM for
+// the lower 48, so named, an empty word at MRMS, and the ask carries it.
+func TestTheRadarSourceReachesTheAsk(t *testing.T) {
+	iem := mapHost(t, hostConfig{MapRadarSource: "iem"})
+	if !iem.mapModel.mapRadarIEM || iem.mapModel.radarSourceLabel() != "IEM (lower 48)" || !iem.mapModel.mapAsk(iem.mapEnv()).RadarIEM {
+		t.Errorf("iem opens at %q; want IEM for the lower 48, in the ask", iem.mapModel.radarSourceLabel())
+	}
+	if d := mapHost(t, hostConfig{}); d.mapModel.mapRadarIEM || d.mapModel.mapAsk(d.mapEnv()).RadarIEM {
+		t.Error("an empty word does not open at MRMS")
 	}
 }

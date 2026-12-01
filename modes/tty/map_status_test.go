@@ -41,7 +41,7 @@ func (answering) RoundTrip(r *http.Request) (*http.Response, error) {
 
 // answeredMap names a source that answers every tile.
 func answeredMap(size tuimaps.Size) (*tuimaps.Map, error) {
-	m, err := embeddedMap(size)
+	m, err := ttytest.EmbeddedMap(size)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ func answeredMap(size tuimaps.Size) (*tuimaps.Map, error) {
 
 // offlineMap names a source that never answers, with the embedded tiles.
 func offlineMap(size tuimaps.Size) (*tuimaps.Map, error) {
-	m, err := embeddedMap(size)
+	m, err := ttytest.EmbeddedMap(size)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ func offlineMap(size tuimaps.Size) (*tuimaps.Map, error) {
 	return m, m.Source("https://tiles.example.test/planet")
 }
 
-func statusLine(d Dashboard) string {
+func statusLine(d host) string {
 	lines := d.mapModel.mapBodyLines(d.mapEnv())
 	last := ttytest.StripANSI(lines[len(lines)-1])
 	if !strings.HasSuffix(strings.TrimRight(last, " "), "Overlays") {
@@ -77,7 +77,7 @@ func statusLine(d Dashboard) string {
 // source cannot be reached it says the picture is what the map already holds;
 // a whole picture carries no note.
 func TestTheWindowSaysWhatThePictureIs(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{NewMap: offlineMap}})
+	d := mapHost(t, hostConfig{Map: &Hooks{NewMap: offlineMap}})
 	d, _ = pressKey(d, "g")
 	if got := statusLine(d); !strings.Contains(got, mapLoadingText) {
 		t.Errorf("a view still sharpening says %q, want the loading line", got)
@@ -86,13 +86,13 @@ func TestTheWindowSaysWhatThePictureIs(t *testing.T) {
 	if got := statusLine(d); !strings.Contains(got, mapOfflineText) {
 		t.Errorf("a view whose source cannot be reached says %q, want the offline line", got)
 	}
-	whole := mapDash(t, Config{Map: &Hooks{NewMap: answeredMap}})
+	whole := mapHost(t, hostConfig{Map: &Hooks{NewMap: answeredMap}})
 	whole, _ = pressKey(whole, "g")
 	whole = settleMap(t, whole)
 	if got := strings.TrimSpace(statusLine(whole)); got != "" {
 		t.Errorf("a whole picture carries a note: %q", got)
 	}
-	coarse := mapDash(t, Config{}) // the embedded tiles alone stop at zoom 3
+	coarse := mapHost(t, hostConfig{}) // the embedded tiles alone stop at zoom 3
 	coarse, _ = pressKey(coarse, "g")
 	coarse = settleMap(t, coarse)
 	if got := statusLine(coarse); !strings.Contains(got, mapCoarseText) {
@@ -118,8 +118,8 @@ func (f flaky) RoundTrip(r *http.Request) (*http.Response, error) {
 // the picture is whole.
 func TestTheOfflineNoteClearsWhenTheSourceReturns(t *testing.T) {
 	online := &atomic.Bool{}
-	d := mapDash(t, Config{Map: &Hooks{NewMap: func(size tuimaps.Size) (*tuimaps.Map, error) {
-		m, err := embeddedMap(size)
+	d := mapHost(t, hostConfig{Map: &Hooks{NewMap: func(size tuimaps.Size) (*tuimaps.Map, error) {
+		m, err := ttytest.EmbeddedMap(size)
 		if err != nil {
 			return nil, err
 		}
@@ -137,7 +137,7 @@ func TestTheOfflineNoteClearsWhenTheSourceReturns(t *testing.T) {
 	online.Store(true)
 	d.now = func() time.Time { return start.Add(11 * time.Minute) } // past the library's longest wait before a retry
 	m, _ := d.Update(tea.WindowSizeMsg{Width: d.width, Height: d.height})
-	d = settleMap(t, m.(Dashboard))
+	d = settleMap(t, m)
 	if got := strings.TrimSpace(statusLine(d)); got != "" {
 		t.Errorf("back online with the picture whole, the window still says %q", got)
 	}

@@ -58,8 +58,10 @@ func mapModalOf(m modal) MapModal {
 	return MapModalNone
 }
 
-// modal is the map's window as the Dashboard holds it.
-func (w MapModal) modal() modal {
+// modalOfMap is the map's window as the Dashboard holds it, mapModalOf's
+// inverse. It is the Dashboard's, beside mapModalOf, not a method of the
+// map's type (0.19.6 A-82).
+func modalOfMap(w MapModal) modal {
 	if int(w) < len(mapWindows) {
 		return mapWindows[w]
 	}
@@ -106,7 +108,7 @@ func (d Dashboard) applyMapAsks(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 		d = d.close()
 	}
 	if w.Open != MapModalNone {
-		d = d.open(w.Open.modal())
+		d = d.open(modalOfMap(w.Open))
 	}
 	if w.Nav != "" {
 		d = d.handleNav(w.Nav)

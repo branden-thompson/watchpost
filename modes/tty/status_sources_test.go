@@ -44,7 +44,7 @@ func groupedStatus(t *testing.T) Dashboard {
 	}
 	var mm tea.Model = m
 	mm, _ = mm.Update(tea.WindowSizeMsg{Width: 160, Height: 60})
-	sn := snap()
+	sn := ttytest.Snap()
 	sn.Providers = []snapshot.ProviderStatus{{ID: "nws", Status: snapshot.ProviderOK, FetchedAt: now},
 		{ID: "ndbc", Status: snapshot.ProviderOK, FetchedAt: now}, {ID: "hms", Status: snapshot.ProviderOK, FetchedAt: now}}
 	mm, _ = mm.Update(SnapshotMsg{Snap: sn})

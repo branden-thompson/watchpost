@@ -12,7 +12,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	tuimaps "github.com/branden-thompson/go-tuimaps"
 )
 
 // runCmdElsewhere runs a command on a goroutine of its own, as Bubble Tea
@@ -27,17 +26,17 @@ func runCmdElsewhere(cmd tea.Cmd) tea.Msg {
 // the wrapper's record, every library call but Work ran on the goroutine that
 // drives Update, and Work ran on another.
 func TestEveryCallButWorkIsOnTheUpdateGoroutine(t *testing.T) {
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
 	where := &[]callSite{}
 	d.mapModel.mapPane.where = where
 	d, _ = pressKey(d, "g")
 	if feed := d.mapModel.mapFeedCmd(laneAlerts, d.mapEnv()); feed != nil {
 		m, _ := d.Update(runCmdElsewhere(feed))
-		d = m.(Dashboard)
+		d = m
 	}
 	for work := d.mapModel.mapWorkCmd(d.mapEnv()); work != nil; {
 		m, next := d.Update(runCmdElsewhere(work))
-		d, work = m.(Dashboard), next
+		d, work = m, next
 	}
 	here := goroutineID()
 	works := 0
@@ -68,7 +67,7 @@ func TestTheMapAsksToBeDrawnWhenItSaysSo(t *testing.T) {
 		f.Overlays[0].Valid, f.Overlays[0].Keeps = now.Add(-50*time.Minute), time.Hour
 		return f
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: stale}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: stale}})
 	d.now = func() time.Time { return now }
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
@@ -84,14 +83,14 @@ func TestTheMapAsksToBeDrawnWhenItSaysSo(t *testing.T) {
 	}
 	gen := d.mapModel.mapPane.gen
 	m, _ := d.Update(mapTickMsg{at: at.Add(-time.Minute)})
-	if m.(Dashboard).mapModel.mapPane.gen != gen {
+	if m.mapModel.mapPane.gen != gen {
 		t.Error("a tick for a time no longer wanted drew")
 	}
 	m, _ = d.Update(mapTickMsg{at: at})
-	if m.(Dashboard).mapModel.mapPane.gen == gen {
+	if m.mapModel.mapPane.gen == gen {
 		t.Error("the outstanding tick did not draw")
 	}
-	d, _ = pressKey(m.(Dashboard), "g") // closed
+	d, _ = pressKey(m, "g") // closed
 	if !d.mapModel.mapPane.tickAt.IsZero() {
 		t.Errorf("a closed window keeps a tick for %v", d.mapModel.mapPane.tickAt)
 	}
@@ -111,7 +110,7 @@ func TestClosingTheMapJoinsItsWorkers(t *testing.T) {
 		finished.Add(1)
 		return MapFeed{}
 	}
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: blocking}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: blocking}})
 	d, _ = pressKey(d, "g")
 	feed := d.mapModel.mapFeedCmd(laneAlerts, d.mapEnv())
 	go feed()
@@ -134,17 +133,5 @@ func TestClosingTheMapJoinsItsWorkers(t *testing.T) {
 	}
 	if strings.Join(*calls, " ") != "Close" {
 		t.Errorf("the close made the calls %v, want Close alone", *calls)
-	}
-}
-
-// TestTheRouterClosesObserversMap: the app closes the map through the model
-// the program ends with.
-func TestTheRouterClosesObserversMap(t *testing.T) {
-	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
-	r := NewRouter(d)
-	r.CloseMap()
-	if err := d.mapModel.mapPane.m.Recentre(tuimaps.LonLat{Lon: -100, Lat: 40}); err == nil {
-		t.Error("the map still moves after the router closed it")
 	}
 }

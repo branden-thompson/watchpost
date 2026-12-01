@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // TestDayNightIsAMapDetailOption is D-199: off by default in the weather
@@ -44,8 +46,8 @@ func TestDayNightIsAMapDetailOption(t *testing.T) {
 	}
 	later := d.now().Add(2 * nightStep)
 	d.now = func() time.Time { return later }
-	m, _ := d.Update(struct{}{})
-	if d = m.(Dashboard); !d.mapModel.mapPane.nightGiven[mapNightID].Valid.Equal(later.UTC().Truncate(nightStep)) {
+	m, _ := d.Update(hostIdle{})
+	if d = m; !d.mapModel.mapPane.nightGiven[mapNightID].Valid.Equal(later.UTC().Truncate(nightStep)) {
 		t.Error("the night does not follow the clock in Radar mode")
 	}
 	if d.mapModel = d.mapModel.cycleDetailLevel(true, d.mapEnv()); !d.mapModel.detailOn(nightDetailKey) || len(d.mapModel.mapPane.nightGiven) != 1 {
@@ -101,14 +103,14 @@ func TestTheTerminatorIsDrawnForTheFieldsTime(t *testing.T) {
 	d, _ := drawnDash(t)
 	later := drawnAt.Add(50 * time.Minute)
 	d.now = func() time.Time { return later }
-	m, _ := d.Update(struct{}{})
-	d = m.(Dashboard)
+	m, _ := d.Update(hostIdle{})
+	d = m
 	if got := d.mapModel.mapPane.nightGiven[mapNightID].Valid; !got.Equal(drawnAt.Truncate(nightStep)) {
 		t.Errorf("a field made at %v, the clock at %v: the night is drawn for %v", drawnAt, later, got)
 	}
 	next := drawnAt.Add(40 * time.Minute)
-	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: propSnapAt(next, 18)}})
-	if d = m.(Dashboard); !d.mapModel.mapPane.nightGiven[mapNightID].Valid.Equal(next) {
+	m, _ = d.Update(propUpdatedMsg{gen: d.mapModel.mapPane.propGen, res: PropagationResult{Snapshot: ttytest.PropSnapAt(next, 18)}})
+	if d = m; !d.mapModel.mapPane.nightGiven[mapNightID].Valid.Equal(next) {
 		t.Errorf("a field made at %v: the night is drawn for %v", next, d.mapModel.mapPane.nightGiven[mapNightID].Valid)
 	}
 	d = stepAhead(t, d, "shift+right")
@@ -125,7 +127,7 @@ func TestALayerAddsItsSentence(t *testing.T) {
 	on := menuKey(t, at(t, menuMap(t), nightDetailKey), "space")
 	on.mapModel.mapPane.menuOn = false
 	const night = "The night side is shaded and its edge dotted"
-	says := func(d Dashboard) bool {
+	says := func(d host) bool {
 		return strings.Contains(strings.Join(d.mapModel.describeLinesAll(d.mapEnv()), " "), night)
 	}
 	if !says(on) {
@@ -149,20 +151,20 @@ func TestALayerAddsItsSentence(t *testing.T) {
 	nowhere.selected = 1 << 20
 	for _, c := range []struct {
 		name    string
-		d       Dashboard
-		control func(Dashboard) bool
+		d       host
+		control func(host) bool
 	}{
-		{"the alerts switched off", off, func(d Dashboard) bool {
+		{"the alerts switched off", off, func(d host) bool {
 			return slices.Contains(d.mapModel.describeLinesAll(d.mapEnv()), alertLayerOffText)
 		}},
-		{"the alerts never asked", unasked, func(d Dashboard) bool {
+		{"the alerts never asked", unasked, func(d host) bool {
 			return slices.Contains(d.mapModel.describeLinesAll(d.mapEnv()), mapAlertsLoadingText)
 		}},
-		{"the place out of view", away, func(d Dashboard) bool {
+		{"the place out of view", away, func(d host) bool {
 			loc := d.mapModel.mapPlace(d.mapEnv())
 			return loc != nil && !d.mapModel.viewBox(d.mapModel.mapBodySize(d.mapEnv())).Contains(loc.Lat, loc.Lon)
 		}},
-		{"no selected place", nowhere, func(d Dashboard) bool { return d.mapModel.mapPlace(d.mapEnv()) == nil }},
+		{"no selected place", nowhere, func(d host) bool { return d.mapModel.mapPlace(d.mapEnv()) == nil }},
 	} {
 		if !c.control(c.d) {
 			t.Errorf("%s: control: the case is not in force", c.name)

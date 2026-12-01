@@ -21,7 +21,7 @@ func TestDetailFireSectionAlwaysPresent(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
 	m := dash(t)
-	s2 := snap()
+	s2 := ttytest.Snap()
 	loc := &s2.Locations[0]
 	now := time.Now()
 	loc.Fire = snapshot.FireState{
@@ -85,7 +85,7 @@ func TestDetailFireSectionAlwaysPresent(t *testing.T) {
 	if q := ttytest.StripANSI(strings.Join(cold.detailLines(), "\n")); !strings.Contains(q, "FIRE │ Hotspots      fire feed not yet available") {
 		t.Fatalf("before any fire feed answers it must say so, never 'none':\n%s", q)
 	}
-	s3 := snap()
+	s3 := ttytest.Snap()
 	s3.Locations[0].Fire = snapshot.FireState{AsOf: now}
 	m3, _ := m.Update(SnapshotMsg{Snap: s3})
 	quiet := m3.(Dashboard)

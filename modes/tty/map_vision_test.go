@@ -17,6 +17,7 @@ import (
 	"time"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/declset"
 )
 
@@ -58,7 +59,7 @@ var groundSGR = regexp.MustCompile(`48;2;(\d+);(\d+);(\d+)`)
 // declares none: the commonest background of a frame with no overlay.
 func paintedGround(t *testing.T, size tuimaps.Size) tuimaps.RGB {
 	t.Helper()
-	m, err := embeddedMap(size)
+	m, err := ttytest.EmbeddedMap(size)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +138,7 @@ func TestEveryRampTheMapDrawsPassesTheVisionCheck(t *testing.T) {
 	ground := paintedGround(t, size)
 	for name, o := range visionRamps(t) {
 		for _, depth := range []tuimaps.Depth{tuimaps.Truecolor, tuimaps.Colours256} {
-			m, err := embeddedMap(size)
+			m, err := ttytest.EmbeddedMap(size)
 			if err != nil {
 				t.Fatal(err)
 			}

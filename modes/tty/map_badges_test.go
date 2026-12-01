@@ -13,30 +13,29 @@ import (
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
-	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
 
 // badgeMap is the map in Radar mode with alerts, fire, temperature and
 // waves on, buoys off; the temperature's answer names its sources.
-func badgeMap(t *testing.T, cost MapCost) Dashboard {
+func badgeMap(t *testing.T, cost MapCost) host {
 	t.Helper()
 	var asked []string
 	var asks []MapAsk
-	cfg := Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(&asks), MapCost: func(MapAsk, func(string) bool) MapCost { return cost }},
+	cfg := hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(&asks), MapCost: func(MapAsk, func(string) bool) MapCost { return cost }},
 
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true, Chips: []string{"NWS"}}, {Key: RadarLayer, Label: "Radar", On: true},
 			{Key: FireLayer, Label: "Fire", On: true, Chips: []string{"NIFC", "HMS"}}, {Key: TemperatureLayer, Label: "Temperature", On: true},
 			{Key: WaveLayer, Label: "Waves", On: true}, {Key: BuoyLayer, Label: "Buoys", Chips: []string{"NDBC"}}, {Key: UVLayer, Label: "UV"}, {Key: AirLayer, Label: "Air quality"}}}
-	d := mapDash(t, cfg)
+	d := mapHost(t, cfg)
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	return settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	return settleRadar(t, feedAndSettle(t, m), cmd)
 }
 
 // underTheMap is the rows under the map, without colour.
-func underTheMap(d Dashboard) []string {
+func underTheMap(d host) []string {
 	var out []string
 	for _, l := range d.mapModel.scrubRows(d.mapModel.mapTextW(d.mapEnv()), d.mapEnv()) {
 		out = append(out, ttytest.StripANSI(l))
@@ -131,51 +130,6 @@ func TestTheMRMSChipIsMarkedApproximate(t *testing.T) {
 	}
 }
 
-// TestMapStatusSaysWhetherTheMapWorks is D-150 and D-151: MAP STATUS is a
-// row a host - its layers, OK while its last answer is its latest word, FAIL
-// while a failure is, IDLE before it is asked, its counters - under it the
-// notes about the data (D-132) and one line of what the map sends.
-func TestMapStatusSaysWhetherTheMapWorks(t *testing.T) {
-	now := time.Now()
-	stats := Stats{MapRequests: httpx.RequestStats{Hosts: []httpx.HostStats{
-		{Host: "tiles.openfreemap.org", Attempts: 212, Net: 180, BytesNet: 24 << 20, LastOK: now.Add(-12 * time.Second)},
-		{Host: "mesonet.agron.iastate.edu", Attempts: 12, Net: 2, LastOK: now.Add(-10 * time.Minute), LastFail: now.Add(-6 * time.Minute)}}}}
-	d := mapDash(t, Config{Stats: func() Stats { return stats }, MapSources: []MapSource{
-		{Name: "OpenFreeMap", Host: "tiles.openfreemap.org", Layers: "basemap", Badge: "OFM", Sent: "tiles"},
-		{Name: "IEM", Host: "mesonet.agron.iastate.edu", Layers: "radar", Badge: "IEM"},
-		{Name: "IEM again", Host: "mesonet.agron.iastate.edu", Layers: "radar ahead", Badge: "IEM"},
-		{Name: "AirNow", Host: "files.airnowtech.org", Layers: "air", Badge: "AIRNOW"},
-		{Name: "MRMS", Host: "mrms.ncep.noaa.gov", Layers: "radar", Badge: "MRMS", Notes: []string{"MRMS colors approximate; scale read from legend"}}}})
-	d.width = 140
-	block := ttytest.StripANSI(strings.Join(d.statusBlocks(0).sources, "\n"))
-	row := func(host string) string {
-		for _, l := range strings.Split(block, "\n") {
-			if strings.Contains(l, host) {
-				return l
-			}
-		}
-		t.Fatalf("no row for %s:\n%s", host, block)
-		return ""
-	}
-	if r := row("tiles.openfreemap.org"); !strings.Contains(r, "OFM") || !strings.Contains(r, "OK") || !strings.Contains(r, "212") {
-		t.Errorf("the tiles' row: %q", r)
-	}
-	if r := row("mesonet.agron.iastate.edu"); !strings.Contains(r, "FAIL") || strings.Count(r, "IEM") != 1 {
-		t.Errorf("a host failing since its last answer: %q; want FAIL, its badge once", r)
-	}
-	if r := row("files.airnowtech.org"); !strings.Contains(r, "IDLE") {
-		t.Errorf("a host not asked: %q; want IDLE", r)
-	}
-	for _, w := range []string{"MAP DRAWING DATA", "SOURCES", "MRMS colors approximate; scale read from legend", "Map view sent to"} {
-		if !strings.Contains(block, w) {
-			t.Errorf("the map's hosts lack %q:\n%s", w, block)
-		}
-	}
-	if strings.Count(block, "mesonet.agron.iastate.edu") != 1 {
-		t.Errorf("a host is a row once:\n%s", block)
-	}
-}
-
 // TestEveryChipIsOneFormatOnItsOwnGround is D-134: every source's chip is
 // "  NAME  " - two spaces either side - bold, on a ground no other source's
 // chip has; the words black or white as read the more there.
@@ -219,24 +173,5 @@ func TestTheRecordedChipIsItsOwn(t *testing.T) {
 	}
 	if !ChipKnown("RECORDED") {
 		t.Error("RECORDED has no chip of its own")
-	}
-}
-
-// TestTheDisclosureNamesEveryHostSentTheView is D-261: the line under MAP
-// STATUS is built from the sources, so it names each one sent something of
-// the view, with what, and none sent only fixed regions or national files.
-func TestTheDisclosureNamesEveryHostSentTheView(t *testing.T) {
-	sources := []MapSource{{Name: "Tiles", Sent: "tiles"}, {Name: "Cities", Sent: "city names, with UV on"}, {Name: "Fixed"}}
-	line := mapDisclosure(sources)
-	for _, w := range []string{"Map view sent to: ", "Tiles (tiles)", "Cities (city names, with UV on)", "all other hosts get fixed regions or national files"} {
-		if !strings.Contains(line, w) {
-			t.Errorf("the disclosure lacks %q: %q", w, line)
-		}
-	}
-	if strings.Contains(line, "Fixed") {
-		t.Errorf("a host sent nothing of the view is named: %q", line)
-	}
-	if mapDisclosure([]MapSource{{Name: "Fixed"}}) != mapFixedOnly {
-		t.Error("with no host sent the view, the line does not say so plainly")
 	}
 }

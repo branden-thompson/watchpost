@@ -1731,6 +1731,7 @@ each one's best mention (0.19.6 D-50).
 | D-109 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8, what the map's tests' stand-in for the root is called. After the move the map's tests cannot build a Dash… |
 | D-109 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-108's look. The library has no wind drawing (go-tuiMaps FR-8, deferred past v0.1.0); arrow characters are o… |
 | D-109 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 1 (Critical; B-F1, D-F4, L-F8, P-1, C-M1): D-103's blend needs the field a day before, whi… |
+| D-110 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's test migration, the test support's density. The rewired tests move 12 shared helpers into modes/tty/inte… |
 | D-110 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-108's place beside temperature. D-99 had temperature off by default and loaded in the background; D-103 tur… |
 | D-110 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 2 (Critical, A-1): watchpost never sets the terminal cursor (modes/tty/view.go:41-42; entr… |
 | D-111 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-26: in Hawaii the wind stopped at a rectangle inside the map. Temperature and wind were asked for th… |
@@ -2488,6 +2489,7 @@ each one's best mention (0.19.6 D-50).
 | A-80 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The G1 harness after its dry run (batch 52; W10.2; A-79): (1) a third arm, the map open in Forecast mode at t… |
 | A-81 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's prep, as built (design MS-2, MS-3, MS-4, MS-6; D-25, D-32, D-105 to D-108). (1) The seam's types are exp… |
 | A-81 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correction to D-241's evidence (the agent's error): D-241's question said G1's harness counted 2,880 minutes … |
+| A-82 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's straddling tests rewired in place (design MS-7; A-33, D-22, D-83, D-109). (1) The map's tests drive the … |
 | A-82 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Go 1.27.3, under D-152 (batch 56): a new standard-library advisory, GO-2026-6809 (compromised intermediate ce… |
 | A-83 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | G1's hourly-setting run (batch 58; W10.2; A-79 (5), D-141): (1) its workload is 06_docs/perf/workload-v1/conf… |
 | A-84 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 1 remediation's choices in watchpost (batch 59; D-245 to D-262): (1) the hour ahead… |
@@ -3075,11 +3077,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:187` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:187` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:188` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:188` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:187` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:188` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

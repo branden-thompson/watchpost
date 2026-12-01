@@ -24,7 +24,13 @@ var updateGolden = flag.Bool("update-golden", false, "re-capture testdata/frame-
 // the header's stamp is the same on every machine.
 func goldenDash(t *testing.T, ascii bool) Dashboard {
 	t.Helper()
-	d := benchDash(t, 133, 44).(Dashboard)
+	return goldenDashWith(t, ascii, nil)
+}
+
+// goldenDashWith is goldenDash with the map's hooks it is built with.
+func goldenDashWith(t *testing.T, ascii bool, hooks *Hooks) Dashboard {
+	t.Helper()
+	d := benchDashWith(t, 133, 44, Config{Version: "bench", Map: hooks}).(Dashboard)
 	rendering.SetColorEnabledForTest(false)
 	d.cfg.ASCII = ascii
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 2, 0, 0, time.UTC) } // the stamp's age is part of the frame
@@ -89,8 +95,15 @@ func TestFrameGoldenColourOn(t *testing.T) {
 // golden would then pin a window no listener will ever see.
 func setupGolden(t *testing.T, w, h int, ascii bool, at setupRowID) Dashboard {
 	t.Helper()
+	return setupGoldenWith(t, w, h, ascii, at, nil)
+}
+
+// setupGoldenWith is setupGolden with the map's hooks the Dashboard is built
+// with.
+func setupGoldenWith(t *testing.T, w, h int, ascii bool, at setupRowID, hooks *Hooks) Dashboard {
+	t.Helper()
 	rendering.SetColorEnabledForTest(false)
-	d := benchDash(t, w, h).(Dashboard)
+	d := benchDashWith(t, w, h, Config{Version: "bench", Map: hooks}).(Dashboard)
 	d.cfg.ASCII = ascii
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 2, 0, 0, time.UTC) }
 	d.cfg.Voices = func() []string { return []string{"System Voice", "Daniel", "Karen", "Rishi", "Samantha"} }

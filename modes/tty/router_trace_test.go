@@ -147,25 +147,26 @@ func (w traceWalk) draw(t *testing.T, rnd *rand.Rand, step int) int {
 	return traceIndex(t, w.pool[rnd.IntN(len(w.pool))])
 }
 
-// traceReplies is every message a command run by the trace returns, each
-// named in the trace by its index, so a reply's type can move package or be
-// renamed without the golden changing. A reply of a type not listed fails the
-// trace: list it at the end.
-var traceReplies = []tea.Msg{
-	propUpdatedMsg{}, heldTick{}, mapFeedMsg{}, mapWorkedMsg{},
-	uiSavedMsg{},
-	committedMsg{},
-	propAheadMsg{},
-	propChartMsg{},
-	resolvedMsg{},
+// traceReplies is every message a command run by the trace returns, by its
+// type's name, each named in the trace by its index, so a reply's type can
+// move package without the golden changing, and the map's, its own package's
+// unexported types, are named without being reached (0.19.6 D-109). A reply
+// of a type not listed fails the trace: list it at the end.
+var traceReplies = []string{
+	"propUpdatedMsg", "HeldTick", "mapFeedMsg", "mapWorkedMsg",
+	"uiSavedMsg",
+	"committedMsg",
+	"propAheadMsg",
+	"propChartMsg",
+	"resolvedMsg",
 }
 
 // traceReplyName is a reply's index in traceReplies.
 func traceReplyName(t *testing.T, msg tea.Msg) string {
 	t.Helper()
-	want := reflect.TypeOf(msg)
+	want := reflect.TypeOf(msg).Name()
 	for i, r := range traceReplies { // bounded by the list (P10-02)
-		if reflect.TypeOf(r) == want {
+		if r == want {
 			return fmt.Sprintf("r%02d", i)
 		}
 	}
@@ -178,7 +179,7 @@ func traceReplyName(t *testing.T, msg tea.Msg) string {
 // does not wait out, batch(…) and seq(…) for Bubble Tea's combinators, whose
 // closure only returns its list, and otherwise the reply it returns, which
 // run is set to receive. A command run returns at once or fails the trace:
-// the map's own ticks go through heldTicks, which answer at once.
+// the map's own ticks go through ttytest.HeldTicks, which answer at once.
 func traceCmd(t *testing.T, cmd tea.Cmd, run func(tea.Msg), depth int) string {
 	t.Helper()
 	if cmd == nil {
@@ -227,18 +228,14 @@ func traceCmd(t *testing.T, cmd tea.Cmd, run func(tea.Msg), depth int) string {
 // traceDash is the trace's Dashboard: the benchmark fixture with a real map
 // (the embedded basemap and offline feeds), a Settings save that records, and
 // a Propagation update that answers at once (0.19.6 A-29, RR-1). The map's
-// ticks answer at once through heldTicks, unrun.
+// ticks answer at once through ttytest.HeldTicks, unrun.
 func traceDash(t *testing.T, at time.Time) Dashboard {
 	t.Helper()
-	d := benchDash(t, 133, 44).(Dashboard)
+	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
+	d := benchDashWith(t, 133, 44, Config{Version: "bench", PropagationAck: ackSeenAny, SetUI: func(UIPrefs) error { return nil },
+		Map: &Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed, PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}}).(Dashboard)
 	d.now = func() time.Time { return at }
-	h := ownHooks(&d)
-	h.NewMap, h.MapFeed = embeddedMap, boxFeed(-117.6, -117.1, false)
-	d.cfg.SetUI = func(UIPrefs) error { return nil }
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
-	h.PropagationUpdate, d.mapModel.ackSeen = s.update, propAckVersion
-	h.SavePropagationAck = func(int) error { return nil }
-	d.ticks = heldTicks
+	d.ticks = ttytest.HeldTicks
 	return d
 }
 

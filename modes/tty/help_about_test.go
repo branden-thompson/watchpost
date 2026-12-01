@@ -85,7 +85,7 @@ func aboutFrame(t *testing.T, cfg Config, w, h int) (Dashboard, string) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: w, Height: h})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	model, _ = model.Update(tea.KeyPressMsg{Code: 'a', Text: "a"})
 	d := model.(Dashboard)
 	if d.modal != modalAbout {
@@ -374,19 +374,21 @@ func TestTheMapHelpSaysThePictureIsBraille(t *testing.T) {
 		d := mapDash(t, cfg)
 		return strings.Join(d.helpLines(render.Opts{Width: 200, ASCII: cfg.ASCII}), "\n")
 	}
+	notes := mapDash(t, Config{}).mapModel.HelpNotes(false)
+	note := strings.TrimSpace(notes[len(notes)-1]) // the map's note on its picture (0.19.6 D-22)
 	got := help(Config{})
-	if !strings.Contains(got, mapBrailleNote) {
+	if !strings.Contains(got, note) {
 		t.Fatalf("Help does not say the picture is braille:\n%s", got)
 	}
 	for _, word := range []string{"braille", "font", "--ascii"} {
-		if !strings.Contains(mapBrailleNote, word) {
-			t.Errorf("the note does not name %q: %q", word, mapBrailleNote)
+		if !strings.Contains(note, word) {
+			t.Errorf("the note does not name %q: %q", word, note)
 		}
 	}
-	if strings.Contains(help(Config{ASCII: true}), mapBrailleNote) {
+	if strings.Contains(help(Config{ASCII: true}), note) {
 		t.Error("under --ascii Help still says the picture is braille")
 	}
-	if strings.Contains(help(Config{Maps: "off"}), mapBrailleNote) {
+	if strings.Contains(help(Config{Maps: "off"}), note) {
 		t.Error("with the map off Help still says the picture is braille")
 	}
 }

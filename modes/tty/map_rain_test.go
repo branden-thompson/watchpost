@@ -19,21 +19,21 @@ import (
 
 // openRainMap is openFieldsMap with the rain and snow row, on as the app
 // registers it, and temperature off: Forecast mode turns it on (D-104).
-func openRainMap(t *testing.T, radarOn bool) Dashboard {
+func openRainMap(t *testing.T, radarOn bool) host {
 	t.Helper()
 	var asks []MapAsk
 	var asked []string
-	cfg := Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(&asks)},
+	cfg := hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapTemperature: tempAnswer(&asks)},
 		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: radarOn},
 			{Key: RainLayer, Label: "Rain & snow", On: true}, {Key: TemperatureLayer, Label: "Temperature"}, {Key: FeelsLayer, Label: "Feels like"}, {Key: WindLayer, Label: "Wind"}, {Key: UVLayer, Label: "UV"}, {Key: AirLayer, Label: "Air quality"}}}
-	d := mapDash(t, cfg)
+	d := mapHost(t, cfg)
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	return settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd)
+	return settleRadar(t, feedAndSettle(t, m), cmd)
 }
 
 // switchLayer switches a layer in the Overlays menu, and settles.
-func switchLayer(t *testing.T, d Dashboard, key string) Dashboard {
+func switchLayer(t *testing.T, d host, key string) host {
 	t.Helper()
 	d = pressCode(d, 'O', "O")
 	for i, r := range d.mapModel.overlayRows(d.mapEnv()) {
@@ -46,7 +46,7 @@ func switchLayer(t *testing.T, d Dashboard, key string) Dashboard {
 }
 
 // rainGiven counts the rain grids handed in.
-func rainGiven(d Dashboard) int {
+func rainGiven(d host) int {
 	n := 0
 	for id := range d.mapModel.mapPane.tempGiven {
 		if strings.HasPrefix(id, RainLayer+"/") {
@@ -57,7 +57,7 @@ func rainGiven(d Dashboard) int {
 }
 
 // menuHas reports whether the Overlays menu has a row of the key.
-func menuHas(d Dashboard, key string) bool {
+func menuHas(d host, key string) bool {
 	for _, r := range d.mapModel.overlayRows(d.mapEnv()) {
 		if r.key == key {
 			return true
@@ -145,14 +145,14 @@ func TestTheBadgeSaysRainWhenItIsAlone(t *testing.T) {
 // are Open-Meteo's are named on the badge and the loop's row, as HRRR's are.
 func TestTheHoursAheadNameOpenMeteo(t *testing.T) {
 	feed := aheadFeed(t)
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
+	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
 		out := feed(ctx, ask)
 		out.Ahead = "Open-Meteo"
 		return out
 	}}, MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	m, cmd := d.Update(tea.KeyPressMsg{Code: 'g', Text: "g"})
-	d = shiftKey(settleRadar(t, feedAndSettle(t, m.(Dashboard)), cmd), tea.KeyRight)
+	d = shiftKey(settleRadar(t, feedAndSettle(t, m), cmd), tea.KeyRight)
 	if badge := ttytest.StripANSI(d.mapModel.radarBadge(d.mapEnv())); !strings.Contains(badge, "RADAR FCST") || !strings.Contains(badge, "O-METEO") {
 		t.Errorf("ahead of now the badge is %q; want RADAR FCST and O-METEO", badge)
 	}

@@ -17,13 +17,13 @@ import (
 
 // regionShown is the region the map is bound to, and whether the map's
 // centre lies in it.
-func regionShown(d Dashboard) (string, bool) {
+func regionShown(d host) (string, bool) {
 	c, _ := d.mapModel.mapPane.m.Centre()
 	return d.mapModel.mapPane.region.Name, d.mapModel.mapPane.region.Contains(c.Lat, c.Lon)
 }
 
 func TestTheRegionKeysSnapToEachRegion(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openMap(t, hostConfig{}, 133, 44)
 	for n, want := range []string{geo.RegionContiguous, geo.RegionAlaska, geo.RegionHawaii, geo.RegionCaribbean, geo.RegionSamoa, geo.RegionMarianas} {
 		key := string(rune('1' + n))
 		d = pressCode(d, rune('1'+n), key)
@@ -37,12 +37,12 @@ func TestTheRegionKeysSnapToEachRegion(t *testing.T) {
 }
 
 // panUntilRegion presses a pan key until the region changes, up to a bound.
-func panUntilRegion(t *testing.T, d Dashboard, code rune) Dashboard {
+func panUntilRegion(t *testing.T, d host, code rune) host {
 	t.Helper()
 	was := d.mapModel.mapPane.region.Name
 	for range 80 {
 		m, _ := d.Update(tea.KeyPressMsg{Code: code})
-		d = m.(Dashboard)
+		d = m
 		if d.mapModel.mapPane.region.Name != was {
 			return d
 		}
@@ -52,7 +52,7 @@ func panUntilRegion(t *testing.T, d Dashboard, code rune) Dashboard {
 }
 
 func TestPanningPastAnEdgeMovesToTheNeighbour(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openMap(t, hostConfig{}, 133, 44)
 	if got, _ := regionShown(panUntilRegion(t, d, tea.KeyRight)); got != geo.RegionCaribbean {
 		t.Errorf("from the state scale, east past the coast is %q", got) // the listener's own path: pan until the edge
 	}
@@ -72,7 +72,7 @@ func TestPanningPastAnEdgeMovesToTheNeighbour(t *testing.T) {
 		if step.key == tea.KeyUp {
 			for range 20 {
 				m, _ := d.Update(tea.KeyPressMsg{Code: step.key})
-				d = m.(Dashboard)
+				d = m
 			}
 		} else {
 			d = panUntilRegion(t, d, step.key)
@@ -93,7 +93,7 @@ func TestPanningPastAnEdgeMovesToTheNeighbour(t *testing.T) {
 }
 
 func TestTheRegionKeysAreShownWithTheControls(t *testing.T) {
-	d := openMap(t, Config{}, 133, 44)
+	d := openMap(t, hostConfig{}, 133, 44)
 	box := ttytest.StripANSI(strings.Join(d.mapModel.controlsBox(d.mapEnv()), "\n"))
 	for _, want := range []string{"1", "6", "region"} {
 		if !strings.Contains(box, want) {
@@ -114,7 +114,7 @@ func TestTheRegionKeysAreShownWithTheControls(t *testing.T) {
 // beyond, at that edge - and the next press the same way crosses; a press
 // another way takes the chip away and pans as normal.
 func TestTheEdgeShowsItsNeighbourBeforeCrossing(t *testing.T) {
-	d := openMap(t, Config{MapDescription: "off"}, 133, 44)
+	d := openMap(t, hostConfig{MapDescription: "off"}, 133, 44)
 	d = pressCode(d, '1', "1")
 	right := tea.KeyPressMsg{Code: tea.KeyRight}
 	d = untilChip(t, d, tea.KeyRight)
@@ -127,7 +127,7 @@ func TestTheEdgeShowsItsNeighbourBeforeCrossing(t *testing.T) {
 	// ONE LINE OF PRESSES: a copied Dashboard shares the library's map, so a
 	// press on one copy moves the map under every other.
 	m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyLeft}) // another way, from the chip
-	d = m.(Dashboard)
+	d = m
 	if strings.Contains(bodyText(d), "US CARIBBEAN") || d.mapModel.mapPane.edgeShown {
 		t.Error("a press another way left the chip")
 	}
@@ -136,12 +136,12 @@ func TestTheEdgeShowsItsNeighbourBeforeCrossing(t *testing.T) {
 	}
 	d = untilChip(t, d, tea.KeyRight)
 	m, _ = d.Update(right)
-	if got, _ := regionShown(m.(Dashboard)); got != geo.RegionCaribbean {
+	if got, _ := regionShown(m); got != geo.RegionCaribbean {
 		t.Errorf("the second press went to %s, want the Caribbean", got)
 	}
-	d = untilChip(t, pressCode(m.(Dashboard), '1', "1"), tea.KeyRight)
+	d = untilChip(t, pressCode(m, '1', "1"), tea.KeyRight)
 	m, _ = d.Update(tea.KeyPressMsg{Code: '+', Text: "+"})
-	if got, _ := regionShown(m.(Dashboard)); got != geo.RegionContiguous || m.(Dashboard).mapModel.mapPane.edgeShown {
+	if got, _ := regionShown(m); got != geo.RegionContiguous || m.mapModel.mapPane.edgeShown {
 		t.Error("a key other than a pan left the chip standing, or crossed")
 	}
 	for _, c := range []struct {
@@ -158,12 +158,12 @@ func TestTheEdgeShowsItsNeighbourBeforeCrossing(t *testing.T) {
 
 // untilChip presses a pan key until the edge's chip shows, the region
 // unchanged, up to a bound.
-func untilChip(t *testing.T, d Dashboard, code rune) Dashboard {
+func untilChip(t *testing.T, d host, code rune) host {
 	t.Helper()
 	was := d.mapModel.mapPane.region.Name
 	for range 80 {
 		m, _ := d.Update(tea.KeyPressMsg{Code: code})
-		d = m.(Dashboard)
+		d = m
 		if d.mapModel.mapPane.region.Name != was {
 			t.Fatalf("a press crossed from %s with no chip shown first", was)
 		}
@@ -179,7 +179,7 @@ func untilChip(t *testing.T, d Dashboard, code rune) Dashboard {
 // at one edge does not let a press at another held edge cross - that press
 // shows its own chip first.
 func TestAChipCrossesOnlyTheWayItPoints(t *testing.T) {
-	d := openMap(t, Config{MapDescription: "off"}, 133, 44)
+	d := openMap(t, hostConfig{MapDescription: "off"}, 133, 44)
 	d = untilChip(t, pressCode(d, '5', "5"), tea.KeyRight) // Samoa: Hawaii to the east
 	d = untilChip(t, d, tea.KeyLeft)                       // then its west edge: Guam
 	if got, _ := regionShown(d); got != geo.RegionSamoa {

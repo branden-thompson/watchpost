@@ -234,7 +234,7 @@ func TestViewFillsToBottomInset(t *testing.T) {
 // and every line fits the width.
 func TestTheFloorFrameAt80x24(t *testing.T) {
 	m := dash(t)
-	rs := snap()
+	rs := ttytest.Snap()
 	for i := range 25 {
 		rs.Locations = append(rs.Locations, snapshot.Location{Label: fmt.Sprintf("City %02d", i+1), Zip: fmt.Sprintf("900%02d", i+1)})
 	}

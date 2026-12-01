@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	ionomaps "github.com/branden-thompson/go-ionomaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/declset"
 )
 
@@ -92,20 +93,20 @@ type unrelatedMsg struct{}
 // this one goes through Dashboard.Update, which is what the split could
 // quietly narrow.
 func TestANonMapMessageStillReasksAStaleSnapshot(t *testing.T) {
-	s := &seam{answer: PropagationResult{Snapshot: stationsSnap(0, ionomaps.Fresh)}}
-	d, cmd := keyCmd(t, propDash(t, s, true), "P")
-	d = runProp(t, d, cmd)
+	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
+	d, cmd := dashKey(dashProp(t, s), "P")
+	d = settleDash(t, d, cmd)
 	asked := len(s.opts)
 	if asked == 0 {
 		t.Fatal("the mode's first update was never asked")
 	}
-	d = d.withMap(d.mapModel.togglePropCorrect())
-	d.mapModel.mapPane.propSess.busy = false
+	mm, w, _ := d.mapModel.SettingArrow(true, MapRowPropReadings, 0, d.mapEnv()) // the Setting changed, as Settings changes it
+	d = d.withMap(mm, w)
 	m, again := d.Update(unrelatedMsg{})
 	if again == nil {
 		t.Fatal("a message the map does not answer returned no command; a stale snapshot was not asked again")
 	}
-	runProp(t, m.(Dashboard), again)
+	settleDash(t, m.(Dashboard), again)
 	if len(s.opts) == asked || !s.opts[len(s.opts)-1].CorrectNoReadings {
 		t.Errorf("after the Setting changed, a message the map does not answer asked %d update(s) (want one more, with the correction): %+v", len(s.opts)-asked, s.opts)
 	}

@@ -16,22 +16,22 @@ import (
 
 // twoPlaceSnap is the placed snapshot with a second watched location.
 func twoPlaceSnap() *snapshot.Snapshot {
-	s := placedSnap()
+	s := ttytest.PlacedSnap()
 	second := s.Locations[0]
 	second.Label, second.Zip, second.Lat, second.Lon = "Flagstaff, AZ", "86001", 35.2, -111.65
 	s.Locations = append(s.Locations, second)
 	return s
 }
 
-func pressCode(d Dashboard, code rune, text string) Dashboard {
+func pressCode(d host, code rune, text string) host {
 	m, _ := d.Update(tea.KeyPressMsg{Code: code, Text: text})
-	return m.(Dashboard)
+	return m
 }
 
 // TestTheMapWindowOwnsItsKeys is W1.15 and D-61: with the map open, the arrows
 // pan it, + and - zoom it, and none of them reaches what it does outside.
 func TestTheMapWindowOwnsItsKeys(t *testing.T) {
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	d, _ = pressKey(d, "g")
 	at, zoom := d.mapModel.mapPane.m.Centre()
 	selected := d.selected
@@ -58,8 +58,8 @@ func TestTheMapWindowOwnsItsKeys(t *testing.T) {
 	if _, z := d.mapModel.mapPane.m.Centre(); z >= zoom {
 		t.Errorf("- did not zoom out: %v then %v", zoom, z)
 	}
-	if d.modal != modalMap {
-		t.Fatalf("a map key closed the window: %s", modalName(d.modal))
+	if d.modal != MapModalMap {
+		t.Fatalf("a map key closed the window: window %d", d.modal)
 	}
 	d = settleMap(t, d) // tiles the new zoom needs land first, or both frames are the blank one
 	before := strings.Join(d.mapModel.mapPane.lines, "\n")
@@ -72,16 +72,16 @@ func TestTheMapWindowOwnsItsKeys(t *testing.T) {
 // TestTheMapFollowsTheSelection is W1.2 (FR-1.2) with D-61's keys: [ and ]
 // step to the previous and next location, and the map and its title follow.
 func TestTheMapFollowsTheSelection(t *testing.T) {
-	d := mapDash(t, Config{})
-	m, _ := d.Update(SnapshotMsg{Snap: twoPlaceSnap()})
-	d = m.(Dashboard)
+	d := mapHost(t, hostConfig{})
+	m, _ := d.Update(hostSnapshot{Snap: twoPlaceSnap()})
+	d = m
 	d, _ = pressKey(d, "g")
 	d = pressCode(d, ']', "]")
 	at, _ := d.mapModel.mapPane.m.Centre()
 	if absf(at.Lat-35.2) > 0.01 || absf(at.Lon+111.65) > 0.01 {
 		t.Errorf("] left the map at %+v, want Flagstaff, AZ", at)
 	}
-	if !strings.Contains(ttytest.StripANSI(d.View().Content), "Map · Flagstaff, AZ") {
+	if !strings.Contains(windowText(d), "Map · Flagstaff, AZ") {
 		t.Error("the title did not follow the selection")
 	}
 	d = pressCode(d, '[', "[")
@@ -92,11 +92,11 @@ func TestTheMapFollowsTheSelection(t *testing.T) {
 }
 
 // TestTheMapKeysAreActionsHelpShows is W1.16 (FR-1.11): every map control is a
-// keymap action, listed in Help, rebindable in [keys], and no two of the map's
-// own keys collide. The legend, playback and scroll actions join with their
+// keymap action, rebindable in [keys], and no two of the map's own keys
+// collide; that Help lists them is TestHelpListsTheMapsKeys's (0.19.6 D-22). The legend, playback and scroll actions join with their
 // tasks (W1.17, W8.9a, W1.6): a key bound to nothing yet would be a dead key.
 func TestTheMapKeysAreActionsHelpShows(t *testing.T) {
-	d := mapDash(t, Config{KeyOverrides: term.KeyMap{actMapZoomIn: {Keys: []string{"z"}, Help: "Zoom In"}}})
+	d := mapHost(t, hostConfig{KeyOverrides: term.KeyMap{actMapZoomIn: {Keys: []string{"z"}, Help: "Zoom In"}}})
 	seen := map[string]term.Action{}
 	for act, bind := range d.mapModel.mapKeys {
 		for _, k := range bind.Keys {
@@ -112,10 +112,6 @@ func TestTheMapKeysAreActionsHelpShows(t *testing.T) {
 		if !inMap && !inChart {
 			t.Errorf("the map's action %s has no binding", act)
 		}
-	}
-	help := strings.Join(d.helpLines(d.opts()), "\n")
-	if !strings.Contains(help, "MAP") || !strings.Contains(help, "Pan") || !strings.Contains(help, "Zoom") {
-		t.Errorf("Help has no MAP group listing the map's keys:\n%s", help)
 	}
 	d, _ = pressKey(d, "g")
 	_, zoom := d.mapModel.mapPane.m.Centre()

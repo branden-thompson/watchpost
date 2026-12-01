@@ -56,7 +56,7 @@ func TestStatusModalWrapsNeverTruncates(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	m2, _ := model.Update(tea.KeyPressMsg{Code: 'S', Text: "S"})
 	v := m2.View().Content
 	if !strings.Contains(v, "and-a-deeper-directory") {
@@ -121,7 +121,7 @@ func TestStatusModalShowsRequestAndDumpRows(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 60})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	sv, _ := model.Update(tea.KeyPressMsg{Code: 'S', Text: "S"})
 	v := ttytest.StripANSI(sv.View().Content)
 	// There is no REQUESTS block: its counters are columns of the DATA SOURCES
@@ -173,7 +173,7 @@ func TestStatusIsOneColumnAndFitsItsTerminal(t *testing.T) {
 		}
 		var mm tea.Model = m
 		mm, _ = mm.Update(tea.WindowSizeMsg{Width: w, Height: 44})
-		mm, _ = mm.Update(SnapshotMsg{Snap: snap()})
+		mm, _ = mm.Update(SnapshotMsg{Snap: ttytest.Snap()})
 		mm, _ = mm.Update(tea.KeyPressMsg{Code: 'S', Text: "S"})
 		d := mm.(Dashboard)
 		lines := d.statusLines()
@@ -231,7 +231,7 @@ func TestAnUnmeasuredHostReadsNeutralNotFailed(t *testing.T) {
 	}
 	var mm tea.Model = m
 	mm, _ = mm.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	mm, _ = mm.Update(SnapshotMsg{Snap: snap()})
+	mm, _ = mm.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	d := mm.(Dashboard)
 
 	var row string
@@ -461,7 +461,7 @@ func statusWithMap(t *testing.T, width int, sources []MapSource) Dashboard {
 	}
 	var mm tea.Model = m
 	mm, _ = mm.Update(tea.WindowSizeMsg{Width: width, Height: 44})
-	mm, _ = mm.Update(SnapshotMsg{Snap: snap()})
+	mm, _ = mm.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	return mm.(Dashboard)
 }
 

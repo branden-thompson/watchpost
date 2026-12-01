@@ -15,14 +15,14 @@ import (
 
 // pendingMap is the map open with tiles waiting: a zoom in leaves the view
 // sharpening.
-func pendingMap(t *testing.T) Dashboard {
+func pendingMap(t *testing.T) host {
 	t.Helper()
-	d := mapDash(t, Config{})
+	d := mapHost(t, hostConfig{})
 	d, _ = pressKey(d, "g")
 	d = settleMap(t, d)
 	for range 4 {
 		m, _ := d.Update(mapKeyMsg(t, "+"))
-		d = m.(Dashboard)
+		d = m
 		if d.mapModel.mapWorkCmd(d.mapEnv()) != nil {
 			return d
 		}
@@ -84,12 +84,12 @@ func TestTheWorkLoopsInFlightAreBounded(t *testing.T) {
 // it again, and the panic's words go to the diagnostics.
 func TestAPanicInALibraryCallMarksTheMapFailed(t *testing.T) {
 	var said []string
-	d := mapDash(t, Config{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }}})
+	d := mapHost(t, hostConfig{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }}})
 	d, _ = pressKey(d, "g")
 	d = settleMap(t, d)
 	d.mapModel.mapPane.call("Render", func() { panic("a defect in the library") })
 	m, _ := d.Update(mapTickMsg{})
-	d = m.(Dashboard)
+	d = m
 	assertMapFailed(t, d, said, "Render", "a defect in the library")
 }
 
@@ -109,7 +109,7 @@ func TestAPanicInAMapCommandMarksTheMapFailed(t *testing.T) {
 		},
 	} {
 		var said []string
-		d := mapDash(t, Config{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }}})
+		d := mapHost(t, hostConfig{Map: &Hooks{MapProblem: func(p string) { said = append(said, p) }}})
 		d, _ = pressKey(d, "g")
 		d = settleMap(t, d)
 		msg := runCmdElsewhere(d.mapModel.mapPane.workers.cmd(context.Background(), nil, body(d.mapModel.mapPane)))
@@ -117,13 +117,13 @@ func TestAPanicInAMapCommandMarksTheMapFailed(t *testing.T) {
 			t.Fatalf("%s: the command that panicked sent nothing, so no Update would see it", name)
 		}
 		m, _ := d.Update(msg)
-		assertMapFailed(t, m.(Dashboard), said, name, "work went wrong")
+		assertMapFailed(t, m, said, name, "work went wrong")
 	}
 }
 
 // assertMapFailed checks the map is let go and failed, the window says so,
 // and the diagnostics hold the panic.
-func assertMapFailed(t *testing.T, d Dashboard, said []string, where, words string) {
+func assertMapFailed(t *testing.T, d host, said []string, where, words string) {
 	t.Helper()
 	if d.mapModel.mapPane.m != nil || d.mapModel.mapPane.failed != mapFailedText {
 		t.Errorf("%s: after a panic the map is %v, failed %q; want it let go and failed", where, d.mapModel.mapPane.m, d.mapModel.mapPane.failed)

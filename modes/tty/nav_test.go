@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -13,7 +14,7 @@ import (
 func TestNavigationMovesSelection(t *testing.T) {
 	m := dash(t)
 	// Add a second location so navigation has somewhere to go.
-	s2 := snap()
+	s2 := ttytest.Snap()
 	s2.Locations = append(s2.Locations, snapshot.Location{Label: "San Diego, CA", Zip: "92101",
 		Harmonized: snapshot.Conditions{Temp: new(25.0), Source: snapshot.SourceInfo{Provider: "nws"}}})
 	m, _ = m.Update(SnapshotMsg{Snap: s2})

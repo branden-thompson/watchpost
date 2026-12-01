@@ -14,9 +14,9 @@ import (
 // model from beside the zero Config.
 func everySettingChanged() Config {
 	return Config{
-		Maps: "off", MapDescription: "instead", MapRadarSource: "iem", MapTempSource: tempSourceOpenMeteo,
-		MapRainDetail: rainDetailFull, MapUVCities: 48, MapPropRadius: 600, MapPropNoise: "rural",
-		MapPropRefresh: "on-demand", MapPropNoReadings: noReadingsCorrected, MapPropStations: noStationsKey,
+		Maps: "off", MapDescription: "instead", MapRadarSource: "iem", MapTempSource: "open-meteo",
+		MapRainDetail: "full", MapUVCities: 48, MapPropRadius: 600, MapPropNoise: "rural",
+		MapPropRefresh: "on-demand", MapPropNoReadings: "corrected", MapPropStations: "none",
 		MapColourDepth: "16", MapPlaybackMs: 1000, ReduceMotion: true, MapRadarAhead: 6, MapQuakeFeed: "1.0_day",
 		MapScale: "county", MapNearbyKm: 50, MapLayerChoice: map[string]bool{"radar": true},
 		MapDetailChoice: map[string]bool{"roads": false}, MapDetailLevel: "standard",

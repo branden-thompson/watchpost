@@ -52,7 +52,7 @@ func TestUpdatedStampCarriesItsAgeAndColour(t *testing.T) {
 	// A narrow terminal drops the age before it drops the date (the ladder;
 	// the rule carries more than the old centred gap did — 80 cols is where
 	// the age gives).
-	d.snap = snap()
+	d.snap = ttytest.Snap()
 	d.now = func() time.Time { return at.Add(2 * time.Minute) }
 	nd, _ := d.Update(tea.WindowSizeMsg{Width: 80, Height: 44})
 	if line := ttytest.StripANSI(strings.SplitN(nd.(Dashboard).header(nd.(Dashboard).opts()), "\n", 2)[0]); strings.Contains(line, "Ago") || !strings.Contains(line, "Updated:") {
@@ -133,9 +133,9 @@ func TestAlertModuleIsOneBoxedRow(t *testing.T) {
 // RECENT window would otherwise fall below its floor.
 func TestBandsCollapseLastOnShortTerminals(t *testing.T) {
 	m := dash(t)
-	rs := snap()
+	rs := ttytest.Snap()
 	for i := range 25 {
-		loc := snap().Locations[0]
+		loc := ttytest.Snap().Locations[0]
 		loc.Label, loc.Lat = fmt.Sprintf("City %02d", i), 30+float64(i)/10
 		rs.Locations = append(rs.Locations, loc)
 	}
@@ -165,9 +165,9 @@ func TestBandsCollapseLastOnShortTerminals(t *testing.T) {
 // when the band is thin.
 func TestRecentRailTopRidesTheBandsBottomRow(t *testing.T) {
 	m := dash(t)
-	rs := snap()
+	rs := ttytest.Snap()
 	for i := range 25 {
-		loc := snap().Locations[0]
+		loc := ttytest.Snap().Locations[0]
 		loc.Label, loc.Lat = fmt.Sprintf("City %02d", i), 30+float64(i)/10
 		rs.Locations = append(rs.Locations, loc)
 	}
@@ -211,7 +211,7 @@ func TestFavoriteChipEnabledOnRecentRowsOnly(t *testing.T) {
 	}
 	fr := &fakeHooks{}
 	m := dashWithHooks(t, fr)
-	rs := snap()
+	rs := ttytest.Snap()
 	rs.Locations[0].Label, rs.Locations[0].Lat, rs.Locations[0].Zip = "Recent City", 40.0, "99999"
 	m, _ = m.Update(RecentSnapshotMsg{Snap: rs})
 	// Watchlist row (selected 0): Favorite muted, ctrl+a inert.

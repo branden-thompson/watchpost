@@ -9,7 +9,7 @@ import (
 // quality, UV, Rain and Waves each turn Temperature and Feels like off, so
 // each layer's notes go with it, and temperature's with temperature.
 func TestALayersNotesShowWhileItIsOn(t *testing.T) {
-	d := mapDash(t, Config{MapLayers: []MapLayer{
+	d := mapHost(t, hostConfig{MapLayers: []MapLayer{
 		{Key: AirLayer, Label: "Air quality", On: true}, {Key: UVLayer, Label: "UV", On: false},
 		{Key: TemperatureLayer, Label: "Temperature", On: false}, {Key: FeelsLayer, Label: "Feels like", On: false}, {Key: RadarLayer, Label: "Radar", On: true}}}) // Radar mode: temperature is the listener's alone (D-103)
 	d.mapModel.mapPane.temp.Notes = []string{"temperature's note"}

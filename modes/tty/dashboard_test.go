@@ -20,24 +20,6 @@ import (
 // defaults; f/c live unit toggle) + R-12a. The dashboard reads ONLY the
 // Snapshot (import lint).
 
-func snap() *snapshot.Snapshot {
-	obs := time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC)
-	return &snapshot.Snapshot{
-		SchemaVersion: snapshot.SchemaVersion, GeneratedAt: obs,
-		Locations: []snapshot.Location{{
-			Label: "Oceanside, CA", Zip: "92057",
-			Harmonized: snapshot.Conditions{Temp: new(22.8), Condition: "clear",
-				Source: snapshot.SourceInfo{Provider: "nws"}},
-			Daily: []snapshot.Daily{
-				{Date: "2026-08-24", TempMax: new(23.9), TempMin: new(17.2), Condition: "clear"},
-				{Date: "2026-08-25", TempMax: new(25.0), TempMin: new(18.0), Condition: "rain"},
-			},
-			Alerts: []snapshot.Alert{{Event: "Extreme Heat Watch", Severity: "severe", Headline: "until Friday"}},
-		}},
-		Providers: []snapshot.ProviderStatus{{ID: "nws", Status: snapshot.ProviderOK, FetchedAt: obs}}, // answered: counts ✔ (REVIEW C5)
-	}
-}
-
 func dash(t *testing.T) tea.Model {
 	t.Helper()
 	m, err := NewDashboard(Config{Version: "0.1.0-test"})
@@ -46,7 +28,7 @@ func dash(t *testing.T) tea.Model {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44}) // 10-row recent window (chrome 32 + inset 2, UAT 46)
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	return model
 }
 
@@ -141,7 +123,7 @@ func dashWithHooks(t *testing.T, h *fakeHooks) tea.Model {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	return model
 }
 
@@ -231,7 +213,7 @@ func TestFailSoftUXRedTeam09(t *testing.T) {
 	m, _ := NewDashboard(Config{Version: "t", Radio: fr, Commit: func([]snapshot.LocationRef, []snapshot.LocationRef) error { commits++; return nil }})
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	// F1: the reason on the station line, in both player sizes.
 	model, _ = model.Update(RadioStatusMsg{State: "failed", Detail: "no voice for linux/arm: install Piper", Volume: 55})
 	d := model.(Dashboard)
@@ -241,7 +223,7 @@ func TestFailSoftUXRedTeam09(t *testing.T) {
 		}
 	}
 	// F4: a duplicate add is refused before it reaches the commit.
-	model, _ = model.Update(resolvedMsg{mode: "add", ref: refsOf(snap())[0]})
+	model, _ = model.Update(resolvedMsg{mode: "add", ref: refsOf(ttytest.Snap())[0]})
 	if d := model.(Dashboard); !strings.Contains(d.addErr, "already on the watchlist") || commits != 0 {
 		t.Fatalf("duplicate add refused with a reason: %q, commits %d", d.addErr, commits)
 	}

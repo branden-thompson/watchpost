@@ -75,14 +75,14 @@ func TestEveryWindowCanBeLeft(t *testing.T) {
 	eachWindow(t, func(t *testing.T, m modal, w windowKeys) {
 		d := mapDash(t, Config{})
 		if m == modalMap {
-			d, _ = pressKey(d, "g")
+			d, _ = dashKey(d, "g")
 		} else {
 			d = d.open(m)
 		}
 		if d.modal != m {
 			t.Fatalf("window %d did not open", m)
 		}
-		if d, _ = pressKey(d, "esc"); d.modal == m {
+		if d, _ = dashKey(d, "esc"); d.modal == m {
 			t.Errorf("esc on window %d left it shown: a window with no way out", m)
 		}
 	})
@@ -142,10 +142,10 @@ func helpTextLines(t *testing.T) []string {
 // not the Observer's alert details.
 func TestTheWindowShownTakesItsKeysFirst(t *testing.T) {
 	d := mapDash(t, Config{})
-	d, _ = pressKey(d, "g")
+	d, _ = dashKey(d, "g")
 	m, _ := d.Update(tea.KeyPressMsg{Code: 'A', Text: "A"})
-	if d = m.(Dashboard); d.modal != modalMap || !d.mapModel.mapPane.alertsOn {
-		t.Errorf("A on the map opened window %d (alerts box %v); want the map's Description box", d.modal, d.mapModel.mapPane.alertsOn)
+	if d = m.(Dashboard); d.modal != modalMap || !d.mapModel.AlertsShown() {
+		t.Errorf("A on the map opened window %d (alerts box %v); want the map's Description box", d.modal, d.mapModel.AlertsShown())
 	}
 }
 
@@ -160,7 +160,7 @@ func TestAFormTakesEveryKey(t *testing.T) {
 		}
 		d := mapDash(t, Config{}).open(m)
 		for _, k := range []string{"g", "q", "?"} {
-			next, cmd := pressKey(d, k)
+			next, cmd := dashKey(d, k)
 			if next.modal != m {
 				t.Errorf("%q in window %d went to window %d: a stray key left the form", k, m, next.modal)
 			}

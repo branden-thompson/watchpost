@@ -12,21 +12,21 @@ import (
 
 // ackDash is the map open on Oceanside, the acknowledgement last seen at a
 // version, its saves recorded.
-func ackDash(t *testing.T, seen int, ascii bool, saved *[]int) Dashboard {
+func ackDash(t *testing.T, seen int, ascii bool, saved *[]int) host {
 	t.Helper()
-	cfg := Config{ASCII: ascii, PropagationAck: seen, Map: &Hooks{SavePropagationAck: func(v int) error { *saved = append(*saved, v); return nil }}}
+	cfg := hostConfig{ASCII: ascii, PropagationAck: seen, Map: &Hooks{SavePropagationAck: func(v int) error { *saved = append(*saved, v); return nil }}}
 	return openMap(t, cfg, 133, 44)
 }
 
 // ackPress sends a key the window stack routes, and runs what a key on the
 // acknowledgement asks for.
-func ackPress(t *testing.T, d Dashboard, key string) Dashboard {
+func ackPress(t *testing.T, d host, key string) host {
 	t.Helper()
 	m, cmd := d.Update(mapKeyMsg(t, key))
-	if cmd != nil && d.modal == modalPropAck {
+	if cmd != nil && d.modal == MapModalPropAck {
 		runAll(cmd) // the save a close asks for; any other window's commands may wait on timers
 	}
-	return m.(Dashboard)
+	return m
 }
 
 // runAll runs a command and any batch it returns, dropping their messages.
@@ -47,7 +47,7 @@ func runAll(cmd tea.Cmd) {
 func TestTheAcknowledgementShowsBeforeTheFirstFetch(t *testing.T) {
 	var saved []int
 	d := ackPress(t, ackDash(t, 0, false, &saved), "P")
-	if d.modal != modalPropAck || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+	if d.modal != MapModalPropAck || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 		t.Fatalf("P showed window %d in mode %d; want the acknowledgement over the Propagation mode", d.modal, d.mapModel.mapMode(d.mapEnv()))
 	}
 	words := strings.Join(propAckText, " ")
@@ -56,7 +56,7 @@ func TestTheAcknowledgementShowsBeforeTheFirstFetch(t *testing.T) {
 			t.Errorf("the acknowledgement does not say %q", want)
 		}
 	}
-	if !slices.ContainsFunc(d.under, func(w stackedWindow) bool { return w.modal == modalMap }) {
+	if !slices.ContainsFunc(d.under, func(w hostStacked) bool { return w.window == MapModalMap }) {
 		t.Error("the map is not under the acknowledgement")
 	}
 }
@@ -68,18 +68,18 @@ func TestOnlyEnterOrEscCloseIt(t *testing.T) {
 	for _, closer := range []string{"enter", "esc"} {
 		var saved []int
 		d := ackPress(t, ackDash(t, 0, false, &saved), "P")
-		if d.modal != modalPropAck {
+		if d.modal != MapModalPropAck {
 			t.Fatalf("P showed window %d, not the acknowledgement", d.modal)
 		}
 		for _, k := range []string{"g", "q", "?", "P", "R", "O", "x", "up", "space"} {
-			if d = ackPress(t, d, k); d.modal != modalPropAck {
+			if d = ackPress(t, d, k); d.modal != MapModalPropAck {
 				t.Fatalf("%s left the acknowledgement for window %d", k, d.modal)
 			}
 		}
 		if len(saved) != 0 {
 			t.Errorf("the acknowledgement was recorded before it closed: %v", saved)
 		}
-		if d = ackPress(t, d, closer); d.modal != modalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+		if d = ackPress(t, d, closer); d.modal != MapModalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 			t.Errorf("%s gave window %d in mode %d; want the map in the Propagation mode", closer, d.modal, d.mapModel.mapMode(d.mapEnv()))
 		}
 	}
@@ -94,10 +94,10 @@ func TestClosingTheAcknowledgementRecordsItSeen(t *testing.T) {
 	if !slices.Equal(saved, []int{propAckVersion}) || d.mapModel.ackSeen != propAckVersion {
 		t.Fatalf("saved %v, held %d; want version %d once", saved, d.mapModel.ackSeen, propAckVersion)
 	}
-	if d = ackPress(t, ackPress(t, d, "P"), "P"); d.modal != modalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+	if d = ackPress(t, ackPress(t, d, "P"), "P"); d.modal != MapModalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 		t.Errorf("the Propagation mode again showed window %d in mode %d", d.modal, d.mapModel.mapMode(d.mapEnv()))
 	}
-	if next := ackPress(t, ackDash(t, propAckVersion, false, &saved), "P"); next.modal != modalMap {
+	if next := ackPress(t, ackDash(t, propAckVersion, false, &saved), "P"); next.modal != MapModalMap {
 		t.Errorf("a recorded acknowledgement showed again next session: window %d", next.modal)
 	}
 }
@@ -106,7 +106,7 @@ func TestClosingTheAcknowledgementRecordsItSeen(t *testing.T) {
 // an older wording is shown once more.
 func TestAChangedAcknowledgementShowsAgain(t *testing.T) {
 	var saved []int
-	if d := ackPress(t, ackDash(t, propAckVersion-1, false, &saved), "P"); d.modal != modalPropAck {
+	if d := ackPress(t, ackDash(t, propAckVersion-1, false, &saved), "P"); d.modal != MapModalPropAck {
 		t.Errorf("an older wording seen: window %d; want the acknowledgement again", d.modal)
 	}
 	for _, c := range []struct {
@@ -119,40 +119,12 @@ func TestAChangedAcknowledgementShowsAgain(t *testing.T) {
 	}
 }
 
-// TestTheCursorIsPlacedOnTheAcknowledgement is W2.5 (FR-11.4, D-81): the
-// terminal cursor stands at the start of its first line, steady; once it
-// closes the cursor leaves it for the map's words (D-362).
-func TestTheCursorIsPlacedOnTheAcknowledgement(t *testing.T) {
-	var saved []int
-	d := ackPress(t, ackDash(t, 0, false, &saved), "P")
-	v := d.View()
-	if v.Cursor == nil {
-		t.Fatal("no cursor on the acknowledgement")
-	}
-	lines := strings.Split(ttytest.StripANSI(v.Content), "\n")
-	if v.Cursor.Y >= len(lines) {
-		t.Fatalf("the cursor is on row %d of %d", v.Cursor.Y, len(lines))
-	}
-	row := []rune(lines[v.Cursor.Y])
-	first := []rune(propAckText[0])[:12]
-	if v.Cursor.X+len(first) > len(row) || string(row[v.Cursor.X:v.Cursor.X+len(first)]) != string(first) {
-		t.Errorf("the cursor is at %d,%d on %q; want the start of %q", v.Cursor.X, v.Cursor.Y, string(row), propAckText[0])
-	}
-	if v.Cursor.Blink {
-		t.Error("the cursor blinks")
-	}
-	on := *v.Cursor // the frame's cursor is set in place: keep this one's value
-	if c := ackPress(t, d, "enter").View().Cursor; c == nil || (c.X == on.X && c.Y == on.Y) {
-		t.Errorf("after the acknowledgement closed the cursor is %v; want it on the map's words", c)
-	}
-}
-
 // TestTheAcknowledgementReadsWithoutThePicture is W2.5 (FR-11.4): under
 // --ascii it is the same words in plain text.
 func TestTheAcknowledgementReadsWithoutThePicture(t *testing.T) {
 	var saved []int
 	d := ackPress(t, ackDash(t, 0, true, &saved), "P")
-	screen := ttytest.StripANSI(d.View().Content)
+	screen := windowText(d)
 	flat := strings.Join(strings.Fields(screen), " ")
 	for _, want := range []string{"does not transmit", "Status window", "Enter or Esc"} {
 		if !strings.Contains(flat, want) {
@@ -164,4 +136,23 @@ func TestTheAcknowledgementReadsWithoutThePicture(t *testing.T) {
 			t.Fatalf("--ascii carries %q", r)
 		}
 	}
+}
+
+// TestTheCursorIsPlacedOnTheAcknowledgement is W2.5 (FR-11.4, D-81) as the
+// map draws it: the acknowledgement's body opens on its first line's words,
+// where the Dashboard's cursor stands (0.19.6 D-22); that it stands there,
+// steady, and leaves once it closes is TestTheCursorStandsOnTheAcknowledgement's.
+func TestTheCursorIsPlacedOnTheAcknowledgement(t *testing.T) {
+	var saved []int
+	d := ackPress(t, ackDash(t, 0, false, &saved), "P")
+	first := strings.TrimSpace(string([]rune(propAckText[0])[:12]))
+	for _, l := range d.modalLines() { // the body's lines, top first (P10-02)
+		if words := strings.TrimSpace(ttytest.StripANSI(l)); words != "" {
+			if !strings.HasPrefix(words, first) {
+				t.Errorf("the acknowledgement opens on %q; want its first line, %q", words, propAckText[0])
+			}
+			return
+		}
+	}
+	t.Error("the acknowledgement draws no words")
 }

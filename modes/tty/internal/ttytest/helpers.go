@@ -8,11 +8,14 @@ package ttytest
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -127,4 +130,103 @@ func CheckGolden(t *testing.T, path, got string, update bool) {
 			"If the change is intended, re-run with -update-golden and record why in the release's build log.",
 			filepath.Base(path), line, w, g)
 	}
+}
+
+// MsgsOf runs a command, and a batch's commands, and returns what they say,
+// in the order they run: each batch's commands in turn, a nested batch's
+// whole before the next.
+//
+// A TIMER IS NOT WAITED OUT, AND NOTHING ELSE IS ABANDONED. A tea.Tick's
+// command sleeps its interval, and these tests do not look for it past a
+// moment. Every other command runs to its end: a short fixed budget per
+// command would drop the late ones silently - and under -race the radar's
+// decode takes ~600 ms, so its answer would be dropped while its goroutine
+// kept writing the map the test then reads. A command that does not end
+// within CmdLimit fails the test, loudly.
+func MsgsOf(t testing.TB, cmd tea.Cmd) []tea.Msg {
+	t.Helper()
+	var all []tea.Msg
+	todo := []tea.Cmd{cmd}           // the commands still to run, the next last
+	for n := 0; len(todo) > 0; n++ { // bounded (P10-02): a batch past maxCmds is a test bug
+		if n == maxCmds {
+			t.Fatalf("one command ran more than %d: a batch that never ends", maxCmds)
+		}
+		c := todo[len(todo)-1]
+		todo = todo[:len(todo)-1]
+		if c == nil {
+			continue
+		}
+		msg, ok := cmdMsg(t, c)
+		if !ok {
+			continue // a timer, not waited out
+		}
+		if batch, isBatch := msg.(tea.BatchMsg); isBatch {
+			for i := len(batch) - 1; i >= 0; i-- { // bounded by the batch (P10-02)
+				todo = append(todo, batch[i])
+			}
+			continue
+		}
+		all = append(all, msg)
+	}
+	return all
+}
+
+// maxCmds is the most commands MsgsOf runs for one: far past any batch the
+// surfaces build.
+const maxCmds = 1 << 12
+
+// cmdMsg runs one command as MsgsOf does: to its end, or a timer for a
+// moment, false when it is not waited out.
+func cmdMsg(t testing.TB, cmd tea.Cmd) (tea.Msg, bool) {
+	t.Helper()
+	limit := CmdLimit
+	if IsTimer(cmd) {
+		limit = 200 * time.Millisecond
+	}
+	out := make(chan tea.Msg, 1)
+	go func() { out <- cmd() }()
+	select {
+	case msg := <-out:
+		return msg, true
+	case <-time.After(limit):
+		if limit != CmdLimit {
+			return nil, false
+		}
+		t.Fatalf("a command did not end within %v: %s", CmdLimit, CmdName(cmd))
+		return nil, false
+	}
+}
+
+// CmdLimit is how long MsgsOf waits for a command that is not a timer: far
+// past any honest one, so reaching it is a hang, not a slow machine.
+const CmdLimit = 30 * time.Second
+
+// IsTimer: the command is bubbletea's Tick or Every, which sleep by design.
+func IsTimer(cmd tea.Cmd) bool {
+	n := CmdName(cmd)
+	return strings.HasPrefix(n, "charm.land/bubbletea/v2.Tick.") || strings.HasPrefix(n, "charm.land/bubbletea/v2.Every.")
+}
+
+// CmdName is the function a command is, by its full name.
+func CmdName(cmd tea.Cmd) string {
+	if f := runtime.FuncForPC(reflect.ValueOf(cmd).Pointer()); f != nil {
+		return f.Name()
+	}
+	return "?"
+}
+
+// isBraille reports a braille cell, the picture's.
+func IsBraille(r rune) bool { return r >= 0x2800 && r <= 0x28ff }
+
+// HeldTick is a timed message a test's model armed: the command answers at
+// once with this, so a test reads that a tick was armed without waiting it out.
+type HeldTick struct {
+	After time.Duration
+	Msg   tea.Msg
+}
+
+// HeldTicks is the tick maker the Propagation tests give a model: its
+// command answers at once with a HeldTick.
+func HeldTicks(d time.Duration, m tea.Msg) tea.Cmd {
+	return func() tea.Msg { return HeldTick{After: d, Msg: m} }
 }

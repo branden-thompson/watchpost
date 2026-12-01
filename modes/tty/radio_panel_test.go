@@ -141,7 +141,7 @@ func TestVisualizerAnimatesWhilePlayingAndSettlesAfter(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	model, cmd := model.Update(RadioStatusMsg{State: "playing", Station: "KEC49", Volume: 55})
 	if cmd != nil {
 		t.Fatal("Viz off: playing never starts the visualizer tick")
@@ -230,7 +230,7 @@ func TestRadioModeChipTogglesSynthAndNearestRelay(t *testing.T) {
 	m, _ := NewDashboard(Config{Version: "t", Radio: fr})
 	var model tea.Model = m.WithRadioMode(ParseRadioMode("relay"))
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	if v := ttytest.StripANSI(model.View().Content); !strings.Contains(v, "[m] Mode: Nearest Relay") {
 		t.Fatalf("the persisted mode seeds the chip:\n%s", v)
 	}
@@ -265,7 +265,7 @@ func TestRepeatCyclesOffOneWatchlistAndTheRowFollowsTheDeck(t *testing.T) {
 	m, _ := NewDashboard(Config{Version: "t", Radio: fr})
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	two := snap()
+	two := ttytest.Snap()
 	two.Locations = append(two.Locations, snapshot.Location{Label: "Carlsbad, CA", Zip: "92008", Lat: 33.16, Lon: -117.35})
 	model, _ = model.Update(SnapshotMsg{Snap: two})
 	press := func(r rune) {
@@ -302,7 +302,7 @@ func TestRepeatCyclesOffOneWatchlistAndTheRowFollowsTheDeck(t *testing.T) {
 	}
 	// A changed watchlist re-sends the queue while in Watchlist mode.
 	fr.queue = nil
-	grown := snap() // a fresh snapshot (the model holds `two` — never mutate what it sees)
+	grown := ttytest.Snap() // a fresh snapshot (the model holds `two` — never mutate what it sees)
 	grown.Locations = append(append([]snapshot.Location(nil), two.Locations...), snapshot.Location{Label: "Julian, CA", Zip: "92036", Lat: 33.08, Lon: -116.60})
 	var cmd tea.Cmd
 	model, cmd = model.Update(SnapshotMsg{Snap: grown})
@@ -341,7 +341,7 @@ func TestRadioSpaceTunesFocusedLocationAndStatusDrivesLabels(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	m2, cmd := model.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 	if cmd == nil {
 		t.Fatal("space must queue the tune command")
@@ -417,7 +417,7 @@ func TestMarqueeFollowsTheVoiceAndRepeatWiresThrough(t *testing.T) {
 	m, _ := NewDashboard(Config{Version: "t", Radio: fr})
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	m2, cmd := model.Update(tea.KeyPressMsg{Code: 'r', Text: "r"})
 	if cmd == nil {
 		t.Fatal("[r] must push repeat to the player")
@@ -445,7 +445,7 @@ func TestMaxPlayerMarqueeFillsTheRowAfterTheLocation(t *testing.T) {
 	m, _ := NewDashboard(Config{Version: "t", Radio: &fakeRadio{}})
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 60})
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	long := strings.Repeat("Tonight mostly clear with patchy fog overnight and lows near seventy. ", 4)
 	model, _ = model.Update(RadioStatusMsg{State: "playing", Station: "Watchpost Synth · Oceanside, CA", Detail: long, Volume: 55, Spoken: 20 * time.Second})
 	d := model.(Dashboard)
@@ -482,7 +482,7 @@ func TestSpaceRetunesToTheFocusedLocationNotStop(t *testing.T) {
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
 	// Two favourites, so navigation moves the focus.
-	s := snap()
+	s := ttytest.Snap()
 	s.Locations = append(s.Locations, snapshot.Location{Label: "Reno, NV", Zip: "89501", Lat: 39.53, Lon: -119.81,
 		Harmonized: snapshot.Conditions{Temp: new(float64(20)), Source: snapshot.SourceInfo{Provider: "nws"}},
 		Daily:      []snapshot.Daily{{Date: "2026-08-24", TempMax: new(float64(30)), TempMin: new(float64(15))}}})

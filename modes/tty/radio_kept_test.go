@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // THE RADIO PANEL'S CHOICES ARE KEPT (D-214): the volume - the console's gain
@@ -25,7 +26,7 @@ func TestTheRadioPanelsChoicesAreKept(t *testing.T) {
 	}
 	press := func(d Dashboard, r rune) Dashboard {
 		m, cmd := d.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
-		for _, msg := range msgsOf(t, cmd) {
+		for _, msg := range ttytest.MsgsOf(t, cmd) {
 			m, _ = m.(Dashboard).Update(msg)
 		}
 		return m.(Dashboard)
@@ -53,7 +54,7 @@ func TestAKeptRepeatReachesTheRadioAtLaunch(t *testing.T) {
 		t.Fatal(err)
 	}
 	d = d.WithRadio(fr).WithRadioPrefs(RadioPrefs{Volume: 55, Repeat: RepeatOne}, nil)
-	for _, msg := range msgsOf(t, d.Init()) {
+	for _, msg := range ttytest.MsgsOf(t, d.Init()) {
 		_, _ = d.Update(msg)
 	}
 	if fr.repeat != RepeatOne {

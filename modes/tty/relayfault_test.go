@@ -673,7 +673,7 @@ func TestTheFocusedWayOutIsAlwaysOnScreen(t *testing.T) {
 	}
 	var model tea.Model = m
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 80, Height: 24}) // the documented floor
-	model, _ = model.Update(SnapshotMsg{Snap: snap()})
+	model, _ = model.Update(SnapshotMsg{Snap: ttytest.Snap()})
 	d := model.(Dashboard).openRelayFault(RelaySilentMsg{Candidates: []RelayCandidate{
 		{Label: "KEC62 San Diego CA 162.400 MHz - 12 mi", Key: "a"},
 		{Label: "WNG712 Coachella / Spanish CA 162.525 MHz - 81 mi", Key: "b"},

@@ -41,7 +41,7 @@ func TestALocationTheFeedCannotServeStopsShimmering(t *testing.T) {
 	// AND THE ROW SAYS SO ON SCREEN rather than shimmering, using the "n/a"
 	// the post-load path draws.
 	d := dash(t)
-	s := snap()
+	s := ttytest.Snap()
 	s.Locations = []snapshot.Location{{Label: "Nowhere, XX", Tag: "NOWH", WeatherAsOf: answered}}
 	m, _ := d.Update(SnapshotMsg{Snap: s})
 	frame := ttytest.StripANSI(m.(Dashboard).View().Content)

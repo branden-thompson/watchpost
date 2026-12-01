@@ -11,15 +11,16 @@ import (
 	"testing"
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
 // unlandedDash opens the map under --ascii on Oceanside with one alert in
 // the feed, and delivers nothing.
-func unlandedDash(t *testing.T, feed func(context.Context, MapAsk) MapFeed) Dashboard {
+func unlandedDash(t *testing.T, feed func(context.Context, MapAsk) MapFeed) host {
 	t.Helper()
-	d := mapDash(t, Config{ASCII: true, Map: &Hooks{MapFeed: feed}})
-	m, _ := d.Update(SnapshotMsg{Snap: placedSnap()})
-	d = m.(Dashboard)
+	d := mapHost(t, hostConfig{ASCII: true, Map: &Hooks{MapFeed: feed}})
+	m, _ := d.Update(hostSnapshot{Snap: ttytest.PlacedSnap()})
+	d = m
 	d, _ = pressKey(d, "g")
 	return d
 }
@@ -61,7 +62,7 @@ func TestTheAlertsAndTheLayersLandApart(t *testing.T) {
 	}
 	d := unlandedDash(t, both)
 	m, _ := d.Update(d.mapModel.mapFeedCmd(laneAlerts, d.mapEnv())())
-	d = m.(Dashboard)
+	d = m
 	if _, ok := d.mapModel.mapPane.given["alert/w1"]; !ok || !d.mapModel.alertsLanded(d.mapEnv()) {
 		t.Fatal("the alerts' answer was not drawn on its own")
 	}
@@ -71,7 +72,7 @@ func TestTheAlertsAndTheLayersLandApart(t *testing.T) {
 		}
 	}
 	m, _ = d.Update(d.mapModel.mapFeedCmd(laneLayers, d.mapEnv())())
-	d = m.(Dashboard)
+	d = m
 	if _, ok := d.mapModel.mapPane.given["alert/w1"]; !ok {
 		t.Error("the layers' answer took the alerts away")
 	}
