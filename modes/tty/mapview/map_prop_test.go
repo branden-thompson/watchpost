@@ -18,7 +18,7 @@ import (
 func pressMap(t *testing.T, d host, key string) host {
 	t.Helper()
 	m, cmd := d.Update(mapKeyMsg(t, key))
-	if d = m; d.modal == MapModalPropAck {
+	if d = m; d.modal == WindowPropAck {
 		m, _ = d.Update(mapKeyMsg(t, "enter"))
 		d = m
 	}
@@ -217,11 +217,11 @@ func TestNoRegionIsNamedInThePropagationMode(t *testing.T) {
 // weather mode last used.
 func TestThePropagationModeIsAKeymapAction(t *testing.T) {
 	b := defaultMapKeyMap()[actMapProp]
-	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(MapActions, actMapProp) {
-		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(MapActions, actMapProp))
+	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(Actions, actMapProp) {
+		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(Actions, actMapProp))
 	}
 	var help []string
-	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
+	for _, r := range HelpRows(defaultMapKeyMap(), false) {
 		help = append(help, r.Keys+"  "+r.Help)
 	}
 	if text := strings.Join(help, "\n"); !strings.Contains(text, "P") || !strings.Contains(text, "Propagation") {

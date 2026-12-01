@@ -59,7 +59,7 @@ func (r propRefresh) staleAfter() time.Duration { return time.Hour + r.every() }
 
 // propRefreshLabel is the choice as the Settings say it, the refresh-now key
 // named as bound.
-func (mm MapModel) propRefreshLabel() string {
+func (mm Model) propRefreshLabel() string {
 	switch mm.mapPropRefresh {
 	case refreshEvery10:
 		return "Every 10 min"
@@ -84,7 +84,7 @@ func propRefreshNote(r propRefresh) string {
 
 // cyclePropRefresh moves the refresh picker, and round again; an open mode
 // sets its next tick by the new choice (ArmPropRefresh).
-func (mm MapModel) cyclePropRefresh(forward bool) (MapModel, MapWant) {
+func (mm Model) cyclePropRefresh(forward bool) (Model, Want) {
 	mm.mapPropRefresh = controls.CycleIn(propRefreshChoices, controls.Itself, mm.mapPropRefresh, forward)
 	return mm.wantTouched()
 }
@@ -113,7 +113,7 @@ func noReadingsLabel(corrected bool) string {
 // togglePropCorrect switches the no-readings correction; an open mode asks
 // for its snapshot with it, which go-ionomaps answers without a request
 // (ArmPropOptions).
-func (mm MapModel) togglePropCorrect() (MapModel, MapWant) {
+func (mm Model) togglePropCorrect() (Model, Want) {
 	mm.mapPropCorrect = !mm.mapPropCorrect
 	return mm.wantTouched()
 }
@@ -151,7 +151,7 @@ func stationsNote(noGIRO bool) string {
 // togglePropStations switches GIRO's stations; an open mode asks for its
 // snapshot with the choice, which go-ionomaps answers without a request
 // (ArmPropOptions).
-func (mm MapModel) togglePropStations() (MapModel, MapWant) {
+func (mm Model) togglePropStations() (Model, Want) {
 	mm.mapPropNoGIRO = !mm.mapPropNoGIRO
 	return mm.wantTouched()
 }

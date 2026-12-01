@@ -10,10 +10,10 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 )
 
-// MapWords are the map's Settings as the file has them (0.19.6 design MS-6):
-// the words the map is built from (NewMapModel) and gives back for the save
-// (MapModel.Saved), with the Propagation acknowledgement's wording last seen.
-type MapWords struct {
+// Words are the map's Settings as the file has them (0.19.6 design MS-6):
+// the words the map is built from (New) and gives back for the save
+// (Model.Saved), with the Propagation acknowledgement's wording last seen.
+type Words struct {
 	Maps           string          // "on" (the default) or "off"
 	Description    string          // "with" (the default), "instead" or "off"
 	Scale          string          // the scale the map opens at: "state" (the default), "county" or "region"
@@ -65,7 +65,7 @@ type mapChoices struct {
 
 // mapChoicesOf reads the map's Settings from the file's words; a word the
 // file does not offer is the Setting's default.
-func mapChoicesOf(w MapWords) mapChoices {
+func mapChoicesOf(w Words) mapChoices {
 	return mapChoices{
 		mapsOff:         w.Maps == "off",
 		mapDesc:         mapDescByKey(w.Description),

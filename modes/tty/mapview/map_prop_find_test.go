@@ -28,7 +28,7 @@ var reykjavik = snapshot.LocationRef{Label: "Reykjavik, IS", Lat: 64.1, Lon: -21
 func typeFind(t *testing.T, d host, query string) host {
 	t.Helper()
 	d = pressMap(t, d, "/")
-	if d.modal != MapModalPropFind {
+	if d.modal != WindowPropFind {
 		t.Fatalf("/ opened window %v; want the place finder (FR-1.10)", d.modal)
 	}
 	for _, r := range query {
@@ -63,18 +63,18 @@ func TestFocusReturnsAfterAFind(t *testing.T) {
 		return snapshot.LocationRef{}, errors.New("no match in the offline index - try a city, coordinates or a grid locator")
 	}
 	d = typeFind(t, d, "nowhere at all")
-	if d.modal != MapModalPropFind || !strings.Contains(strings.Join(d.mapModel.propFindLines(d.opts()), "\n"), "no match in the offline index") {
+	if d.modal != WindowPropFind || !strings.Contains(strings.Join(d.mapModel.propFindLines(d.opts()), "\n"), "no match in the offline index") {
 		t.Fatalf("a failed find: window %v, lines %q", d.modal, d.mapModel.propFindLines(d.opts()))
 	}
 	if lines := strings.Join(strings.Fields(strings.Join(d.mapModel.propFindLines(d.opts()), " ")), " "); !strings.Contains(lines, "press Enter to try") {
 		t.Errorf("a failed find does not say Enter tries again (AX-10): %q", lines)
 	}
-	if m, _ := d.Update(mapKeyMsg(t, "esc")); m.modal != MapModalMap {
+	if m, _ := d.Update(mapKeyMsg(t, "esc")); m.modal != WindowMap {
 		t.Errorf("Esc left window %v; the map", m.modal)
 	}
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	d = typeFind(t, d, "Reykjavik")
-	if d.modal != MapModalMap {
+	if d.modal != WindowMap {
 		t.Errorf("after a place was found the focus is on window %v; the map", d.modal)
 	}
 	late := snapshot.LocationRef{Label: "An earlier find's answer", Lat: 1, Lon: 1}
@@ -83,7 +83,7 @@ func TestFocusReturnsAfterAFind(t *testing.T) {
 	}
 	d = pressMap(t, d, "/")
 	m, _ := d.Update(mapKeyMsg(t, "enter"))
-	if d = m; d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || d.modal != MapModalMap {
+	if d = m; d.mapModel.mapPane.propFound != nil || slices.Contains(placeIDs(d), foundPlaceID) || d.modal != WindowMap {
 		t.Errorf("an empty Enter left the mark: %v, %v, window %v", d.mapModel.mapPane.propFound, placeIDs(d), d.modal)
 	}
 }
@@ -98,7 +98,7 @@ func TestTheBroadcasterAnswersAFoundPlaceAsItsTarget(t *testing.T) {
 	d := stationDash(t)
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	d = typeFind(t, d, "Reykjavik")
-	if words := MapModel.propCentreWords(envOf(workCentre(t, d))); !strings.Contains(words, "64.") {
+	if words := Model.propCentreWords(envOf(workCentre(t, d))); !strings.Contains(words, "64.") {
 		t.Errorf("the centre's answer is not for the place found: %q", words)
 	}
 	centred := "Found Reykjavik, IS: marked at the map's centre, and not kept."
@@ -218,7 +218,7 @@ func TestACancelledFindCancelsItsRequest(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Error("Esc left the find's lookup running")
 	}
-	if m.modal != MapModalMap {
+	if m.modal != WindowMap {
 		t.Errorf("Esc left window %v", m.modal)
 	}
 }
@@ -334,13 +334,13 @@ func TestBackspaceErasesALetterInTheMapsFields(t *testing.T) {
 	d := mapHost(t, hostConfig{})
 	for _, c := range []struct {
 		name   string
-		window MapModal
-		field  func(mm *MapModel) *string
+		window Window
+		field  func(mm *Model) *string
 		text   string
 		want   string
 	}{
-		{"the Propagation finder", MapModalPropFind, func(mm *MapModel) *string { return &mm.mapPane.propFindQuery }, "Peñ", "Pe"},
-		{"the frequency's field", MapModalPropFreq, func(mm *MapModel) *string { return &mm.mapPane.propFreqQuery }, "14.07ñ", "14.07"},
+		{"the Propagation finder", WindowPropFind, func(mm *Model) *string { return &mm.mapPane.propFindQuery }, "Peñ", "Pe"},
+		{"the frequency's field", WindowPropFreq, func(mm *Model) *string { return &mm.mapPane.propFreqQuery }, "14.07ñ", "14.07"},
 	} { // the map's two fields (P10-02)
 		mm := d.mapModel
 		*c.field(&mm) = c.text

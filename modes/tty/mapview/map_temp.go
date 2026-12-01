@@ -177,7 +177,7 @@ const (
 
 // mapMode is the mode the map is in: Propagation while P holds it (0.19.0 D-153),
 // else Radar while the radar layer is on (0.18.0 D-94), else Forecast.
-func (mm MapModel) mapMode(e MapEnv) mapMode {
+func (mm Model) mapMode(e Env) mapMode {
 	if mm.mapPane.prop {
 		return modePropagation
 	}
@@ -189,17 +189,17 @@ func (mm MapModel) mapMode(e MapEnv) mapMode {
 
 // tempAnchor is the start of the listener's hour: Forecast mode's Now, and
 // what its days are counted from.
-func (mm MapModel) tempAnchor(e MapEnv) time.Time {
+func (mm Model) tempAnchor(e Env) time.Time {
 	now := e.Now()
 	return time.Date(now.Year(), now.Month(), now.Day(), now.Hour(), 0, 0, 0, now.Location())
 }
 
 // forecastSteps are the steps as the window stands.
-func (mm MapModel) forecastSteps(e MapEnv) []ForecastStep { return ForecastSteps(mm.tempAnchor(e)) }
+func (mm Model) forecastSteps(e Env) []ForecastStep { return ForecastSteps(mm.tempAnchor(e)) }
 
 // toggleTempSource switches the map's temperature, both modes, between NDFD
 // and Open-Meteo (0.18.0 D-93, D-190).
-func (mm MapModel) toggleTempSource() (MapModel, MapWant) {
+func (mm Model) toggleTempSource() (Model, Want) {
 	mm.mapTempNDFD = !mm.mapTempNDFD
 	return mm.wantTouched() // the next ask is for the source chosen
 }
@@ -241,13 +241,13 @@ func rainDetailLabel(full bool) string {
 const rainFullNote = "Full density asks Open-Meteo about four times the calls for the rain from Day 4 on: it bills every point of the map."
 
 // toggleRainDetail switches the rain's density past NDFD's reach (0.18.0 D-192).
-func (mm MapModel) toggleRainDetail() (MapModel, MapWant) {
+func (mm Model) toggleRainDetail() (Model, Want) {
 	mm.mapRainFull = !mm.mapRainFull
 	return mm.wantTouched() // the next ask is at the density chosen
 }
 
 // tempSourceLabel is the row's words: the source of both modes (0.18.0 D-190).
-func (mm MapModel) tempSourceLabel() string {
+func (mm Model) tempSourceLabel() string {
 	if mm.mapTempNDFD {
 		return "NDFD (NWS)"
 	}
@@ -261,9 +261,9 @@ const tempRefresh = 20 * time.Minute
 // askTemp asks the app for the temperature, off the UI goroutine, one
 // request at a time as the radar is (0.18.0 D-85). ASKED EVEN WITH THE LAYER OFF
 // while the map is open (0.18.0 D-99): held, so switching it on draws at once.
-func (mm MapModel) askTemp(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) askTemp(e Env) (Model, tea.Cmd) {
 	temp := mm.mapHooks.MapTemperature
-	if temp == nil || mm.mapPane.m == nil || e.Window != MapModalMap {
+	if temp == nil || mm.mapPane.m == nil || e.Window != WindowMap {
 		return mm, nil
 	}
 	if mm.mapPane.tempBusy {
@@ -280,7 +280,7 @@ func (mm MapModel) askTemp(e MapEnv) (MapModel, tea.Cmd) {
 
 // refreshTemp asks again once the answer has stood, or at once when the
 // listener's hour has turned: the steps and the hours move with it.
-func (mm MapModel) refreshTemp(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) refreshTemp(e Env) (Model, tea.Cmd) {
 	if e.Now().Sub(mm.mapPane.tempAt) < tempRefresh && mm.mapPane.tempAnchor.Equal(mm.tempAnchor(e)) {
 		return mm, nil
 	}
@@ -288,9 +288,9 @@ func (mm MapModel) refreshTemp(e MapEnv) (MapModel, tea.Cmd) {
 }
 
 // applyMapTemp keeps the answer and hands its grids in.
-func (mm MapModel) applyMapTemp(v mapTempMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyMapTemp(v mapTempMsg, e Env) (Model, tea.Cmd) {
 	mm.mapPane.tempBusy = false
-	if mm.mapPane.m == nil || e.Window != MapModalMap {
+	if mm.mapPane.m == nil || e.Window != WindowMap {
 		return mm, nil
 	}
 	mm = mm.timed("answered:temp", e)
@@ -314,7 +314,7 @@ func (mm MapModel) applyMapTemp(v mapTempMsg, e MapEnv) (MapModel, tea.Cmd) {
 
 // tempOverlays are the grids the mode draws: Radar mode's hours; Forecast
 // mode's Now and each day's high, or low (0.18.0 D-97).
-func (mm MapModel) tempOverlays(e MapEnv) []tuimaps.Overlay {
+func (mm Model) tempOverlays(e Env) []tuimaps.Overlay {
 	t := mm.mapPane.temp
 	var out []tuimaps.Overlay
 	if mm.layerOn(TemperatureLayer, e) { // held, not drawn, while off (0.18.0 D-99)
@@ -374,7 +374,7 @@ const totalsRowHead = "NDFD TOTALS · NOT RADAR │ "
 
 // rainKey is the colour row's head and the scale it keys: a model's rain in
 // radar's colours wherever any is drawn, else NDFD's totals in theirs.
-func (mm MapModel) rainKey() (head, preset string) {
+func (mm Model) rainKey() (head, preset string) {
 	for _, e := range mm.mapPane.legend {
 		if e.Preset == "radar" {
 			return rainRowHead, "radar"
@@ -389,7 +389,7 @@ func (mm MapModel) rainKey() (head, preset string) {
 }
 
 // rainOn reports whether Forecast mode draws its rain and snow now.
-func (mm MapModel) rainOn(e MapEnv) bool {
+func (mm Model) rainOn(e Env) bool {
 	if mm.mapMode(e) == modeRadar || !mm.layerOn(RainLayer, e) {
 		return false
 	}
@@ -404,7 +404,7 @@ func (mm MapModel) rainOn(e MapEnv) bool {
 // setTemp hands in the grids the mode draws and takes off the rest; an
 // unchanged grid is not handed in again (0.18.0 U1-28). Whether it handed any in is
 // kept as tempHanded, for the caller that draws only when the library will not.
-func (mm MapModel) setTemp(e MapEnv) MapModel {
+func (mm Model) setTemp(e Env) Model {
 	given, set := mm.reconcile(mm.mapPane.tempGiven, mm.tempOverlays(e), func(o tuimaps.Overlay, err error) {
 		mm.problem("Temperature: "+o.ID+" not drawn - "+err.Error(), e) // never swallowed (0.18.0 U2-5), never the listener's to act on (D-124)
 	})
@@ -418,7 +418,7 @@ func (mm MapModel) setTemp(e MapEnv) MapModel {
 // again - that would drop what was prepared (0.18.0 U1-28); one refused keeps the
 // form drawn before it (U2-14), and refused is told. It returns what is given now, and whether anything was
 // set.
-func (mm MapModel) reconcile(had map[string]tuimaps.Overlay, want []tuimaps.Overlay, refused func(tuimaps.Overlay, error)) (given map[string]tuimaps.Overlay, set bool) {
+func (mm Model) reconcile(had map[string]tuimaps.Overlay, want []tuimaps.Overlay, refused func(tuimaps.Overlay, error)) (given map[string]tuimaps.Overlay, set bool) {
 	m := mm.mapPane.m
 	given = map[string]tuimaps.Overlay{}
 	for _, o := range want {
@@ -447,12 +447,12 @@ func (mm MapModel) reconcile(had map[string]tuimaps.Overlay, want []tuimaps.Over
 
 // tempOn reports whether temperature - or feels-like, its other measure
 // (0.18.0 D-119) - is drawn now.
-func (mm MapModel) tempOn(e MapEnv) bool {
+func (mm Model) tempOn(e Env) bool {
 	return (mm.layerOn(TemperatureLayer, e) || mm.layerOn(FeelsLayer, e)) && len(mm.mapPane.tempGiven) > 0
 }
 
 // feelsOn reports whether feels-like is the tint drawn (0.18.0 D-119).
-func (mm MapModel) feelsOn(e MapEnv) bool {
+func (mm Model) feelsOn(e Env) bool {
 	return mm.layerOn(FeelsLayer, e) && !mm.layerOn(TemperatureLayer, e)
 }
 
@@ -468,7 +468,7 @@ const (
 // saved as the Overlays menu saves it. The loop, the temperature and every
 // timed overlay are asked or set again for the mode, and Forecast mode opens
 // on Now, stopped. From the Propagation mode it goes to Radar (0.19.0 D-153).
-func (mm MapModel) switchMode(e MapEnv) (MapModel, tea.Cmd, MapWant) {
+func (mm Model) switchMode(e Env) (Model, tea.Cmd, Want) {
 	choice := choicesOf(mm.mapLayerChoice)
 	if choice == nil {
 		choice = map[string]bool{}
@@ -483,7 +483,7 @@ func (mm MapModel) switchMode(e MapEnv) (MapModel, tea.Cmd, MapWant) {
 		choice[RadarLayer], leaving = true, true
 	}
 	mm.mapLayerChoice = layerChoiceKey(choice)
-	saved := MapWant{Settings: MapSettingsWant{Dirty: true, Save: true}} // saved at once, its command first in the batch
+	saved := Want{Settings: SettingsWant{Dirty: true, Save: true}} // saved at once, its command first in the batch
 	if leaving {
 		mm.mapPane.prop = false
 		mm, cmd := mm.enterMode(e) // the region's bound back, and the weather's data asked again
@@ -502,7 +502,7 @@ func (mm MapModel) switchMode(e MapEnv) (MapModel, tea.Cmd, MapWant) {
 // ensureMainOverlay turns temperature on when Forecast mode would otherwise
 // draw no main overlay (0.18.0 D-103) - a blank map reads as broken - and shows the
 // chip that says so. It is Forecast mode's alone, never saved (0.18.0 D-104).
-func (mm MapModel) ensureMainOverlay(e MapEnv) MapModel {
+func (mm Model) ensureMainOverlay(e Env) Model {
 	mainOn := mm.layerOn(TemperatureLayer, e) || mm.layerOn(WindLayer, e) || mm.layerOn(FeelsLayer, e) || mm.layerOn(UVLayer, e) || mm.layerOn(AirLayer, e) // temperature, feels-like, wind, UV or air quality (0.18.0 D-110, D-119, D-137, D-139)
 	if mm.mapMode(e) == modeForecast && mm.mapHooks.MapTemperature != nil && !mainOn {
 		mm.mapPane.tempAuto, mm.mapPane.modeChip = true, true
@@ -513,7 +513,7 @@ func (mm MapModel) ensureMainOverlay(e MapEnv) MapModel {
 
 // showStep sets the library's moment for the mode: Forecast mode's step, or
 // in Radar mode none - the loop's frame is the moment (L-15.2).
-func (mm MapModel) showStep(e MapEnv) MapModel {
+func (mm Model) showStep(e Env) Model {
 	m := mm.mapPane.m
 	if m == nil {
 		return mm
@@ -530,7 +530,7 @@ func (mm MapModel) showStep(e MapEnv) MapModel {
 // resetPlayback is a mode's start: Forecast mode's playback on Now and
 // stopped, a step in flight dropped, and no automatic temperature until the
 // mode asks for one (0.18.0 D-94, D-104).
-func (mm MapModel) resetPlayback() MapModel {
+func (mm Model) resetPlayback() Model {
 	mm.mapPane.fcStep, mm.mapPane.fcPlaying = 0, false
 	mm.mapPane.fcGen++
 	mm.mapPane.tempAuto = false
@@ -538,7 +538,7 @@ func (mm MapModel) resetPlayback() MapModel {
 }
 
 // flipHighLow switches Forecast mode's days between high and low (0.18.0 D-97).
-func (mm MapModel) flipHighLow(e MapEnv) MapModel {
+func (mm Model) flipHighLow(e Env) Model {
 	if mm.mapMode(e) == modeForecast {
 		mm.mapPane.fcLow = !mm.mapPane.fcLow
 		return mm.setTemp(e).renderMap(e)
@@ -550,14 +550,14 @@ func (mm MapModel) flipHighLow(e MapEnv) MapModel {
 type forecastTickMsg struct{ gen uint64 }
 
 // forecastTick is the next step's tick.
-func (mm MapModel) forecastTick(e MapEnv) tea.Cmd {
+func (mm Model) forecastTick(e Env) tea.Cmd {
 	gen := mm.mapPane.fcGen
 	return frame.TickAfter(e.Ticks, mm.mapPlayback, forecastTickMsg{gen: gen}) // at the speed chosen (0.19.0 D-361)
 }
 
 // handleForecastPlayback is the playback keys in Forecast mode: the host
 // steps, since there is no loop for the library to play (L-15.2).
-func (mm MapModel) handleForecastPlayback(act term.Action, e MapEnv) (MapModel, tea.Cmd, bool) {
+func (mm Model) handleForecastPlayback(act term.Action, e Env) (Model, tea.Cmd, bool) {
 	last := len(mm.forecastSteps(e)) - 1
 	var cmd tea.Cmd
 	switch act {
@@ -584,8 +584,8 @@ func (mm MapModel) handleForecastPlayback(act term.Action, e MapEnv) (MapModel, 
 }
 
 // applyForecastTick advances a playing forecast one step, holding the last.
-func (mm MapModel) applyForecastTick(v forecastTickMsg, e MapEnv) (MapModel, tea.Cmd) {
-	playing := v.gen == mm.mapPane.fcGen && mm.mapPane.fcPlaying && e.Window == MapModalMap && mm.mapMode(e) == modeForecast
+func (mm Model) applyForecastTick(v forecastTickMsg, e Env) (Model, tea.Cmd) {
+	playing := v.gen == mm.mapPane.fcGen && mm.mapPane.fcPlaying && e.Window == WindowMap && mm.mapMode(e) == modeForecast
 	if !playing {
 		return mm, nil
 	}
@@ -612,7 +612,7 @@ type TimedOverlay struct {
 
 // timedAnchor is the moment the mode calls now: in Radar mode the newest
 // observed frame, else the start of the listener's hour.
-func (mm MapModel) timedAnchor(e MapEnv) time.Time {
+func (mm Model) timedAnchor(e Env) time.Time {
 	if mm.mapMode(e) == modeRadar && mm.mapPane.m != nil {
 		if st := mm.mapPane.m.Loop(); st.Count > 0 {
 			return st.Now
@@ -627,7 +627,7 @@ func (mm MapModel) timedAnchor(e MapEnv) time.Time {
 // issued after the newest radar frame, or inside the listener's hour, is
 // drawn from the mode's now - the map never hides a warning in effect. A
 // quake has happened: from its time on, and in Forecast mode on Now alone.
-func (mm MapModel) spanFor(t TimedOverlay, e MapEnv) tuimaps.Span {
+func (mm Model) spanFor(t TimedOverlay, e Env) tuimaps.Span {
 	anchor := mm.timedAnchor(e)
 	sp := tuimaps.Span{From: t.From, Until: t.Until}
 	if !t.From.IsZero() && !t.From.After(e.Now()) && t.From.After(anchor) {
@@ -645,7 +645,7 @@ func (mm MapModel) spanFor(t TimedOverlay, e MapEnv) tuimaps.Span {
 // retime sets the feed's overlays again with the mode's spans: after a mode
 // switch, a step, or a new loop. Only an overlay whose span changed is
 // handed in again.
-func (mm MapModel) retime(e MapEnv) MapModel {
+func (mm Model) retime(e Env) Model {
 	if mm.mapPane.m == nil || mm.mapPane.feed == nil {
 		return mm
 	}
@@ -655,7 +655,7 @@ func (mm MapModel) retime(e MapEnv) MapModel {
 // retimeDrawn is retime, drawn once: the feed's overlays set again with the
 // mode's spans, which draws, or with no feed yet, the frame drawn alone - so a
 // step, a tick and the mode's switch draw the frame once, not twice (W14, P-9).
-func (mm MapModel) retimeDrawn(e MapEnv) MapModel {
+func (mm Model) retimeDrawn(e Env) Model {
 	if mm.mapPane.feed == nil {
 		return mm.renderMap(e)
 	}
@@ -666,7 +666,7 @@ func (mm MapModel) retimeDrawn(e MapEnv) MapModel {
 // the HUM LEAD's layout (UAT-2 U2-19), three rows flush right: FORECAST; the
 // temperature's source as a chip, O-METEO or NDFD on its ground, when it is drawn;
 // the step in capitals, NOW or FRI HIGHS.
-func (mm MapModel) forecastBadge(e MapEnv) string {
+func (mm Model) forecastBadge(e Env) string {
 	chip := ""
 	if mm.tempOn(e) {
 		chip = frame.ChipFace(mm.tempFace(e)) // no brackets (0.18.0 D-174)
@@ -676,7 +676,7 @@ func (mm MapModel) forecastBadge(e MapEnv) string {
 
 // badgeStep is the step as the badge says it: NOW, or the day and HIGHS or
 // LOWS - TODAY HIGHS, FRI LOWS.
-func (mm MapModel) badgeStep(e MapEnv) string {
+func (mm Model) badgeStep(e Env) string {
 	if mm.mapPane.fcStep == 0 {
 		switch {
 		case mm.layerOn(UVLayer, e):
@@ -718,7 +718,7 @@ func (mm MapModel) badgeStep(e MapEnv) string {
 
 // stepSource is the source of the step shown: Open-Meteo on a day it filled
 // (0.18.0 D-100), else the source asked.
-func (mm MapModel) stepSource(e MapEnv) string {
+func (mm Model) stepSource(e Env) string {
 	if at := mm.mapPane.fcStep; at > 0 && mm.mapMode(e) == modeForecast {
 		side := "high"
 		switch {
@@ -738,7 +738,7 @@ func (mm MapModel) stepSource(e MapEnv) string {
 }
 
 // tempFace is the temperature source as its chip says it: O-METEO or NDFD.
-func (mm MapModel) tempFace(e MapEnv) string {
+func (mm Model) tempFace(e Env) string {
 	if mm.stepSource(e) == "Open-Meteo" {
 		return "O-METEO"
 	}
@@ -746,7 +746,7 @@ func (mm MapModel) tempFace(e MapEnv) string {
 }
 
 // stepWords are the step shown, short: "Now", "Sun high", "Tmrw low".
-func (mm MapModel) stepWords(e MapEnv) string {
+func (mm Model) stepWords(e Env) string {
 	steps := mm.forecastSteps(e)
 	s := steps[min(mm.mapPane.fcStep, len(steps)-1)]
 	if mm.mapPane.fcStep == 0 {
@@ -761,7 +761,7 @@ func (mm MapModel) stepWords(e MapEnv) string {
 
 // forecastStatus is Forecast mode's line in the radar line's place: the step,
 // where it is among the steps, and whether it plays.
-func (mm MapModel) forecastStatus(e MapEnv) string {
+func (mm Model) forecastStatus(e Env) string {
 	steps := mm.forecastSteps(e)
 	at := min(mm.mapPane.fcStep, len(steps)-1)
 	state := "stopped"
@@ -779,7 +779,7 @@ func (mm MapModel) forecastStatus(e MapEnv) string {
 // place (0.18.0 D-94): the step's words above its mark; the steps as a bar, the step
 // keys at its ends; beneath, each step's short name where it fits, and the
 // high/low keys.
-func (mm MapModel) forecastTimeline(width int, e MapEnv) []string {
+func (mm Model) forecastTimeline(width int, e Env) []string {
 	steps := mm.forecastSteps(e)
 	n := float64(len(steps) - 1)
 	cur := min(mm.mapPane.fcStep, len(steps)-1)
@@ -801,7 +801,7 @@ func (mm MapModel) forecastTimeline(width int, e MapEnv) []string {
 // tempLegendRow is the temperature's colours under the map in Forecast mode,
 // as the radar's row is (0.18.0 W10.10): a swatch a band, coldest to warmest, each
 // band's lower bound written where colour is off.
-func (mm MapModel) tempLegendRow(width int, e MapEnv) string {
+func (mm Model) tempLegendRow(width int, e Env) string {
 	switch { // the key of what is drawn: its scale is in the map's legend
 	case mm.layerOn(UVLayer, e) && mm.legendHas("uv"):
 		return mm.presetRow("uv", "UV │ ", "LOW ", " EXTREME", width) // 0.18.0 D-137, D-140: the key the bands are read by
@@ -818,13 +818,13 @@ func (mm MapModel) tempLegendRow(width int, e MapEnv) string {
 }
 
 // legendHas reports whether a preset is in the map's legend: drawn.
-func (mm MapModel) legendHas(preset string) bool {
+func (mm Model) legendHas(preset string) bool {
 	return slices.ContainsFunc(mm.mapPane.legend, func(e tuimaps.LegendEntry) bool { return e.Preset == preset })
 }
 
 // legendClasses are a preset's classes in the map's legend, low to high:
 // none where it is not drawn.
-func (mm MapModel) legendClasses(preset string) []tuimaps.Class {
+func (mm Model) legendClasses(preset string) []tuimaps.Class {
 	for _, e := range mm.mapPane.legend {
 		if e.Preset == preset {
 			return e.Classes
@@ -842,7 +842,7 @@ func rainIsRadar(key string, mode mapMode) bool {
 
 // presetRow is a preset's colours as a row of swatches, low to high, each
 // class's words on it in black or white, whichever reads (0.18.0 U2-18).
-func (mm MapModel) presetRow(preset, head, colder, warmer string, width int) string {
+func (mm Model) presetRow(preset, head, colder, warmer string, width int) string {
 	classes := mm.legendClasses(preset)
 	room := width - render.Width(head+colder+warmer)
 	if len(classes) == 0 || room < len(classes)*2 {
@@ -862,7 +862,7 @@ func (mm MapModel) presetRow(preset, head, colder, warmer string, width int) str
 //
 // fcStep is a position (#12): a step of the forecast, whose steps the
 // timeline's words beside it carry.
-func (mm MapModel) tempMemoKey(e MapEnv) string {
+func (mm Model) tempMemoKey(e Env) string {
 	p := mm.mapPane
 	return strings.Join([]string{p.temp.Source, strings.Join(p.temp.Notes, "\n"), fmt.Sprint(p.temp.LayerNotes), fmt.Sprint(p.temp.Chips), strconv.FormatBool(mm.rainOn(e)),
 		strconv.Itoa(p.fcStep), strconv.FormatBool(p.fcLow), strconv.FormatBool(p.fcPlaying),
@@ -872,7 +872,7 @@ func (mm MapModel) tempMemoKey(e MapEnv) string {
 // tempNotes are the words temperature says under the map: what its source
 // lacks, while it does. Its credit is its badge's, in full the Status
 // window's (0.18.0 D-131, D-132).
-func (mm MapModel) tempNotes(e MapEnv) []string {
+func (mm Model) tempNotes(e Env) []string {
 	var out []string
 	if mm.layerOn(TemperatureLayer, e) || mm.layerOn(FeelsLayer, e) {
 		out = append(out, mm.mapPane.temp.Notes...)

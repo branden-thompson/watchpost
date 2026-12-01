@@ -130,7 +130,7 @@ func (d Dashboard) mapNoticeSlots() []noticeSlot {
 }
 
 // mapSlot is a slot for one of the map's notices.
-func mapSlot(n mapview.MapNotice) noticeSlot {
+func mapSlot(n mapview.Notice) noticeSlot {
 	return slotOf(settingsNotice{n.Label, n.Text, n.Tone}, n.Shown, n.Room)
 }
 

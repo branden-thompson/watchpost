@@ -62,7 +62,7 @@ type MapFrame struct {
 var placeWords = regexp.MustCompile(`[A-Z][A-Za-z'.-]{2,}(?: [A-Z][A-Za-z'.-]+)*`)
 
 // recordFrame tells the recorder the frame just drawn; nothing without one.
-func (mm MapModel) recordFrame(status tuimaps.Status, e MapEnv) {
+func (mm Model) recordFrame(status tuimaps.Status, e Env) {
 	if mm.mapHooks.MapFrame == nil || mm.mapPane.m == nil {
 		return
 	}
@@ -84,7 +84,7 @@ func (mm MapModel) recordFrame(status tuimaps.Status, e MapEnv) {
 }
 
 // radarGivenIDs is the radar's loops handed in, by id, sorted.
-func (mm MapModel) radarGivenIDs() []string {
+func (mm Model) radarGivenIDs() []string {
 	out := make([]string, 0, len(mm.mapPane.radarGiven))
 	for id := range mm.mapPane.radarGiven {
 		out = append(out, id)
@@ -95,7 +95,7 @@ func (mm MapModel) radarGivenIDs() []string {
 
 // radarFrameCounts is each radar loop's frames with a picture and its gaps,
 // by id.
-func (mm MapModel) radarFrameCounts() map[string]string {
+func (mm Model) radarFrameCounts() map[string]string {
 	out := map[string]string{}
 	for id, o := range mm.mapPane.radarGiven {
 		if o.Image == nil {
@@ -113,7 +113,7 @@ func (mm MapModel) radarFrameCounts() map[string]string {
 }
 
 // tempGivenByLayer counts the temperature feed's overlays by layer.
-func (mm MapModel) tempGivenByLayer() map[string]int {
+func (mm Model) tempGivenByLayer() map[string]int {
 	t := mm.mapPane.temp
 	return map[string]int{TemperatureLayer: len(t.Overlays) + len(t.High) + len(t.Low), FeelsLayer: len(t.Feels) + len(t.FeelsHigh) + len(t.FeelsLow),
 		WindLayer: len(t.Wind) + len(t.WindDays), UVLayer: len(t.UV) + len(t.UVDays), AirLayer: len(t.Air) + len(t.AirDays)}
@@ -121,7 +121,7 @@ func (mm MapModel) tempGivenByLayer() map[string]int {
 
 // givenSpans are the temperature overlays handed in and their spans, while
 // the recorder keeps text.
-func (mm MapModel) givenSpans() map[string]string {
+func (mm Model) givenSpans() map[string]string {
 	if !mm.mapHooks.MapFrameText {
 		return nil
 	}
@@ -134,14 +134,14 @@ func (mm MapModel) givenSpans() map[string]string {
 
 // frameChips and frameNotes are the temperature feed's, while the recorder
 // keeps text.
-func (mm MapModel) frameChips() map[string][]string {
+func (mm Model) frameChips() map[string][]string {
 	if !mm.mapHooks.MapFrameText {
 		return nil
 	}
 	return mm.mapPane.temp.Chips
 }
 
-func (mm MapModel) frameNotes() []string {
+func (mm Model) frameNotes() []string {
 	if !mm.mapHooks.MapFrameText {
 		return nil
 	}
@@ -149,7 +149,7 @@ func (mm MapModel) frameNotes() []string {
 }
 
 // frameText is the frame's plain text while the recorder is asked for it.
-func (mm MapModel) frameText(plain string) string {
+func (mm Model) frameText(plain string) string {
 	if !mm.mapHooks.MapFrameText {
 		return ""
 	}
@@ -157,10 +157,10 @@ func (mm MapModel) frameText(plain string) string {
 }
 
 // radarCells counts the frame's cells drawn in one of the radar's colours.
-func (mm MapModel) radarCells() int { return mm.presetCells()["radar"] }
+func (mm Model) radarCells() int { return mm.presetCells()["radar"] }
 
 // presetCells counts the frame's cells drawn in each legend preset's colours.
-func (mm MapModel) presetCells() map[string]int {
+func (mm Model) presetCells() map[string]int {
 	text := strings.Join(mm.mapPane.lines, "\n")
 	out := map[string]int{}
 	for _, e := range mm.mapPane.legend {

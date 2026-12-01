@@ -4,4 +4,4 @@ import pathlib
 p = pathlib.Path('modes/tty/mapview/map_prefs.go'); s = p.read_text()
 old = '\tmm.mapQuakeFeed = controls.CycleIn(quakeFeeds, controls.Itself, mm.mapQuakeFeed, forward)\n\treturn mm.wantTouched()\n'
 assert s.count(old) == 1, 'm798'
-p.write_text(s.replace(old, '\tmm.mapQuakeFeed = controls.CycleIn(quakeFeeds, controls.Itself, mm.mapQuakeFeed, forward)\n\treturn mm, MapWant{}\n', 1))
+p.write_text(s.replace(old, '\tmm.mapQuakeFeed = controls.CycleIn(quakeFeeds, controls.Itself, mm.mapQuakeFeed, forward)\n\treturn mm, Want{}\n', 1))

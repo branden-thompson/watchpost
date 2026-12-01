@@ -33,7 +33,7 @@ func mapNight(at time.Time) tuimaps.Overlay { return tuimaps.NightOverlay(mapNig
 // D-199): in the Propagation mode always once it has a snapshot, for the hour
 // shown; in the weather modes while Day / night is on - Forecast mode's for
 // the middle of its step, Radar mode's for the clock.
-func (mm MapModel) nightWanted(e MapEnv) (time.Time, bool) {
+func (mm Model) nightWanted(e Env) (time.Time, bool) {
 	switch {
 	case mm.inPropagation(e):
 		return mm.propNightMoment(e), mm.mapPane.propSnap != nil
@@ -51,7 +51,7 @@ func (mm MapModel) nightWanted(e MapEnv) (time.Time, bool) {
 }
 
 // setNight hands the library the night as wanted, or takes it off.
-func (mm MapModel) setNight(e MapEnv) MapModel {
+func (mm Model) setNight(e Env) Model {
 	if mm.mapPane.m == nil {
 		return mm
 	}
@@ -69,8 +69,8 @@ func (mm MapModel) setNight(e MapEnv) MapModel {
 
 // FollowNight hands the night in again when the moment it is for has moved a
 // step, or takes it off or on, while the map is shown.
-func (mm MapModel) FollowNight(e MapEnv) MapModel {
-	if e.Window != MapModalMap || mm.mapPane.m == nil {
+func (mm Model) FollowNight(e Env) Model {
+	if e.Window != WindowMap || mm.mapPane.m == nil {
 		return mm
 	}
 	at, on := mm.nightWanted(e)
@@ -84,7 +84,7 @@ func (mm MapModel) FollowNight(e MapEnv) MapModel {
 // edge - the edge alone in the Propagation mode, whose field the shade does
 // not darken (AX-13) - and the moment they are for, by the window's clock
 // as every other time in the words (AX-8); none where it is not drawn.
-func (mm MapModel) nightWords(e MapEnv) string {
+func (mm Model) nightWords(e Env) string {
 	if len(mm.mapPane.nightGiven) == 0 {
 		return ""
 	}

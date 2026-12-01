@@ -46,7 +46,7 @@ func TestABlankRowSetsTheTabsOffThePage(t *testing.T) {
 	}
 }
 
-// TestTheMapsRowsFitTheSettingsView holds MapSettingsView's Visible, a bit
+// TestTheMapsRowsFitTheSettingsView holds SettingsView's Visible, a bit
 // for each of the map's rows counted from rowMapsOn: every row of the map's
 // three groups lies between rowMapsOn and rowMapLayers, and they fit 64 bits.
 func TestTheMapsRowsFitTheSettingsView(t *testing.T) {

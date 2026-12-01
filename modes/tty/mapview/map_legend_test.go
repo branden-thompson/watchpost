@@ -36,7 +36,7 @@ func TestTheLegendBoxIsRetired(t *testing.T) {
 	if strings.Contains(ttytest.StripANSI(d.mapModel.mapStatusLine(d.mapEnv())), "Legend") {
 		t.Error("the chips still offer the legend")
 	}
-	for _, r := range MapHelpRows(d.mapModel.mapKeys, false) {
+	for _, r := range HelpRows(d.mapModel.mapKeys, false) {
 		if strings.Contains(r.Help, "Legend") {
 			t.Errorf("Help still lists %q", r.Help)
 		}

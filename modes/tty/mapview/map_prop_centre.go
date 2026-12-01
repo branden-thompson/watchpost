@@ -40,7 +40,7 @@ type propCentreMsg struct{ centre propCentre }
 
 // propCentreAt is the map's centre, to the step, its longitude wrapped;
 // false with no map.
-func (mm MapModel) propCentreAt() (ionomaps.LatLon, bool) {
+func (mm Model) propCentreAt() (ionomaps.LatLon, bool) {
 	m := mm.mapPane.m
 	if m == nil {
 		return ionomaps.LatLon{}, false
@@ -60,9 +60,9 @@ func propStepped(lat, lon float64) ionomaps.LatLon {
 // propCentreWanted is the centre's answer the window wants: for the hour
 // shown, the selected place and the centre; false with nothing to work it
 // out from, or the map not the window shown.
-func (mm MapModel) propCentreWanted(e MapEnv) (propCentreKey, bool) {
+func (mm Model) propCentreWanted(e Env) (propCentreKey, bool) {
 	key, ok := mm.propChartWanted(e)
-	if !ok || e.Window != MapModalMap || !mm.propRole(e).target {
+	if !ok || e.Window != WindowMap || !mm.propRole(e).target {
 		return propCentreKey{}, false // the library is asked for its centre only in this mode (0.19.0 D-41); on Observer the block is the centre's (D-193)
 	}
 	centre, at := mm.propCentreAt()
@@ -74,7 +74,7 @@ func (mm MapModel) propCentreWanted(e MapEnv) (propCentreKey, bool) {
 
 // ArmPropCentre asks for the centre's answer when the map has moved, or
 // what it is worked out from has changed.
-func (mm MapModel) ArmPropCentre(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) ArmPropCentre(e Env) (Model, tea.Cmd) {
 	if mm.viewSettling() {
 		return mm, nil
 	}
@@ -97,7 +97,7 @@ func workPropCentre(snap ionomaps.Snapshot, key propCentreKey) propCentre {
 // the name given, the box's in capitals, the words' as it is (AX-8) - the
 // distance, the bands usable and the limits, and the frequency held; nil on
 // Observer, or while there is none for the snapshot shown.
-func (mm MapModel) propCentreLines(from string, e MapEnv) []string {
+func (mm Model) propCentreLines(from string, e Env) []string {
 	c, origin := mm.mapPane.propCentre, mm.mapPane.propOrigin
 	shown := mm.propOnScreen()
 	if key, ok := mm.propCentreWanted(e); !ok || key != c.key { // the answer for what is shown now: the hour, the noise, the station (P-6)
@@ -126,7 +126,7 @@ func (mm MapModel) propCentreLines(from string, e MapEnv) []string {
 
 // propNearestWords say how far the answer's nearest station is, and when
 // its readings are unscored, to verify on air (0.19.0 D-181); or that none fed it.
-func (mm MapModel) propNearestWords(n ionomaps.Nearest, e MapEnv) string {
+func (mm Model) propNearestWords(n ionomaps.Nearest, e Env) string {
 	if !n.Known {
 		return "No station fed this answer"
 	}
@@ -139,7 +139,7 @@ func (mm MapModel) propNearestWords(n ionomaps.Nearest, e MapEnv) string {
 
 // propCentreBox is the centre's answer boxed for the map's upper left
 // (0.19.0 D-180); nil while there is none.
-func (mm MapModel) propCentreBox(e MapEnv) []string {
+func (mm Model) propCentreBox(e Env) []string {
 	lines := mm.propCentreLines(strings.ToUpper(mm.mapPane.propOrigin.name), e)
 	if lines == nil {
 		return nil
@@ -155,7 +155,7 @@ func (mm MapModel) propCentreBox(e MapEnv) []string {
 // withPropCentre lays the centre's box over the map's upper left and marks
 // the centre, in the Propagation mode, while the menu leaves the corner
 // free.
-func (mm MapModel) withPropCentre(lines []string, size tuimaps.Size, e MapEnv) []string {
+func (mm Model) withPropCentre(lines []string, size tuimaps.Size, e Env) []string {
 	if !mm.inPropagation(e) || mm.mapPane.menuOn || len(lines) == 0 {
 		return lines
 	}
@@ -169,7 +169,7 @@ func (mm MapModel) withPropCentre(lines []string, size tuimaps.Size, e MapEnv) [
 // propCentreWords are the centre's answer said (0.19.0 FR-3.1): the last of the
 // mode's words, the station named as it is, and each clause begun in the
 // sentence's lower case.
-func (mm MapModel) propCentreWords(e MapEnv) string {
+func (mm Model) propCentreWords(e Env) string {
 	o := mm.mapPane.propOrigin
 	lines := mm.propCentreLines(geo.SpokenPlace(o.name, o.country), e) // the station abroad by its country (0.19.0 D-231)
 	if c := mm.mapPane.propCentre; lines == nil && c.err != nil {

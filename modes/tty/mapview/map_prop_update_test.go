@@ -132,7 +132,7 @@ func TestThePropagationModeFetchesNothingUntilOpened(t *testing.T) {
 func TestNothingIsFetchedBeforeTheAcknowledgement(t *testing.T) {
 	s := &seam{answer: PropagationResult{Err: errors.New("offline")}}
 	d, cmd := keyCmd(t, propDash(t, s, false), "P")
-	if d = runProp(t, d, cmd); d.modal != MapModalPropAck || s.count() != 0 {
+	if d = runProp(t, d, cmd); d.modal != WindowPropAck || s.count() != 0 {
 		t.Fatalf("with the acknowledgement up (window %d) the update was asked %d times", d.modal, s.count())
 	}
 	d, cmd = keyCmd(t, d, "enter")
@@ -221,7 +221,7 @@ func TestTheModeRefreshesUnderAWindow(t *testing.T) {
 	d, cmd := keyCmd(t, propDash(t, s, true), "P")
 	d = runProp(t, d, cmd)
 	d, _ = keyCmd(t, d, "B")
-	if d.modal != MapModalPropChart {
+	if d.modal != WindowPropChart {
 		t.Fatalf("B opened window %v; want the chart over the map", d.modal)
 	}
 	m, cmd := d.Update(propTickMsg{gen: d.mapModel.mapPane.propGen, seq: d.mapModel.mapPane.propTickSeq})

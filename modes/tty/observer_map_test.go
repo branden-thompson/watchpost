@@ -224,7 +224,7 @@ var dashStation = snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.28, Lon: -1
 // map's own picker.
 func rainFull(d Dashboard, full bool) Dashboard {
 	if (d.mapModel.Saved().RainDetail == "full") != full {
-		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.MapRowRainDetail, 0, d.mapEnv())
+		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.RowRainDetail, 0, d.mapEnv())
 	}
 	return d
 }
@@ -233,7 +233,7 @@ func rainFull(d Dashboard, full bool) Dashboard {
 // the map's own picker.
 func tempNDFD(d Dashboard, ndfd bool) Dashboard {
 	if (d.mapModel.Saved().TempSource != "open-meteo") != ndfd {
-		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.MapRowTempSource, 0, d.mapEnv())
+		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.RowTempSource, 0, d.mapEnv())
 	}
 	return d
 }
@@ -246,7 +246,7 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 	theMaps := 0
 	for m := modalNone; m < numModals; m++ { // every window (P10-02)
 		w := mapModalOf(m)
-		if w == mapview.MapModalNone {
+		if w == mapview.WindowNone {
 			continue
 		}
 		theMaps++
@@ -254,13 +254,13 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 			t.Errorf("the Dashboard's %s is the map's %d, which is the Dashboard's %s again", modalName(m), w, modalName(back))
 		}
 	}
-	for w := mapview.MapModalMap; w <= mapview.MapModalPropFreq; w++ { // the map's five (P10-02)
+	for w := mapview.WindowMap; w <= mapview.WindowPropFreq; w++ { // the map's five (P10-02)
 		if mapModalOf(modalOfMap(w)) != w {
 			t.Errorf("the map's window %d is the Dashboard's %s, which is the map's %d", w, modalName(modalOfMap(w)), mapModalOf(modalOfMap(w)))
 		}
 	}
-	if modalOfMap(mapview.MapModalNone) != modalNone {
-		t.Errorf("the map's none is the Dashboard's %s", modalName(modalOfMap(mapview.MapModalNone)))
+	if modalOfMap(mapview.WindowNone) != modalNone {
+		t.Errorf("the map's none is the Dashboard's %s", modalName(modalOfMap(mapview.WindowNone)))
 	}
 	if theMaps != 5 {
 		t.Fatalf("%d of the Dashboard's windows are the map's; the map has 5 (design MS-2): a window added on one side only", theMaps)

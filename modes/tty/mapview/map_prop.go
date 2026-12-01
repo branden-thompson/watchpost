@@ -22,19 +22,19 @@ const (
 // came from (0.19.0 D-153). It is never saved (0.19.0 D-154). Entering it takes every
 // weather layer off and the region's bound away (0.19.0 D-21); leaving it asks the
 // weather mode's data again, as R does.
-func (mm MapModel) togglePropagation(e MapEnv) (MapModel, tea.Cmd, MapWant) {
+func (mm Model) togglePropagation(e Env) (Model, tea.Cmd, Want) {
 	mm.mapPane.prop = !mm.mapPane.prop
 	mm, cmd := mm.enterMode(e)
 	if mm.mapMode(e) == modePropagation && mm.propAckDue() {
 		return mm, cmd, mm.openPropAck() // before anything of the mode's is fetched (0.19.0 D-81): closing it asks
 	}
 	mm, update := mm.askPropagation(e)
-	return mm, tea.Batch(cmd, update), MapWant{}
+	return mm, tea.Batch(cmd, update), Want{}
 }
 
 // enterMode sets the map up for the mode it is now in: its bound, its layers
 // and its playback, and asks what the mode draws.
-func (mm MapModel) enterMode(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) enterMode(e Env) (Model, tea.Cmd) {
 	mm = mm.resetPlayback()
 	mm.mapPane.gen++
 	mm = mm.ensureMainOverlay(e)
@@ -53,12 +53,12 @@ func (mm MapModel) enterMode(e MapEnv) (MapModel, tea.Cmd) {
 }
 
 // propagationBadge is the Propagation mode's badge in the radar badge's place.
-func (mm MapModel) propagationBadge() string {
+func (mm Model) propagationBadge() string {
 	return mapBadge(render.Tint(propagationLabel, render.Tok(render.ModalTitle)), "", "")
 }
 
 // propChipWords are the P chip's words: whether the Propagation mode is on.
-func (mm MapModel) propChipWords(e MapEnv) string {
+func (mm Model) propChipWords(e Env) string {
 	switch mm.mapMode(e) {
 	case modePropagation:
 		return "Propagation On"
@@ -70,7 +70,7 @@ func (mm MapModel) propChipWords(e MapEnv) string {
 // outsideText is the window's words for a place in no region: no weather map
 // is drawn for it, and the key that opens the Propagation mode, as bound,
 // which covers the whole world (0.19.0 D-21).
-func (mm MapModel) outsideText() string {
+func (mm Model) outsideText() string {
 	text := mm.mapPane.outside + " is outside every region the weather map covers - the contiguous United States, Alaska, Hawaii, Puerto Rico and the Virgin Islands, Guam and the Northern Marianas, and American Samoa - so no weather map is drawn for it."
 	if keys := mm.mapKeys[actMapProp].Keys; len(keys) > 0 {
 		text += " Press " + keys[0] + " for the Propagation mode, which covers the whole world."
@@ -80,7 +80,7 @@ func (mm MapModel) outsideText() string {
 
 // outsideStated reports whether the window states the place is outside every
 // region in place of the map: in a weather mode, for a place in no region.
-func (mm MapModel) outsideStated(e MapEnv) bool {
+func (mm Model) outsideStated(e Env) bool {
 	if mm.mapPane.outside == "" {
 		return false
 	}
@@ -103,21 +103,21 @@ const (
 // the weather mode it came from; a weather tint chosen in the Propagation
 // mode returns to that weather mode with the tint drawn. false for any other
 // key or row, which the menu handles as before.
-func (mm MapModel) radioChangesMode(key string, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) radioChangesMode(key string, e Env) (Model, tea.Cmd, Want, bool) {
 	rows := mm.overlayRows(e)
 	if len(rows) == 0 || (key != "space" && key != "enter") {
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	r := rows[mm.mapPane.menuAt%len(rows)]
 	if r.kind != menuRadio {
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	at := mm.mapPane.menuAt
 	switch {
 	case r.key == propagationRowKey:
 		nd, cmd, w := mm.togglePropagation(e)
-		nd.mapPane.menuAt = at    // the tints lead the menu in both modes: the cursor stays on its row
-		w.Then = MapStepMenuFocus // over the window the toggle may have opened
+		nd.mapPane.menuAt = at // the tints lead the menu in both modes: the cursor stays on its row
+		w.Then = StepMenuFocus // over the window the toggle may have opened
 		return nd, cmd, w, true
 	case mm.mapMode(e) == modePropagation:
 		nd, w := mm.chooseTint(r.key, e) // chosen while this mode draws none of it: leaving draws and asks for it, once
@@ -125,15 +125,15 @@ func (mm MapModel) radioChangesMode(key string, e MapEnv) (MapModel, tea.Cmd, Ma
 		nd.mapPane.menuAt = at
 		w = w.and(toggled)
 		w.Settings.Save, w.Settings.SaveLast = true, true // saved after the mode's commands, as the menu saves
-		w.Then = MapStepMenuFocus
+		w.Then = StepMenuFocus
 		return nd, cmd, w, true
 	}
-	return mm, nil, MapWant{}, false
+	return mm, nil, Want{}, false
 }
 
 // chooseTint draws a weather tint: chosen, the others not; never cleared,
 // as space on a chosen tint would clear it (0.18.0 D-142).
-func (mm MapModel) chooseTint(key string, e MapEnv) (MapModel, MapWant) {
+func (mm Model) chooseTint(key string, e Env) (Model, Want) {
 	if key == TemperatureLayer && mm.pickFeels(e) {
 		key = FeelsLayer
 	}

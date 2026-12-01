@@ -653,7 +653,7 @@ type Dashboard struct {
 	// closings, its keymaps and its hooks (map_model.go). A named field, so
 	// nothing of the map's is promoted onto the Dashboard (0.19.6 design MS-1,
 	// D-78, D-81).
-	mapModel mapview.MapModel
+	mapModel mapview.Model
 	// The UI's and the radio's Settings, each built from the Config by its own
 	// keyed literal (0.19.5 D-14, A-16); the map's are the map model's.
 	// Embedded, so d.reduceMotion and the rest read as they always have.
@@ -931,7 +931,7 @@ func NewDashboard(cfg Config) (Dashboard, error) {
 	if err != nil {
 		return Dashboard{}, fmt.Errorf("console key bindings invalid: %w", err)
 	}
-	mm, err := mapview.NewMapModel(cfg.Map, mapWordsOf(cfg), cfg.KeyOverrides)
+	mm, err := mapview.New(cfg.Map, mapWordsOf(cfg), cfg.KeyOverrides)
 	if err != nil {
 		return Dashboard{}, err
 	}
@@ -1173,7 +1173,7 @@ func (d Dashboard) route(msg tea.Msg) (Dashboard, tea.Cmd) {
 	return d, nil
 }
 
-// routeMap hands the map its own messages (MapModel.Answer) and does what it
+// routeMap hands the map its own messages (Model.Answer) and does what it
 // asks; false for a message that is none of them.
 func (d Dashboard) routeMap(msg tea.Msg) (Dashboard, tea.Cmd, bool) {
 	mm, cmd, w, ok := d.mapModel.Answer(msg, d.mapEnv())

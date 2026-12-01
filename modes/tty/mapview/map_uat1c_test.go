@@ -52,9 +52,9 @@ func TestTheAlertCategoriesSwitchTheirAlerts(t *testing.T) {
 		}
 		return f
 	}
-	var saved MapWords
+	var saved Words
 	d := mapHost(t, hostConfig{MapLayers: alertLayers, Map: &Hooks{MapFeed: feed}})
-	d.cfg.Save = func(p MapWords) error { saved = p; return nil }
+	d.cfg.Save = func(p Words) error { saved = p; return nil }
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	if len(d.mapModel.mapPane.given) != 2 {
@@ -92,7 +92,7 @@ func TestTheAlertCategoriesSwitchTheirAlerts(t *testing.T) {
 func TestEachDetailLayerIsAnEnabledRow(t *testing.T) {
 	for i, l := range mapDetailLayers() {
 		d := mapHost(t, hostConfig{})
-		row := MapRowDetailBorders + MapRow(i)
+		row := RowDetailBorders + Row(i)
 		was := d.mapModel.detailOn(l.key) // the Weather preset's (0.18.0 D-79)
 		for _, forward := range []bool{true, false} {
 			m, w, ok := d.mapModel.SettingArrow(forward, row, 0, d.mapEnv())

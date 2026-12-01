@@ -23,13 +23,13 @@ const (
 const serviceAreaKeeps = 7 * 24 * time.Hour
 
 // serviceKm is the station's service radius in kilometres; zero unset.
-func (mm MapModel) serviceKm(e MapEnv) float64 {
+func (mm Model) serviceKm(e Env) float64 {
 	return float64(max(e.Station.RadiusMi, 0)) * units.KmPerMile
 }
 
 // propRadiusKm is the near-vertical answers' radius (0.19.0 D-100, FR-2.3): on a UI
 // mode with a service area, the service radius; else the Setting's.
-func (mm MapModel) propRadiusKm(e MapEnv) int {
+func (mm Model) propRadiusKm(e Env) int {
 	if km := mm.serviceKm(e); mm.mapRole(e).zone && km > 0 {
 		return int(math.Round(km))
 	}
@@ -38,7 +38,7 @@ func (mm MapModel) propRadiusKm(e MapEnv) int {
 
 // propLocalName names the near-vertical area: the service area on a UI mode
 // with one (0.19.0 FR-2.3), else NVIS's (D-100).
-func (mm MapModel) propLocalName(e MapEnv) string {
+func (mm Model) propLocalName(e Env) string {
 	if mm.mapRole(e).zone && mm.serviceKm(e) > 0 {
 		return "service area"
 	}
@@ -50,7 +50,7 @@ func (mm MapModel) propLocalName(e MapEnv) string {
 // red, its inside tinted, stippled over a field its tint cannot blend with
 // (D-196) - in every mode; none for a UI mode without one, or with no
 // station or radius set.
-func (mm MapModel) zoneOverlays(e MapEnv) []tuimaps.Overlay {
+func (mm Model) zoneOverlays(e Env) []tuimaps.Overlay {
 	loc, km := mm.mapPlace(e), mm.serviceKm(e)
 	if !mm.mapRole(e).zone || loc == nil || km <= 0 {
 		return nil
@@ -61,7 +61,7 @@ func (mm MapModel) zoneOverlays(e MapEnv) []tuimaps.Overlay {
 
 // towerPlace is the tower's mark (0.19.0 D-25, D-195): a diamond at the station,
 // named for it; false for a UI mode without one, or with no station.
-func (mm MapModel) towerPlace(e MapEnv) (tuimaps.Place, bool) {
+func (mm Model) towerPlace(e Env) (tuimaps.Place, bool) {
 	loc := mm.mapPlace(e)
 	if !mm.mapRole(e).zone || loc == nil {
 		return tuimaps.Place{}, false
@@ -73,7 +73,7 @@ func (mm MapModel) towerPlace(e MapEnv) (tuimaps.Place, bool) {
 // mode wants them, and takes off what it no longer does. The role it drew for
 // is kept, so a swap of UI modes with the map open puts the map on the new
 // role's place.
-func (mm MapModel) setZone(e MapEnv) MapModel {
+func (mm Model) setZone(e Env) Model {
 	m := mm.mapPane.m
 	if m == nil {
 		return mm
@@ -103,7 +103,7 @@ func (mm MapModel) setZone(e MapEnv) MapModel {
 
 // followRole puts an open map on the UI mode's place and marks when the UI
 // mode has changed since it was drawn: a swap with the map open.
-func (mm MapModel) followRole(e MapEnv) MapModel {
+func (mm Model) followRole(e Env) Model {
 	if mm.mapPane.m == nil || mm.mapPane.roleDrawn == e.Surface {
 		return mm
 	}
@@ -113,7 +113,7 @@ func (mm MapModel) followRole(e MapEnv) MapModel {
 // zoneWords are the words for the service area (0.19.0 D-195), said without the
 // picture: its radius around the station, and no colour - the map draws it
 // red only where it draws colour (AX-12); none for a UI mode without one.
-func (mm MapModel) zoneWords(e MapEnv) string {
+func (mm Model) zoneWords(e Env) string {
 	loc, mi := mm.mapPlace(e), e.Station.RadiusMi
 	if !mm.mapRole(e).zone || loc == nil || mi <= 0 {
 		return ""

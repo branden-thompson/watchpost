@@ -279,7 +279,7 @@ func TestASavedRadiusReachesTheOpenMap(t *testing.T) {
 	d, cmd := dashKey(d, "g")
 	d = settleDash(t, d, cmd)
 	drawn := func(d Dashboard) string {
-		return ttytest.StripANSI(strings.Join(d.mapModel.Lines(mapview.MapModalMap, d.opts(), d.mapEnv()), "\n"))
+		return ttytest.StripANSI(strings.Join(d.mapModel.Lines(mapview.WindowMap, d.opts(), d.mapEnv()), "\n"))
 	}
 	before := drawn(d)
 	d.setup.serviceMi = "60"

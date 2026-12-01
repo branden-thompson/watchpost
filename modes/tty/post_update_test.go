@@ -101,7 +101,7 @@ func TestANonMapMessageStillReasksAStaleSnapshot(t *testing.T) {
 	if asked == 0 {
 		t.Fatal("the mode's first update was never asked")
 	}
-	mm, w, _ := d.mapModel.SettingArrow(true, mapview.MapRowPropReadings, 0, d.mapEnv()) // the Setting changed, as Settings changes it
+	mm, w, _ := d.mapModel.SettingArrow(true, mapview.RowPropReadings, 0, d.mapEnv()) // the Setting changed, as Settings changes it
 	d = d.withMap(mm, w)
 	m, again := d.Update(unrelatedMsg{})
 	if again == nil {

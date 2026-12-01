@@ -13,9 +13,9 @@ import (
 
 // TestEveryMapReplyIsTheMapWindows is the map's half of
 // TestEveryWindowReplyIsRoutedBackToTheWindow (0.19.6 D-83): every unexported
-// message the map's files declare is a reply its window is owed, so MapAnswers
+// message the map's files declare is a reply its window is owed, so Answers
 // names it and the Router carries it back to Observer whichever surface is
-// shown. A new one MapAnswers does not name fails here, as it is written.
+// shown. A new one Answers does not name fails here, as it is written.
 func TestEveryMapReplyIsTheMapWindows(t *testing.T) {
 	fset, files, err := declset.Tree(".")
 	if err != nil {
@@ -41,8 +41,8 @@ func TestEveryMapReplyIsTheMapWindows(t *testing.T) {
 					continue
 				}
 				found++
-				if !MapAnswers(reflect.New(mapMsgType(t, ts.Name.Name)).Elem().Interface()) {
-					t.Errorf("%s is a reply of the map's that MapAnswers does not name: the Router would deliver it to the console, which cannot read it", ts.Name.Name)
+				if !Answers(reflect.New(mapMsgType(t, ts.Name.Name)).Elem().Interface()) {
+					t.Errorf("%s is a reply of the map's that Answers does not name: the Router would deliver it to the console, which cannot read it", ts.Name.Name)
 				}
 			}
 		}

@@ -38,7 +38,7 @@ var mapRoles = [frame.NumSurfaces]mapRole{
 }
 
 // mapRole is the UI mode on screen's role; an unruled one is Observer's.
-func (mm MapModel) mapRole(e MapEnv) mapRole {
+func (mm Model) mapRole(e Env) mapRole {
 	if e.Surface < 0 || e.Surface >= frame.NumSurfaces || mapRoles[e.Surface].place == mapPlaceUnruled {
 		return mapRoles[frame.SurfaceObserver]
 	}
@@ -46,11 +46,11 @@ func (mm MapModel) mapRole(e MapEnv) mapRole {
 }
 
 // propRole is the UI mode on screen's Propagation role (0.19.0 D-193).
-func (mm MapModel) propRole(e MapEnv) propRole { return mm.mapRole(e).prop }
+func (mm Model) propRole(e Env) propRole { return mm.mapRole(e).prop }
 
 // mapPlace is the place the map is on (0.19.0 D-195): the selected place, or the
 // station's; nil with none.
-func (mm MapModel) mapPlace(e MapEnv) *snapshot.Location {
+func (mm Model) mapPlace(e Env) *snapshot.Location {
 	if mm.mapRole(e).place == mapOnStation {
 		return mm.stationPlace(e)
 	}
@@ -59,7 +59,7 @@ func (mm MapModel) mapPlace(e MapEnv) *snapshot.Location {
 
 // noTransmitter reports whether no transmitter is set: the selected place
 // stands in for the station (0.19.0 D-193).
-func (mm MapModel) noTransmitter(e MapEnv) bool {
+func (mm Model) noTransmitter(e Env) bool {
 	t := e.Station.Transmitter
 	return t == nil || (t.Lat == 0 && t.Lon == 0)
 }
@@ -68,7 +68,7 @@ func (mm MapModel) noTransmitter(e MapEnv) bool {
 // Settings - the watchlist's own record where one is at its place, so its
 // alerts come with it - or, with none set, the selected place, standing in;
 // nil with neither.
-func (mm MapModel) stationPlace(e MapEnv) *snapshot.Location {
+func (mm Model) stationPlace(e Env) *snapshot.Location {
 	if mm.noTransmitter(e) {
 		return e.Pick.Location()
 	}

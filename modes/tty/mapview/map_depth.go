@@ -60,7 +60,7 @@ func mapDepthLabel(c mapDepth) string {
 
 // cycleMapDepth moves the colour-depth picker, and round again; the map
 // takes it at its next frame.
-func (mm MapModel) cycleMapDepth(forward bool) (MapModel, MapWant) {
+func (mm Model) cycleMapDepth(forward bool) (Model, Want) {
 	mm.mapDepth = controls.CycleIn(mapDepthChoices, controls.Itself, mm.mapDepth, forward)
 	return mm.wantTouched()
 }
@@ -69,7 +69,7 @@ func (mm MapModel) cycleMapDepth(forward bool) (MapModel, MapWant) {
 // set or Automatic chosen, go-tuiMaps' own reading of the terminal, which
 // honours NO_COLOR (0.19.0 D-207); under the Monochrome theme Automatic is no colour,
 // so the hatch and the digits carry what colour would (0.18.0 F-196).
-func (mm MapModel) mapDepthHint(e MapEnv) tuimaps.Depth {
+func (mm Model) mapDepthHint(e Env) tuimaps.Depth {
 	if e.NoColor {
 		return tuimaps.TerminalDepth
 	}

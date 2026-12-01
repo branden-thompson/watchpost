@@ -58,7 +58,7 @@ func TestTheMapWindowOwnsItsKeys(t *testing.T) {
 	if _, z := d.mapModel.mapPane.m.Centre(); z >= zoom {
 		t.Errorf("- did not zoom out: %v then %v", zoom, z)
 	}
-	if d.modal != MapModalMap {
+	if d.modal != WindowMap {
 		t.Fatalf("a map key closed the window: window %d", d.modal)
 	}
 	d = settleMap(t, d) // tiles the new zoom needs land first, or both frames are the blank one
@@ -106,7 +106,7 @@ func TestTheMapKeysAreActionsHelpShows(t *testing.T) {
 			seen[k] = act
 		}
 	}
-	for _, act := range MapActions {
+	for _, act := range Actions {
 		_, inMap := d.mapModel.mapKeys[act]
 		_, inChart := d.mapModel.ChartKeys()[act] // the Bands chart's own scope, listed in the MAP group (0.19.0 D-256)
 		if !inMap && !inChart {

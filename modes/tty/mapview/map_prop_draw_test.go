@@ -96,15 +96,15 @@ func TestAPropagationFieldCrossesTheSea(t *testing.T) {
 func TestEveryPropagationControlIsAnAction(t *testing.T) {
 	km := defaultMapKeyMap()
 	for act, key := range map[term.Action]string{actMapProp: "P", actMapLayer: "L", actMapRefresh: "U", actMapFind: "/"} {
-		if !slices.Equal(km[act].Keys, []string{key}) || !slices.Contains(MapActions, act) || km[act].Help == "" {
-			t.Errorf("%s is %+v, listed %v; want %s", act, km[act], slices.Contains(MapActions, act), key)
+		if !slices.Equal(km[act].Keys, []string{key}) || !slices.Contains(Actions, act) || km[act].Help == "" {
+			t.Errorf("%s is %+v, listed %v; want %s", act, km[act], slices.Contains(Actions, act), key)
 		}
 		if keys, err := mapKeysFrom(term.KeyMap{act: {Keys: []string{"ctrl+t"}}}); err != nil || !slices.Equal(keys[act].Keys, []string{"ctrl+t"}) {
 			t.Errorf("[keys] did not rebind %s: %v %v", act, keys[act].Keys, err)
 		}
 	}
 	var help []string
-	for _, r := range MapHelpRows(km, false) {
+	for _, r := range HelpRows(km, false) {
 		help = append(help, r.Keys+"  "+r.Help)
 	}
 	text := strings.Join(help, "\n")
@@ -186,7 +186,7 @@ func TestThePropagationModesFocusPointsPlaceTheCursor(t *testing.T) {
 	if !slices.ContainsFunc(chart.modalLines(), func(l string) bool { _, ok := frame.FocusMark(l, g.Pointer); return ok }) {
 		t.Error("the chart draws no row pointer on its target")
 	}
-	for key, want := range map[string]MapModal{"/": MapModalPropFind, "F": MapModalPropFreq} {
+	for key, want := range map[string]Window{"/": WindowPropFind, "F": WindowPropFreq} {
 		w := pressMap(t, d, key)
 		if w.modal != want {
 			t.Fatalf("%s opened window %d", key, w.modal)

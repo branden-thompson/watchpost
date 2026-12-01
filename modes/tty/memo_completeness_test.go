@@ -102,7 +102,7 @@ func perturbations(t *testing.T, base Dashboard) []perturbed {
 	ttytest.PerturbEach(t, base, nestedExcuse, dashboardWriter, func(path string, next Dashboard) {
 		out = append(out, perturbed{field: path, model: next})
 	})
-	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next mapview.MapModel) {
+	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next mapview.Model) {
 		d := base
 		d.mapModel = next
 		dashboardWriter(path, &d)

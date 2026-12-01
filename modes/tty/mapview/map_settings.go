@@ -59,7 +59,7 @@ func mapDescByKey(key string) mapDescMode {
 
 // CycleDesc moves the description's picker: with the picture, instead of
 // it, off, and round again. Live, and written with the group on close.
-func (mm MapModel) CycleDesc(forward bool) (MapModel, MapWant) {
+func (mm Model) CycleDesc(forward bool) (Model, Want) {
 	step := 1
 	if !forward {
 		step = 2
@@ -100,13 +100,13 @@ var (
 var mapDetailValueW = len("Essential")
 
 // mapRow is one row of the Maps tab, its label padded to the tab's width.
-func (mm MapModel) mapRow(o render.Opts, sv MapSettingsView, lines []string, at int, id MapRow, label, cell string) ([]string, int) {
+func (mm Model) mapRow(o render.Opts, sv SettingsView, lines []string, at int, id Row, label, cell string) ([]string, int) {
 	return mm.mapRowW(o, sv, lines, at, id, label, cell, mapLabelW)
 }
 
 // mapRowW is mapRow with its group's label width: a group's labels pad to its
 // widest, so its pickers line up (HUM LEAD, 2026-09-30).
-func (mm MapModel) mapRowW(o render.Opts, sv MapSettingsView, lines []string, at int, id MapRow, label, cell string, labelW int) ([]string, int) {
+func (mm Model) mapRowW(o render.Opts, sv SettingsView, lines []string, at int, id Row, label, cell string, labelW int) ([]string, int) {
 	focus := sv.Focus
 	if focus == id {
 		at = len(lines)
@@ -115,21 +115,21 @@ func (mm MapModel) mapRowW(o render.Opts, sv MapSettingsView, lines []string, at
 }
 
 // mapPicker is a picker's cell at the tab's value width.
-func (mm MapModel) mapPicker(o render.Opts, sv MapSettingsView, id MapRow, value string) string {
+func (mm Model) mapPicker(o render.Opts, sv SettingsView, id Row, value string) string {
 	return mm.mapPickerW(o, sv, id, value, mapValueW)
 }
 
 // mapPickerW is a picker's cell at a column's own value width: each column
 // lines its arrows up within itself, and the second is no wider than its
 // longest value, or the two columns stop fitting side by side (0.18.0 U1-25).
-func (mm MapModel) mapPickerW(o render.Opts, sv MapSettingsView, id MapRow, value string, w int) string {
+func (mm Model) mapPickerW(o render.Opts, sv SettingsView, id Row, value string, w int) string {
 	return controls.PickerCellW(value, controls.NewArrowChips(o), sv.flashFor(id), w)
 }
 
 // SettingLines are the MAP group's rows (0.18.0 UAT-1 U1-25: the first of the
 // Maps tab's two columns): maps on or off and what the map sends, the
 // description's mode, the scale it opens at, the nearby distance, the alerts.
-func (mm MapModel) SettingLines(o render.Opts, sv MapSettingsView, lines []string, at int, e MapEnv) ([]string, int) {
+func (mm Model) SettingLines(o render.Opts, sv SettingsView, lines []string, at int, e Env) ([]string, int) {
 	if !sv.MapsOnShown {
 		return lines, at
 	}
@@ -137,25 +137,25 @@ func (mm MapModel) SettingLines(o render.Opts, sv MapSettingsView, lines []strin
 	if mm.mapsOff {
 		state = "Disabled"
 	}
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowOn, "Maps -", mm.mapPicker(o, sv, MapRowOn, state)) // what it contacts is the Status window's (0.18.0 D-75)
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowDesc, "Description -", mm.mapPicker(o, sv, MapRowDesc, mm.mapDesc.Label()))
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowScale, "Opens at -", mm.mapPicker(o, sv, MapRowScale, mm.mapScale.Label()))
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowColours, "Colours -", mm.mapPicker(o, sv, MapRowColours, mapDepthLabel(mm.mapDepth)))             // 0.19.0 D-207
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPlayback, "Playback speed -", mm.mapPicker(o, sv, MapRowPlayback, playbackLabel(mm.mapPlayback))) // 0.19.0 D-361
+	lines, at = mm.mapRow(o, sv, lines, at, RowOn, "Maps -", mm.mapPicker(o, sv, RowOn, state)) // what it contacts is the Status window's (0.18.0 D-75)
+	lines, at = mm.mapRow(o, sv, lines, at, RowDesc, "Description -", mm.mapPicker(o, sv, RowDesc, mm.mapDesc.Label()))
+	lines, at = mm.mapRow(o, sv, lines, at, RowScale, "Opens at -", mm.mapPicker(o, sv, RowScale, mm.mapScale.Label()))
+	lines, at = mm.mapRow(o, sv, lines, at, RowColours, "Colours -", mm.mapPicker(o, sv, RowColours, mapDepthLabel(mm.mapDepth)))             // 0.19.0 D-207
+	lines, at = mm.mapRow(o, sv, lines, at, RowPlayback, "Playback speed -", mm.mapPicker(o, sv, RowPlayback, playbackLabel(mm.mapPlayback))) // 0.19.0 D-361
 	// NO ALERTS SCOPE (0.18.0 D-76): the map draws every alert in view, and what it
 	// draws is switched at the map, in the Overlays menu.
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowNearby, "Nearby -", mm.mapPicker(o, sv, MapRowNearby, mm.nearbyLabel(e)))
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowRadarSource, "Radar -", mm.mapPicker(o, sv, MapRowRadarSource, mm.radarSourceLabel()))                      // 0.18.0 D-83
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowRadarAhead, "Radar ahead -", mm.mapPicker(o, sv, MapRowRadarAhead, radarAheadLabel(mm.mapRadarAhead)))      // 0.18.0 D-114
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowQuakes, "Quakes -", mm.mapPicker(o, sv, MapRowQuakes, quakeFeedLabel(mm.mapQuakeFeed)))                     // 0.18.0 D-122
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowTempSource, "Temperature -", mm.mapPicker(o, sv, MapRowTempSource, mm.tempSourceLabel()))                   // 0.18.0 D-93, D-190
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowRainDetail, "Rain Day 4+ -", mm.mapPicker(o, sv, MapRowRainDetail, rainDetailLabel(mm.mapRainFull)))        // 0.18.0 D-192
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowUVCities, "UV cities -", mm.mapPicker(o, sv, MapRowUVCities, strconv.Itoa(mm.mapUVCities)))                 // 0.18.0 D-202; its cost is a notice while it is chosen (D-23, D-237)
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPropRadius, "NVIS radius -", mm.mapPicker(o, sv, MapRowPropRadius, mm.propRadiusLabel(e)))                  // 0.19.0 D-100: the Propagation mode's near-vertical area
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPropNoise, "RX noise -", mm.mapPicker(o, sv, MapRowPropNoise, propNoiseLabel(mm.mapPropNoise)))             // 0.19.0 D-187: the reference circuit's noise
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPropRefresh, "HF refresh -", mm.mapPicker(o, sv, MapRowPropRefresh, mm.propRefreshLabel()))                 // 0.19.0 D-120: its cost a notice while it is chosen
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPropReadings, "No readings -", mm.mapPicker(o, sv, MapRowPropReadings, noReadingsLabel(mm.mapPropCorrect))) // 0.19.0 D-105: while no station readings are held
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowPropStations, "HF stations -", mm.mapPicker(o, sv, MapRowPropStations, stationsLabel(mm.mapPropNoGIRO)))    // 0.19.0 D-214: GIRO's terms a notice beside it
+	lines, at = mm.mapRow(o, sv, lines, at, RowNearby, "Nearby -", mm.mapPicker(o, sv, RowNearby, mm.nearbyLabel(e)))
+	lines, at = mm.mapRow(o, sv, lines, at, RowRadarSource, "Radar -", mm.mapPicker(o, sv, RowRadarSource, mm.radarSourceLabel()))                      // 0.18.0 D-83
+	lines, at = mm.mapRow(o, sv, lines, at, RowRadarAhead, "Radar ahead -", mm.mapPicker(o, sv, RowRadarAhead, radarAheadLabel(mm.mapRadarAhead)))      // 0.18.0 D-114
+	lines, at = mm.mapRow(o, sv, lines, at, RowQuakes, "Quakes -", mm.mapPicker(o, sv, RowQuakes, quakeFeedLabel(mm.mapQuakeFeed)))                     // 0.18.0 D-122
+	lines, at = mm.mapRow(o, sv, lines, at, RowTempSource, "Temperature -", mm.mapPicker(o, sv, RowTempSource, mm.tempSourceLabel()))                   // 0.18.0 D-93, D-190
+	lines, at = mm.mapRow(o, sv, lines, at, RowRainDetail, "Rain Day 4+ -", mm.mapPicker(o, sv, RowRainDetail, rainDetailLabel(mm.mapRainFull)))        // 0.18.0 D-192
+	lines, at = mm.mapRow(o, sv, lines, at, RowUVCities, "UV cities -", mm.mapPicker(o, sv, RowUVCities, strconv.Itoa(mm.mapUVCities)))                 // 0.18.0 D-202; its cost is a notice while it is chosen (D-23, D-237)
+	lines, at = mm.mapRow(o, sv, lines, at, RowPropRadius, "NVIS radius -", mm.mapPicker(o, sv, RowPropRadius, mm.propRadiusLabel(e)))                  // 0.19.0 D-100: the Propagation mode's near-vertical area
+	lines, at = mm.mapRow(o, sv, lines, at, RowPropNoise, "RX noise -", mm.mapPicker(o, sv, RowPropNoise, propNoiseLabel(mm.mapPropNoise)))             // 0.19.0 D-187: the reference circuit's noise
+	lines, at = mm.mapRow(o, sv, lines, at, RowPropRefresh, "HF refresh -", mm.mapPicker(o, sv, RowPropRefresh, mm.propRefreshLabel()))                 // 0.19.0 D-120: its cost a notice while it is chosen
+	lines, at = mm.mapRow(o, sv, lines, at, RowPropReadings, "No readings -", mm.mapPicker(o, sv, RowPropReadings, noReadingsLabel(mm.mapPropCorrect))) // 0.19.0 D-105: while no station readings are held
+	lines, at = mm.mapRow(o, sv, lines, at, RowPropStations, "HF stations -", mm.mapPicker(o, sv, RowPropStations, stationsLabel(mm.mapPropNoGIRO)))    // 0.19.0 D-214: GIRO's terms a notice beside it
 	return lines, at
 }
 
@@ -164,11 +164,11 @@ func (mm MapModel) SettingLines(o render.Opts, sv MapSettingsView, lines []strin
 // ↑↓ walk them, ←→ and space switch the one the cursor is on (HUM LEAD,
 // 2026-09-30) - and what they would cost under them. The focused line is the
 // layer under the cursor.
-func (mm MapModel) LayerLines(o render.Opts, sv MapSettingsView, e MapEnv) ([]string, int) {
+func (mm Model) LayerLines(o render.Opts, sv SettingsView, e Env) ([]string, int) {
 	if !sv.LayersShown {
 		return nil, 0
 	}
-	focused := sv.Focus == MapRowLayers
+	focused := sv.Focus == RowLayers
 	labelW := 0
 	for _, l := range e.Layers { // the registry's (P10-02)
 		labelW = max(labelW, render.Width(l.Label+" -"))
@@ -186,7 +186,7 @@ func (mm MapModel) LayerLines(o render.Opts, sv MapSettingsView, e MapEnv) ([]st
 		}
 		var flash controls.Flash
 		if here {
-			flash = sv.flashFor(MapRowLayers)
+			flash = sv.flashFor(RowLayers)
 		}
 		lines = append(lines, "  "+controls.Mark(o, here)+controls.Label(render.PadTo(l.Label+" -", labelW), here)+"  "+controls.PickerCellW(state, controls.NewArrowChips(o), flash, mapDetailValueW))
 	}
@@ -195,18 +195,18 @@ func (mm MapModel) LayerLines(o render.Opts, sv MapSettingsView, e MapEnv) ([]st
 
 // DetailLines are the MAP - DETAIL group's rows: the map's own detail as a
 // list, and the action that empties the map's data.
-func (mm MapModel) DetailLines(o render.Opts, sv MapSettingsView, lines []string, at int) ([]string, int) {
+func (mm Model) DetailLines(o render.Opts, sv SettingsView, lines []string, at int) ([]string, int) {
 	if !sv.DetailLevelShown {
 		return lines, at
 	}
-	lines, at = mm.mapRow(o, sv, lines, at, MapRowDetailLevel, "Detail -", mm.mapPickerW(o, sv, MapRowDetailLevel, mm.detailLevelShown(), mapDetailValueW))
+	lines, at = mm.mapRow(o, sv, lines, at, RowDetailLevel, "Detail -", mm.mapPickerW(o, sv, RowDetailLevel, mm.detailLevelShown(), mapDetailValueW))
 	for i, l := range mapDetailLayers() { // A ROW EACH, "← Enabled →" (0.18.0 U1-35)
 		state := "Disabled"
 		if mm.detailOn(l.key) {
 			state = "Enabled"
 		}
-		lines, at = mm.mapRow(o, sv, lines, at, MapRowDetailBorders+MapRow(i), l.label+" -",
-			mm.mapPickerW(o, sv, MapRowDetailBorders+MapRow(i), state, mapDetailValueW)+controls.Support(strings.TrimPrefix(detailShows(l), " ")))
+		lines, at = mm.mapRow(o, sv, lines, at, RowDetailBorders+Row(i), l.label+" -",
+			mm.mapPickerW(o, sv, RowDetailBorders+Row(i), state, mapDetailValueW)+controls.Support(strings.TrimPrefix(detailShows(l), " ")))
 	}
 	return mm.mapExtraLines(o, sv, lines, at)
 }
@@ -233,7 +233,7 @@ type mapClearedMsg struct{ r MapCleared }
 // TOUCHED HERE (0.18.0 PF-4): the live map lets its disk cache go first, so its
 // Purge empties memory alone, and it names the cache again when the app has
 // answered. What the live map refused is kept for the answer (IS-M5).
-func (mm MapModel) ClearData() (MapModel, tea.Cmd, MapWant) {
+func (mm Model) ClearData() (Model, tea.Cmd, Want) {
 	mm.mapPane.clearErr = nil
 	if m := mm.mapPane.m; m != nil {
 		var off, purged error
@@ -244,7 +244,7 @@ func (mm MapModel) ClearData() (MapModel, tea.Cmd, MapWant) {
 		}
 		mm.mapPane.clearErr, mm.mapPane.diskOff = errors.Join(off, purged), off == nil
 	}
-	w := MapWant{Settings: MapSettingsWant{Note: "Clearing map data…", NoteRow: MapRowClear, NoteTone: controls.ToneInfo, NoteSet: true, Settled: true}}
+	w := Want{Settings: SettingsWant{Note: "Clearing map data…", NoteRow: RowClear, NoteTone: controls.ToneInfo, NoteSet: true, Settled: true}}
 	clear := mm.mapHooks.ClearMapData
 	if clear == nil {
 		return mm.diskBack(), nil, w
@@ -253,7 +253,7 @@ func (mm MapModel) ClearData() (MapModel, tea.Cmd, MapWant) {
 }
 
 // diskBack names the live map's disk cache again after a clear let it go.
-func (mm MapModel) diskBack() MapModel {
+func (mm Model) diskBack() Model {
 	m, disk := mm.mapPane.m, mm.mapHooks.MapDisk
 	if !mm.mapPane.diskOff || m == nil || disk == nil {
 		return mm
@@ -267,7 +267,7 @@ func (mm MapModel) diskBack() MapModel {
 // applyMapCleared says, beside the row, what went. What could not be
 // cleared is a count and the way to the diagnostics, which are told each
 // error (IS-M8, 0.18.0 D-124): an OS error names paths in the listener's home.
-func (mm MapModel) applyMapCleared(v mapClearedMsg, e MapEnv) (MapModel, MapWant) {
+func (mm Model) applyMapCleared(v mapClearedMsg, e Env) (Model, Want) {
 	mm = mm.diskBack()
 	failed := errors.Join(v.r.Err, mm.mapPane.clearErr)
 	mm.mapPane.clearErr = nil
@@ -275,14 +275,14 @@ func (mm MapModel) applyMapCleared(v mapClearedMsg, e MapEnv) (MapModel, MapWant
 	if partly, ok := mm.PartlyCleared("Clear map data", failed, e); ok {
 		note, tone = partly, controls.ToneFail
 	}
-	return mm, MapWant{Settings: MapSettingsWant{Note: note, NoteRow: MapRowClear, NoteTone: tone, NoteSet: true, Settled: true}}
+	return mm, Want{Settings: SettingsWant{Note: note, NoteRow: RowClear, NoteTone: tone, NoteSet: true, Settled: true}}
 }
 
 // PartlyCleared is what a clear that left some behind says: a count and the
 // way to the diagnostics, which are told each error (IS-M8, 0.18.0 D-124) - an OS
 // error names paths in the listener's home - each joined error one failure.
 // ok is false when nothing failed.
-func (mm MapModel) PartlyCleared(what string, err error, e MapEnv) (string, bool) {
+func (mm Model) PartlyCleared(what string, err error, e Env) (string, bool) {
 	failed := leafErrors(err)
 	if len(failed) == 0 {
 		return "", false
@@ -324,12 +324,12 @@ func leafErrors(err error) []error {
 
 // mapExtraLines are the maps rows' words: what the map sends, how long it
 // keeps its data, and the action that empties it (0.18.0 FR-9.4, FR-3.9).
-func (mm MapModel) mapExtraLines(o render.Opts, sv MapSettingsView, lines []string, at int) ([]string, int) {
+func (mm Model) mapExtraLines(o render.Opts, sv SettingsView, lines []string, at int) ([]string, int) {
 	focus := sv.Focus
-	if focus == MapRowClear {
+	if focus == RowClear {
 		at = len(lines)
 	}
-	lines = append(lines, "  "+controls.Mark(o, focus == MapRowClear)+controls.Label(render.PadTo("Map data -", mapLabelW), focus == MapRowClear)+"  "+o.KeyCap("space")+" clear now")
+	lines = append(lines, "  "+controls.Mark(o, focus == RowClear)+controls.Label(render.PadTo("Map data -", mapLabelW), focus == RowClear)+"  "+o.KeyCap("space")+" clear now")
 	return lines, at
 }
 

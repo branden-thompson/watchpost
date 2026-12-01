@@ -31,7 +31,7 @@ var propLayerFull = map[int]string{
 }
 
 // propWords are the Propagation mode's lines of the description.
-func (mm MapModel) propWords(lat, lon float64, e MapEnv) []string {
+func (mm Model) propWords(lat, lon float64, e Env) []string {
 	sentences := mm.propSentences(lat, lon, e)
 	out := make([]string, len(sentences))
 	for i, s := range sentences {
@@ -52,7 +52,7 @@ type wordSentence struct {
 func said(key, text string) wordSentence { return wordSentence{keys: []string{key}, text: text} }
 
 // propSentences are the Propagation mode's words, each with its kind.
-func (mm MapModel) propSentences(lat, lon float64, e MapEnv) []wordSentence {
+func (mm Model) propSentences(lat, lon float64, e Env) []wordSentence {
 	if mm.mapPane.propSnap == nil {
 		return []wordSentence{said("mode", propagationWords), said("status", "Status: "+spoken(strings.TrimPrefix(mm.propStatusWords(e), "Propagation · "))+".")}
 	}
@@ -85,7 +85,7 @@ func (mm MapModel) propSentences(lat, lon float64, e MapEnv) []wordSentence {
 
 // propOriginWords are the origin's answer for the hour shown, and whether
 // it is day or night there and when that turns (0.19.0 D-64, AX-E).
-func (mm MapModel) propOriginWords(e MapEnv) []string {
+func (mm Model) propOriginWords(e Env) []string {
 	origin := mm.mapPane.propOrigin
 	if !origin.ok {
 		return nil
@@ -116,7 +116,7 @@ func (mm MapModel) propOriginWords(e MapEnv) []string {
 // when it next rises or sets there, by the window's clock: go-tuiMaps' sun,
 // the one the night is drawn with for that moment, so the words and the
 // picture agree an hour ahead as now (0.19.0 D-258, D-263). Empty for no moment.
-func (mm MapModel) propDayWords(p propPlace, at time.Time, e MapEnv) string {
+func (mm Model) propDayWords(p propPlace, at time.Time, e Env) string {
 	day := tuimaps.DaylightAt(tuimaps.LonLat{Lon: p.at.Lon, Lat: p.at.Lat}, at)
 	if !day.Known {
 		return ""
@@ -137,7 +137,7 @@ func (mm MapModel) propDayWords(p propPlace, at time.Time, e MapEnv) string {
 // the field was made from, the origin's nearest station, a disagreement with
 // the typical day, when it was updated after a refresh, and a failed update
 // with the key that asks again.
-func (mm MapModel) propStatusBlock(e MapEnv) string {
+func (mm Model) propStatusBlock(e Env) string {
 	snap := *mm.mapPane.propSnap
 	age, _, _ := mm.propAge(snap, e)
 	made := strings.TrimPrefix(snapshotWords(snap, mm.mapPane.propLayer), "Propagation · "+propLayerName(mm.mapPane.propLayer)+" · ")
@@ -168,7 +168,7 @@ func (mm MapModel) propStatusBlock(e MapEnv) string {
 
 // propFailedWords say an update that failed over the field kept (0.19.0 FR-5.2),
 // with the key that asks again (D-120); empty when none failed.
-func (mm MapModel) propFailedWords() string {
+func (mm Model) propFailedWords() string {
 	err := mm.mapPane.propErr
 	if err == nil || errors.Is(err, context.Canceled) {
 		return ""
@@ -181,7 +181,7 @@ func (mm MapModel) propFailedWords() string {
 // its own nearest station (0.19.0 D-127, D-116) - unless every row's reads the
 // same, when the status block says it once; targets with the same answer
 // share one line, their names first (D-210).
-func (mm MapModel) propTargetWords(e MapEnv) []wordSentence {
+func (mm Model) propTargetWords(e Env) []wordSentence {
 	if mm.propChartFailed(e) {
 		return []wordSentence{said("targets", "The best bands are "+mm.propNotAvailable()+".")} // AX-9
 	}
@@ -232,7 +232,7 @@ func (mm MapModel) propTargetWords(e MapEnv) []wordSentence {
 // propStationOnce is the nearest station said once (0.19.0 D-210): its words, and
 // true when every row of the chart - the local area's and each target's -
 // reads the same.
-func (mm MapModel) propStationOnce(e MapEnv) (string, bool) {
+func (mm Model) propStationOnce(e Env) (string, bool) {
 	_, rows := mm.propChartRows()
 	if len(rows) == 0 {
 		return "", false
@@ -259,7 +259,7 @@ func upperFirst(s string) string {
 // D-198): its distance, and beyond the far distance, or with none, that the
 // answer is about as good as typical here, or worse (D-129: the Pacific's
 // hybrid did worse than the climatology).
-func (mm MapModel) propStationWords(n ionomaps.Nearest, e MapEnv) string {
+func (mm Model) propStationWords(n ionomaps.Nearest, e Env) string {
 	var w string
 	switch {
 	case !n.Known:

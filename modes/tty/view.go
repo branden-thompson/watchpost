@@ -116,13 +116,13 @@ func (d Dashboard) renderModal(o render.Opts) string {
 	case modalMap:
 		return d.mapWindow(o)
 	case modalPropAck:
-		return d.floatModal(o, d.modalWidth(), "Propagation", d.mapModel.Lines(mapview.MapModalPropAck, o, d.mapEnv())) // D-46, D-81
+		return d.floatModal(o, d.modalWidth(), "Propagation", d.mapModel.Lines(mapview.WindowPropAck, o, d.mapEnv())) // D-46, D-81
 	case modalPropChart:
-		return d.floatModal(o, d.modalWidth(), "Best Bands", d.mapModel.Lines(mapview.MapModalPropChart, o, d.mapEnv())) // D-176
+		return d.floatModal(o, d.modalWidth(), "Best Bands", d.mapModel.Lines(mapview.WindowPropChart, o, d.mapEnv())) // D-176
 	case modalPropFreq:
-		return d.floatModal(o, d.modalWidth(), "Your Frequency", d.mapModel.Lines(mapview.MapModalPropFreq, o, d.mapEnv())) // D-178
+		return d.floatModal(o, d.modalWidth(), "Your Frequency", d.mapModel.Lines(mapview.WindowPropFreq, o, d.mapEnv())) // D-178
 	case modalPropFind:
-		return d.floatModal(o, d.modalWidth(), "Find a Place", d.mapModel.Lines(mapview.MapModalPropFind, o, d.mapEnv())) // FR-1.10
+		return d.floatModal(o, d.modalWidth(), "Find a Place", d.mapModel.Lines(mapview.WindowPropFind, o, d.mapEnv())) // FR-1.10
 	case modalSevere:
 		return d.severeModal(o) // 0.13.0
 	case modalCard:
@@ -170,7 +170,7 @@ func (d Dashboard) modalWidth() int {
 		_, w, _ := d.aboutPlan(d.opts(), d.opts().Width) // two columns of data sets when they fit (W21.2)
 		return w
 	case modalMap, modalPropAck, modalPropChart, modalPropFreq, modalPropFind:
-		return mapview.MapWindowWidth(mapModalOf(d.modal), d.width) // the map's windows' widths are the map's
+		return mapview.Width(mapModalOf(d.modal), d.width) // the map's windows' widths are the map's
 	case modalHelp:
 		return d.helpWidth(d.opts(), d.opts().Width) // two columns when they fit, else the single column
 	case modalCard:
@@ -388,7 +388,7 @@ func (d Dashboard) mapWindow(o render.Opts) string {
 	o.Flush = true
 	fg, bg := render.ModalTone(d.darkBG)
 	e := d.mapEnv()
-	body, title, words := d.wrapModal(d.mapModel.Lines(mapview.MapModalMap, o, e), o.Width), d.mapModel.Title(e), d.mapModel.BadgeWords(e)
+	body, title, words := d.wrapModal(d.mapModel.Lines(mapview.WindowMap, o, e), o.Width), d.mapModel.Title(e), d.mapModel.BadgeWords(e)
 	panel := o.ScrollPanel(title, body, d.modalScroll, d.modalMax())
 	rows := strings.Split(panel, "\n")
 	if room := frame.TabCol(rows, words) - frame.TitleChrome; words != "" && render.Width(title) > room && room > 0 {

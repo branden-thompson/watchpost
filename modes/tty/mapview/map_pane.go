@@ -304,7 +304,7 @@ func (p mapPane) call(name string, f func()) {
 // Opened is the map in the window the Dashboard has just opened for it
 // (0.19.6 design MS-1's S1): built, zoomed and drawn, and its data asked;
 // built is false where nothing was, and the window says why.
-func (mm MapModel) Opened(e MapEnv) (MapModel, tea.Cmd, bool) {
+func (mm Model) Opened(e Env) (Model, tea.Cmd, bool) {
 	mm = mm.timeFrom("open", e)
 	loc := mm.mapPlace(e)
 	if loc == nil || mm.mapsOff {
@@ -347,7 +347,7 @@ func (mm MapModel) Opened(e MapEnv) (MapModel, tea.Cmd, bool) {
 // region either way; it depends on the window's size, so every resize sets
 // it again. It is worked out in the library's published scale - 256-dot
 // tiles, a braille cell two dots wide and four high.
-func (mm MapModel) boundMap(e MapEnv) MapModel {
+func (mm Model) boundMap(e Env) Model {
 	m, r := mm.mapPane.m, mm.mapPane.region
 	if m == nil {
 		return mm
@@ -384,7 +384,7 @@ func worldZoom(size tuimaps.Size) float64 {
 // holdWorld keeps the Propagation mode's view at worldZoom or nearer. Its map
 // has no bound, so that a view may cross any meridian, and the library would
 // otherwise zoom out past the world; the weather modes are held by theirs.
-func (mm MapModel) holdWorld(e MapEnv) MapModel {
+func (mm Model) holdWorld(e Env) Model {
 	m := mm.mapPane.m
 	if m == nil {
 		return mm
@@ -418,21 +418,21 @@ func mercatorY(lat float64) float64 {
 
 // mapBodySize is the map's size in cells: the window's body, which the
 // window's frame and wrapping leave as they are.
-func (mm MapModel) mapBodySize(e MapEnv) tuimaps.Size {
+func (mm Model) mapBodySize(e Env) tuimaps.Size {
 	cols := mm.mapCols(e)                                                       // border to border (0.18.0 U1-27)
 	avail := e.rows() - mm.mapChromeRows(mm.noteRowCount(mm.mapTextW(e), e), e) // under the map its notes, the status and the chips, and the radar's held rows (0.18.0 D-86, D-89); the description is a box over it (D-63)
 	return tuimaps.Size{Cols: cols, Rows: max(min(avail, e.rows()), 1)}
 }
 
 // mapFits reports whether the map can be drawn at the floor (0.18.0 FR-1.4).
-func (mm MapModel) mapFits(e MapEnv) bool {
+func (mm Model) mapFits(e Env) bool {
 	s := mm.mapBodySize(e)
 	return s.Cols >= mapMinBody.Cols && s.Rows >= mapMinBody.Rows
 }
 
 // descBlock is the description as the window lays it above the map: wrapped
 // to the body's width, and a blank line under it. Empty when its mode is off.
-func (mm MapModel) descBlock(width int, e MapEnv) []string {
+func (mm Model) descBlock(width int, e Env) []string {
 	if mm.mapDesc == mapDescOff && !e.Opts.ASCII {
 		return nil
 	}
@@ -447,7 +447,7 @@ func (mm MapModel) descBlock(width int, e MapEnv) []string {
 }
 
 // renderMap draws the map into the pane. It is called from Update only.
-func (mm MapModel) renderMap(e MapEnv) MapModel {
+func (mm Model) renderMap(e Env) Model {
 	mm = mm.followRole(e) // a swap of UI modes with the map open: its place and marks follow (0.19.0 D-195)
 	m := mm.mapPane.m
 	if m == nil || mm.outsideStated(e) {
@@ -514,9 +514,9 @@ func (mm MapModel) renderMap(e MapEnv) MapModel {
 // mapWorkCmd is the next Work command, or nil when the window is closed,
 // nothing is pending, or mapWorkLoops are in Work already - each of them asks
 // again while work waits, so the work is theirs (0.18.0 PF-3).
-func (mm MapModel) mapWorkCmd(e MapEnv) tea.Cmd {
+func (mm Model) mapWorkCmd(e Env) tea.Cmd {
 	m, w := mm.mapPane.m, mm.mapPane.workers
-	if m == nil || e.Window != MapModalMap || w.loopsFull() {
+	if m == nil || e.Window != WindowMap || w.loopsFull() {
 		return nil
 	}
 	pending := 0
@@ -538,11 +538,11 @@ func (mm MapModel) mapWorkCmd(e MapEnv) tea.Cmd {
 
 // applyMapWorked draws what a Work command landed, and asks for the next. A
 // loop that was not started asks for nothing: the loops in Work do (0.18.0 PF-3).
-func (mm MapModel) applyMapWorked(v mapWorkedMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyMapWorked(v mapWorkedMsg, e Env) (Model, tea.Cmd) {
 	if v.skipped {
 		return mm, nil
 	}
-	if v.did && e.Window == MapModalMap {
+	if v.did && e.Window == WindowMap {
 		mm = mm.renderMap(e)
 	}
 	return mm, mm.mapWorkCmd(e)
@@ -555,16 +555,16 @@ func insetLines(lines []string) []string {
 
 // mapCols is the map window's width inside its two borders: the map runs
 // border to border (0.18.0 UAT-1 U1-27), where every other window insets its body.
-func (mm MapModel) mapCols(e MapEnv) int { return max(e.cols()-2, 1) }
+func (mm Model) mapCols(e Env) int { return max(e.cols()-2, 1) }
 
 // mapTextW is how wide the window's words wrap: one cell inside the map's
 // width, for the space every line of words starts with, so none is cut at
 // the border.
-func (mm MapModel) mapTextW(e MapEnv) int { return max(mm.mapCols(e)-1, 1) }
+func (mm Model) mapTextW(e Env) int { return max(mm.mapCols(e)-1, 1) }
 
 // Title names the place the map is on.
-func (mm MapModel) Title(e MapEnv) string {
-	if mm.mapPane.title != "" && e.Window == MapModalMap && mm.mapPane.m != nil {
+func (mm Model) Title(e Env) string {
+	if mm.mapPane.title != "" && e.Window == WindowMap && mm.mapPane.m != nil {
 		return "Map " + e.Opts.Glyphs().Dot + " " + mm.mapPane.title // 0.18.0 D-64: what is in view
 	}
 	if loc := mm.mapPlace(e); loc != nil {
@@ -574,7 +574,7 @@ func (mm MapModel) Title(e MapEnv) string {
 }
 
 // mapBodyLines is what the window shows: the map, or a stated reason why not.
-func (mm MapModel) mapBodyLines(e MapEnv) []string {
+func (mm Model) mapBodyLines(e Env) []string {
 	switch {
 	case mm.mapPlace(e) == nil:
 		return []string{noSelectionText}
@@ -619,7 +619,7 @@ func (mm MapModel) mapBodyLines(e MapEnv) []string {
 // leading lines: the description, or the open menu; what the picture's rows
 // say - the region beyond an edge, the status, the loop's line (AX-5); and
 // the notes, wrapped to a width.
-func (mm MapModel) textInstead(lead []string, width int, e MapEnv) []string {
+func (mm Model) textInstead(lead []string, width int, e Env) []string {
 	out := slices.Clone(lead)
 	block := mm.descBlock(width, e)
 	if mm.mapPane.menuOn {
@@ -650,21 +650,21 @@ func (mm MapModel) textInstead(lead []string, width int, e MapEnv) []string {
 
 // mapPicture reports whether the window draws the picture: not under
 // --ascii, not with the description in its place, not below the floor.
-func (mm MapModel) mapPicture(e MapEnv) bool {
+func (mm Model) mapPicture(e Env) bool {
 	return !e.Opts.ASCII && mm.mapDesc != mapDescInstead && mm.mapFits(e)
 }
 
 // followMenuFocus scrolls the window so the menu's focused row is in view
 // while the menu is drawn as text (0.18.0 D-267): the text can be longer than the
 // window, and a row the cursor is on is never off screen.
-func (mm MapModel) followMenuFocus(e MapEnv) (MapModel, MapWant) {
+func (mm Model) followMenuFocus(e Env) (Model, Want) {
 	if !mm.mapPane.menuOn || mm.mapPicture(e) {
-		return mm, MapWant{}
+		return mm, Want{}
 	}
 	lines, mark := mm.WindowLines(e), e.Opts.Glyphs().Pointer+" "
 	at := slices.IndexFunc(lines, func(l string) bool { return strings.Contains(render.Plain(l), mark) })
 	if at < 0 {
-		return mm, MapWant{}
+		return mm, Want{}
 	}
 	rows, scroll := e.rows(), e.Scroll
 	switch {
@@ -673,12 +673,12 @@ func (mm MapModel) followMenuFocus(e MapEnv) (MapModel, MapWant) {
 	case at >= scroll+rows:
 		scroll = at - rows + 1
 	}
-	return mm, MapWant{Scroll: min(scroll, max(len(lines)-rows, 0)), ScrollSet: true}
+	return mm, Want{Scroll: min(scroll, max(len(lines)-rows, 0)), ScrollSet: true}
 }
 
 // reportPlace keeps the library's answers for the selected place, which the
 // description reads. It needs no Work and no frame.
-func (mm MapModel) reportPlace(e MapEnv) MapModel {
+func (mm Model) reportPlace(e Env) Model {
 	m, loc := mm.mapPane.m, mm.mapPlace(e)
 	mm.mapPane.report, mm.mapPane.motion = tuimaps.PlaceReport{}, nil
 	if m == nil || loc == nil {
@@ -698,7 +698,7 @@ func (mm MapModel) reportPlace(e MapEnv) MapModel {
 // noteLines are the rows under the map before its status: the badges
 // (0.18.0 D-133), then the notes that come and go, each only while it applies
 // (D-132), then the cost warning; wrapped to the map's width.
-func (mm MapModel) noteLines(width int, e MapEnv) []string {
+func (mm Model) noteLines(width int, e Env) []string {
 	if mm.mapMode(e) == modePropagation { // its badges and words are in its block (0.18.0 D-157); its one note, the legend's MHz (0.19.0 D-160)
 		if !mm.propNoteShown(e) {
 			return nil
@@ -720,14 +720,14 @@ func (mm MapModel) noteLines(width int, e MapEnv) []string {
 // propNoteShown reports whether the Propagation mode's note line, its
 // legend's MHz, is shown: not where no picture is meant (not mapPicture: its
 // fit counts this line).
-func (mm MapModel) propNoteShown(e MapEnv) bool {
+func (mm Model) propNoteShown(e Env) bool {
 	return !e.Opts.ASCII && mm.mapDesc != mapDescInstead
 }
 
 // noteRowCount is how many rows noteLines gives at a width, counted without
 // drawing the Propagation mode's legend: the map's size asks it many times a
 // frame.
-func (mm MapModel) noteRowCount(width int, e MapEnv) int {
+func (mm Model) noteRowCount(width int, e Env) int {
 	if mm.mapMode(e) == modePropagation {
 		if !mm.propNoteShown(e) {
 			return 0
@@ -741,7 +741,7 @@ func (mm MapModel) noteRowCount(width int, e MapEnv) int {
 // missing data, what a temperature source lacks. The one list the window
 // and the Status window's MAP STATUS both read (0.18.0 D-159), so they cannot
 // disagree.
-func (mm MapModel) mapNotesNow(e MapEnv) []string {
+func (mm Model) mapNotesNow(e Env) []string {
 	out := append([]string(nil), mm.mapPane.notes...)
 	if mm.mapPane.radarSource != "" && mm.mapPane.radarNote != "" && mm.layerOn(RadarLayer, e) {
 		out = append(out, mm.mapPane.radarNote) // 0.18.0 D-84's missing data; a source that did not answer, with its Setting
@@ -759,7 +759,7 @@ func notesYieldLine(n int) string {
 
 // mapChromeRows are the rows under the map for notes of n lines: the status
 // and chips, the notes, and the radar timeline while it is held.
-func (mm MapModel) mapChromeRows(noteRows int, e MapEnv) int {
+func (mm Model) mapChromeRows(noteRows int, e Env) int {
 	rows := mapStatusRows + noteRows
 	if !mm.radarTimelineOn() {
 		return rows
@@ -775,7 +775,7 @@ func (mm MapModel) mapChromeRows(noteRows int, e MapEnv) int {
 // only where even the window's ceiling (0.19.0 D-194) cannot hold the map at its
 // floor with every note line shown, and one line would. Growing the window
 // comes first.
-func (mm MapModel) notesYield(width int, e MapEnv) bool {
+func (mm Model) notesYield(width int, e Env) bool {
 	notes := mm.mapNotesNow(e)
 	if len(notes) < 2 {
 		return false
@@ -789,7 +789,7 @@ func (mm MapModel) notesYield(width int, e MapEnv) bool {
 
 // mapStatusLine says what the picture is while it is not whole, and names
 // the window's boxes on a line of their own.
-func (mm MapModel) mapStatusLine(e MapEnv) string {
+func (mm Model) mapStatusLine(e Env) string {
 	// 0.18.0 D-89's order: the radar's line, the estimate after a slash, then what
 	// the picture's status says - W8.8's loop and its age always first.
 	lead := mm.mapPane.radarLine
@@ -821,7 +821,7 @@ func (mm MapModel) mapStatusLine(e MapEnv) string {
 // mapChips are the window's keys as chips, each naming its key as bound and
 // saying its state: the Description box, the mode, Overlays (0.18.0 D-63, D-65,
 // D-94; no legend chip, D-103; AX-6, 0.19.0 D-365).
-func (mm MapModel) mapChips(e MapEnv) []string {
+func (mm Model) mapChips(e Env) []string {
 	type chip struct {
 		act  term.Action
 		name string
@@ -859,7 +859,7 @@ type mapReleaseMsg struct{ gen uint64 }
 
 // applyMapRelease lets the map go when it is still closed and no later close
 // has scheduled a release of its own (0.18.0 D-221).
-func (mm MapModel) applyMapRelease(v mapReleaseMsg, e MapEnv) MapModel {
+func (mm Model) applyMapRelease(v mapReleaseMsg, e Env) Model {
 	if v.gen != mm.mapCloses || e.Shown || mm.mapPane.m == nil {
 		return mm
 	}
@@ -871,7 +871,7 @@ func (mm MapModel) applyMapRelease(v mapReleaseMsg, e MapEnv) MapModel {
 // so the next open builds a new one. The generations go on from where they
 // were, so an answer to an ask made before the release is never taken for a
 // new one.
-func (mm MapModel) releaseMap() MapModel {
+func (mm Model) releaseMap() Model {
 	mm.Release()
 	p := mm.mapPane
 	for _, stop := range []context.CancelFunc{p.lanes[laneAlerts].stop, p.lanes[laneLayers].stop, p.radarStop} { // the asks in flight (P10-02)
@@ -887,7 +887,7 @@ func (mm MapModel) releaseMap() MapModel {
 
 // Release lets the library's map go. The app calls it when the station
 // stops; a closed pane builds a new map on the next open.
-func (mm MapModel) Release() {
+func (mm Model) Release() {
 	mm.mapPane.workers.shut() // cancelled and joined first: nothing is inside the map when it closes (0.18.0 W2.6)
 	if m := mm.mapPane.m; m != nil {
 		mm.mapPane.call("Close", func() { m.Close() })
@@ -922,10 +922,10 @@ var mapRegionShort = []string{"US", "Alaska", "Hawaii", "Caribbean", "Samoa", "G
 // same order.
 var mapRegionLabels = []string{"Continental US", "Alaska", "Hawaii", "US Caribbean", "American Samoa", "Guam & N. Marianas"}
 
-// MapActions is the map window's actions in the order Help lists them, the
+// Actions is the map window's actions in the order Help lists them, the
 // Bands chart's two among them: their scope is the chart's own, and Help says
 // them on the pan row (0.19.0 D-256).
-var MapActions = append([]term.Action{actMapPanUp, actMapPanDown, actMapPanLeft, actMapPanRight, actMapPrev, actMapNext, actMapZoomIn, actMapZoomOut, actMapScrollUp, actMapScrollDown, actMapAlerts, actMapRadar, actMapProp, actMapLayer, actMapRefresh, actMapChart, actChartPrev, actChartNext, actMapFreq, actMapFind, actMapOverlays,
+var Actions = append([]term.Action{actMapPanUp, actMapPanDown, actMapPanLeft, actMapPanRight, actMapPrev, actMapNext, actMapZoomIn, actMapZoomOut, actMapScrollUp, actMapScrollDown, actMapAlerts, actMapRadar, actMapProp, actMapLayer, actMapRefresh, actMapChart, actChartPrev, actChartNext, actMapFreq, actMapFind, actMapOverlays,
 	actMapPlay, actMapBack, actMapOn, actMapNewest, actMapHighLow}, mapRegionActs...)
 
 // defaultMapKeyMap is 0.18.0 D-61's bindings for the open map window.
@@ -984,7 +984,7 @@ func scopeKeysFrom(defaults, overrides term.KeyMap) (term.KeyMap, error) {
 
 // onMapKey is the open map window's keyboard (0.18.0 D-61): a key the map binds
 // is the map's; any other key goes on to the Observer's handling.
-func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) onMapKey(key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want, bool) {
 	act, bound := mm.mapKeys.Lookup(key.String())
 	if mm.mapPane.modeChip { // any key takes the mode's chip away (0.18.0 D-103), as the edge chip's
 		mm.mapPane.modeChip = false
@@ -996,7 +996,7 @@ func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, M
 		}
 	}
 	if !bound {
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	mm = mm.timeFrom(string(act), e)
 	if nd, w, ok := mm.mapWindowKey(act, e); ok {
@@ -1004,7 +1004,7 @@ func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, M
 		return nd, nil, w.and(focus), true
 	}
 	if mm.mapPane.m == nil {
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	switch act {
 	case actMapRadar: // 0.18.0 D-94: Radar mode on and off
@@ -1014,10 +1014,10 @@ func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, M
 		nd, cmd, w := mm.flashMapKey(act, e).togglePropagation(e)
 		return nd, cmd, w, true
 	case actMapLayer: // 0.19.0 D-155: MUF(3000) or foF2
-		return mm.flashMapKey(act, e).flipPropLayer(e), mm.mapWorkCmd(e), MapWant{}, true
+		return mm.flashMapKey(act, e).flipPropLayer(e), mm.mapWorkCmd(e), Want{}, true
 	case actMapRefresh: // 0.19.0 D-156: an update now
 		nd, cmd := mm.flashMapKey(act, e).refreshProp(e)
-		return nd, cmd, MapWant{}, true
+		return nd, cmd, Want{}, true
 	case actMapChart: // 0.19.0 D-176: the reference chart
 		mm = mm.flashMapKey(act, e)
 		return mm, nil, mm.openPropChart(e), true
@@ -1028,22 +1028,22 @@ func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, M
 		nd, w := mm.flashMapKey(act, e).openPropFind(e)
 		return nd, nil, w, true
 	case actMapHighLow: // 0.18.0 D-97: the days' high or low
-		return mm.flashMapKey(act, e).flipHighLow(e), mm.mapWorkCmd(e), MapWant{}, true
+		return mm.flashMapKey(act, e).flipHighLow(e), mm.mapWorkCmd(e), Want{}, true
 	}
 	mm = mm.flashMapKey(act, e) // 0.18.0 U1-11: the controls' chip blinks
 	switch mm.mapMode(e) {
 	case modeForecast: // the host steps (0.18.0 D-94)
 		if nd, cmd, ok := mm.handleForecastPlayback(act, e); ok {
-			return nd, tea.Batch(cmd, nd.mapWorkCmd(e)), MapWant{}, true
+			return nd, tea.Batch(cmd, nd.mapWorkCmd(e)), Want{}, true
 		}
 	case modeRadar:
 		if nd, ok := mm.handlePlayback(act, e); ok {
-			return nd, nd.mapWorkCmd(e), MapWant{}, true
+			return nd, nd.mapWorkCmd(e), Want{}, true
 		}
 	case modePropagation: // the hours ahead (0.19.0 FR-1.13)
 		if nd, ok := mm.stepPropAhead(act, e); ok {
 			nd, settle := nd.viewMoved(e) // an hour step settles as a pan does: the reach is asked once the hour stands (0.19.0 D-227)
-			return nd, tea.Batch(nd.mapWorkCmd(e), settle), MapWant{}, true
+			return nd, tea.Batch(nd.mapWorkCmd(e), settle), Want{}, true
 		}
 	}
 	return mm.moveMapView(act, e)
@@ -1051,13 +1051,13 @@ func (mm MapModel) onMapKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, M
 
 // overlaysMenuKey is a key while the Overlays menu is open; false when the
 // menu does not take it.
-func (mm MapModel) overlaysMenuKey(key string, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) overlaysMenuKey(key string, e Env) (Model, tea.Cmd, Want, bool) {
 	if nd, cmd, w, ok := mm.radioChangesMode(key, e); ok {
 		return nd, cmd, w, true
 	}
 	nd, w, ok := mm.handleOverlaysKey(key, e)
 	if !ok {
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	// AN ARROW MOVES THE CURSOR AND NOTHING ELSE (0.18.0 UAT-2 U2-13, U2-14): only a
 	// switch touches the map, so a cursor move asks for no radar or
@@ -1073,7 +1073,7 @@ func (mm MapModel) overlaysMenuKey(key string, e MapEnv) (MapModel, tea.Cmd, Map
 // menuApplied puts a switch made in the menu on the map, d the window before
 // it: the temperature drawn or taken off at once, UV and air quality asked
 // only while on, the choice saved, the feed asked again.
-func (mm MapModel) menuApplied(before MapModel, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) menuApplied(before Model, e Env) (Model, tea.Cmd, Want, bool) {
 	mm = mm.timeFrom("overlay", e)
 	mm = mm.setTemp(e) // temperature switched: drawn at once from what is held (0.18.0 D-99), or taken off
 	var temp tea.Cmd
@@ -1089,8 +1089,8 @@ func (mm MapModel) menuApplied(before MapModel, e MapEnv) (MapModel, tea.Cmd, Ma
 
 // mapWindowKey is a key that works on the window itself, with a map or
 // without: the alerts, the Overlays menu and the body's scroll.
-func (mm MapModel) mapWindowKey(act term.Action, e MapEnv) (MapModel, MapWant, bool) {
-	var w MapWant
+func (mm Model) mapWindowKey(act term.Action, e Env) (Model, Want, bool) {
+	var w Want
 	switch act {
 	case actMapAlerts: // 0.18.0 D-63
 		mm.mapPane.alertsOn = !mm.mapPane.alertsOn
@@ -1110,7 +1110,7 @@ func (mm MapModel) mapWindowKey(act term.Action, e MapEnv) (MapModel, MapWant, b
 
 // moveMapView is a key that moves the view: a pan, a zoom, the next place or
 // a region.
-func (mm MapModel) moveMapView(act term.Action, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) moveMapView(act term.Action, e Env) (Model, tea.Cmd, Want, bool) {
 	size, m := mm.mapBodySize(e), mm.mapPane.m
 	stepX, stepY := max(size.Cols/4, 1), max(size.Rows/4, 1) // a quarter of the view a press
 	// ANY KEY TAKES THE EDGE'S CHIP AWAY (0.18.0 D-81); a press the same way again
@@ -1136,7 +1136,7 @@ func (mm MapModel) moveMapView(act term.Action, e MapEnv) (MapModel, tea.Cmd, Ma
 			nav = "nav-up"
 		}
 		if mm.mapRole(e).placeKeys { // 0.19.0 D-195: the Broadcaster's map stays on its station
-			return mm, nil, MapWant{Nav: nav, Then: MapStepPlaceMoved}, true // the Dashboard moves the selection; the map follows it
+			return mm, nil, Want{Nav: nav, Then: StepPlaceMoved}, true // the Dashboard moves the selection; the map follows it
 		}
 	default:
 		if n := slices.Index(mapRegionActs, act); n >= 0 {
@@ -1146,19 +1146,19 @@ func (mm MapModel) moveMapView(act term.Action, e MapEnv) (MapModel, tea.Cmd, Ma
 		}
 	}
 	mm, cmd := mm.afterMove(e)
-	return mm, cmd, MapWant{}, true
+	return mm, cmd, Want{}, true
 }
 
 // placeMoved is the map after the Dashboard moved the selection from it
 // (0.19.6 design MS-1's S5): it follows the place, the notes speak of it,
 // and the view is drawn as after any move.
-func (mm MapModel) placeMoved(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) placeMoved(e Env) (Model, tea.Cmd) {
 	return mm.followSelection(e).requestFeed().afterMove(e)
 }
 
 // afterMove is every move's end: the world held, the view marked moved and
 // drawn, and the map's work and the settle tick asked.
-func (mm MapModel) afterMove(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) afterMove(e Env) (Model, tea.Cmd) {
 	mm = mm.holdWorld(e)
 	mm, settle := mm.viewMoved(e) // marked moved before it is drawn: its view is not in until its settle tick asks (W14's instrument)
 	mm = mm.renderMap(e)
@@ -1169,7 +1169,7 @@ func (mm MapModel) afterMove(e MapEnv) (MapModel, tea.Cmd) {
 // first press shows a chip naming the region beyond (0.18.0 D-81), and a second
 // press the same way while it shows moves on to it (D-77). An edge with
 // nothing beyond it stays an edge.
-func (mm MapModel) panOrCross(dx, dy int, dir geo.Direction, armed bool, e MapEnv) MapModel {
+func (mm Model) panOrCross(dx, dy int, dir geo.Direction, armed bool, e Env) Model {
 	m := mm.mapPane.m
 	before, _ := m.Centre()
 	mm.mapPane.call("PanCells", func() { _ = m.PanCells(dx, dy) })
@@ -1191,7 +1191,7 @@ func (mm MapModel) panOrCross(dx, dy int, dir geo.Direction, armed bool, e MapEn
 // showRegion binds the map to a region and shows the whole of it (0.18.0 D-77): the
 // listener's way to every region the station's APIs cover, one at a time
 // (D-28). The selected place is unchanged.
-func (mm MapModel) showRegion(r geo.Region, e MapEnv) MapModel {
+func (mm Model) showRegion(r geo.Region, e Env) Model {
 	m := mm.mapPane.m
 	mm.mapPane.outside, mm.mapPane.region = "", r
 	mm = mm.boundMap(e)
@@ -1205,7 +1205,7 @@ func (mm MapModel) showRegion(r geo.Region, e MapEnv) MapModel {
 // followSelection puts the map on the selected location (0.18.0 FR-1.2), held
 // inside the region that location is in (FR-2.1). A location in no region
 // draws nothing wider in its place: the window says so (0.18.0 FR-2.5).
-func (mm MapModel) followSelection(e MapEnv) MapModel {
+func (mm Model) followSelection(e Env) Model {
 	loc, m := mm.mapPlace(e), mm.mapPane.m
 	if loc == nil || m == nil {
 		return mm
@@ -1228,13 +1228,13 @@ func (mm MapModel) followSelection(e MapEnv) MapModel {
 
 // requestFeed marks newer data wanted: on opening, on new data, when the
 // view or the place changes. askFeed asks for it.
-func (mm MapModel) requestFeed() MapModel {
+func (mm Model) requestFeed() Model {
 	mm.mapPane.feedGen++
 	return mm
 }
 
 // feedKey is the place and view an ask made now would be for.
-func (mm MapModel) feedKey(e MapEnv) feedKey {
+func (mm Model) feedKey(e Env) feedKey {
 	k := feedKey{view: mm.mapPane.viewGen}
 	if loc := mm.mapPlace(e); loc != nil {
 		k.place = snapshot.Key(frame.RefOf(*loc))
@@ -1254,8 +1254,8 @@ func keptSeqs(lanes [feedLanes]feedLane) [feedLanes]feedLane {
 
 // askFeed asks the app for the map's feed, each lane apart (0.18.0 D-268): the
 // alerts and the other layers, so a slow layer never holds the alerts back.
-func (mm MapModel) askFeed(e MapEnv) (MapModel, tea.Cmd) {
-	if mm.mapHooks.MapFeed == nil || mm.mapPane.m == nil || e.Window != MapModalMap || mm.mapPlace(e) == nil {
+func (mm Model) askFeed(e Env) (Model, tea.Cmd) {
+	if mm.mapHooks.MapFeed == nil || mm.mapPane.m == nil || e.Window != WindowMap || mm.mapPlace(e) == nil {
 		return mm, nil
 	}
 	cmds := make([]tea.Cmd, 0, feedLanes)
@@ -1273,7 +1273,7 @@ func (mm MapModel) askFeed(e MapEnv) (MapModel, tea.Cmd) {
 // cancelled, and the new one asked at once. Asking anew on every snapshot
 // would drop the answer being waited for, so a feed slower than the
 // snapshots would never be drawn (W14's C-1).
-func (mm MapModel) askLane(lane int, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) askLane(lane int, e Env) (Model, tea.Cmd) {
 	key, l := mm.feedKey(e), &mm.mapPane.lanes[lane]
 	if l.busy && key == l.asked {
 		l.again = true
@@ -1290,9 +1290,9 @@ func (mm MapModel) askLane(lane int, e MapEnv) (MapModel, tea.Cmd) {
 
 // mapFeedCmd is a lane's ask in flight's command, off the UI goroutine (the
 // zones the alerts name may be fetched), cancelled with it.
-func (mm MapModel) mapFeedCmd(lane int, e MapEnv) tea.Cmd {
+func (mm Model) mapFeedCmd(lane int, e Env) tea.Cmd {
 	feed, loc := mm.mapHooks.MapFeed, mm.mapPlace(e)
-	if feed == nil || mm.mapPane.m == nil || e.Window != MapModalMap || loc == nil {
+	if feed == nil || mm.mapPane.m == nil || e.Window != WindowMap || loc == nil {
 		return nil
 	}
 	l := mm.mapPane.lanes[lane]
@@ -1310,7 +1310,7 @@ func (mm MapModel) mapFeedCmd(lane int, e MapEnv) tea.Cmd {
 // alertsLanded reports whether the alerts' lane has drawn an answer for the
 // place and view as they are now: until it has, the description says the
 // alerts are loading, never that none is there (0.18.0 D-266).
-func (mm MapModel) alertsLanded(e MapEnv) bool {
+func (mm Model) alertsLanded(e Env) bool {
 	if mm.mapHooks.MapFeed == nil {
 		return true // no feed to wait for: the window draws no alerts at all
 	}
@@ -1369,7 +1369,7 @@ func mergedFeed(lanes [feedLanes]feedLane) MapFeed {
 
 // applyMapFeed sets the feed's overlays, takes off the ones it no longer
 // has, keeps its notes, and draws.
-func (mm MapModel) applyMapFeed(v mapFeedMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyMapFeed(v mapFeedMsg, e Env) (Model, tea.Cmd) {
 	m := mm.mapPane.m
 	if m == nil || v.lane < 0 || v.lane >= feedLanes || v.seq != mm.mapPane.lanes[v.lane].seq {
 		return mm, nil // a cancelled ask's answer: the ask in flight is newer
@@ -1399,7 +1399,7 @@ func (mm MapModel) applyMapFeed(v mapFeedMsg, e MapEnv) (MapModel, tea.Cmd) {
 
 // feedAgainCmd is after a lane's answer: the one fresh ask new data wanted
 // while it ran, if any (0.18.0 D-157), beside cmd.
-func (mm MapModel) feedAgainCmd(lane int, cmd tea.Cmd, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) feedAgainCmd(lane int, cmd tea.Cmd, e Env) (Model, tea.Cmd) {
 	if !mm.mapPane.lanes[lane].again {
 		return mm, cmd
 	}
@@ -1409,7 +1409,7 @@ func (mm MapModel) feedAgainCmd(lane int, cmd tea.Cmd, e MapEnv) (MapModel, tea.
 
 // setFeed sets the feed's overlays, each with its span in the mode (0.18.0 D-98),
 // takes off the ones it no longer has, keeps its notes, and draws.
-func (mm MapModel) setFeed(feed MapFeed, e MapEnv) MapModel {
+func (mm Model) setFeed(feed MapFeed, e Env) Model {
 	notes := append([]string(nil), feed.Notes...)
 	refused := map[string]int{} // a layer's refusals, said once (0.18.0 U2-29)
 	firstErr := map[string]string{}
@@ -1450,7 +1450,7 @@ func (mm MapModel) setFeed(feed MapFeed, e MapEnv) MapModel {
 // sayUndrawn hands the diagnostics each undrawn area's words once - not again
 // while the feed still carries them, however many alerts share them - and
 // returns the words now carried (0.18.0 D-124, D-240).
-func (mm MapModel) sayUndrawn(words []string, e MapEnv) map[string]bool {
+func (mm Model) sayUndrawn(words []string, e Env) map[string]bool {
 	now := make(map[string]bool, len(words))
 	for _, w := range words { // the feed's undrawn areas (P10-02)
 		if !now[w] && !mm.mapPane.undrawn[w] {
@@ -1481,7 +1481,7 @@ const mapFailedText = "The map could not be drawn. Close it with esc and press g
 
 // problem hands the diagnostics something that went wrong that the listener
 // cannot act on (0.18.0 D-124): never said to them.
-func (mm MapModel) problem(p string, e MapEnv) {
+func (mm Model) problem(p string, e Env) {
 	if mm.mapHooks.MapProblem != nil {
 		mm.mapHooks.MapProblem(p)
 	}
@@ -1491,7 +1491,7 @@ func (mm MapModel) problem(p string, e MapEnv) {
 }
 
 // layerLabel is a layer's name as the Overlays menu says it, or its key.
-func (mm MapModel) layerLabel(key string, e MapEnv) string {
+func (mm Model) layerLabel(key string, e Env) string {
 	for _, l := range e.Layers {
 		if l.Key == key {
 			return l.Label
@@ -1500,13 +1500,13 @@ func (mm MapModel) layerLabel(key string, e MapEnv) string {
 	return key
 }
 
-// MapHelpRow is one row of Help's MAP group: several actions that are one
+// HelpRow is one row of Help's MAP group: several actions that are one
 // idea, listed on one line so the group fits (0.18.0 D-61's ten keys in four rows).
 // A row of several actions is written as pairs, each key beside its name,
 // with no keys column: a screen reader reads a row in order, so keys listed
 // apart from their names are matched by position, which it cannot do
 // (AX-6).
-type MapHelpRow struct{ Keys, Help string }
+type HelpRow struct{ Keys, Help string }
 
 // panName is the pan row's words in Help, the Bands chart's own target keys
 // beside them (0.19.0 D-256): "Pan (Bands: up/down target)" - by default the same
@@ -1529,25 +1529,25 @@ func shiftArrows(keys string, ascii bool) string {
 	return strings.NewReplacer("shift+left", "⇧←", "shift+right", "⇧→").Replace(keys)
 }
 
-// MapHelpRows are the MAP group's rows, read from the merged keys so a
+// HelpRows are the MAP group's rows, read from the merged keys so a
 // [keys] rebind shows: a row of one action's keys in the keys column, a row
 // of several as key-name pairs (AX-6), and the hours' keys as the
 // Propagation mode uses them (0.19.0 FR-1.14).
-func MapHelpRows(keys term.KeyMap, ascii bool) []MapHelpRow {
+func HelpRows(keys term.KeyMap, ascii bool) []HelpRow {
 	type named struct {
 		act  term.Action
 		name string
 	}
-	pairs := func(ns ...named) MapHelpRow {
+	pairs := func(ns ...named) HelpRow {
 		var out []string
 		for _, n := range ns {
 			if ks := keys[n.act].Keys; len(ks) > 0 {
 				out = append(out, shiftArrows(strings.Join(ks, "/"), ascii)+" "+n.name) // one action's keys together: "+/= Zoom In"
 			}
 		}
-		return MapHelpRow{Help: strings.Join(out, ", ")}
+		return HelpRow{Help: strings.Join(out, ", ")}
 	}
-	rows := []MapHelpRow{
+	rows := []HelpRow{
 		{strings.Join(slices.Concat(keys[actMapPanUp].Keys, keys[actMapPanDown].Keys, keys[actMapPanLeft].Keys, keys[actMapPanRight].Keys), ", "), panName(keys)},
 		pairs(named{actMapPrev, "Previous"}, named{actMapNext, "Next Location"}),
 		pairs(named{actMapZoomIn, "Zoom In"}, named{actMapZoomOut, "Out"}, named{actMapScrollUp, "Scroll Up"}, named{actMapScrollDown, "Down"}),
@@ -1568,12 +1568,12 @@ func MapHelpRows(keys term.KeyMap, ascii bool) []MapHelpRow {
 		}
 		rows = append(rows, r)
 	}
-	return slices.DeleteFunc(rows, func(r MapHelpRow) bool { return r.Keys == "" && r.Help == "" }) // a key the UI mode does not bind is not listed (0.19.0 D-195)
+	return slices.DeleteFunc(rows, func(r HelpRow) bool { return r.Keys == "" && r.Help == "" }) // a key the UI mode does not bind is not listed (0.19.0 D-195)
 }
 
 // mapStatusText is what the status line says of the picture while it is not
 // whole: loading, offline or coarser; nothing when it is whole (0.18.0 FR-3.4).
-func (mm MapModel) mapStatusText(e MapEnv) string {
+func (mm Model) mapStatusText(e Env) string {
 	switch {
 	case mm.mapPane.offline:
 		return mapOfflineText
@@ -1596,7 +1596,7 @@ type mapViewSettledMsg struct{ gen uint64 }
 
 // viewMoved marks the view moved and schedules its settle tick; only the
 // newest move's tick asks anything.
-func (mm MapModel) viewMoved(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) viewMoved(e Env) (Model, tea.Cmd) {
 	mm.mapPane.viewGen++
 	gen := mm.mapPane.viewGen
 	return mm, frame.TickAfter(e.Ticks, mapSettleDelay, mapViewSettledMsg{gen: gen})
@@ -1607,14 +1607,14 @@ func (mm MapModel) viewMoved(e MapEnv) (MapModel, tea.Cmd) {
 // that lands while a window is over the map waits for the map to be in
 // front again, so the view's asks - the alerts and the Propagation mode's
 // answers (P-1) - are never left waiting for another move.
-func (mm MapModel) applyViewSettled(v mapViewSettledMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyViewSettled(v mapViewSettledMsg, e Env) (Model, tea.Cmd) {
 	if v.gen != mm.mapPane.viewGen {
 		return mm, nil
 	}
-	if e.Window != MapModalMap && e.Shown {
+	if e.Window != WindowMap && e.Shown {
 		return mm, frame.TickAfter(e.Ticks, mapSettleDelay, v)
 	}
-	if e.Window != MapModalMap {
+	if e.Window != WindowMap {
 		return mm, nil // the map closed: its open asks for its view
 	}
 	mm.mapPane.viewAsked = v.gen

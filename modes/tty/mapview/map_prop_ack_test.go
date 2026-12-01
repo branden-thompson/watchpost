@@ -23,7 +23,7 @@ func ackDash(t *testing.T, seen int, ascii bool, saved *[]int) host {
 func ackPress(t *testing.T, d host, key string) host {
 	t.Helper()
 	m, cmd := d.Update(mapKeyMsg(t, key))
-	if cmd != nil && d.modal == MapModalPropAck {
+	if cmd != nil && d.modal == WindowPropAck {
 		runAll(cmd) // the save a close asks for; any other window's commands may wait on timers
 	}
 	return m
@@ -47,7 +47,7 @@ func runAll(cmd tea.Cmd) {
 func TestTheAcknowledgementShowsBeforeTheFirstFetch(t *testing.T) {
 	var saved []int
 	d := ackPress(t, ackDash(t, 0, false, &saved), "P")
-	if d.modal != MapModalPropAck || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+	if d.modal != WindowPropAck || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 		t.Fatalf("P showed window %d in mode %d; want the acknowledgement over the Propagation mode", d.modal, d.mapModel.mapMode(d.mapEnv()))
 	}
 	words := strings.Join(propAckText, " ")
@@ -56,7 +56,7 @@ func TestTheAcknowledgementShowsBeforeTheFirstFetch(t *testing.T) {
 			t.Errorf("the acknowledgement does not say %q", want)
 		}
 	}
-	if !slices.ContainsFunc(d.under, func(w hostStacked) bool { return w.window == MapModalMap }) {
+	if !slices.ContainsFunc(d.under, func(w hostStacked) bool { return w.window == WindowMap }) {
 		t.Error("the map is not under the acknowledgement")
 	}
 }
@@ -68,18 +68,18 @@ func TestOnlyEnterOrEscCloseIt(t *testing.T) {
 	for _, closer := range []string{"enter", "esc"} {
 		var saved []int
 		d := ackPress(t, ackDash(t, 0, false, &saved), "P")
-		if d.modal != MapModalPropAck {
+		if d.modal != WindowPropAck {
 			t.Fatalf("P showed window %d, not the acknowledgement", d.modal)
 		}
 		for _, k := range []string{"g", "q", "?", "P", "R", "O", "x", "up", "space"} {
-			if d = ackPress(t, d, k); d.modal != MapModalPropAck {
+			if d = ackPress(t, d, k); d.modal != WindowPropAck {
 				t.Fatalf("%s left the acknowledgement for window %d", k, d.modal)
 			}
 		}
 		if len(saved) != 0 {
 			t.Errorf("the acknowledgement was recorded before it closed: %v", saved)
 		}
-		if d = ackPress(t, d, closer); d.modal != MapModalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+		if d = ackPress(t, d, closer); d.modal != WindowMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 			t.Errorf("%s gave window %d in mode %d; want the map in the Propagation mode", closer, d.modal, d.mapModel.mapMode(d.mapEnv()))
 		}
 	}
@@ -94,10 +94,10 @@ func TestClosingTheAcknowledgementRecordsItSeen(t *testing.T) {
 	if !slices.Equal(saved, []int{propAckVersion}) || d.mapModel.ackSeen != propAckVersion {
 		t.Fatalf("saved %v, held %d; want version %d once", saved, d.mapModel.ackSeen, propAckVersion)
 	}
-	if d = ackPress(t, ackPress(t, d, "P"), "P"); d.modal != MapModalMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
+	if d = ackPress(t, ackPress(t, d, "P"), "P"); d.modal != WindowMap || d.mapModel.mapMode(d.mapEnv()) != modePropagation {
 		t.Errorf("the Propagation mode again showed window %d in mode %d", d.modal, d.mapModel.mapMode(d.mapEnv()))
 	}
-	if next := ackPress(t, ackDash(t, propAckVersion, false, &saved), "P"); next.modal != MapModalMap {
+	if next := ackPress(t, ackDash(t, propAckVersion, false, &saved), "P"); next.modal != WindowMap {
 		t.Errorf("a recorded acknowledgement showed again next session: window %d", next.modal)
 	}
 }
@@ -106,7 +106,7 @@ func TestClosingTheAcknowledgementRecordsItSeen(t *testing.T) {
 // an older wording is shown once more.
 func TestAChangedAcknowledgementShowsAgain(t *testing.T) {
 	var saved []int
-	if d := ackPress(t, ackDash(t, propAckVersion-1, false, &saved), "P"); d.modal != MapModalPropAck {
+	if d := ackPress(t, ackDash(t, propAckVersion-1, false, &saved), "P"); d.modal != WindowPropAck {
 		t.Errorf("an older wording seen: window %d; want the acknowledgement again", d.modal)
 	}
 	for _, c := range []struct {

@@ -74,7 +74,7 @@ type scrubber struct {
 // draw is the scrubber's three rows at a width: the words over the cursor;
 // the bar between the step keys' chips, its ticks and its cursor; the words
 // under it. Too narrow for a bar of ten cells, three blank rows.
-func (mm MapModel) draw(s scrubber, width int, e MapEnv) []string {
+func (mm Model) draw(s scrubber, width int, e Env) []string {
 	o := e.Opts
 	arrow := strings.NewReplacer("shift+left", "shift+←", "shift+right", "shift+→") // the sketch's faces (0.18.0 D-86)
 	if o.ASCII {

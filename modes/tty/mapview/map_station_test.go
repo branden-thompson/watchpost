@@ -72,11 +72,11 @@ func serviceArea(t *testing.T, mode string, d host, lat, lon, mi float64) {
 // tower - not its colour, which the map draws only where it draws colour
 // (AX-12); Observer's say nothing of one.
 func TestTheServiceAreaIsSaid(t *testing.T) {
-	words := strings.Join(MapModel.describeLinesAll(envOf(stationMap(t, hostConfig{}))), " ")
+	words := strings.Join(Model.describeLinesAll(envOf(stationMap(t, hostConfig{}))), " ")
 	if !strings.Contains(words, "The circle around Bonsall, CA is the station's service area: ") || strings.Contains(words, "red") {
 		t.Errorf("the words do not say the service area: %q", words)
 	}
-	if obs := strings.Join(MapModel.describeLinesAll(envOf(openMap(t, hostConfig{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
+	if obs := strings.Join(Model.describeLinesAll(envOf(openMap(t, hostConfig{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
 		t.Errorf("Observer's words speak of a service area: %q", obs)
 	}
 }
@@ -175,7 +175,7 @@ func TestTheBroadcastersMapOffersNoPlaceKeys(t *testing.T) {
 	}
 	keys := term.KeyMap{}
 	bc.mapModel.KeysInto(keys, bc.mapEnv()) // the keys Help lists on the Broadcaster (0.19.0 D-195)
-	for _, r := range MapHelpRows(keys, false) {
+	for _, r := range HelpRows(keys, false) {
 		if r.Keys == "" && r.Help == "" {
 			t.Error("the Broadcaster's Help lists an empty row for keys it does not bind")
 		}

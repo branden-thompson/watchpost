@@ -51,7 +51,7 @@ func TestTheDescriptionHasOneName(t *testing.T) {
 		t.Errorf("A's help is %q", got)
 	}
 	help := ""
-	for _, r := range MapHelpRows(d.mapModel.mapKeys, false) {
+	for _, r := range HelpRows(d.mapModel.mapKeys, false) {
 		help += r.Keys + " " + r.Help + "\n"
 	}
 	if !strings.Contains(help, "A Description") {

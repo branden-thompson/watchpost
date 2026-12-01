@@ -71,7 +71,7 @@ func TestTheMapIsDrawnInUpdate(t *testing.T) {
 	calls := &[]string{}
 	d.mapModel.mapPane.calls = calls
 	e := d.mapEnv()
-	_, _, _, _, _ = d.mapModel.Lines(MapModalMap, e.Opts, e), d.mapModel.Title(e), d.mapModel.BadgeWords(e), d.mapModel.WindowLines(e), d.mapModel.MemoKey(e)
+	_, _, _, _, _ = d.mapModel.Lines(WindowMap, e.Opts, e), d.mapModel.Title(e), d.mapModel.BadgeWords(e), d.mapModel.WindowLines(e), d.mapModel.MemoKey(e)
 	if len(*calls) != 0 {
 		t.Errorf("the map's drawing called the library: %v", *calls)
 	}

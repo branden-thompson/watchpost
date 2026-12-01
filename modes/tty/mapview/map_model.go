@@ -16,10 +16,10 @@ import (
 	"github.com/branden-thompson/watchpost/platform/term"
 )
 
-// MapModel is the map's own state, the Dashboard's mapModel field (0.19.6
+// Model is the map's own state, the Dashboard's mapModel field (0.19.6
 // D-81): the Dashboard reads it as d.mapModel.mapPane and the rest, and
 // calls its methods with an Env it builds (observer_map.go).
-type MapModel struct {
+type Model struct {
 	mapPane mapPane
 	// mapCloses counts the map's closings: a release carries the count it was
 	// scheduled at, so only the newest close's lets the map go (0.18.0 D-221).
@@ -45,33 +45,33 @@ type MapModel struct {
 	mapHooks *Hooks
 }
 
-// MapModal is which of the map's windows is open on top (0.19.6 design MS-2,
+// Window is which of the map's windows is open on top (0.19.6 design MS-2,
 // D-79): the Dashboard's modal as the map sees it, mapped in one switch each
 // way (observer_map.go).
-type MapModal uint8
+type Window uint8
 
-// The map's windows; MapModalNone is any window that is not the map's.
+// The map's windows; WindowNone is any window that is not the map's.
 const (
-	MapModalNone MapModal = iota
-	MapModalMap
-	MapModalPropAck
-	MapModalPropChart
-	MapModalPropFind
-	MapModalPropFreq
+	WindowNone Window = iota
+	WindowMap
+	WindowPropAck
+	WindowPropChart
+	WindowPropFind
+	WindowPropFreq
 )
 
-// MapStation is the station the map draws its service area for.
-type MapStation struct {
+// Station is the station the map draws its service area for.
+type Station struct {
 	Transmitter *snapshot.LocationRef
 	RadiusMi    int
 }
 
-// MapEnv is what the map reads of the Dashboard, built for each call by
+// Env is what the map reads of the Dashboard, built for each call by
 // Dashboard.mapEnv (0.19.6 design MS-2, A-31, D-21): plain values, no size
 // derived from them, no hook, and no func field but the Dashboard's own
 // clock and tick hook.
-type MapEnv struct {
-	Window       MapModal
+type Env struct {
+	Window       Window
 	Shown        bool // the map window is open, on top or under another
 	Width        int
 	Height       int
@@ -80,40 +80,40 @@ type MapEnv struct {
 	NoColor      bool
 	Surface      frame.Surface
 	Pick         frame.Pick
-	Station      MapStation
+	Station      Station
 	Layers       []MapLayer
 	Keys         term.KeyMap
-	Scroll       int // the open window's scroll, lent: MapWant.Scroll returns it
+	Scroll       int // the open window's scroll, lent: Want.Scroll returns it
 	Now          func() time.Time
 	Ticks        func(time.Duration, tea.Msg) tea.Cmd
 }
 
 // rows is the open window's body budget, derived as the Dashboard derives
 // it (0.19.6 A-31): no size is lent.
-func (e MapEnv) rows() int { return frame.ModalRows(e.Height, e.Window == MapModalMap) }
+func (e Env) rows() int { return frame.ModalRows(e.Height, e.Window == WindowMap) }
 
 // ceiling is the Map window's body budget.
-func (e MapEnv) ceiling() int { return frame.FlushRows(e.Height) }
+func (e Env) ceiling() int { return frame.FlushRows(e.Height) }
 
 // cols is the Map window's width.
-func (e MapEnv) cols() int { return mapWindowColsAt(e.Width) }
+func (e Env) cols() int { return mapWindowColsAt(e.Width) }
 
 // modalWidth is the open map window's width.
-func (e MapEnv) modalWidth() int { return MapWindowWidth(e.Window, e.Width) }
+func (e Env) modalWidth() int { return Width(e.Window, e.Width) }
 
-// MapWindowWidth is a map window's width at a terminal's width: the map's
+// Width is a map window's width at a terminal's width: the map's
 // share of it, or a Propagation window's own.
-func MapWindowWidth(w MapModal, width int) int {
+func Width(w Window, width int) int {
 	switch w {
-	case MapModalMap:
+	case WindowMap:
 		return mapWindowColsAt(width)
-	case MapModalPropAck:
+	case WindowPropAck:
 		return propAckWidth
-	case MapModalPropChart:
+	case WindowPropChart:
 		return propChartWidth
-	case MapModalPropFreq:
+	case WindowPropFreq:
 		return propFreqWidth
-	case MapModalPropFind:
+	case WindowPropFind:
 		return propFindWidth
 	}
 	return 0
@@ -121,17 +121,17 @@ func MapWindowWidth(w MapModal, width int) int {
 
 // Lines are one of the map's windows' whole body, unwrapped: the map's own,
 // or a Propagation window's; nil for a window that is not the map's.
-func (mm MapModel) Lines(w MapModal, o render.Opts, e MapEnv) []string {
+func (mm Model) Lines(w Window, o render.Opts, e Env) []string {
 	switch w {
-	case MapModalMap:
+	case WindowMap:
 		return mm.mapBodyLines(e)
-	case MapModalPropAck:
+	case WindowPropAck:
 		return mm.propAckLines(o)
-	case MapModalPropChart:
+	case WindowPropChart:
 		return mm.propChartLines(o, e)
-	case MapModalPropFreq:
+	case WindowPropFreq:
 		return mm.propFreqLines(o)
-	case MapModalPropFind:
+	case WindowPropFind:
 		return mm.propFindLines(o)
 	}
 	return nil
@@ -139,20 +139,20 @@ func (mm MapModel) Lines(w MapModal, o render.Opts, e MapEnv) []string {
 
 // WindowLines is the open map window's whole body, wrapped exactly as the
 // window draws it: what its scroll is bounded by (view.go's modalLines).
-func (mm MapModel) WindowLines(e MapEnv) []string {
-	if e.Window == MapModalNone {
+func (mm Model) WindowLines(e Env) []string {
+	if e.Window == WindowNone {
 		return nil // not the map's window
 	}
 	o := e.Opts
 	raw, w := mm.Lines(e.Window, o, e), e.modalWidth()
-	if e.Window == MapModalMap {
+	if e.Window == WindowMap {
 		o.Width = w // measured at the width the map window is drawn at, not the dashboard's
 	}
-	out, _ := frame.WrapModalRows(raw, min(o.Width, w), e.Window == MapModalMap, e.rows())
+	out, _ := frame.WrapModalRows(raw, min(o.Width, w), e.Window == WindowMap, e.rows())
 	return out
 }
 
-// MapSettingsView is what the map's Settings rows read of the Settings
+// SettingsView is what the map's Settings rows read of the Settings
 // window (0.19.6 design MS-4): its focus, the layers row's cursor, the
 // focused chip's blink as of the call, and whether each of the map's three
 // groups is shown, read from the row that opens it.
@@ -161,63 +161,63 @@ func (mm MapModel) WindowLines(e MapEnv) []string {
 // window's width builds this for every group of every tab, and asking all 31
 // rows costs the Settings window's redraw 6 % for three answers (0.19.6
 // D-87). A row the map has not asked about has no field to read.
-type MapSettingsView struct {
-	Focus            MapRow
+type SettingsView struct {
+	Focus            Row
 	LayerAt          int
 	Flash            controls.Flash // the focused row's chip blinking now, or controls.FlashNone
-	MapsOnShown      bool           // MapRowOn, which opens the MAP group
-	LayersShown      bool           // MapRowLayers, the MAP - LAYERS group's one row
-	DetailLevelShown bool           // MapRowDetailLevel, which opens the MAP - DETAIL group
+	MapsOnShown      bool           // RowOn, which opens the MAP group
+	LayersShown      bool           // RowLayers, the MAP - LAYERS group's one row
+	DetailLevelShown bool           // RowDetailLevel, which opens the MAP - DETAIL group
 }
 
 // flashFor is row id's chip blinking: only the focused row's can be.
-func (v MapSettingsView) flashFor(id MapRow) controls.Flash {
+func (v SettingsView) flashFor(id Row) controls.Flash {
 	if id != v.Focus {
 		return controls.FlashNone
 	}
 	return v.Flash
 }
 
-// MapStep is what the map does once the root has acted on its MapWant
+// Step is what the map does once the root has acted on its Want
 // (0.19.6 design MS-1's split sites, D-79): each a direct call on the model.
-type MapStep uint8
+type Step uint8
 
 // The map's continuations.
 const (
-	MapStepNone MapStep = iota
-	MapStepRender
-	MapStepSetPropRender
-	MapStepFoundRecentre
-	MapStepAckAsk
-	MapStepPlaceMoved
-	MapStepMenuFocus
+	StepNone Step = iota
+	StepRender
+	StepSetPropRender
+	StepFoundRecentre
+	StepAckAsk
+	StepPlaceMoved
+	StepMenuFocus
 )
 
-// MapWant is what the map asks of the Dashboard (0.19.6 design MS-2): every
+// Want is what the map asks of the Dashboard (0.19.6 design MS-2): every
 // field a plain value, applied by Dashboard.applyMapWant after the call, in
 // the order the map asked for them.
-type MapWant struct {
+type Want struct {
 	Close     bool        // the window on top closed
-	Open      MapModal    // a window opened over the map
+	Open      Window      // a window opened over the map
 	Nav       term.Action // a key the Dashboard's selection walks (S5)
 	ModalNav  term.Action // a key the open window's scroll walks (S6)
 	Scroll    int         // the open window's scroll, when ScrollSet (S7)
 	ScrollSet bool
-	Then      MapStep // the map's own step once the rest is done
-	Settings  MapSettingsWant
+	Then      Step // the map's own step once the rest is done
+	Settings  SettingsWant
 }
 
-// MapSettingsWant is what the map asks of the Settings window (0.19.6
+// SettingsWant is what the map asks of the Settings window (0.19.6
 // design MS-4): the save's flag, a touch, the layers row's cursor, a note
 // beside a row, and the save itself, first or last in the call's batch.
-type MapSettingsWant struct {
+type SettingsWant struct {
 	Dirty      bool // a display preference changed and is not yet written
 	Touched    bool // uiTouched: dirty, and the window settled
 	Settled    bool
 	LayerAt    int
 	LayerAtSet bool
 	Note       string
-	NoteRow    MapRow
+	NoteRow    Row
 	NoteTone   controls.Tone
 	NoteSet    bool
 	Save       bool       // the save runs, its command first in the batch
@@ -227,21 +227,21 @@ type MapSettingsWant struct {
 
 // wantTouched is the map after a Setting changed: the Settings window marks
 // it to save and settles (setup_ui.go's uiTouched).
-func (mm MapModel) wantTouched() (MapModel, MapWant) {
-	return mm, MapWant{Settings: MapSettingsWant{Touched: true}}
+func (mm Model) wantTouched() (Model, Want) {
+	return mm, Want{Settings: SettingsWant{Touched: true}}
 }
 
 // wantDirty is the map after a choice the UI's save writes changed: the
 // Settings window marks it to save (setup.uiDirty).
-func (mm MapModel) wantDirty() (MapModel, MapWant) {
-	return mm, MapWant{Settings: MapSettingsWant{Dirty: true}}
+func (mm Model) wantDirty() (Model, Want) {
+	return mm, Want{Settings: SettingsWant{Dirty: true}}
 }
 
 // and is w with v's asks after it: flags add, and a later ask of a kind
 // replaces an earlier one, as a later write did.
-func (w MapWant) and(v MapWant) MapWant {
+func (w Want) and(v Want) Want {
 	w.Close = w.Close || v.Close
-	if v.Open != MapModalNone {
+	if v.Open != WindowNone {
 		w.Open = v.Open
 	}
 	if v.Nav != "" {
@@ -253,7 +253,7 @@ func (w MapWant) and(v MapWant) MapWant {
 	if v.ScrollSet {
 		w.Scroll, w.ScrollSet = v.Scroll, true
 	}
-	if v.Then != MapStepNone {
+	if v.Then != StepNone {
 		w.Then = v.Then
 	}
 	s, t := &w.Settings, v.Settings
@@ -272,7 +272,7 @@ func (w MapWant) and(v MapWant) MapWant {
 
 // lent is e with the scroll w returns, for what the map reads next in the
 // same call (0.19.6 design MS-1's S7: lent, and returned).
-func (e MapEnv) lent(w MapWant) MapEnv {
+func (e Env) lent(w Want) Env {
 	if w.ScrollSet {
 		e.Scroll = w.Scroll
 	}
@@ -281,55 +281,55 @@ func (e MapEnv) lent(w MapWant) MapEnv {
 
 // Press is a key in one of the map's windows (0.19.6 design MS-6): the map's
 // answer, what it asks of the Dashboard, and whether the key was the map's.
-func (mm MapModel) Press(w MapModal, key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) Press(w Window, key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want, bool) {
 	var cmd tea.Cmd
-	var want MapWant
+	var want Want
 	switch w {
-	case MapModalMap:
+	case WindowMap:
 		return mm.onMapKey(key, e)
-	case MapModalPropAck:
+	case WindowPropAck:
 		mm, cmd, want = mm.onPropAckKey(key, e)
-	case MapModalPropChart:
+	case WindowPropChart:
 		mm, cmd, want = mm.onPropChartKey(key)
-	case MapModalPropFind:
+	case WindowPropFind:
 		mm, cmd, want = mm.onPropFindKey(key, e)
-	case MapModalPropFreq:
+	case WindowPropFreq:
 		mm, cmd, want = mm.onPropFreqKey(key)
 	default:
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	return mm, cmd, want, true
 }
 
 // Continue is the map's own step once the Dashboard has done what the
 // map asked (0.19.6 design MS-1's split sites): each a direct call.
-func (mm MapModel) Continue(s MapStep, e MapEnv) (MapModel, tea.Cmd, MapWant) {
+func (mm Model) Continue(s Step, e Env) (Model, tea.Cmd, Want) {
 	var cmd tea.Cmd
 	switch s {
-	case MapStepRender:
+	case StepRender:
 		mm = mm.renderMap(e)
-	case MapStepSetPropRender:
+	case StepSetPropRender:
 		mm = mm.setProp(e).renderMap(e)
-	case MapStepFoundRecentre:
+	case StepFoundRecentre:
 		mm, cmd = mm.foundRecentre(e)
-	case MapStepAckAsk:
+	case StepAckAsk:
 		mm, cmd = mm.ackAsked(e)
-	case MapStepPlaceMoved:
+	case StepPlaceMoved:
 		mm, cmd = mm.placeMoved(e)
-	case MapStepMenuFocus:
-		var w MapWant
+	case StepMenuFocus:
+		var w Want
 		mm, w = mm.followMenuFocus(e)
 		return mm, nil, w
 	}
-	return mm, cmd, MapWant{}
+	return mm, cmd, Want{}
 }
 
 // Answer is the map's handling of its own messages - its feeds, its clock,
 // the Propagation mode's update and answers - each set and drawn in Update
 // (0.18.0 D-41); false for a message that is none of them (routeMap).
-func (mm MapModel) Answer(msg tea.Msg, e MapEnv) (MapModel, tea.Cmd, MapWant, bool) {
+func (mm Model) Answer(msg tea.Msg, e Env) (Model, tea.Cmd, Want, bool) {
 	var cmd tea.Cmd
-	var w MapWant
+	var w Want
 	switch v := msg.(type) {
 	case mapClearedMsg:
 		mm, w = mm.applyMapCleared(v, e) // 0.18.0 W3.8: Settings says what went
@@ -362,7 +362,7 @@ func (mm MapModel) Answer(msg tea.Msg, e MapEnv) (MapModel, tea.Cmd, MapWant, bo
 	case mapViewSettledMsg:
 		mm, cmd = mm.applyViewSettled(v, e) // 0.18.0 D-66: the view stood still - its alerts are asked
 	default:
-		return mm, nil, MapWant{}, false
+		return mm, nil, Want{}, false
 	}
 	return mm, cmd, w, true
 }
@@ -379,11 +379,11 @@ func mapWindowColsAt(width int) int {
 // mapWindowPct is the Map window's share of the terminal's width (0.19.0 D-194).
 const mapWindowPct = 85
 
-// MapAnswers reports whether a message is one of the map's own replies (0.19.6
+// Answers reports whether a message is one of the map's own replies (0.19.6
 // design MS-2): unexported, to commands only the map's window issued, so only
 // Observer's map can read them, and the router's observerScoped decides by
 // the type alone. A type switch on a message already boxed.
-func MapAnswers(msg tea.Msg) bool {
+func Answers(msg tea.Msg) bool {
 	switch msg.(type) {
 	case mapWorkedMsg, mapFeedMsg, mapRadarMsg, mapRadarAgainMsg, mapClearedMsg, mapTickMsg, mapViewSettledMsg, // what the map's Work landed, its clock and its settling are owed to Observer's map window
 		mapTempMsg, forecastTickMsg, // W10: the temperature, and Forecast mode's playback, are the map window's too

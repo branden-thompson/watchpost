@@ -101,7 +101,7 @@ func TestTheRegionKeysAreShownWithTheControls(t *testing.T) {
 		}
 	}
 	var help []string
-	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
+	for _, r := range HelpRows(defaultMapKeyMap(), false) {
 		help = append(help, r.Keys+" "+r.Help)
 	}
 	if text := strings.Join(help, "\n"); !strings.Contains(text, "Region 1 US, 2 Alaska, 3 Hawaii") || !strings.Contains(text, "Region 4 Caribbean, 5 Samoa, 6 Guam") {

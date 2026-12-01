@@ -3,9 +3,9 @@
 // Forecast, Propagation), layers, Settings rows and the Overlays menu (0.18.0,
 // 0.19.0; 0.19.6 D-25, design MS-1 to MS-7).
 //
-// The Dashboard in modes/tty holds the map's model, MapModel, as a field and
+// The Dashboard in modes/tty holds the map's model, Model, as a field and
 // calls it through the entry points map_api.go and map_model.go declare. It
-// lends a MapEnv, what the map reads of its host, and does what the MapWant
+// lends a Env, what the map reads of its host, and does what the Want
 // the map hands back asks: a window opened or closed, a Settings state, a
 // save, a step after. The map imports nothing of the Dashboard's, which the
 // compiler holds, since modes/tty imports it; app reaches it through Hooks

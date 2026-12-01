@@ -38,7 +38,7 @@ flowchart TB
   MAPDATA["app/internal/mapdata — the map data, whole: New(Config) and its eleven methods,<br/>the map's builders, layers and feeds, the history recorder,<br/>the frame recorder and the timing log (0.19.6 B7)"] --> RUN
   MAPDATA --> TTY
   MAPDATA --> MAPVIEW
-  MAPVIEW["modes/tty/mapview — the map window: its model (MapModel), the Env it is lent<br/>and the Want it answers, its modes, layers, Settings rows and Overlays menu,<br/>its hooks (0.19.6 D-25; B4, B8)"] --> FRAME
+  MAPVIEW["modes/tty/mapview — the map window: its model (Model), the Env it is lent<br/>and the Want it answers, its modes, layers, Settings rows and Overlays menu,<br/>its hooks (0.19.6 D-25; B4, B8)"] --> FRAME
   MAPVIEW --> CONTROLS
   RUN["app/internal/run — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
   CONSOLE["modes/tty/console — the Broadcaster console: New(Opening),<br/>the messages Scoped names, the Mirror, the getters (0.19.6 B3)"] --> FRAME
@@ -63,12 +63,12 @@ flowchart TB
   `WithRecent` and its getters; `modes/tty` imports it, so the compiler refuses the other direction.
   The Observer's window for a console card stays in the root, `card_window.go`, drawing what the
   console hands it.
-- **The map reads the Observer only through its Env.** `Dashboard.mapEnv` builds a `mapview.MapEnv`
-  for each call, plain values and the clock, and the model answers with a `MapWant` that
+- **The map reads the Observer only through its Env.** `Dashboard.mapEnv` builds a `mapview.Env`
+  for each call, plain values and the clock, and the model answers with a `Want` that
   `Dashboard.applyMapWant` applies; the root's adapters (`observer_map.go`) are the one place the two
   meet. The model holds the map's hooks once, as `Config.Map` handed them in. The root reaches the
   map only through its exported entry points (`map_api.go`, `map_model.go`, `map_memo.go`), its
-  Settings rows the map's own (`MapRow`, the row table's `mapRow` column, 0.19.6 D-25); `modes/tty`
+  Settings rows the map's own (`Row`, the row table's `mapRow` column, 0.19.6 D-25); `modes/tty`
   imports `mapview`, so the compiler refuses the other direction. The map's tests run it on a test
   host of their own (`map_host_test.go`, 0.19.6 D-109), and the root's tests drive a `Dashboard`
   through the map's entry points; `app`'s map data and its tests name the map's types through

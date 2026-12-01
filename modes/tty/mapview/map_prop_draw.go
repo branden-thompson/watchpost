@@ -55,7 +55,7 @@ func fieldGrid(f ionomaps.Field) tuimaps.Grid {
 // propOverlays are the Propagation mode's overlays: the hour on screen, its
 // layer alone (0.19.0 D-112), and the night with its edge for the moment shown;
 // none outside the mode or before a snapshot.
-func (mm MapModel) propOverlays(e MapEnv) []tuimaps.Overlay {
+func (mm Model) propOverlays(e Env) []tuimaps.Overlay {
 	shown := mm.propOnScreen()
 	if !mm.inPropagation(e) || !propHasField(shown) {
 		return nil
@@ -76,7 +76,7 @@ func (mm MapModel) propOverlays(e MapEnv) []tuimaps.Overlay {
 // time, to the step - the sun as it stood when the field was made, however
 // old the field (0.19.0 W3.1) - an hour ahead's being its start, the moment its
 // field and its words are for; the clock before any field.
-func (mm MapModel) propNightMoment(e MapEnv) time.Time {
+func (mm Model) propNightMoment(e Env) time.Time {
 	shown, ok := mm.propShown()
 	if !ok {
 		return e.Now().UTC().Truncate(nightStep)
@@ -86,7 +86,7 @@ func (mm MapModel) propNightMoment(e MapEnv) time.Time {
 
 // setProp hands the library the Propagation mode's overlays as they stand,
 // and takes off the ones no longer wanted.
-func (mm MapModel) setProp(e MapEnv) MapModel {
+func (mm Model) setProp(e Env) Model {
 	if mm.mapPane.m == nil {
 		return mm
 	}
@@ -99,7 +99,7 @@ func (mm MapModel) setProp(e MapEnv) MapModel {
 }
 
 // flipPropLayer is L: MUF(3000) or foF2, in the Propagation mode alone.
-func (mm MapModel) flipPropLayer(e MapEnv) MapModel {
+func (mm Model) flipPropLayer(e Env) Model {
 	if mm.mapMode(e) == modePropagation {
 		mm.mapPane.propLayer = 1 - mm.mapPane.propLayer
 		return mm.setProp(e).renderMap(e)
@@ -110,7 +110,7 @@ func (mm MapModel) flipPropLayer(e MapEnv) MapModel {
 // refreshProp is U: an update now, in the Propagation mode alone (as every
 // ask is), under the library's throttle (0.19.0 D-120): an early ask is answered
 // from the last field with its reason.
-func (mm MapModel) refreshProp(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) refreshProp(e Env) (Model, tea.Cmd) {
 	if mm.mapPane.propChart.err != nil { // an answer that failed is asked again with the update (AX-9)
 		mm.mapPane.propChart, mm.mapPane.propChartAsked = propChart{}, propChartKey{}
 	}
@@ -124,7 +124,7 @@ func (mm MapModel) refreshProp(e MapEnv) (MapModel, tea.Cmd) {
 }
 
 // propLegendRow keys the layer drawn by its colours, in MHz.
-func (mm MapModel) propLegendRow(width int) string {
+func (mm Model) propLegendRow(width int) string {
 	if mm.mapPane.propLayer == propFoF2 {
 		return mm.presetRow("fof2", "foF2, MHz │ ", "LOWER ", " HIGHER", width)
 	}
@@ -168,7 +168,7 @@ func bandsUnder(mhz float64) []hfBand {
 // its colour, and under each its lower edge in MHz; one line, cut as
 // presetRow cuts it, where the library's classes are not the bands (with at
 // most a leading class below them, which keys none).
-func (mm MapModel) propLegendRows(width int) [2]string {
+func (mm Model) propLegendRows(width int) [2]string {
 	preset, head, bands := "muf", "MUF(3000) │ ", hfBands
 	if mm.mapPane.propLayer == propFoF2 {
 		preset, head, bands = "fof2", "foF2 │ ", hfBands[:fof2Bands]
@@ -225,7 +225,7 @@ func cellValue(f ionomaps.Field, lat, lon float64) (float64, bool) {
 // propBlock is 0.19.0 D-157's block under the map, styled for the picture: the
 // place's name bold (D-164), the fields as chips (D-165), the age on the
 // freshness ramp (D-166).
-func (mm MapModel) propBlock(width int, e MapEnv) []string {
+func (mm Model) propBlock(width int, e Env) []string {
 	return mm.propBlockAs(width, max(width, mm.mapTextW(e)), e)
 }
 
@@ -234,7 +234,7 @@ func (mm MapModel) propBlock(width int, e MapEnv) []string {
 // bands under its foF2 and MUF(3000); the continents. The rows beside the
 // Controls box are cut at width, the rows below it, with nothing beside
 // them, at below.
-func (mm MapModel) propBlockAs(width, below int, e MapEnv) []string {
+func (mm Model) propBlockAs(width, below int, e Env) []string {
 	padRows := func(rows []string, width int) []string { return padRowsBeside(rows, width, below) }
 	field := frame.ChipFace // 0.19.0 D-165: a chip of its own
 	tint := func(text string, tok render.Token) string { return render.Tint(text, render.Tok(tok)) }
@@ -298,14 +298,14 @@ const (
 
 // PropAgeShown reports whether the block says a snapshot's age, which moves
 // with the clock (0.19.0 D-166).
-func (mm MapModel) PropAgeShown(e MapEnv) bool {
-	return e.Window == MapModalMap && mm.mapMode(e) == modePropagation && mm.mapPane.propSnap != nil && propHasField(*mm.mapPane.propSnap)
+func (mm Model) PropAgeShown(e Env) bool {
+	return e.Window == WindowMap && mm.mapMode(e) == modePropagation && mm.mapPane.propSnap != nil && propHasField(*mm.mapPane.propSnap)
 }
 
 // propBadges are the sources' badges (0.19.0 D-168): lit for a source that fed the
 // snapshot shown, dimmed for one that did not; as plain words, only the ones
 // that fed it.
-func (mm MapModel) propBadges(styled bool) []string {
+func (mm Model) propBadges(styled bool) []string {
 	snap := mm.mapPane.propSnap
 	shown := snap != nil && propHasField(*snap)
 	var out []string

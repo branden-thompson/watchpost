@@ -39,7 +39,7 @@ type hostConfig struct {
 	Clock        string
 	// Save is where the host writes the map's Settings when the map asks it
 	// to, as the Dashboard writes them to the file (its SetUI).
-	Save func(MapWords) error
+	Save func(Words) error
 
 	ServiceRadiusMi   int
 	PropagationAck    int
@@ -66,8 +66,8 @@ type hostConfig struct {
 }
 
 // words is the map's Settings as the host's Config has them.
-func (c hostConfig) words() MapWords {
-	return MapWords{
+func (c hostConfig) words() Words {
+	return Words{
 		Maps: c.Maps, Description: c.MapDescription, Scale: c.MapScale, NearbyKm: c.MapNearbyKm,
 		Layers: c.MapLayerChoice, Detail: c.MapDetailChoice, DetailLevel: c.MapDetailLevel,
 		RadarSource: c.MapRadarSource, RadarAhead: c.MapRadarAhead, QuakeFeed: c.MapQuakeFeed,
@@ -80,11 +80,11 @@ func (c hostConfig) words() MapWords {
 
 // hostOther is a window over the map that is not one of the map's - Details,
 // say - which the map sees as none of its own while it stays shown under it.
-const hostOther MapModal = 0xff
+const hostOther Window = 0xff
 
 // hostStacked is a window under the one shown, and where its scroll was left.
 type hostStacked struct {
-	window MapModal
+	window Window
 	scroll int
 }
 
@@ -92,15 +92,15 @@ type hostStacked struct {
 // under it, the size, the selection, the surface on screen, the display
 // choices and the clock, and the map's model.
 type host struct {
-	mapModel     MapModel
+	mapModel     Model
 	cfg          hostConfig
 	keys         term.KeyMap
 	width        int
 	height       int
-	modal        MapModal
+	modal        Window
 	modalScroll  int
 	under        []hostStacked
-	resumed      MapModal
+	resumed      Window
 	snap, recent *snapshot.Snapshot
 	lookupRef    *snapshot.LocationRef
 	selected     int
@@ -142,7 +142,7 @@ func newHost(cfg hostConfig) (host, error) {
 	if err != nil {
 		return host{}, err
 	}
-	mm, err := NewMapModel(cfg.Map, cfg.words(), cfg.KeyOverrides)
+	mm, err := New(cfg.Map, cfg.words(), cfg.KeyOverrides)
 	if err != nil {
 		return host{}, err
 	}
@@ -154,12 +154,12 @@ func newHost(cfg hostConfig) (host, error) {
 
 // mapEnv is what the map reads of the host, for one call: the Dashboard's
 // lending (observer_map.go).
-func (h host) mapEnv() MapEnv {
+func (h host) mapEnv() Env {
 	w := h.modal
 	if w == hostOther {
-		w = MapModalNone
+		w = WindowNone
 	}
-	return MapEnv{
+	return Env{
 		Window:       w,
 		Shown:        h.mapShown(),
 		Width:        h.width,
@@ -169,7 +169,7 @@ func (h host) mapEnv() MapEnv {
 		NoColor:      h.cfg.NoColor,
 		Surface:      h.surface,
 		Pick:         frame.Pick{Snap: h.snap, Recent: h.recent, Lookup: h.lookupRef, Selected: h.selected},
-		Station:      MapStation{Transmitter: h.cfg.Transmitter, RadiusMi: h.cfg.ServiceRadiusMi},
+		Station:      Station{Transmitter: h.cfg.Transmitter, RadiusMi: h.cfg.ServiceRadiusMi},
 		Layers:       h.cfg.MapLayers,
 		Keys:         h.keys,
 		Scroll:       h.modalScroll,
@@ -188,11 +188,11 @@ func (h host) opts() render.Opts {
 // mapShown reports whether the map window is open: shown, or in the stack
 // under the window shown.
 func (h host) mapShown() bool {
-	if h.modal == MapModalMap {
+	if h.modal == WindowMap {
 		return true
 	}
 	for _, s := range h.under { // the stack (P10-02)
-		if s.window == MapModalMap {
+		if s.window == WindowMap {
 			return true
 		}
 	}
@@ -200,7 +200,7 @@ func (h host) mapShown() bool {
 }
 
 // modalMax is the open window's body budget.
-func (h host) modalMax() int { return frame.ModalRows(h.height, h.modal == MapModalMap) }
+func (h host) modalMax() int { return frame.ModalRows(h.height, h.modal == WindowMap) }
 
 // windowText is the open map window as the map draws it for the Dashboard to
 // frame: its title and its tab's words (view.go's map window), and its body
@@ -225,7 +225,7 @@ type hostIdle struct{}
 
 // hostSaved is the host's write's answer, as the Dashboard's uiSavedMsg.
 type hostSaved struct {
-	words MapWords
+	words Words
 	err   error
 }
 
@@ -276,7 +276,7 @@ func (h host) route(msg tea.Msg) (host, tea.Cmd) {
 	switch v := msg.(type) {
 	case tea.WindowSizeMsg:
 		h.width, h.height = v.Width, v.Height
-		if h.modal == MapModalMap {
+		if h.modal == WindowMap {
 			mm, settle := h.mapModel.Resized(h.mapEnv())
 			h.mapModel = mm
 			return h, settle
@@ -287,7 +287,7 @@ func (h host) route(msg tea.Msg) (host, tea.Cmd) {
 		if h.selected >= h.pick().PriorityRows()+len(h.pick().RecentList()) && h.lookupRef == nil {
 			h.selected = 0
 		}
-		if h.modal == MapModalMap {
+		if h.modal == WindowMap {
 			mm, feed, radar, temp := h.mapModel.SnapshotLanded(h.mapEnv())
 			h.mapModel = mm
 			return h, tea.Batch(feed, radar, temp)
@@ -305,7 +305,7 @@ func (h host) route(msg tea.Msg) (host, tea.Cmd) {
 		return h, nil
 	}
 	mm, cmd, w, ok := h.mapModel.Answer(msg, h.mapEnv())
-	if !ok && MapAnswers(msg) {
+	if !ok && Answers(msg) {
 		return h, nil // a reply the steps after it read, as the map's panic (QA-11)
 	}
 	if !ok {
@@ -327,11 +327,11 @@ func (h host) key(k tea.KeyPressMsg) (host, tea.Cmd) {
 		h.mapModel = h.mapModel.ClearMarks()
 	}
 	switch h.modal {
-	case MapModalPropAck, MapModalPropChart, MapModalPropFind, MapModalPropFreq:
+	case WindowPropAck, WindowPropChart, WindowPropFind, WindowPropFreq:
 		h, cmd, _ := h.mapKey(h.modal, k)
 		return h, cmd
-	case MapModalMap:
-		if next, cmd, ok := h.mapKey(MapModalMap, k); ok {
+	case WindowMap:
+		if next, cmd, ok := h.mapKey(WindowMap, k); ok {
 			return next, cmd
 		}
 	}
@@ -349,7 +349,7 @@ func (h host) key(k tea.KeyPressMsg) (host, tea.Cmd) {
 		if act == "units-c" {
 			h.units = render.UnitC
 		}
-		if h.modal == MapModalMap {
+		if h.modal == WindowMap {
 			h.mapModel = h.mapModel.Redrawn(h.mapEnv()) // 0.18.0 D-45's units row
 		}
 		return h, nil
@@ -358,7 +358,7 @@ func (h host) key(k tea.KeyPressMsg) (host, tea.Cmd) {
 }
 
 // mapKey is a key put to one of the map's windows and its asks applied.
-func (h host) mapKey(w MapModal, k tea.KeyPressMsg) (host, tea.Cmd, bool) {
+func (h host) mapKey(w Window, k tea.KeyPressMsg) (host, tea.Cmd, bool) {
 	mm, cmd, want, ok := h.mapModel.Press(w, k, h.mapEnv())
 	h.mapModel = mm
 	h, cmd = h.applyMapWant(want, cmd)
@@ -368,12 +368,12 @@ func (h host) mapKey(w MapModal, k tea.KeyPressMsg) (host, tea.Cmd, bool) {
 // handleMapKey is the open map window's keys, as the Dashboard's window
 // table names them.
 func (h host) handleMapKey(k tea.KeyPressMsg) (host, tea.Cmd, bool) {
-	return h.mapKey(MapModalMap, k)
+	return h.mapKey(WindowMap, k)
 }
 
 // withMap is the host with the map's answer to a Settings row: its model,
 // and what it asked; the Settings window's own state is the root's.
-func (h host) withMap(mm MapModel, w MapWant) host {
+func (h host) withMap(mm Model, w Want) host {
 	h.mapModel = mm
 	h, _ = h.applyMapAsks(w, nil)
 	return h
@@ -386,7 +386,7 @@ func (h host) selectedLocation() *snapshot.Location { return h.pick().Location()
 func (h host) recentLocations() []snapshot.Location { return h.pick().RecentList() }
 
 // modalWidth is the open map window's width.
-func (h host) modalWidth() int { return MapWindowWidth(h.modal, h.width) }
+func (h host) modalWidth() int { return Width(h.modal, h.width) }
 
 // takeCmd is the host and the command queued with it.
 func (h host) takeCmd() (host, tea.Cmd) {
@@ -397,10 +397,10 @@ func (h host) takeCmd() (host, tea.Cmd) {
 
 // toggleMap opens the map window, or closes it when it is open.
 func (h host) toggleMap() host {
-	if h.modal == MapModalMap {
+	if h.modal == WindowMap {
 		return h.close()
 	}
-	h = h.open(MapModalMap)
+	h = h.open(WindowMap)
 	mm, cmd, built := h.mapModel.Opened(h.mapEnv())
 	h.mapModel = mm
 	if built {
@@ -411,7 +411,7 @@ func (h host) toggleMap() host {
 
 // open shows w: new to the stack scrolled to the top, one already in it where
 // it was left (0.18.0 D-106, D-107).
-func (h host) open(w MapModal) host {
+func (h host) open(w Window) host {
 	was := h.mapShown()
 	at := -1
 	for i, s := range h.under { // the stack (P10-02)
@@ -420,14 +420,14 @@ func (h host) open(w MapModal) host {
 		}
 	}
 	switch {
-	case w == MapModalNone:
+	case w == WindowNone:
 		h.under = nil
 	case w == h.modal:
 	case at >= 0:
 		h.modal, h.modalScroll, h.resumed = w, h.under[at].scroll, w
 		h.under = h.under[:at:at]
 		return h.tellMapClosed(was)
-	case h.modal != MapModalNone:
+	case h.modal != WindowNone:
 		h.under = append(append(make([]hostStacked, 0, len(h.under)+1), h.under...), hostStacked{h.modal, h.modalScroll})
 	}
 	h.modal, h.modalScroll = w, 0
@@ -443,7 +443,7 @@ func (h host) close() host {
 		h.modal, h.modalScroll, h.resumed = below.window, below.scroll, below.window
 		return h.tellMapClosed(was)
 	}
-	h.under, h.modal, h.modalScroll = nil, MapModalNone, 0
+	h.under, h.modal, h.modalScroll = nil, WindowNone, 0
 	return h.tellMapClosed(was)
 }
 
@@ -463,8 +463,8 @@ func (h host) tellMapClosed(was bool) host {
 // update returned to its window (0.18.0 D-107).
 func (h host) resume() (host, tea.Cmd) {
 	r := h.resumed
-	h.resumed = MapModalNone
-	if r != MapModalMap || h.modal != MapModalMap {
+	h.resumed = WindowNone
+	if r != WindowMap || h.modal != WindowMap {
 		return h, nil
 	}
 	mm, cmd := h.mapModel.Resumed(h.mapEnv())
@@ -500,9 +500,9 @@ func (h host) handleModalNav(act term.Action) host {
 
 // applyMapWant does what the map asked, then the map's own step and what that
 // step asks, as the Dashboard's applyMapWant does.
-func (h host) applyMapWant(w MapWant, cmd tea.Cmd) (host, tea.Cmd) {
+func (h host) applyMapWant(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 	h, cmd = h.applyMapAsks(w, cmd)
-	if w.Then == MapStepNone {
+	if w.Then == StepNone {
 		return h, cmd
 	}
 	mm, then, more := h.mapModel.Continue(w.Then, h.mapEnv())
@@ -515,7 +515,7 @@ func (h host) applyMapWant(w MapWant, cmd tea.Cmd) (host, tea.Cmd) {
 // stack, the selection, the scroll, and the save, first or last in the
 // call's batch. The Settings window's own state, its focus and notes, is the
 // Dashboard's, which a map test reads through the root's tests.
-func (h host) applyMapAsks(w MapWant, cmd tea.Cmd) (host, tea.Cmd) {
+func (h host) applyMapAsks(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 	s := w.Settings
 	if s.Dirty || s.Touched {
 		h.uiDirty = true
@@ -528,7 +528,7 @@ func (h host) applyMapAsks(w MapWant, cmd tea.Cmd) (host, tea.Cmd) {
 		cmd = tea.Batch(cmd, h.pendingCmd)
 		h.pendingCmd = nil
 	}
-	if w.Open != MapModalNone {
+	if w.Open != WindowNone {
 		h = h.open(w.Open)
 		cmd = tea.Batch(cmd, h.pendingCmd)
 		h.pendingCmd = nil
@@ -556,14 +556,14 @@ func (h host) applyMapAsks(w MapWant, cmd tea.Cmd) (host, tea.Cmd) {
 
 // withModel is h with its map model replaced by mm, the answer of one of the
 // model's methods called with h's Env: the result folded back.
-func withModel(h host, mm MapModel) host {
+func withModel(h host, mm Model) host {
 	h.mapModel = mm
 	return h
 }
 
 // envOf is h's map model and the Env it is called with, for a method
 // expression on what a helper returns.
-func envOf(h host) (MapModel, MapEnv) { return h.mapModel, h.mapEnv() }
+func envOf(h host) (Model, Env) { return h.mapModel, h.mapEnv() }
 
 // mapHost is the host at 133x44 with a placed location and maps on, the map's
 // library map embedded.

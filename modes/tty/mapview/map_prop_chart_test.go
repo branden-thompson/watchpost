@@ -30,7 +30,7 @@ func chartDash(t *testing.T) host {
 // for it).
 func settled(t *testing.T, d host) host {
 	t.Helper()
-	if d.mapModel.mapPane.viewGen == d.mapModel.mapPane.viewAsked || d.modal != MapModalMap {
+	if d.mapModel.mapPane.viewGen == d.mapModel.mapPane.viewAsked || d.modal != WindowMap {
 		return d
 	}
 	m, _ := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
@@ -84,7 +84,7 @@ func TestTheContinentsAreTheDefaultTargets(t *testing.T) {
 // foF2 and each target's the path's MUF, each with its value.
 func TestBestBandsNameTheirLimit(t *testing.T) {
 	d := pressMap(t, chartDash(t), "B")
-	if d.modal != MapModalPropChart {
+	if d.modal != WindowPropChart {
 		t.Fatalf("B opened window %v; want the chart (D-176)", d.modal)
 	}
 	text := ttytest.StripANSI(strings.Join(d.mapModel.propChartLines(d.opts(), d.mapEnv()), "\n"))
@@ -94,7 +94,7 @@ func TestBestBandsNameTheirLimit(t *testing.T) {
 		}
 	}
 	m, _ := d.Update(mapKeyMsg(t, "esc"))
-	if back := m; back.modal != MapModalMap {
+	if back := m; back.modal != WindowMap {
 		t.Errorf("Esc left window %v; the chart closes back to the map", back.modal)
 	}
 }
@@ -157,7 +157,7 @@ func TestAChartOpenedAsTheViewMovesIsWorkedOut(t *testing.T) {
 		t.Fatal("control: a pan leaves the view settling")
 	}
 	d, _ = keyCmd(t, d, "B")
-	if d.modal != MapModalPropChart {
+	if d.modal != WindowPropChart {
 		t.Fatalf("B opened window %v; want the chart", d.modal)
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
@@ -214,7 +214,7 @@ func TestTheOriginFollowsTheUIMode(t *testing.T) {
 	if _, cmd := moved.mapModel.ArmPropChart(moved.mapEnv()); cmd == nil && moved.mapModel.mapPane.propChartAsked == d.mapModel.mapPane.propChart.key {
 		t.Error("the map panned and Observer's chart was not asked again")
 	}
-	if _, asked := MapModel.propCentreWanted(envOf(workCentre(t, d))); asked || strings.Contains(ttytest.StripANSI(strings.Join(MapModel.mapBodyLines(envOf(workCentre(t, d))), "\n")), "┌─ Centre") {
+	if _, asked := Model.propCentreWanted(envOf(workCentre(t, d))); asked || strings.Contains(ttytest.StripANSI(strings.Join(Model.mapBodyLines(envOf(workCentre(t, d))), "\n")), "┌─ Centre") {
 		t.Error("Observer's centre is its origin, yet it is asked and drawn as a target")
 	}
 	st := stationDash(t)
@@ -239,10 +239,10 @@ func TestEveryUIModeHasAMapRole(t *testing.T) {
 			t.Errorf("UI mode %d has no map role: rule its place and Propagation origin in mapRoles (D-193, D-195)", s)
 		}
 	}
-	if MapModel.mapRole(envOf(host{surface: frame.NumSurfaces})) != mapRoles[frame.SurfaceObserver] {
+	if Model.mapRole(envOf(host{surface: frame.NumSurfaces})) != mapRoles[frame.SurfaceObserver] {
 		t.Error("an unruled UI mode does not fall back to Observer's role")
 	}
-	if MapModel.propRole(envOf(host{surface: frame.NumSurfaces})).origin != propFromCentre {
+	if Model.propRole(envOf(host{surface: frame.NumSurfaces})).origin != propFromCentre {
 		t.Error("an unruled UI mode does not explore from the centre")
 	}
 }
@@ -438,7 +438,7 @@ func TestAPanSettledUnderAWindowIsAnsweredOnReturn(t *testing.T) {
 	d := pressMap(t, chartDash(t), "right")
 	gen := d.mapModel.mapPane.viewGen
 	d = pressMap(t, d, "F")
-	if d.modal != MapModalPropFreq {
+	if d.modal != WindowPropFreq {
 		t.Fatalf("control: F opened window %v", d.modal)
 	}
 	m, cmd := d.Update(mapViewSettledMsg{gen: gen})
@@ -448,7 +448,7 @@ func TestAPanSettledUnderAWindowIsAnsweredOnReturn(t *testing.T) {
 	}
 	m, _ = d.Update(mapKeyMsg(t, "esc"))
 	d = m
-	if d.modal != MapModalMap {
+	if d.modal != WindowMap {
 		t.Fatalf("control: esc left window %v", d.modal)
 	}
 	m, _ = d.Update(mapViewSettledMsg{gen: gen}) // the tick it waited with
@@ -490,7 +490,7 @@ func TestEachBandIsFoundByItsName(t *testing.T) {
 // the mode, and Help lists the keys as bound.
 func TestTheChartsTargetKeysAreRebindable(t *testing.T) {
 	d := pressMap(t, chartDash(t), "B")
-	if d.modal != MapModalPropChart {
+	if d.modal != WindowPropChart {
 		t.Fatalf("B opened window %v; want the chart", d.modal)
 	}
 	keys, err := chartKeysFrom(term.KeyMap{actChartNext: {Keys: []string{"j"}}, actChartPrev: {Keys: []string{"k"}}, actMapPanUp: {Keys: []string{"w"}}})

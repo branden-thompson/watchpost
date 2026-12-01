@@ -47,7 +47,7 @@ const (
 var answerSeen = map[string]uint8{"answered:feed": seenFeed, "answered:radar": seenRadar, "answered:temp": seenTemp}
 
 // timeFrom starts the map's clock at an ask: g, a map key, a switch.
-func (mm MapModel) timeFrom(what string, e MapEnv) MapModel {
+func (mm Model) timeFrom(what string, e Env) Model {
 	if mm.mapHooks.Timed == nil {
 		return mm
 	}
@@ -59,7 +59,7 @@ func (mm MapModel) timeFrom(what string, e MapEnv) MapModel {
 // ONCE SETTLED, and an answer is timed once a kind: a trigger that outlives
 // its ask (space, for the loop) would otherwise time every later refresh
 // from the key press (W14).
-func (mm MapModel) timed(event string, e MapEnv) MapModel {
+func (mm Model) timed(event string, e Env) Model {
 	c := &mm.mapPane.clock
 	if mm.mapHooks.Timed == nil || c.from.IsZero() || c.seen&seenSettled != 0 {
 		return mm
@@ -81,7 +81,7 @@ func (mm MapModel) timed(event string, e MapEnv) MapModel {
 //     asked since the ask drawn (an ask that asks no alerts has no m5);
 //   - settled: nothing left to come - the view still, no work, radar,
 //     temperature or alerts in flight.
-func (mm MapModel) timeDraw(e MapEnv) MapModel {
+func (mm Model) timeDraw(e Env) Model {
 	if mm.mapHooks.Timed == nil || mm.mapPane.clock.from.IsZero() {
 		return mm
 	}
@@ -117,7 +117,7 @@ func (mm MapModel) timeDraw(e MapEnv) MapModel {
 // timeBelowFloor says a draw fell under the map's floor and showed the notice
 // in its place: the render check a workload run reads (W14 - "everything
 // that's supposed to render, ACTUALLY renders"). It carries no interval.
-func (mm MapModel) timeBelowFloor() {
+func (mm Model) timeBelowFloor() {
 	if mm.mapHooks.Timed != nil {
 		mm.mapHooks.Timed(Timing{Trigger: "render", Event: "below-floor"})
 	}
@@ -125,7 +125,7 @@ func (mm MapModel) timeBelowFloor() {
 
 // timeTick says how late the map's clock landed against the moment the
 // library asked for (M6: the loop's pace is the ticks').
-func (mm MapModel) timeTick(at time.Time, e MapEnv) {
+func (mm Model) timeTick(at time.Time, e Env) {
 	if mm.mapHooks.Timed == nil {
 		return
 	}

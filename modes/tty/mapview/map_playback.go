@@ -63,7 +63,7 @@ func forecastHoldSteps(step time.Duration) int {
 
 // cycleMapPlayback moves the speed picker, and round again; the radar's loop
 // takes it at once, Forecast mode at its next step.
-func (mm MapModel) cycleMapPlayback(forward bool) (MapModel, MapWant) {
+func (mm Model) cycleMapPlayback(forward bool) (Model, Want) {
 	mm.mapPlayback = controls.CycleIn(playbackChoices, controls.Itself, mm.mapPlayback, forward)
 	return mm.applyPlayback().wantTouched()
 }

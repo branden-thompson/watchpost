@@ -63,7 +63,7 @@ func TestTheFrequencyEntryClosesBeforeTheMapIsDrawn(t *testing.T) {
 		n := len(*views)
 		m, _ := d.Update(mapKeyMsg(t, "enter"))
 		d = m
-		if d.modal != MapModalMap {
+		if d.modal != WindowMap {
 			t.Fatalf("Enter on %q left window %v; want the map", typed, d.modal)
 		}
 		// THE PREMISE: the entry's body is not the map's, so a draw before the close is seen.
@@ -84,10 +84,10 @@ func TestAFoundPlaceIsDrawnOnceTheFinderHasClosed(t *testing.T) {
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	views := &[]mapView{}
 	d.mapModel.mapPane.views = views
-	finder := MapModel.mapBodySize(envOf(pressMap(t, d, "/")))
+	finder := Model.mapBodySize(envOf(pressMap(t, d, "/")))
 	n := len(*views)
 	d = typeFind(t, d, "Reykjavik")
-	if d.modal != MapModalMap {
+	if d.modal != WindowMap {
 		t.Fatalf("after a place was found the window is %v; want the map", d.modal)
 	}
 	// THE PREMISE: the finder's body is not the map's, so a draw before the close is seen.
@@ -110,8 +110,8 @@ func TestTheAcknowledgementAndTheChartScrollAtTheFloor(t *testing.T) {
 	for _, c := range []struct {
 		name, down, up string
 		d              host
-		window         MapModal
-	}{{"the acknowledgement", "down", "up", ack, MapModalPropAck}, {"the chart", "pgdown", "pgup", chart, MapModalPropChart}} { // bounded by the two windows (P10-02)
+		window         Window
+	}{{"the acknowledgement", "down", "up", ack, WindowPropAck}, {"the chart", "pgdown", "pgup", chart, WindowPropChart}} { // bounded by the two windows (P10-02)
 		if c.d.modal != c.window {
 			t.Fatalf("%s is not open: window %v", c.name, c.d.modal)
 		}
@@ -228,12 +228,12 @@ func TestAPlaceKeptNeverScrollsPastTheWords(t *testing.T) {
 // the mode with the tint drawn, and saves the UI while the choice is unsaved,
 // the save last in its batch, after the mode's own commands (0.19.0 D-158).
 func TestAWeatherTintChosenInThePropagationModeIsSavedLast(t *testing.T) {
-	var saved []MapWords
+	var saved []Words
 	var asks []MapAsk
 	d := openTempMap(t, false, &asks) // Forecast mode, temperature on, UV off
 	ownHooks(&d).PropagationUpdate = (&seam{answer: PropagationResult{Err: errors.New("offline")}}).update
 	d.mapModel.ackSeen = propAckVersion
-	d.cfg.Save = func(p MapWords) error { saved = append(saved, p); return nil }
+	d.cfg.Save = func(p Words) error { saved = append(saved, p); return nil }
 	tint := UVLayer
 	d = menuOn(t, pressMap(t, d, "P"), tint)
 	m, cmd, ok := d.handleMapKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
@@ -255,7 +255,7 @@ func TestAWeatherTintChosenInThePropagationModeIsSavedLast(t *testing.T) {
 
 // savedFirst checks a batch's messages: the save first, ahead of the others,
 // and written once with the layer as want.
-func savedFirst(t *testing.T, what string, msgs []tea.Msg, saved []MapWords, layer string, want bool) {
+func savedFirst(t *testing.T, what string, msgs []tea.Msg, saved []Words, layer string, want bool) {
 	t.Helper()
 	// THE PREMISE: other commands beside the save, so where the save stands is seen.
 	if len(msgs) < 2 {
@@ -273,10 +273,10 @@ func savedFirst(t *testing.T, what string, msgs []tea.Msg, saved []MapWords, lay
 // menu draws the map and then saves the UI while the switch is unsaved, the
 // save first in its batch (0.18.0 D-65).
 func TestAMenuSwitchIsSavedFirst(t *testing.T) {
-	var saved []MapWords
+	var saved []Words
 	var asks []MapAsk
 	d := openTempMap(t, false, &asks)
-	d.cfg.Save = func(p MapWords) error { saved = append(saved, p); return nil }
+	d.cfg.Save = func(p Words) error { saved = append(saved, p); return nil }
 	d = menuOn(t, d, WindLayer)
 	_, cmd, ok := d.handleMapKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
 	if !ok {
@@ -289,12 +289,12 @@ func TestAMenuSwitchIsSavedFirst(t *testing.T) {
 // while it is unsaved, the save first in its batch, from Forecast mode and
 // from the Propagation mode (0.18.0 D-94; 0.19.0 D-153).
 func TestTheModeSwitchIsSavedFirst(t *testing.T) {
-	var saved []MapWords
+	var saved []Words
 	var asks []MapAsk
 	d := openTempMap(t, false, &asks) // Forecast mode
 	ownHooks(&d).PropagationUpdate = (&seam{answer: PropagationResult{Err: errors.New("offline")}}).update
 	d.mapModel.ackSeen = propAckVersion
-	d.cfg.Save = func(p MapWords) error { saved = append(saved, p); return nil }
+	d.cfg.Save = func(p Words) error { saved = append(saved, p); return nil }
 	mm, cmd, w := d.mapModel.switchMode(d.mapEnv())
 	_, cmd = withModel(d, mm).applyMapWant(w, cmd)
 	savedFirst(t, "R from Forecast mode", ttytest.MsgsOf(t, cmd), saved, RadarLayer, true)

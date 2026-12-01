@@ -28,7 +28,7 @@ type propAheadMsg struct {
 // stepPropAhead is the hours' keys in the Propagation mode (0.19.0 FR-1.13, A-48):
 // shift+right an hour on, to 24; shift+left an hour back, to now; n now.
 // Nothing is fetched: an hour ahead is worked out from the snapshot held.
-func (mm MapModel) stepPropAhead(act term.Action, e MapEnv) (MapModel, bool) {
+func (mm Model) stepPropAhead(act term.Action, e Env) (Model, bool) {
 	switch act {
 	case actMapOn:
 		mm.mapPane.propAhead = min(mm.mapPane.propAhead+1, propAheadMost)
@@ -45,7 +45,7 @@ func (mm MapModel) stepPropAhead(act term.Action, e MapEnv) (MapModel, bool) {
 
 // ArmPropAhead asks for the hour ahead shown when it is not yet worked out,
 // once, in a command (0.19.0 FR-1.17): about 35 ms, never in Update.
-func (mm MapModel) ArmPropAhead() (MapModel, tea.Cmd) {
+func (mm Model) ArmPropAhead() (Model, tea.Cmd) {
 	k, snap := mm.mapPane.propAhead, mm.mapPane.propSnap
 	if k == 0 || snap == nil || !propHasField(*snap) || k == mm.mapPane.propAheadAsked {
 		return mm, nil
@@ -64,7 +64,7 @@ func (mm MapModel) ArmPropAhead() (MapModel, tea.Cmd) {
 // applyPropAhead keeps an hour ahead of the snapshot held; one of an older
 // snapshot, or of one since rebuilt at the same time, is dropped, and a
 // refused one said in diagnostics (0.18.0 D-124).
-func (mm MapModel) applyPropAhead(v propAheadMsg, e MapEnv) MapModel {
+func (mm Model) applyPropAhead(v propAheadMsg, e Env) Model {
 	if mm.mapPane.propSnap == nil || v.made != mm.madeFromHeld(*mm.mapPane.propSnap) {
 		return mm
 	}
@@ -81,7 +81,7 @@ func (mm MapModel) applyPropAhead(v propAheadMsg, e MapEnv) MapModel {
 	mm.mapPane.propAheadSnaps[v.k] = v.snap
 	mm.mapPane.gen++
 	mm = mm.setProp(e)
-	if e.Window == MapModalMap {
+	if e.Window == WindowMap {
 		return mm.renderMap(e)
 	}
 	return mm
@@ -91,7 +91,7 @@ func (mm MapModel) applyPropAhead(v propAheadMsg, e MapEnv) MapModel {
 // ahead's own snapshot once worked out - typical, carrying none of now's
 // measurements (L-F2) - now's standing in while it is worked out; empty with
 // no snapshot.
-func (mm MapModel) propOnScreen() ionomaps.Snapshot {
+func (mm Model) propOnScreen() ionomaps.Snapshot {
 	snap := mm.mapPane.propSnap
 	if snap == nil || !propHasField(*snap) {
 		return ionomaps.Snapshot{}
@@ -109,7 +109,7 @@ func propHasField(s ionomaps.Snapshot) bool { return !s.Now.At.IsZero() }
 
 // propShown is the snapshot on screen, and whether it is the hour asked
 // for: false while an hour ahead is being worked out, or with no snapshot.
-func (mm MapModel) propShown() (ionomaps.Snapshot, bool) {
+func (mm Model) propShown() (ionomaps.Snapshot, bool) {
 	shown := mm.propOnScreen()
 	_, ready := mm.mapPane.propAheadSnaps[mm.mapPane.propAhead]
 	return shown, propHasField(shown) && (mm.mapPane.propAhead == 0 || ready)
@@ -118,7 +118,7 @@ func (mm MapModel) propShown() (ionomaps.Snapshot, bool) {
 // propTypicalError is the typical error of an hour ahead at the place, in
 // the layer drawn (0.19.0 D-134): the distance band of the nearest station to the
 // place, or the farthest band where no station is near.
-func (mm MapModel) propTypicalError(lat, lon float64) (float32, bool) {
+func (mm Model) propTypicalError(lat, lon float64) (float32, bool) {
 	snap := mm.mapPane.propSnap
 	if snap == nil || len(snap.TypicalError.Bands) == 0 {
 		return 0, false
@@ -145,7 +145,7 @@ func (mm MapModel) propTypicalError(lat, lon float64) (float32, bool) {
 // propAheadLabel is the mode line's words for an hour ahead (0.19.0 FR-1.13,
 // D-109): the hour, typical and not a forecast, and its typical error at
 // the place; "" for now.
-func (mm MapModel) propAheadLabel(lat, lon float64) string {
+func (mm Model) propAheadLabel(lat, lon float64) string {
 	k := mm.mapPane.propAhead
 	if k == 0 || mm.mapPane.propSnap == nil {
 		return ""
@@ -165,7 +165,7 @@ func (mm MapModel) propAheadLabel(lat, lon float64) string {
 
 // propAheadWords are the words for an hour ahead: typical for this hour,
 // not a forecast, its typical error and what that was measured on (0.19.0 D-134).
-func (mm MapModel) propAheadWords(lat, lon float64) string {
+func (mm Model) propAheadWords(lat, lon float64) string {
 	k := mm.mapPane.propAhead
 	if k == 0 || mm.mapPane.propSnap == nil {
 		return ""

@@ -80,7 +80,7 @@ func TestEachRowShowsItsNearestStation(t *testing.T) {
 	if !strings.Contains(text, "▓ "+propanswers.Continents[0].Name) || !strings.Contains(text, "░ "+propanswers.Continents[1].Name) || !strings.Contains(text, "nearest station: ▓ <500 km") {
 		t.Errorf("the rows' shades or their key are not drawn:\n%s", text)
 	}
-	words := MapModel.describeLinesAll(envOf(d.close()))
+	words := Model.describeLinesAll(envOf(d.close()))
 	near, far := words[lineWith(words, propanswers.Continents[0].Name+": ")], words[lineWith(words, propanswers.Continents[1].Name+": ")]
 	if !strings.Contains(near, "nearest station ") || strings.Contains(near, "about as good as typical") || !strings.HasSuffix(far, "away, about as good as typical here, or worse.") {
 		t.Errorf("the words do not say each row's nearest station:\n%s\n%s", near, far)

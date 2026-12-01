@@ -141,8 +141,8 @@ func TestAValidLocationSearchedFromTheConsoleLands(t *testing.T) {
 // excuse for nothing, which fails rather than lingers.
 //
 // THE MAP'S REPLIES ARE THE MAP'S TO NAME (0.19.6 D-83): its files are read by
-// TestEveryMapReplyIsTheMapWindows, which holds that MapAnswers names each;
-// here a reply the open map sends is carried to Observer because MapAnswers
+// TestEveryMapReplyIsTheMapWindows, which holds that Answers names each;
+// here a reply the open map sends is carried to Observer because Answers
 // names it.
 func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	// The two TICK messages are Observer's own animation cadence, not an answer
@@ -225,7 +225,7 @@ func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	_, cmd := dashKey(mapDash(t, Config{}), "g")
 	named := 0
 	for _, msg := range ttytest.MsgsOf(t, cmd) { // what the opened map sends (P10-02)
-		if mapview.MapAnswers(msg) {
+		if mapview.Answers(msg) {
 			named++
 			if !observerScoped(msg) {
 				t.Errorf("%T is a reply the map names that the Router does not carry back to Observer", msg)
@@ -233,7 +233,7 @@ func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 		}
 	}
 	if named == 0 {
-		t.Fatal("control: the opened map sent no reply MapAnswers names, so this proves nothing of the map's")
+		t.Fatal("control: the opened map sent no reply Answers names, so this proves nothing of the map's")
 	}
 	for _, names := range []map[string]string{excused, inputs} {
 		for name := range names {

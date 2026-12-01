@@ -391,7 +391,7 @@ func observerScoped(msg tea.Msg) bool {
 		locatePauseMsg, locateVerdictMsg:
 		return true
 	}
-	return mapview.MapAnswers(msg) // the map window's own replies (0.19.6 design MS-2)
+	return mapview.Answers(msg) // the map window's own replies (0.19.6 design MS-2)
 }
 
 // Update routes the message and keeps the Router as the program's model,

@@ -2992,3 +2992,33 @@ this tree, 363 keys excused, and on the renamed one.
 | `06_docs/perf/excused-B4.tsv` | the two `controls.Label` rows, matching nothing | instrument | none | none |
 
 The gate: `make verify` green, 2,499 s.
+
+## D-105's rename: the map's names in its package (A-86)
+
+**What changed.** The map's interim `Map`-prefixed names take design MS-6's in `mapview`: 13 types,
+four functions, one variable and 42 values, 60 names in all, whole words only. Read through the
+package they say what MS-6 says: `mapview.Model`, `mapview.Env`, `mapview.Window`, `mapview.New`.
+Three are beyond MS-6's list, `Notice`, `Actions` and `HelpRows` (MS-6 wrote it as a method), and the
+values follow their types (`WindowMap`, `StepRender`, `RowOn`). The rulings, this log and
+observer-maps' log keep the interim names as written, and so does `render`'s declaration set.
+
+**What held.** Every change is a name. The union golden is re-captured, 519 lines, each a name; the
+map's exported list is rewritten by its test's flag; vet is clean. Three string literals change, two
+failure messages and the memo test's lookup of `Key` by name. gofmt re-aligned the comment m156
+anchors on, and m156 is re-anchored; all 1,071 mutants apply, and m156 is still killed. gcprobe reads
+OK, none new, none lost, 363 keys excused. P10's density rows are all at or over their floors.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `modes/tty/mapview`, 37 code files; the root, 10 | the 60 names | production, identifiers only | none | 24 mutant files carry the names; m156 re-anchored |
+| `modes/tty/mapview`, 24 test files; the root, 9 | 140 lines: 65 setup or act, 60 assertions, 10 signatures, 5 comments; each the same value by its new name | setup and assertion, identifiers only | theirs | the same; all 1,071 apply |
+| `modes/tty/mapview/map_replies_test.go`, `modes/tty/router_lookup_test.go` | a failure message names `Answers` | assertion message | none | none |
+| `modes/tty/memo_positions_test.go` | `TestEveryPositionFieldHasAReason` looks `Key` up by name | setup | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured | golden | none | none |
+| `06_docs/graph/exported-mapview.txt` | rewritten by `-update-exported` | golden | none | none |
+| `06_docs/perf/renames.tsv`, `06_docs/perf/excused-B4.tsv` | the new names | instrument | none | none |
+| `docs/extending.md`, `as-built-packages.md` | the new names | document | none | none |
+
+The gate's first start was stopped in its first minute, in `vet`: a stray copy of `map_prop.go`,
+left by the check that m156 is still killed, was staged as `.keep`. It is removed, and the gate
+started again; the stopped start wrote no row. The gate: `make verify` green, 5,107 s.

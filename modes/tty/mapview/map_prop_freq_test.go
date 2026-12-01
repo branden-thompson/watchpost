@@ -16,7 +16,7 @@ import (
 func enterFreq(t *testing.T, d host, text string) host {
 	t.Helper()
 	d = pressMap(t, d, "F")
-	if d.modal != MapModalPropFreq {
+	if d.modal != WindowPropFreq {
 		t.Fatalf("F opened window %v; want the frequency entry (D-178)", d.modal)
 	}
 	for _, r := range text {
@@ -41,7 +41,7 @@ func enterFreq(t *testing.T, d host, text string) host {
 // MHz skips the place's own area and reaches 3,000 km away.
 func TestYourFrequencyDrawsItsReach(t *testing.T) {
 	d := enterFreq(t, chartDash(t), "14.2")
-	if d.modal != MapModalMap || d.mapModel.mapPane.propFreqMHz != 14.2 {
+	if d.modal != WindowMap || d.mapModel.mapPane.propFreqMHz != 14.2 {
 		t.Fatalf("after Enter: window %v, %v MHz held; want the map, 14.2", d.modal, d.mapModel.mapPane.propFreqMHz)
 	}
 	o, ok := d.mapModel.mapPane.propGiven["propagation/reach"]
@@ -112,7 +112,7 @@ func TestABadFrequencyIsSaidNotGuessed(t *testing.T) {
 		m, _ := d.Update(mapKeyMsg(t, "enter"))
 		d = m
 		text := ttytest.StripANSI(strings.Join(d.mapModel.propFreqLines(d.opts()), "\n"))
-		if d.modal != MapModalPropFreq || !strings.Contains(text, errFreqWords) {
+		if d.modal != WindowPropFreq || !strings.Contains(text, errFreqWords) {
 			t.Errorf("%q: window %v, the entry says:\n%s", bad, d.modal, text)
 		}
 		if strings.Contains(strings.ReplaceAll(text, "MHz or band: "+bad, ""), bad) {
@@ -122,7 +122,7 @@ func TestABadFrequencyIsSaidNotGuessed(t *testing.T) {
 			t.Errorf("%q: the frequency held moved to %v", bad, d.mapModel.mapPane.propFreqMHz)
 		}
 		m, _ = d.Update(mapKeyMsg(t, "esc"))
-		if back := m; back.modal != MapModalMap || back.mapModel.mapPane.propFreqMHz != 7.188 {
+		if back := m; back.modal != WindowMap || back.mapModel.mapPane.propFreqMHz != 7.188 {
 			t.Errorf("%q: Esc left window %v holding %v MHz", bad, back.modal, back.mapModel.mapPane.propFreqMHz)
 		}
 	}

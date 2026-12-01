@@ -4,4 +4,4 @@ import pathlib
 p = pathlib.Path('modes/tty/mapview/map_prop.go'); s = p.read_text()
 old = '\t\tnd, w := mm.chooseTint(r.key, e)'
 assert old in s, 'm155'
-p.write_text(s.replace(old, '\t\tnd, w := mm, MapWant{}'))
+p.write_text(s.replace(old, '\t\tnd, w := mm, Want{}'))

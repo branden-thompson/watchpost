@@ -152,7 +152,7 @@ func (w *mapWorkers) loopsFull() bool { return w != nil && w.loops.Load() >= map
 // since the last Update (QA-11): the panic's words go to the diagnostics, the
 // map is let go so the next open builds a new one, and the window says how to
 // open it again (0.18.0 D-124).
-func (mm MapModel) MapPanicked(e MapEnv) MapModel {
+func (mm Model) MapPanicked(e Env) Model {
 	panics := mm.mapPane.workers.takePanics()
 	if len(panics) == 0 {
 		return mm
@@ -187,9 +187,9 @@ type mapTickMsg struct{ at time.Time }
 
 // ArmMapTick keeps one tick outstanding at the library's NextCall while the
 // window is open, and none while it is closed.
-func (mm MapModel) ArmMapTick(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) ArmMapTick(e Env) (Model, tea.Cmd) {
 	m := mm.mapPane.m
-	if m == nil || e.Window != MapModalMap {
+	if m == nil || e.Window != WindowMap {
 		mm.mapPane.tickAt = time.Time{}
 		return mm, nil
 	}
@@ -206,8 +206,8 @@ func (mm MapModel) ArmMapTick(e MapEnv) (MapModel, tea.Cmd) {
 
 // applyMapTick draws for the tick outstanding; one for a time no longer
 // wanted is dropped, the newer one being already armed.
-func (mm MapModel) applyMapTick(v mapTickMsg, e MapEnv) MapModel {
-	if e.Window != MapModalMap || !v.at.Equal(mm.mapPane.tickAt) {
+func (mm Model) applyMapTick(v mapTickMsg, e Env) Model {
+	if e.Window != WindowMap || !v.at.Equal(mm.mapPane.tickAt) {
 		return mm
 	}
 	mm.mapPane.tickAt = time.Time{}

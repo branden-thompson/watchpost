@@ -13,8 +13,8 @@ import (
 
 // mapWordsOf is the map's Settings as the Config has them, for the map to
 // read; a word the file does not offer is the Setting's default there.
-func mapWordsOf(cfg Config) mapview.MapWords {
-	return mapview.MapWords{
+func mapWordsOf(cfg Config) mapview.Words {
+	return mapview.Words{
 		Maps:           cfg.Maps,
 		Description:    cfg.MapDescription,
 		Scale:          cfg.MapScale,

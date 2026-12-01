@@ -16,7 +16,7 @@ func TestTheEnvLendsNoFuncButTheClockAndTheTicks(t *testing.T) {
 		path string
 		ty   reflect.Type
 	}
-	queue := []at{{"mapEnv", reflect.TypeOf(MapEnv{})}}
+	queue := []at{{"mapEnv", reflect.TypeOf(Env{})}}
 	seen := map[reflect.Type]bool{}
 	var funcs []string
 	for len(queue) > 0 { // each type once: bounded by the types the Env names (P10-02)

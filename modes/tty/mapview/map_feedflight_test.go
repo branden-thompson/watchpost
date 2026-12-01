@@ -238,7 +238,7 @@ func TestClosingTheMapTellsTheApp(t *testing.T) {
 		t.Fatalf("a window opened over the map was taken for its closing (%d)", closed)
 	}
 	d = d.close() // back to the map
-	if closed != 0 || d.modal != MapModalMap {
+	if closed != 0 || d.modal != WindowMap {
 		t.Fatalf("returning to the map closed it (%d times, window %d)", closed, d.modal)
 	}
 	d, _ = pressKey(d, "esc") // the map closed

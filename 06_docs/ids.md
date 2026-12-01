@@ -2502,6 +2502,7 @@ each one's best mention (0.19.6 D-50).
 | A-84 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 1 remediation's choices in watchpost (batch 59; D-245 to D-262): (1) the hour ahead… |
 | A-85 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | gcprobe reads a struct shape's field name as a field, a finding before D-105's rename (design RR-12; A-52, A-… |
 | A-85 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | P10-05 rows under D-238's standing rule for tools/ (batch 59): (1) tools/finaltag, 0.00 across 3 functions: a… |
+| A-86 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-105's rename, as built: the map's interim names to design MS-6's in mapview (design MS-6, MS-7; D-79, D-105… |
 | A-86 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 60's choices: (1) GIRO's outcome is said by itself whatever the snapshot's reason, and inside the GIROP… |
 | A-87 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-264's floors, as built (batch 61): (1) each density row a2dh reports on 2026-10-24 states FLOOR x.xx over n… |
 | A-88 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 62's choices: (1) RP-6, the centre's name from a band of latitude: the world's rows indexed by latitude… |

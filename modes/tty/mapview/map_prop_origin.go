@@ -43,7 +43,7 @@ type propPlace struct {
 // map's centre and its name (propCentreName), or the transmitter and its label, or
 // the selected place, its name saying it stands in for a transmitter; not
 // ok with nothing to answer from.
-func (mm MapModel) propOriginNow(e MapEnv) propPlace {
+func (mm Model) propOriginNow(e Env) propPlace {
 	if mm.propRole(e).origin == propFromStation {
 		station := mm.stationPlace(e)
 		switch {
@@ -68,14 +68,14 @@ func (mm MapModel) propOriginNow(e MapEnv) propPlace {
 // propCentreName names the centre answered, anywhere on the globe (0.19.0 D-193,
 // BUILD red team AX-1): the place found while the centre rests on it, else
 // the town nearest it, else its coordinates.
-func (mm MapModel) propCentreName(c ionomaps.LatLon) string {
+func (mm Model) propCentreName(c ionomaps.LatLon) string {
 	name, _ := mm.propCentreNamed(c)
 	return name
 }
 
 // propCentreNamed is propCentreName with the named place's country, when
 // known (0.19.0 D-231).
-func (mm MapModel) propCentreNamed(c ionomaps.LatLon) (name, country string) {
+func (mm Model) propCentreNamed(c ionomaps.LatLon) (name, country string) {
 	if f := mm.mapPane.propFound; f != nil && propStepped(f.Lat, f.Lon) == c {
 		return f.Label, f.Country
 	}
@@ -102,7 +102,7 @@ func latLonText(c ionomaps.LatLon) string {
 // propTarget is the station's answer for the map's centre (0.19.0 D-193): the
 // usable bands from the station and the limits, and how the frequency held
 // (D-178) fares on the path - and which way to move it.
-func (mm MapModel) propTarget(bands []ionomaps.BandStatus) []string {
+func (mm Model) propTarget(bands []ionomaps.BandStatus) []string {
 	reach := "nothing usable at 100 W"
 	switch u := propanswers.Usable(bands); len(u) {
 	case 0:

@@ -37,7 +37,7 @@ func TestASettingsNoticeSitsAtTheBottom(t *testing.T) {
 	if strings.Contains(strings.Join(coarseFoot, "\n"), "Rain Day 4+") {
 		t.Error("Rain Day 4+'s notice shows while the coarse density is chosen")
 	}
-	if note := d.mapModel.Notices(mapview.MapRowNone)[1]; note.Label != "Rain Day 4+" || strings.Contains(fullBody, note.Text[:20]) {
+	if note := d.mapModel.Notices(mapview.RowNone)[1]; note.Label != "Rain Day 4+" || strings.Contains(fullBody, note.Text[:20]) {
 		t.Error("Rain Day 4+'s note is still in its group")
 	}
 	if len(coarseFoot) != len(fullFoot) {

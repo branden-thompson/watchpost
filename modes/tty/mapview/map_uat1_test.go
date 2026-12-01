@@ -117,7 +117,7 @@ func TestTheTitleNamesWhatIsInView(t *testing.T) {
 	if got := d.mapModel.Title(d.mapEnv()); strings.Contains(got, "· Oceanside, CA") && got != "Map · Oceanside, CA" {
 		t.Errorf("panned away, the title still names the place: %q", got)
 	}
-	if got := MapModel.Title(envOf(openMap(t, hostConfig{}, 133, 44))); got != "Map · Oceanside, CA" {
+	if got := Model.Title(envOf(openMap(t, hostConfig{}, 133, 44))); got != "Map · Oceanside, CA" {
 		t.Errorf("with no namer the title is %q, want the place", got)
 	}
 }
@@ -176,9 +176,9 @@ func TestTheOverlaysMenuSwitchesLayersAndDetail(t *testing.T) {
 // the menu redraws the map without it, and the choice is written at once -
 // there is no Settings window to close.
 func TestADetailSwitchChangesThePictureAndIsSaved(t *testing.T) {
-	var saved MapWords
+	var saved Words
 	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false)}})
-	d.cfg.Save = func(p MapWords) error { saved = p; return nil }
+	d.cfg.Save = func(p Words) error { saved = p; return nil }
 	d, _ = pressKey(d, "g")
 	d = feedAndSettle(t, d)
 	before := strings.Join(d.mapModel.mapPane.lines, "\n")

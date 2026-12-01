@@ -49,9 +49,9 @@ type propSession struct {
 // another window, as the bands chart opened over it (D-339) - and its
 // acknowledgement closed (FR-4.2, D-81), and one at a time. The seam is
 // called in the command, never on the UI goroutine (0.19.0 FR-4.8).
-func (mm MapModel) askPropagation(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) askPropagation(e Env) (Model, tea.Cmd) {
 	seam := mm.mapHooks.PropagationUpdate
-	ready := seam != nil && !mm.mapPane.propSess.busy && e.Shown && e.Window != MapModalPropAck && mm.mapMode(e) == modePropagation
+	ready := seam != nil && !mm.mapPane.propSess.busy && e.Shown && e.Window != WindowPropAck && mm.mapMode(e) == modePropagation
 	if !ready {
 		return mm, nil
 	}
@@ -68,7 +68,7 @@ func (mm MapModel) askPropagation(e MapEnv) (MapModel, tea.Cmd) {
 
 // propOptions are the update's options as the Settings stand: the reference
 // circuit's noise (0.19.0 D-187) and the no-readings correction (D-105).
-func (mm MapModel) propOptions() ionomaps.UpdateOptions {
+func (mm Model) propOptions() ionomaps.UpdateOptions {
 	return ionomaps.UpdateOptions{Noise: mm.mapPropNoise, CorrectNoReadings: mm.mapPropCorrect, NoStations: mm.mapPropNoGIRO}
 }
 
@@ -94,7 +94,7 @@ func madeWith(s ionomaps.Snapshot, correct bool) ionomaps.UpdateOptions {
 // madeFromHeld is the key of answers worked out from s - the snapshot held,
 // or an hour ahead made from it: s's moment and noise, with the held
 // snapshot's build and its no-readings correction, which s does not carry.
-func (mm MapModel) madeFromHeld(s ionomaps.Snapshot) propMade {
+func (mm Model) madeFromHeld(s ionomaps.Snapshot) propMade {
 	return propMade{computed: s.Computed, built: mm.mapPane.propBuilt, opts: madeWith(s, mm.mapPane.propSnapCorrect)}
 }
 
@@ -103,7 +103,7 @@ func (mm MapModel) madeFromHeld(s ionomaps.Snapshot) propMade {
 // no-readings correction (D-105) or the stations (D-214) asked otherwise: go-ionomaps answers it
 // from what it holds, asking nothing. A changed Setting is so shown as soon
 // as the map is.
-func (mm MapModel) ArmPropOptions(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) ArmPropOptions(e Env) (Model, tea.Cmd) {
 	snap := mm.mapPane.propSnap
 	if snap == nil || madeWith(*snap, mm.mapPane.propSnapCorrect) == mm.propOptions() {
 		return mm, nil
@@ -114,7 +114,7 @@ func (mm MapModel) ArmPropOptions(e MapEnv) (MapModel, tea.Cmd) {
 // ArmPropRefresh sets the session's next tick by the refresh Setting when it
 // changed while the mode is open (0.19.0 D-120): hourly from every 10 minutes, or
 // none on demand; a chain set before it asks nothing.
-func (mm MapModel) ArmPropRefresh(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) ArmPropRefresh(e Env) (Model, tea.Cmd) {
 	open := mm.mapPane.propSess.ctx != nil && !mm.mapPane.propSess.busy && mm.mapPane.propSnap != nil
 	if !open || mm.mapPane.propSess.tickEvery == mm.mapPropRefresh.every() {
 		return mm, nil
@@ -125,7 +125,7 @@ func (mm MapModel) ArmPropRefresh(e MapEnv) (MapModel, tea.Cmd) {
 // stopPropagation ends the mode's session: its update and any find in
 // flight cancelled, a late result, answer or tick dropped. The last snapshot
 // is kept to show at once when the mode opens again.
-func (mm MapModel) stopPropagation(e MapEnv) MapModel {
+func (mm Model) stopPropagation(e Env) Model {
 	if mm.mapPane.propSess.cancel != nil {
 		mm.mapPane.propSess.cancel()
 	}
@@ -136,7 +136,7 @@ func (mm MapModel) stopPropagation(e MapEnv) MapModel {
 }
 
 // applyPropUpdated keeps an update's result and sets the next refresh tick.
-func (mm MapModel) applyPropUpdated(v propUpdatedMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyPropUpdated(v propUpdatedMsg, e Env) (Model, tea.Cmd) {
 	if v.gen != mm.mapPane.propGen {
 		return mm, nil // a left session's
 	}
@@ -196,7 +196,7 @@ func sameSnapshot(held ionomaps.Snapshot, heldCorrect bool, got ionomaps.Snapsho
 // D-120), the one tick that asks: any set before it asks nothing, so one
 // chain of ticks runs however many updates were asked. On demand it sets
 // none: only the refresh-now key asks.
-func (mm MapModel) nextPropTick(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) nextPropTick(e Env) (Model, tea.Cmd) {
 	mm.mapPane.propTickSeq++
 	every := mm.mapPropRefresh.every()
 	mm.mapPane.propSess.tickEvery = every
@@ -209,7 +209,7 @@ func (mm MapModel) nextPropTick(e MapEnv) (MapModel, tea.Cmd) {
 
 // applyPropTick asks again on the refresh tick, a window over the map or not
 // (0.19.0 D-339): a chart left open refreshes with the map under it.
-func (mm MapModel) applyPropTick(v propTickMsg, e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) applyPropTick(v propTickMsg, e Env) (Model, tea.Cmd) {
 	if v.gen != mm.mapPane.propGen {
 		return mm, nil
 	}
@@ -226,7 +226,7 @@ func (mm MapModel) applyPropTick(v propTickMsg, e MapEnv) (MapModel, tea.Cmd) {
 // propStatusWords are the Propagation mode's status: asking, what the last
 // snapshot was made from and when, or why there is none - the library's
 // words, which say when it asks again (0.18.0 D-124).
-func (mm MapModel) propStatusWords(e MapEnv) string {
+func (mm Model) propStatusWords(e Env) string {
 	snap, err := mm.mapPane.propSnap, mm.mapPane.propErr
 	switch {
 	case snap != nil:
@@ -265,7 +265,7 @@ func propOldestInput(s ionomaps.Snapshot) (time.Time, bool) {
 // "STALE: data 2 h 5 min old";
 // "climatology" with no measured input. The age is for the freshness tone,
 // zero for the climatology.
-func (mm MapModel) propAge(s ionomaps.Snapshot, e MapEnv) (words string, age time.Duration, stale bool) {
+func (mm Model) propAge(s ionomaps.Snapshot, e Env) (words string, age time.Duration, stale bool) {
 	oldest, ok := propOldestInput(s)
 	if !ok {
 		return "climatology", 0, false

@@ -28,13 +28,13 @@ type wordsPlace struct {
 
 // wordsShown reports whether the window shows the Propagation mode's words
 // in place of the picture: the only time a place is kept.
-func (mm MapModel) wordsShown(e MapEnv) bool {
-	return e.Window == MapModalMap && mm.mapMode(e) == modePropagation && !mm.mapPicture(e) && !mm.mapPane.menuOn
+func (mm Model) wordsShown(e Env) bool {
+	return e.Window == WindowMap && mm.mapMode(e) == modePropagation && !mm.mapPicture(e) && !mm.mapPane.menuOn
 }
 
 // wordSentencesAll are the window's sentences in the Propagation mode, with
 // their kinds: the mode's, then the place's heading and the layers' (0.19.0 D-210).
-func (mm MapModel) wordSentencesAll(e MapEnv) []wordSentence {
+func (mm Model) wordSentencesAll(e Env) []wordSentence {
 	all := mm.describeLinesAll(e)
 	loc := mm.mapPlace(e)
 	if loc == nil {
@@ -50,7 +50,7 @@ func (mm MapModel) wordSentencesAll(e MapEnv) []wordSentence {
 // sentenceStarts are the rows of the window's lines each sentence begins at,
 // in order - a row that begins a sentence is the start of its text, however
 // the window wrapped it - and -1 for one not found.
-func (mm MapModel) sentenceStarts(lines []string, sentences []wordSentence) []int {
+func (mm Model) sentenceStarts(lines []string, sentences []wordSentence) []int {
 	starts := make([]int, len(sentences))
 	from := 0
 	for i, s := range sentences {
@@ -77,9 +77,9 @@ func sentenceRows(starts []int, i, lines int) int {
 }
 
 // readersScroll reports whether a message is the reader's own scroll.
-func (mm MapModel) readersScroll(msg tea.Msg, e MapEnv) bool {
+func (mm Model) readersScroll(msg tea.Msg, e Env) bool {
 	key, ok := msg.(tea.KeyPressMsg)
-	if !ok || e.Window != MapModalMap {
+	if !ok || e.Window != WindowMap {
 		return false
 	}
 	act, bound := mm.mapKeys.Lookup(key.String())
@@ -91,7 +91,7 @@ func (mm MapModel) readersScroll(msg tea.Msg, e MapEnv) bool {
 // enough to need no scroll, and found again when they grow back - else the
 // sentence at the top now; false when none is kept: the words not shown, at
 // their top, or the message the reader's own scroll.
-func (mm MapModel) WordsPlace(msg tea.Msg, e MapEnv) (wordsPlace, bool) {
+func (mm Model) WordsPlace(msg tea.Msg, e Env) (wordsPlace, bool) {
 	if !mm.wordsShown(e) || mm.readersScroll(msg, e) {
 		return wordsPlace{}, false
 	}
@@ -106,7 +106,7 @@ func (mm MapModel) WordsPlace(msg tea.Msg, e MapEnv) (wordsPlace, bool) {
 
 // wordsTop is the sentence at the window's top and the rows of it scrolled
 // past.
-func (mm MapModel) wordsTop(e MapEnv) (wordsPlace, bool) {
+func (mm Model) wordsTop(e Env) (wordsPlace, bool) {
 	sentences := mm.wordSentencesAll(e)
 	starts := mm.sentenceStarts(mm.WindowLines(e), sentences)
 	top := -1
@@ -124,8 +124,8 @@ func (mm MapModel) wordsTop(e MapEnv) (wordsPlace, bool) {
 // FollowReader keeps the reader's place after a message (0.19.0 D-211): after
 // their own scroll, the place they scrolled to; after anything else, the
 // place they were at, put back at the top.
-func (mm MapModel) FollowReader(msg tea.Msg, place wordsPlace, keep bool, e MapEnv) (MapModel, MapWant) {
-	var w MapWant
+func (mm Model) FollowReader(msg tea.Msg, place wordsPlace, keep bool, e Env) (Model, Want) {
+	var w Want
 	switch {
 	case !mm.wordsShown(e):
 		mm.mapPane.wordsAt = wordsPlace{} // the words not shown: nothing to keep
@@ -159,16 +159,16 @@ type wordsAnchor struct {
 }
 
 // wordsAnchorNow is the words' anchor as the dashboard stands.
-func (mm MapModel) wordsAnchorNow(e MapEnv) wordsAnchor {
+func (mm Model) wordsAnchorNow(e Env) wordsAnchor {
 	return wordsAnchor{gen: mm.mapPane.gen, w: e.Width, h: e.Height, minute: e.Now().Truncate(time.Minute)}
 }
 
 // keepWordsPlace puts the sentence the reader was at back at the window's
 // top: by its own kind first - a target by its first name - then by any
 // kind it shared, else the scroll is left as it is.
-func (mm MapModel) keepWordsPlace(p wordsPlace, e MapEnv) MapWant {
+func (mm Model) keepWordsPlace(p wordsPlace, e Env) Want {
 	if !mm.wordsShown(e) || len(p.keys) == 0 {
-		return MapWant{}
+		return Want{}
 	}
 	sentences := mm.wordSentencesAll(e)
 	lines := mm.WindowLines(e)
@@ -183,8 +183,8 @@ func (mm MapModel) keepWordsPlace(p wordsPlace, e MapEnv) MapWant {
 				continue
 			}
 			rows := sentenceRows(starts, i, len(lines))
-			return MapWant{Scroll: min(starts[i]+min(p.within, max(rows-1, 0)), max(len(lines)-e.rows(), 0)), ScrollSet: true}
+			return Want{Scroll: min(starts[i]+min(p.within, max(rows-1, 0)), max(len(lines)-e.rows(), 0)), ScrollSet: true}
 		}
 	}
-	return MapWant{}
+	return Want{}
 }

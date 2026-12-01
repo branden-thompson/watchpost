@@ -226,7 +226,7 @@ type helpGroup struct {
 	actions []term.Action
 	// rows lists the group a row an idea, where a window declares its own
 	// (window_keys.go): several actions that are one idea on one line.
-	rows func(keys term.KeyMap, ascii bool) []mapview.MapHelpRow
+	rows func(keys term.KeyMap, ascii bool) []mapview.HelpRow
 }
 
 // helpGroups is the one owner of the grouping; a binding's group is its

@@ -25,7 +25,7 @@ var propAckText = []string{
 
 // propAckLines are the acknowledgement's lines, its paragraphs apart,
 // wrapped inside the window's margins as the app's other asides are.
-func (mm MapModel) propAckLines(o render.Opts) []string {
+func (mm Model) propAckLines(o render.Opts) []string {
 	var out []string
 	for i, p := range propAckText {
 		if i > 0 {
@@ -38,7 +38,7 @@ func (mm MapModel) propAckLines(o render.Opts) []string {
 
 // propAckDue reports whether the acknowledgement is to be shown: never seen,
 // or seen at a lower version than its words now carry (0.19.0 A-9).
-func (mm MapModel) propAckDue() bool { return ackDue(mm.ackSeen, propAckVersion) }
+func (mm Model) propAckDue() bool { return ackDue(mm.ackSeen, propAckVersion) }
 
 // ackDue reports whether words seen at one version are to be shown at the
 // current one: when the version seen is lower, 0 being never seen.
@@ -46,27 +46,27 @@ func ackDue(seen, current int) bool { return seen < current }
 
 // openPropAck shows the acknowledgement over the map, before anything of the
 // Propagation mode's is fetched (0.19.0 D-81, FR-4.2).
-func (mm MapModel) openPropAck() MapWant { return MapWant{Open: MapModalPropAck} }
+func (mm Model) openPropAck() Want { return Want{Open: WindowPropAck} }
 
 // onPropAckKey is the acknowledgement's keyboard: Enter or Esc closes it
 // and records it seen (0.19.0 D-46, D-81); the Observer's scroll keys read it at
 // the floor; every other key does nothing.
-func (mm MapModel) onPropAckKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, MapWant) {
+func (mm Model) onPropAckKey(key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want) {
 	switch key.String() {
 	case "enter", "esc":
 	default:
 		if act, ok := e.Keys.Lookup(key.String()); ok {
-			return mm, nil, MapWant{ModalNav: act} // scrolling only: it is no way out
+			return mm, nil, Want{ModalNav: act} // scrolling only: it is no way out
 		}
-		return mm, nil, MapWant{}
+		return mm, nil, Want{}
 	}
 	mm.ackSeen = propAckVersion
-	return mm, nil, MapWant{Close: true, Then: MapStepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
+	return mm, nil, Want{Close: true, Then: StepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
 }
 
 // ackAsked is the acknowledgement seen and closed: the mode's first update
 // asked, and the wording kept seen (0.19.6 design MS-1's S4).
-func (mm MapModel) ackAsked(e MapEnv) (MapModel, tea.Cmd) {
+func (mm Model) ackAsked(e Env) (Model, tea.Cmd) {
 	mm, update := mm.askPropagation(e) // seen: the mode's first update (0.19.0 D-81)
 	save := mm.mapHooks.SavePropagationAck
 	if save == nil {

@@ -13,10 +13,10 @@ import (
 	"github.com/branden-thompson/watchpost/platform/term"
 )
 
-// MapKey is the map's part of the window memo's key (0.19.6 design MS-2): a
+// Key is the map's part of the window memo's key (0.19.6 design MS-2): a
 // comparable value holding everything the map draws that moves, its Settings
 // for every window - Settings draws them too - and each map window's own.
-type MapKey struct {
+type Key struct {
 	mapsOff bool // the map's Settings, drawn by Settings and by the map window
 	mapDesc mapDescMode
 	// The Maps tab's others and the estimate: Settings draws
@@ -67,23 +67,23 @@ type MapKey struct {
 // MemoKey is the map's part of the window memo's key for the window open on
 // top (e.Window): its Settings, and for each of its windows everything that
 // window draws that moves; with no map window open, the Settings alone.
-func (mm MapModel) MemoKey(e MapEnv) MapKey {
-	k := MapKey{
+func (mm Model) MemoKey(e Env) Key {
+	k := Key{
 		mapsOff: mm.mapsOff, mapDesc: mm.mapDesc,
 		mapScale: mm.mapScale, mapNearby: mm.mapNearbyKm, mapPropRadius: mm.propRadiusKm(e), mapLayers: mm.mapLayerChoice, mapCost: mm.mapCost, mapDetail: mm.mapDetailChoice, mapLevel: mm.mapDetailLevel.String(),
 	}
 	switch e.Window {
-	case MapModalPropChart:
+	case WindowPropChart:
 		k.propChart, k.chartRow, k.mapGen = mm.mapPane.propChart.key, mm.mapPane.propChartRow, mm.mapPane.gen
 		k.freqHeld = mm.mapPane.propFreqMHz
-	case MapModalPropFreq:
+	case WindowPropFreq:
 		k.freqQuery, k.freqErr, k.freqHeld = mm.mapPane.propFreqQuery, mm.mapPane.propFreqErr, mm.mapPane.propFreqMHz
-	case MapModalPropFind:
+	case WindowPropFind:
 		k.findQuery, k.findErr, k.findBusy = mm.mapPane.propFindQuery, mm.mapPane.propFindErr, mm.mapPane.propFindBusy
 		if f := mm.mapPane.propFound; f != nil {
 			k.findLabel = f.Label
 		}
-	case MapModalMap:
+	case WindowMap:
 		k.mapGen, k.mapFailed = mm.mapPane.gen, mm.mapPane.failed
 		k.mapOffline, k.mapStatus, k.mapPending = mm.mapPane.offline, mm.mapPane.status, mm.mapPane.pending
 		k.mapOutside, k.mapNotes, k.mapProp = mm.mapPane.outside, strings.Join(mm.mapPane.notes, "\n"), mm.mapPane.prop

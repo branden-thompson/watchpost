@@ -22,11 +22,11 @@ const scrubBoxW = controlsInner + 2
 
 // scrubBoxFits reports whether the controls sit beside the timeline: under
 // 60 columns the timeline takes the width, and the keys are in Help.
-func (mm MapModel) scrubBoxFits(e MapEnv) bool { return mm.mapTextW(e) >= 60 }
+func (mm Model) scrubBoxFits(e Env) bool { return mm.mapTextW(e) >= 60 }
 
 // scrubW is the timeline's width: the text width, less the controls box and
 // a gap when it fits beside it.
-func (mm MapModel) scrubW(e MapEnv) int {
+func (mm Model) scrubW(e Env) int {
 	if mm.scrubBoxFits(e) {
 		return mm.mapTextW(e) - scrubBoxW - 1
 	}
@@ -40,7 +40,7 @@ const scrubBoxRows = 1 + radarRows + 1
 
 // timelineBlock is a weather mode's rows beside the controls: the loop's
 // row, the timeline's rows, and the cost estimate under its right end.
-func (mm MapModel) timelineBlock(tl []string, e MapEnv) []string {
+func (mm Model) timelineBlock(tl []string, e Env) []string {
 	block := []string{mm.loopRow(mm.scrubW(e), e)}
 	for i := range radarRows {
 		l := ""
@@ -54,7 +54,7 @@ func (mm MapModel) timelineBlock(tl []string, e MapEnv) []string {
 }
 
 // scrubRows are the rows under the map while the timeline is held (0.18.0 D-103).
-func (mm MapModel) scrubRows(width int, e MapEnv) []string {
+func (mm Model) scrubRows(width int, e Env) []string {
 	var out, notes []string
 	switch {
 	case mm.mapMode(e) == modeRadar:
@@ -107,7 +107,7 @@ const badgeGap = "    "
 // are named, in full in the Status window (D-131). A layer off, one with
 // nothing drawn yet, and the radar - its chip is where it was - have none. A
 // second row only when one cannot hold them; a badge is never cut.
-func (mm MapModel) badgeRows(width int, e MapEnv) []string {
+func (mm Model) badgeRows(width int, e Env) []string {
 	var rows []string
 	row := ""
 	for _, b := range mm.badges(e) {
@@ -127,7 +127,7 @@ func (mm MapModel) badgeRows(width int, e MapEnv) []string {
 }
 
 // badges are the layers drawn, each its label and its sources' chips.
-func (mm MapModel) badges(e MapEnv) []string {
+func (mm Model) badges(e Env) []string {
 	var out []string
 	mode := mm.mapMode(e)
 	for _, l := range e.Layers {
@@ -166,7 +166,7 @@ func outlineDigit(s tuimaps.Severity) string { return s.Digit() + " " + strings.
 // outlineKey is the badge keying each digit the picture draws on an alert's
 // outline to its severity, "" while none is drawn or no picture is meant
 // (not mapPicture: the map's fit counts this badge).
-func (mm MapModel) outlineKey(e MapEnv) string {
+func (mm Model) outlineKey(e Env) string {
 	if e.Opts.ASCII || mm.mapDesc == mapDescInstead || mm.mapMode(e) == modePropagation {
 		return ""
 	}
@@ -210,7 +210,7 @@ func badgeLabel(l MapLayer) string {
 
 // pictureStatus is the picture's own state and the refresh's estimate, on a
 // row of their own (0.18.0 D-105): loading, offline or coarser; nothing when whole.
-func (mm MapModel) pictureStatus(e MapEnv) string {
+func (mm Model) pictureStatus(e Env) string {
 	var parts []string
 	if s := mm.mapStatusText(e); s != "" {
 		parts = append(parts, s)
@@ -219,7 +219,7 @@ func (mm MapModel) pictureStatus(e MapEnv) string {
 }
 
 // scrubLead is where the timeline's bar starts: past its back key's chip.
-func (mm MapModel) scrubLead(e MapEnv) int {
+func (mm Model) scrubLead(e Env) int {
 	o := e.Opts
 	arrow := strings.NewReplacer("shift+left", "shift+←", "shift+right", "shift+→")
 	if o.ASCII {
@@ -268,7 +268,7 @@ func spread(items []placed, from, to int) string {
 // REDUCE MOTION while that holds it still - or PLAYING in green; in Forecast
 // mode FORECAST, the step and the same state.
 // Where there is no loop yet, what the radar says of itself.
-func (mm MapModel) loopRow(width int, e MapEnv) string {
+func (mm Model) loopRow(width int, e Env) string {
 	from, to := mm.scrubLead(e), width-mm.scrubLead(e)+1
 	items, ok := mm.loopItems(e)
 	if !ok {
@@ -280,7 +280,7 @@ func (mm MapModel) loopRow(width int, e MapEnv) string {
 // loopWords are the loop's row as a line of text, its items in order, for a
 // window without the picture (AX-5); where there is no loop yet, what the
 // radar says of itself.
-func (mm MapModel) loopWords(e MapEnv) string {
+func (mm Model) loopWords(e Env) string {
 	items, ok := mm.loopItems(e)
 	if !ok {
 		return mm.mapPane.radarLine
@@ -293,7 +293,7 @@ func (mm MapModel) loopWords(e MapEnv) string {
 }
 
 // loopItems are the loop's row's items, false where there is no loop yet.
-func (mm MapModel) loopItems(e MapEnv) ([]placed, bool) {
+func (mm Model) loopItems(e Env) ([]placed, bool) {
 	state := func(playing bool) placed {
 		switch {
 		case playing:
@@ -332,7 +332,7 @@ func (mm MapModel) loopItems(e MapEnv) ([]placed, bool) {
 
 // scrubControls is the controls box beside the timeline (0.18.0 D-103): the arrows
 // and zoom, and the place keys; the region keys have a row of their own.
-func (mm MapModel) scrubControls(e MapEnv) []string {
+func (mm Model) scrubControls(e Env) []string {
 	return boxed("Controls", []string{
 		"    " + mm.controlCap(actMapPanUp, "↑", e) + "     " + mm.controlCap(actMapZoomIn, "+", e),
 		" " + mm.controlCap(actMapPanLeft, "←", e) + mm.controlCap(actMapPanDown, "↓", e) + mm.controlCap(actMapPanRight, "→", e) + "  " + mm.controlCap(actMapZoomOut, "-", e),
@@ -346,7 +346,7 @@ var mapRegionNames = []string{"CONT. US", "Alaska", "Hawaii", "US Caribbean", "A
 // regionsRow is the region keys as a row of their own (0.18.0 D-103): MAPS: and
 // each number's region, shorter names where the full ones do not fit, the
 // region the map is bound to said shown (AX-6).
-func (mm MapModel) regionsRow(width int, e MapEnv) string {
+func (mm Model) regionsRow(width int, e Env) string {
 	build := func(names []string) string {
 		parts := []string{"MAPS:"}
 		for i, act := range mapRegionActs {
@@ -371,6 +371,6 @@ func (mm MapModel) regionsRow(width int, e MapEnv) string {
 
 // chipsRow is the window's keys as chips: Description, the mode, Overlays
 // (0.18.0 D-63, D-65, D-94; no legend chip, D-103).
-func (mm MapModel) chipsRow(width int, e MapEnv) string {
+func (mm Model) chipsRow(width int, e Env) string {
 	return render.TruncateCells(strings.Join(mm.mapChips(e), "   "), width)
 }
