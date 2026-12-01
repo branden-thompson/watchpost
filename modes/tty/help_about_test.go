@@ -2,7 +2,6 @@ package tty
 
 import (
 	"fmt"
-	"github.com/branden-thompson/watchpost/platform/term"
 	"runtime"
 	"slices"
 	"strings"
@@ -10,9 +9,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/branden-thompson/watchpost/platform/render"
-
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/platform/render"
+	"github.com/branden-thompson/watchpost/platform/term"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
 
@@ -348,7 +348,7 @@ func TestAboutWindowsMarks(t *testing.T) {
 		render.Tint("NATIONAL OCEANIC AND ATMOSPHERIC ADMINISTRATION (NOAA)", render.Tok(render.FocusPointer)),
 		render.Tint("api.weather.gov", render.Tok(render.AboutHost)),
 		render.Tint("WATCHPOST", render.Tok(render.FocusPointer)),
-		chipFace("NWS"),
+		frame.ChipFace("NWS"),
 	} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("the window lacks %q", want)

@@ -14,9 +14,7 @@ import pathlib
 # answers false for the search window's own reply, which is exactly the routing
 # that shipped the defect.
 p = pathlib.Path("modes/tty/router.go"); s = p.read_text()
-old = """	case resolvedMsg, committedMsg, castSavedMsg, uiSavedMsg, historyClearedMsg, // W18: Clear history's answer is the Settings window's (D-177)
-		locatePauseMsg, locateVerdictMsg,"""
-new = """	case committedMsg, castSavedMsg, uiSavedMsg, historyClearedMsg, // W18: Clear history's answer is the Settings window's (D-177)
-		locatePauseMsg, locateVerdictMsg,"""
+old = "\tcase resolvedMsg, committedMsg, castSavedMsg, uiSavedMsg, historyClearedMsg, // W18: Clear history's answer is the Settings window's (D-177)\n\t\tlocatePauseMsg, locateVerdictMsg:"
+new = "\tcase committedMsg, castSavedMsg, uiSavedMsg, historyClearedMsg, // W18: Clear history's answer is the Settings window's (D-177)\n\t\tlocatePauseMsg, locateVerdictMsg:"
 assert old in s, "mCA1"
 p.write_text(s.replace(old, new, 1))

@@ -53,7 +53,7 @@ func mapDash(t testing.TB, cfg Config) Dashboard {
 	model, _ = model.Update(tea.WindowSizeMsg{Width: 133, Height: 44})
 	model, _ = model.Update(SnapshotMsg{Snap: placedSnap()})
 	d := model.(Dashboard)
-	t.Cleanup(d.mapModel.closeMap)
+	t.Cleanup(d.mapModel.Release)
 	return d
 }
 
@@ -214,7 +214,7 @@ func TestTheMapReleasesOnClose(t *testing.T) {
 	d := mapDash(t, Config{})
 	d, _ = pressKey(d, "g")
 	m := d.mapModel.mapPane.m
-	d.mapModel.closeMap()
+	d.mapModel.Release()
 	if _, err := m.Render(tuimaps.Size{Cols: 10, Rows: 5}, time.Time{}); err == nil {
 		t.Error("the map still renders after the pane was closed")
 	}

@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 )
 
@@ -45,7 +46,7 @@ func TestTheMapKeepsItsFloorWhenTheTerminalCanHoldIt(t *testing.T) {
 	if !d.mapModel.mapFits(d.mapEnv()) {
 		t.Fatalf("at 149x38 the map is %v, under its floor %v", d.mapModel.mapBodySize(d.mapEnv()), mapMinBody)
 	}
-	if d.modalMax() != 38-topInset-bottomInset-2 {
+	if d.modalMax() != 38-frame.TopInset-frame.BottomInset-2 {
 		t.Errorf("the window is %d rows; its ceiling is the rows between the insets but its borders (32)", d.modalMax())
 	}
 	if strings.Contains(ttytest.StripANSI(d.View().Content), "The map needs") {
@@ -68,7 +69,7 @@ func TestTheMapWindowRunsInsetToInset(t *testing.T) {
 		if !d.mapModel.mapFits(d.mapEnv()) {
 			t.Fatalf("control: at 200x%d the map is under its floor", h)
 		}
-		if want := h - topInset - bottomInset - 2; d.modalMax() != want {
+		if want := h - frame.TopInset - frame.BottomInset - 2; d.modalMax() != want {
 			t.Errorf("at 200x%d the window's body is %d rows, want %d", h, d.modalMax(), want)
 		}
 		rows := strings.Split(ttytest.StripANSI(d.View().Content), "\n")
@@ -81,8 +82,8 @@ func TestTheMapWindowRunsInsetToInset(t *testing.T) {
 				bottom = i
 			}
 		}
-		if top != topInset || bottom != h-bottomInset-1 {
-			t.Errorf("at 200x%d the window runs rows %d to %d; want %d to %d", h, top, bottom, topInset, h-bottomInset-1)
+		if top != frame.TopInset || bottom != h-frame.BottomInset-1 {
+			t.Errorf("at 200x%d the window runs rows %d to %d; want %d to %d", h, top, bottom, frame.TopInset, h-frame.BottomInset-1)
 		}
 	}
 }
@@ -115,7 +116,7 @@ func TestTheNotesYieldWhereTheWindowCannot(t *testing.T) {
 // floor's notice says so honestly (FR-1.4) - the dashboard is never covered.
 func TestTheWindowNeverPassesItsCeiling(t *testing.T) {
 	d := sizedMap(t, 149, 26, 3) // ceiling 20: 2 status, 9 timeline, 1 note line need 24
-	if d.modalMax() != 26-topInset-bottomInset-2 {
+	if d.modalMax() != 26-frame.TopInset-frame.BottomInset-2 {
 		t.Errorf("the window is %d rows; it stops at the ceiling, 20", d.modalMax())
 	}
 	if d.mapModel.mapFits(d.mapEnv()) {

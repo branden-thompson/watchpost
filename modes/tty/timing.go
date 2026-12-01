@@ -12,14 +12,6 @@ package tty
 
 import "time"
 
-// Timing is one measured interval: what started the clock, what it reached,
-// and how long that took.
-type Timing struct {
-	Trigger string // "open", a map action's name, "overlay", "tick", "key"
-	Event   string // what it reached: "answered:<lane>", "complete", "m5", "settled", "tick", "key" and the rest perf-measurement.md lists
-	After   time.Duration
-}
-
 // keyClock is the Router's: when the last key arrived, until the frame it
 // produced is drawn - and the frames drawn, a hundred at a time, for the
 // frame rate (W14). A pointer, so View - a value method - can keep them.

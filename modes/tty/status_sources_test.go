@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -103,7 +104,7 @@ func TestTheSourcesAreTheirBadges(t *testing.T) {
 			nws = l
 		}
 	}
-	if !strings.Contains(nws, chipFace("NWS")) || strings.Count(ttytest.StripANSI(nws), "NWS") != 1 {
+	if !strings.Contains(nws, frame.ChipFace("NWS")) || strings.Count(ttytest.StripANSI(nws), "NWS") != 1 {
 		t.Errorf("api.weather.gov's sources are not its NWS chip, once: %q", nws)
 	}
 	col := -1

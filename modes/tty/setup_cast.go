@@ -7,7 +7,10 @@ package tty
 // switching back to Single Voice keeps the assignments unread rather than
 // clearing them, so switching forward restores the whole cast (MVS-D-25).
 
-import "github.com/branden-thompson/watchpost/platform/render"
+import (
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/platform/render"
+)
 
 // CastView is the cast as the TUI holds it: the mode and one name per role
 // key. An absent or empty name means "inherit".
@@ -81,13 +84,13 @@ func roleOf(id setupRowID) string { return setupRowOf(id).role }
 // assignment of its own shows the voice it INHERITS, so every row names whoever
 // will actually speak.
 func (d Dashboard) castLines(o render.Opts) []string {
-	chips := newArrowChips(o) // built once, shared by all five pickers
+	chips := controls.NewArrowChips(o) // built once, shared by all five pickers
 	lines := make([]string, 0, len(castRowOrder()))
 	for _, id := range castRowOrder() {
 		focused := d.setup.focus == id
-		lines = append(lines, castRowIndent+setupMark(o, focused)+
-			settingLabel(render.PadTo(castLabel(id), rowControlW), focused)+
-			pickerCell(d.pickerName(id), chips, d.pickerFlashFor(id)))
+		lines = append(lines, castRowIndent+controls.Mark(o, focused)+
+			controls.Label(render.PadTo(castLabel(id), rowControlW), focused)+
+			controls.PickerCell(d.pickerName(id), chips, d.pickerFlashFor(id)))
 	}
 	return lines
 }
@@ -171,7 +174,7 @@ func (d Dashboard) cyclePicker(id setupRowID, forward bool) Dashboard {
 	if held == "" {
 		held = inheritEntry
 	}
-	next := cycleIn(list, itself, held, forward)
+	next := controls.CycleIn(list, controls.Itself, held, forward)
 	return d.assignRole(role, next)
 }
 
@@ -243,7 +246,7 @@ func (d Dashboard) castNote(id setupRowID) string {
 		// the `p` offer below asks before downloading, and `report --verbose`
 		// carries it too. This row's job is to say the voice is not here yet.
 		return name + " not installed - downloads on save"
-	case len(name) > pickerNameW:
+	case len(name) > controls.PickerNameW:
 		return name // truncated in the box; given in full here
 	}
 	return ""

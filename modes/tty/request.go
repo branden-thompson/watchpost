@@ -14,12 +14,14 @@ package tty
 // and no line below mentions a kind by name.
 
 import (
-	tea "charm.land/bubbletea/v2"
-
 	"strconv"
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/report"
@@ -199,7 +201,7 @@ func (d Dashboard) requestBody(o render.Opts) (out []string, focusAt, focusEnd i
 	out = []string{""}
 
 	// THE LOCATION, AND WHAT IS WRONG WITH IT.
-	out = append(out, settingLabel("Location: ", st.field == requestLocation)+"["+render.PadTo(st.query, 22)+"]")
+	out = append(out, controls.Label("Location: ", st.field == requestLocation)+"["+render.PadTo(st.query, 22)+"]")
 	if fact, aside := st.note(); fact != "" {
 		// THE WORDING AND THE TINT ARE SHARED WITH THE CONSOLE'S LOOKUP (D-129).
 		// Two windows ask the pool the same question, so poolnote.go answers it
@@ -214,10 +216,10 @@ func (d Dashboard) requestBody(o render.Opts) (out []string, focusAt, focusEnd i
 
 	// THE REPORTS, FROM THE REGISTRY. Both forms, because the operator is
 	// CHOOSING here (ruling 1) — the label alone is not enough to choose from.
-	out = append(out, settingLabel("Reports:", st.field == requestReports))
+	out = append(out, controls.Label("Reports:", st.field == requestReports))
 	for i, k := range requestRows() { // bounded by the registry (P10-02)
 		// THE APP'S OWN CONTROLS (D-147): the list's pointer, Settings' tick.
-		mark, box := o.ListMark(st.field == requestReports && i == st.at), checkMark(o, st.chosen.Has(k))
+		mark, box := o.ListMark(st.field == requestReports && i == st.at), controls.CheckMark(o, st.chosen.Has(k))
 		spec := report.Of(k)
 		// THE LABEL FIRST, THEN THE NAME. Both are shown because the operator is
 		// CHOOSING here (ruling 1) — and this order is what fits: the longest
@@ -229,8 +231,8 @@ func (d Dashboard) requestBody(o render.Opts) (out []string, focusAt, focusEnd i
 
 	// THE POSITION.
 	posAt := len(out)
-	out = append(out, settingLabel("Position:", st.field == requestPosition))
-	pri, slot := radioMark(st.prioritize, o.ASCII), radioMark(!st.prioritize, o.ASCII) // Settings' radio (D-147)
+	out = append(out, controls.Label("Position:", st.field == requestPosition))
+	pri, slot := controls.RadioMark(st.prioritize, o.ASCII), controls.RadioMark(!st.prioritize, o.ASCII) // Settings' radio (D-147)
 	// PRIORITIZE IS BOLD AND YELLOW (HUM LEAD, 2026-09-14). It is the one choice
 	// in this window that moves every other card, and the advisory tone is the
 	// app's own word for "this one is different" — the same family `NameWarning`
@@ -249,7 +251,7 @@ func (d Dashboard) requestBody(o render.Opts) (out []string, focusAt, focusEnd i
 		if strings.TrimSpace(l) == "" {
 			continue // a blank spacer has no content to inset
 		}
-		out[i] = strings.Repeat(" ", modalInset) + l + strings.Repeat(" ", modalInset)
+		out[i] = strings.Repeat(" ", frame.ModalInset) + l + strings.Repeat(" ", frame.ModalInset)
 	}
 
 	// THE FOCUSED RANGE, so the scroll can keep it on screen. One field at a
@@ -461,10 +463,10 @@ func (d Dashboard) requestType(r string) (Dashboard, tea.Cmd) {
 func (d Dashboard) requestErase() (Dashboard, tea.Cmd) {
 	switch d.request.field {
 	case requestLocation:
-		d.request.query = eraseRune(d.request.query)
+		d.request.query = frame.EraseRune(d.request.query)
 		return d.afterRequestEdit()
 	case requestPosition:
-		d.request.slot = eraseRune(d.request.slot)
+		d.request.slot = frame.EraseRune(d.request.slot)
 	}
 	return d, nil
 }

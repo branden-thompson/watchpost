@@ -7,7 +7,10 @@ package tty
 // is whether it sounds at all. So this is a MUTE, not a tone chooser — the
 // wording, the marks and the rules all say so.
 
-import "github.com/branden-thompson/watchpost/platform/render"
+import (
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/platform/render"
+)
 
 // ToneClass is one mutable class, as the app supplies it: the config key and
 // the label the mock draws. modes/tty may not import the registry, so the list
@@ -67,7 +70,7 @@ func toneLineOf(order []setupRowID, id setupRowID) int {
 // toneLines draws the group: every class on its own line, showing whether it
 // will sound.
 func (d Dashboard) toneLines(o render.Opts) []string {
-	order, labels, chips := classRowOrder(), d.toneClassLabels(), newArrowChips(o)
+	order, labels, chips := classRowOrder(), d.toneClassLabels(), controls.NewArrowChips(o)
 	labelW := toneLabelW(order, labels)
 	lines := make([]string, 0, len(order))
 	for _, id := range order {
@@ -75,9 +78,9 @@ func (d Dashboard) toneLines(o render.Opts) []string {
 		// display width across the escapes, which is far dearer than padding
 		// the plain text and colouring the result.
 		focused := d.setup.focus == id
-		lines = append(lines, toneIndent+setupMark(o, focused)+
-			settingLabel(render.PadTo(labels[classKeyOf(id)], labelW), focused)+
-			toggleCell(d.toneStateWord(id), chips, d.pickerFlashFor(id)))
+		lines = append(lines, toneIndent+controls.Mark(o, focused)+
+			controls.Label(render.PadTo(labels[classKeyOf(id)], labelW), focused)+
+			controls.ToggleCell(d.toneStateWord(id), chips, d.pickerFlashFor(id)))
 	}
 	return lines
 }

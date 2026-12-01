@@ -5,15 +5,16 @@ package tty
 // the layers drawn; the full credits are the Status window's.
 
 import (
-	"github.com/branden-thompson/watchpost/platform/render"
 	"strings"
 	"testing"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/httpx"
+	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
 
@@ -122,7 +123,7 @@ func TestTheCostWarningIsOneLineAndTheEstimateSitsUnderTheScrubber(t *testing.T)
 // its legend, so its chip reads MRMS≈ where it is shown.
 func TestTheMRMSChipIsMarkedApproximate(t *testing.T) {
 	d := badgeMap(t, MapCost{})
-	if w := ttytest.StripANSI(d.mapModel.mapBadgeWords(d.mapEnv())); !strings.Contains(w, "MRMS≈") {
+	if w := ttytest.StripANSI(d.mapModel.BadgeWords(d.mapEnv())); !strings.Contains(w, "MRMS≈") {
 		t.Errorf("the badge reads %q; want MRMS≈", w)
 	}
 	if r := ttytest.StripANSI(d.mapModel.loopRow(d.mapModel.scrubW(d.mapEnv()), d.mapEnv())); !strings.Contains(r, "MRMS≈") {
@@ -187,7 +188,7 @@ func TestEveryChipIsOneFormatOnItsOwnGround(t *testing.T) {
 		if !ChipKnown(name) {
 			t.Fatalf("%s has no chip of its own", name)
 		}
-		c := chipFace(name)
+		c := frame.ChipFace(name)
 		if ttytest.StripANSI(c) != "  "+name+"  " {
 			t.Errorf("%s's chip reads %q; want two spaces either side", name, ttytest.StripANSI(c))
 		}
@@ -201,7 +202,7 @@ func TestEveryChipIsOneFormatOnItsOwnGround(t *testing.T) {
 		}
 		grounds[ground] = name
 	}
-	if ttytest.StripANSI(chipFace("MRMS≈")) != "  MRMS≈  " || chipFace("MRMS≈") == "  MRMS≈  " {
+	if ttytest.StripANSI(frame.ChipFace("MRMS≈")) != "  MRMS≈  " || frame.ChipFace("MRMS≈") == "  MRMS≈  " {
 		t.Error("MRMS≈ is not drawn on MRMS's ground")
 	}
 }
@@ -212,7 +213,7 @@ func TestEveryChipIsOneFormatOnItsOwnGround(t *testing.T) {
 func TestTheRecordedChipIsItsOwn(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	t.Cleanup(rendering.ResetColorEnabledForTest)
-	face := chipFace("RECORDED")
+	face := frame.ChipFace("RECORDED")
 	if !strings.Contains(face, render.Tok(render.MapChipRecordedBG)) || ttytest.StripANSI(face) != "  RECORDED  " {
 		t.Errorf("the RECORDED chip is %q; want \"  RECORDED  \" on its own ground", face)
 	}

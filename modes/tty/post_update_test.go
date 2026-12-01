@@ -16,8 +16,8 @@ import (
 // on order: each reads what the one before it settled.
 var postUpdateSteps = []string{
 	"dispatch", "resume",
-	"mapPanicked", "armMapTick", "followNight", "armPropChart", "armPropReach",
-	"armPropAhead", "armPropCentre", "armPropOptions", "armPropRefresh",
+	"MapPanicked", "ArmMapTick", "FollowNight", "ArmPropChart", "ArmPropReach",
+	"ArmPropAhead", "ArmPropCentre", "ArmPropOptions", "ArmPropRefresh",
 	"armTick",
 }
 
@@ -60,13 +60,13 @@ func dashboardUpdate(files []*ast.File) *ast.FuncDecl {
 // it reads the listed names only, so the map's Env built beside them in 2a
 // does not edit it.
 func TestThePostUpdateStepsRunInTodaysOrder(t *testing.T) {
-	planted := "package tty\n\nfunc (d Dashboard) update(m int) (Dashboard, int) {\n\td.dispatch(m)\n\td.armMapTick()\n\td.mapPanicked()\n\treturn d, 0\n}\n"
+	planted := "package tty\n\nfunc (d Dashboard) update(m int) (Dashboard, int) {\n\td.dispatch(m)\n\td.ArmMapTick()\n\td.MapPanicked()\n\treturn d, 0\n}\n"
 	pf, err := parser.ParseFile(token.NewFileSet(), "planted.go", planted, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := stepsIn(dashboardUpdate([]*ast.File{pf}))
-	if !slices.Equal(got, []string{"dispatch", "armMapTick", "mapPanicked"}) {
+	if !slices.Equal(got, []string{"dispatch", "ArmMapTick", "MapPanicked"}) {
 		t.Fatalf("control: the planted swapped pair read %v; the walk must keep source order, or a swap reads as today's", got)
 	}
 	_, files, err := declset.Tree(".")
@@ -86,7 +86,7 @@ func TestThePostUpdateStepsRunInTodaysOrder(t *testing.T) {
 type unrelatedMsg struct{}
 
 // TestANonMapMessageStillReasksAStaleSnapshot is 0.19.6 MS-5 (GP-3's silent
-// regression): armPropOptions runs after every message, not only the map's, so
+// regression): ArmPropOptions runs after every message, not only the map's, so
 // a Propagation snapshot made with other options than the Settings' is asked
 // again on whatever message comes next. Today's tests call the arm directly;
 // this one goes through Dashboard.Update, which is what the split could

@@ -7,6 +7,7 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -155,12 +156,12 @@ func TestRoundFourMarksStandOut(t *testing.T) {
 		if !strings.Contains(block[3], render.Tint(label, render.Tok(render.MapPropPlace))) {
 			t.Errorf("the place is not in the bold bright tone: %q", block[3])
 		}
-		for _, chip := range []string{chipFace("foF2"), chipFace("MUF(3000)")} {
+		for _, chip := range []string{frame.ChipFace("foF2"), frame.ChipFace("MUF(3000)")} {
 			if !strings.Contains(block[3], chip) {
 				t.Errorf("the place's line does not carry the chip %q: %q", chip, block[3])
 			}
 		}
-		if !strings.Contains(block[1], chipFace("MUF(3000)")) {
+		if !strings.Contains(block[1], frame.ChipFace("MUF(3000)")) {
 			t.Errorf("the mode line does not carry its layer's chip: %q", block[1])
 		}
 		tone := render.FreshnessTone(c.age + 30*time.Minute)

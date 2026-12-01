@@ -84,7 +84,7 @@ func TestAFoundPlaceIsDrawnOnceTheFinderHasClosed(t *testing.T) {
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	views := &[]mapView{}
 	d.mapModel.mapPane.views = views
-	finder := mapModel.mapBodySize(envOf(pressMap(t, d, "/")))
+	finder := MapModel.mapBodySize(envOf(pressMap(t, d, "/")))
 	n := len(*views)
 	d = typeFind(t, d, "Reykjavik")
 	if d.modal != modalMap {

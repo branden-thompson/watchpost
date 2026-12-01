@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -440,7 +441,7 @@ func TestThePickerBlinkIsClearedByATick(t *testing.T) {
 	model, _ = model.Update(tea.KeyPressMsg{Code: tea.KeyRight})
 
 	d := model.(Dashboard)
-	if d.setup.flash != flashRight {
+	if d.setup.flash != controls.FlashRight {
 		t.Fatalf("→ must blink the right chip, got %v", d.setup.flash)
 	}
 	// The frame must keep ticking while it is lit, or nothing will come back
@@ -450,12 +451,12 @@ func TestThePickerBlinkIsClearedByATick(t *testing.T) {
 	}
 	// After its window, the next tick clears it.
 	d.setup.flashEnd = time.Now().Add(-time.Millisecond)
-	if got := d.applyTick(); got.setup.flash != flashNone {
+	if got := d.applyTick(); got.setup.flash != controls.FlashNone {
 		t.Errorf("the tick after expiry clears the blink, got %v", got.setup.flash)
 	}
 	// ← blinks the other one.
 	model, _ = model.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
-	if got := model.(Dashboard).setup.flash; got != flashLeft {
+	if got := model.(Dashboard).setup.flash; got != controls.FlashLeft {
 		t.Errorf("← must blink the left chip, got %v", got)
 	}
 }

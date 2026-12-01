@@ -14,6 +14,7 @@ package tty
 import (
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -31,38 +32,38 @@ var uiLabelW = len("Reduce motion -")
 func (d Dashboard) uiLines(o render.Opts) ([]string, int) {
 	focus, at := d.setup.focus, 0
 	lines := []string{
-		"  " + setupMark(o, focus == rowTheme) + settingLabel(render.PadTo("Theme -", uiLabelW), focus == rowTheme) + "  " +
-			pickerCell(d.themeName(), newArrowChips(o), d.pickerFlashFor(rowTheme)),
+		"  " + controls.Mark(o, focus == rowTheme) + controls.Label(render.PadTo("Theme -", uiLabelW), focus == rowTheme) + "  " +
+			controls.PickerCell(d.themeName(), controls.NewArrowChips(o), d.pickerFlashFor(rowTheme)),
 		"    Add yours: ~/.config/watchpost/themes/<name>.json",
 		"",
-		"  " + settingLabel("Show Units in:", false),
+		"  " + controls.Label("Show Units in:", false),
 	}
 	for _, u := range render.UnitsOrder() {
 		id := unitsRow(u)
 		if focus == id {
 			at = len(lines)
 		}
-		lines = append(lines, "  "+setupMark(o, focus == id)+
-			radioMark(d.setup.units == u, o.ASCII)+" "+settingLabel(u.Label(), focus == id))
+		lines = append(lines, "  "+controls.Mark(o, focus == id)+
+			controls.RadioMark(d.setup.units == u, o.ASCII)+" "+controls.Label(u.Label(), focus == id))
 	}
 	// RADIO CONVENTION, not "Show Time in". Military
 	// is more than a clock: it carries the NATO alphabet, reading callsigns
 	// phonetically as well as writing times in four digits. The label names the
 	// whole convention because that is what the row picks.
-	lines = append(lines, "", "  "+settingLabel("Radio Convention:", false))
+	lines = append(lines, "", "  "+controls.Label("Radio Convention:", false))
 	for _, c := range render.ClockOrder() {
 		id := clockRow(c)
 		if focus == id {
 			at = len(lines)
 		}
-		lines = append(lines, "  "+setupMark(o, focus == id)+
-			radioMark(d.setup.clock == c, o.ASCII)+" "+settingLabel(c.Label(), focus == id))
+		lines = append(lines, "  "+controls.Mark(o, focus == id)+
+			controls.RadioMark(d.setup.clock == c, o.ASCII)+" "+controls.Label(c.Label(), focus == id))
 	}
 	if focus == rowReduceMotion {
 		at = len(lines) + 1
 	}
-	lines = append(lines, "", "  "+setupMark(o, focus == rowReduceMotion)+settingLabel(render.PadTo("Reduce motion -", uiLabelW), focus == rowReduceMotion)+"  "+
-		pickerCell(reduceMotionLabel(d.reduceMotion), newArrowChips(o), d.pickerFlashFor(rowReduceMotion))) // D-360
+	lines = append(lines, "", "  "+controls.Mark(o, focus == rowReduceMotion)+controls.Label(render.PadTo("Reduce motion -", uiLabelW), focus == rowReduceMotion)+"  "+
+		controls.PickerCell(reduceMotionLabel(d.reduceMotion), controls.NewArrowChips(o), d.pickerFlashFor(rowReduceMotion))) // D-360
 	return lines, at
 }
 
@@ -146,31 +147,32 @@ func (d Dashboard) uiTouched() Dashboard {
 // saves them (Settings on close, the map's Overlays menu) writes what the
 // listener chose (U2-61).
 func (d Dashboard) uiForSave() UIPrefs {
+	w := d.mapModel.Saved() // the map's, as the file has them
 	return UIPrefs{
 		Theme:             render.ThemeName(),
 		Units:             d.units.Key(),
 		Clock:             d.clockFmt.Key(),
 		ReduceMotion:      d.reduceMotion,
-		Maps:              mapsKey(d.mapModel.mapsOff),
-		MapDescription:    d.mapModel.mapDesc.Key(),
-		MapScale:          d.mapModel.mapScale.Key(),
-		MapNearbyKm:       d.mapModel.mapNearbyKm,
-		MapRadarSource:    radarSourceKey(d.mapModel.mapRadarIEM),
-		MapTempSource:     tempSourceKey(d.mapModel.mapTempNDFD),
-		MapRainDetail:     rainDetailKey(d.mapModel.mapRainFull),
-		MapUVCities:       d.mapModel.mapUVCities,
-		MapPropRadius:     d.mapModel.mapPropRadiusKm,
-		MapPropNoise:      propNoiseKey(d.mapModel.mapPropNoise),
-		MapPropRefresh:    propRefreshKey(d.mapModel.mapPropRefresh),
-		MapPropNoReadings: noReadingsKey(d.mapModel.mapPropCorrect),
-		MapPropStations:   stationsKey(d.mapModel.mapPropNoGIRO),
-		MapColourDepth:    mapDepthKey(d.mapModel.mapDepth),
-		MapPlaybackMs:     playbackKey(d.mapModel.mapPlayback),
-		MapRadarAhead:     d.mapModel.mapRadarAhead,
-		MapQuakeFeed:      d.mapModel.mapQuakeFeed,
-		MapLayers:         d.mapModel.layerChoices(),
-		MapDetail:         choicesOf(d.mapModel.mapDetailChoice),
-		MapDetailLevel:    d.mapModel.mapDetailLevel.String(),
+		Maps:              w.Maps,
+		MapDescription:    w.Description,
+		MapScale:          w.Scale,
+		MapNearbyKm:       w.NearbyKm,
+		MapRadarSource:    w.RadarSource,
+		MapTempSource:     w.TempSource,
+		MapRainDetail:     w.RainDetail,
+		MapUVCities:       w.UVCities,
+		MapPropRadius:     w.PropRadius,
+		MapPropNoise:      w.PropNoise,
+		MapPropRefresh:    w.PropRefresh,
+		MapPropNoReadings: w.PropNoReadings,
+		MapPropStations:   w.PropStations,
+		MapColourDepth:    w.ColourDepth,
+		MapPlaybackMs:     w.PlaybackMs,
+		MapRadarAhead:     w.RadarAhead,
+		MapQuakeFeed:      w.QuakeFeed,
+		MapLayers:         w.Layers,
+		MapDetail:         w.Detail,
+		MapDetailLevel:    w.DetailLevel,
 	}
 }
 

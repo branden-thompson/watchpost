@@ -5,9 +5,6 @@ import pathlib
 # so (D-115, HUM LEAD: "as long as we inform the user in some way").
 # Re-pointed at 0.18.0 UAT-1 U1-36: the note is a line of its own, under the value.
 p = pathlib.Path("modes/tty/setup_form.go"); s = p.read_text()
-old = """		if d.cfg.Transmitter == nil {
-			borrowed = []string{supportIndent + settingSupport("(following your default location)")}
-		}
-"""
+old = '\t\tif d.cfg.Transmitter == nil {\n\t\t\tborrowed = []string{supportIndent + controls.Support("(following your default location)")}\n\t\t}\n'
 assert old in s, "mAI6"
-p.write_text(s.replace(old, "", 1))
+p.write_text(s.replace(old, '', 1))

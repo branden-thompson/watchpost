@@ -4,4 +4,4 @@ import pathlib
 p = pathlib.Path('modes/tty/map_pane.go'); s = p.read_text()
 old = '\t\tnd, w := mm.flashMapKey(act, e).openPropFind(e)\n\t\treturn nd, nil, w, true\n'
 assert old in s, 'm392'
-p.write_text(s.replace(old, '\t\tnd, w := mm.flashMapKey(act, e), mapWant{}\n\t\treturn nd, nil, w, true\n'))
+p.write_text(s.replace(old, '\t\tnd, w := mm.flashMapKey(act, e), MapWant{}\n\t\treturn nd, nil, w, true\n'))

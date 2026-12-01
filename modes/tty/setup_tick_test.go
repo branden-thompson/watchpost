@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 )
 
 // UAT 2026-08-30 (#10): the tick is a ✔, not an x.
@@ -16,15 +18,15 @@ import (
 func TestACheckedBoxIsATickNotACross(t *testing.T) {
 	d := goldenDash(t, false)
 	o := d.opts()
-	if got := checkMark(o, true); got != "[✔]" {
+	if got := controls.CheckMark(o, true); got != "[✔]" {
 		t.Errorf("checkMark(ticked) = %q, want a tick", got)
 	}
-	if got := checkMark(o, false); got != "[ ]" {
+	if got := controls.CheckMark(o, false); got != "[ ]" {
 		t.Errorf("checkMark(unticked) = %q", got)
 	}
 	// Through the glyph set, so --ascii has a form of its own.
 	o.ASCII = true
-	if got := checkMark(o, true); strings.ContainsAny(got, "✔✘") {
+	if got := controls.CheckMark(o, true); strings.ContainsAny(got, "✔✘") {
 		t.Errorf("--ascii checkMark = %q, want an ASCII form", got)
 	}
 }

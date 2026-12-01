@@ -13,6 +13,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/invariant"
@@ -651,7 +652,7 @@ type Dashboard struct {
 	// closings, its keymaps and its hooks (map_model.go). A named field, so
 	// nothing of the map's is promoted onto the Dashboard (0.19.6 design MS-1,
 	// D-78, D-81).
-	mapModel mapModel
+	mapModel MapModel
 	// The UI's and the radio's Settings, each built from the Config by its own
 	// keyed literal (0.19.5 D-14, A-16); the map's are the map model's.
 	// Embedded, so d.reduceMotion and the rest read as they always have.
@@ -929,11 +930,7 @@ func NewDashboard(cfg Config) (Dashboard, error) {
 	if err != nil {
 		return Dashboard{}, fmt.Errorf("console key bindings invalid: %w", err)
 	}
-	mapKeys, err := mapKeysFrom(cfg.KeyOverrides)
-	if err != nil {
-		return Dashboard{}, err
-	}
-	chartKeys, err := chartKeysFrom(cfg.KeyOverrides)
+	mm, err := NewMapModel(cfg.Map, mapWordsOf(cfg), cfg.KeyOverrides)
 	if err != nil {
 		return Dashboard{}, err
 	}
@@ -947,14 +944,11 @@ func NewDashboard(cfg Config) (Dashboard, error) {
 		width:         80,
 		height:        24,
 		darkBG:        true,
-		mapModel:      mapModel{mapHooks: cfg.Map, mapChoices: mapChoicesOf(cfg), mapKeys: mapKeys, chartKeys: chartKeys, mapReleaseAfter: mapReleaseAfter, ackSeen: cfg.PropagationAck},
+		mapModel:      mm,
 		memo:          &bodyMemo{},
 		mmemo:         &modalMemo{},
 		tickerScrolls: map[TickerCategory]int{},
 		now:           time.Now,
-	}
-	if d.mapModel.mapHooks == nil {
-		d.mapModel.mapHooks = &noHooks // every read sees nil, as an unset Config field did
 	}
 	d.cfg.Map = nil
 	if cfg.OpenSetup {
@@ -1004,15 +998,8 @@ type committedMsg struct {
 
 // after is a timed message on the Observer: m after d, made by the model's
 // tick maker when a test set one.
-func (d Dashboard) after(dur time.Duration, m tea.Msg) tea.Cmd { return tickAfter(d.ticks, dur, m) }
-
-// tickAfter is a tick through a model's tick hook, or the frame's own where
-// none is set (0.19.6 design MS-2): the Dashboard's and the map's.
-func tickAfter(ticks func(time.Duration, tea.Msg) tea.Cmd, dur time.Duration, m tea.Msg) tea.Cmd {
-	if ticks != nil {
-		return ticks(dur, m)
-	}
-	return frame.TickEvery(dur, m)
+func (d Dashboard) after(dur time.Duration, m tea.Msg) tea.Cmd {
+	return frame.TickAfter(d.ticks, dur, m)
 }
 
 // tickNeeded is the predicate (PF-2, R2-23): true while a frame would
@@ -1026,15 +1013,13 @@ func (d Dashboard) tickNeeded() bool {
 	switch {
 	case d.volFlash != "": // pending or just expired — the tick after expiry clears it
 		return true
-	case d.mapModel.mapPane.flash != "": // U1-11: the controls' blink, same rule
+	case d.mapModel.Blinking(): // U1-11, D-147: the map's controls' and its Overlays menu's picker's blinks, same rule (W14, C-3)
 		return true
-	case d.setup.flash != flashNone: // the picker's press blink, same rule
-		return true
-	case d.mapModel.mapPane.menuFlash != flashNone: // the Overlays menu's picker blink (D-147), same rule (W14, C-3)
+	case d.setup.flash != controls.FlashNone: // the picker's press blink, same rule
 		return true
 	case d.modal == modalStatus || d.modal == modalDetails: // [S] ages; Details "N min ago" labels and LoadingDots
 		return true
-	case d.mapModel.propAgeShown(d.mapEnv()): // the Propagation snapshot's "N min ago" (D-166)
+	case d.mapModel.PropAgeShown(d.mapEnv()): // the Propagation snapshot's "N min ago" (D-166)
 		return true
 	// ITS CLOCK RUNS DOWN ON ITS OWN AND ACTS AT ZERO (MVS-D-76). Without this
 	// the window opens with no tick armed, so stepRelayFault is never called:
@@ -1084,15 +1069,15 @@ func (d Dashboard) update(msg tea.Msg) (Dashboard, tea.Cmd) {
 	next, cmd := d.dispatch(msg)
 	next, resumeCmd := next.resume()       // D-107: a window returned to picks up where it was
 	e, mm := next.mapEnv(), next.mapModel  // one Env for the nine: none of them changes the Dashboard (0.19.6 design MS-5)
-	mm = mm.mapPanicked(e)                 // QA-11: a panic a map call or command stopped marks the map failed
-	mm, mapCmd := mm.armMapTick(e)         // 0.18.0 W2.2: the map's clock, armed after every Update
-	mm = mm.followNight(e)                 // go-tuiMaps P4, D-199: the night moves with the moment shown
-	mm, chartCmd := mm.armPropChart(e)     // W5.1: the chart's answers, asked when what they come from changes
-	mm, reachCmd := mm.armPropReach(e)     // W5.2: and the frequency's reach
-	mm, aheadCmd := mm.armPropAhead()      // W5.4: and the hour ahead shown
-	mm, centreCmd := mm.armPropCentre(e)   // and the map centre's answer
-	mm, optsCmd := mm.armPropOptions(e)    // D-187, D-105: a snapshot made with other options than the Settings' asked again
-	mm, refreshCmd := mm.armPropRefresh(e) // D-120: the refresh tick follows its Setting
+	mm = mm.MapPanicked(e)                 // QA-11: a panic a map call or command stopped marks the map failed
+	mm, mapCmd := mm.ArmMapTick(e)         // 0.18.0 W2.2: the map's clock, armed after every Update
+	mm = mm.FollowNight(e)                 // go-tuiMaps P4, D-199: the night moves with the moment shown
+	mm, chartCmd := mm.ArmPropChart(e)     // W5.1: the chart's answers, asked when what they come from changes
+	mm, reachCmd := mm.ArmPropReach(e)     // W5.2: and the frequency's reach
+	mm, aheadCmd := mm.ArmPropAhead()      // W5.4: and the hour ahead shown
+	mm, centreCmd := mm.ArmPropCentre(e)   // and the map centre's answer
+	mm, optsCmd := mm.ArmPropOptions(e)    // D-187, D-105: a snapshot made with other options than the Settings' asked again
+	mm, refreshCmd := mm.ArmPropRefresh(e) // D-120: the refresh tick follows its Setting
 	next.mapModel = mm
 	return next.armTick(tea.Batch(cmd, resumeCmd, mapCmd, chartCmd, reachCmd, aheadCmd, centreCmd, optsCmd, refreshCmd))
 }
@@ -1122,9 +1107,9 @@ func (d Dashboard) handleTicker(msg tea.Msg) (Dashboard, tea.Cmd) {
 // dispatch routes one message to its handler, keeping a reader's place in
 // the Propagation mode's words across whatever it changes (D-211).
 func (d Dashboard) dispatch(msg tea.Msg) (Dashboard, tea.Cmd) {
-	place, keep := d.mapModel.wordsPlaceNow(msg, d.mapEnv())
+	place, keep := d.mapModel.WordsPlace(msg, d.mapEnv())
 	next, cmd := d.route(msg)
-	mm, w := next.mapModel.followReader(msg, place, keep, next.mapEnv())
+	mm, w := next.mapModel.FollowReader(msg, place, keep, next.mapEnv())
 	next.mapModel = mm
 	return next.applyMapWant(w, cmd)
 }
@@ -1135,19 +1120,15 @@ func (d Dashboard) route(msg tea.Msg) (Dashboard, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		d.width, d.height = v.Width, v.Height
 		if d.modal == modalMap {
-			e := d.mapEnv()
-			mm, settle := d.mapModel.boundMap(e).viewMoved(e) // a new size is a new view: its alerts are asked once it settles (D-66); marked before it is drawn
-			d.mapModel = mm.renderMap(e)                      // the bound's least zoom depends on the size; drawn at the window's new size, in Update (D-41, D-45's size row)
+			mm, settle := d.mapModel.Resized(d.mapEnv()) // a new size is a new view, bound and drawn again (D-45's size row)
+			d.mapModel = mm
 			return d, settle
 		}
 		return d, nil
 	case SnapshotMsg:
 		next, cmd := d.applySnapshot(v)
 		if next.modal == modalMap {
-			e := next.mapEnv()
-			mm, feed := next.mapModel.requestFeed().askFeed(e) // new data, so the map's alerts are asked again (D-45's data row) - one ask in flight (D-157)
-			mm, radar := mm.refreshRadar(e)                    // and the radar, once its loop has stood two minutes (D-85)
-			mm, temp := mm.refreshTemp(e)                      // and the temperature, as it stands or the hour turns (W10)
+			mm, feed, radar, temp := next.mapModel.SnapshotLanded(next.mapEnv()) // new data, so the map asks again (D-45's data row)
 			next.mapModel = mm
 			return next, tea.Batch(cmd, feed, radar, temp)
 		}
@@ -1191,10 +1172,10 @@ func (d Dashboard) route(msg tea.Msg) (Dashboard, tea.Cmd) {
 	return d, nil
 }
 
-// routeMap hands the map its own messages (mapModel.answer) and does what it
+// routeMap hands the map its own messages (MapModel.Answer) and does what it
 // asks; false for a message that is none of them.
 func (d Dashboard) routeMap(msg tea.Msg) (Dashboard, tea.Cmd, bool) {
-	mm, cmd, w, ok := d.mapModel.answer(msg, d.mapEnv())
+	mm, cmd, w, ok := d.mapModel.Answer(msg, d.mapEnv())
 	if !ok {
 		return d, nil, false
 	}
@@ -1302,18 +1283,12 @@ func (d Dashboard) applyTick() Dashboard {
 	if d.volFlash != "" && !d.clock().Before(d.volFlashEnd) {
 		d.volFlash = "" // the blink clears on the first tick after it expires (UAT 41)
 	}
-	if d.mapModel.mapPane.flash != "" && !d.clock().Before(d.mapModel.mapPane.flashEnd) {
-		d.mapModel.mapPane.flash = "" // U1-11: the controls' blink ends on the tick after it expires
-	}
-	if d.mapModel.mapPane.menuFlash != flashNone && !d.clock().Before(d.mapModel.mapPane.menuFlashEnd) {
-		d.mapModel.mapPane.menuFlash = flashNone // the menu's picker blink ends as Settings' does (D-147)
-		d.mapModel.mapPane.gen++
-	}
-	if d.setup.flash != flashNone && !d.clock().Before(d.setup.flashEnd) {
+	d.mapModel = d.mapModel.Tick(d.now) // the map's blinks end as the volume's does (U1-11, D-147)
+	if d.setup.flash != controls.FlashNone && !d.clock().Before(d.setup.flashEnd) {
 		// Without this the blink stays lit until something ELSE happens to
 		// redraw the window ("it stays green for an extended period"). A blink
 		// needs a tick to end it, not only one to start it.
-		d.setup.flash = flashNone
+		d.setup.flash = controls.FlashNone
 		d.setup = d.setup.touch()
 	}
 	return d
@@ -1358,7 +1333,7 @@ func (d Dashboard) handleKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 			d.units = render.UnitC
 		}
 		if d.modal == modalMap {
-			d.mapModel = d.mapModel.renderMap(d.mapEnv()) // 0.18.0 D-45's units row: the description's distances follow the units
+			d.mapModel = d.mapModel.Redrawn(d.mapEnv()) // 0.18.0 D-45's units row: the description's distances follow the units
 		}
 		d.setup.uiDirty = true // kept, as Settings' units are (U2-61)
 		save := d.uiApplyCmd()
@@ -1395,7 +1370,7 @@ func (d Dashboard) addFocused() (Dashboard, tea.Cmd) {
 	loc := d.selectedLocation()
 	watch := append(refsOf(d.snap), snapshot.LocationRef{
 		Label: loc.Label, Tag: loc.Tag, Zip: loc.Zip, Lat: loc.Lat, Lon: loc.Lon, TZ: loc.TZ})
-	return d, d.commitCmd(watch, withoutRef(refsOf(d.recent), refOf(*loc)), "add") // UAT 106: promoted, not copied
+	return d, d.commitCmd(watch, withoutRef(refsOf(d.recent), frame.RefOf(*loc)), "add") // UAT 106: promoted, not copied
 }
 
 // canRemoveFocused: the detail view's − Watchlist chip state — the focused
@@ -1408,9 +1383,9 @@ func (d Dashboard) canAddFocused() bool {
 	if loc == nil || d.watchlistFull() {
 		return false
 	}
-	ref := refOf(*loc)
+	ref := frame.RefOf(*loc)
 	for _, r := range refsOf(d.snap) {
-		if sameLocation(r, ref) { // #23: by ZIP only when there is one - a park or a lake has none
+		if frame.SameLocation(r, ref) { // #23: by ZIP only when there is one - a park or a lake has none
 			return false
 		}
 	}
@@ -1428,7 +1403,7 @@ func (d Dashboard) hydrateCmd() tea.Cmd {
 	if loc == nil || len(loc.Hourly) > 0 {
 		return nil
 	}
-	ref := refOf(*loc)
+	ref := frame.RefOf(*loc)
 	hydrate := d.cfg.Hydrate
 	return func() tea.Msg {
 		hydrate(ref)
@@ -1568,13 +1543,9 @@ func (d Dashboard) tellMapClosed(was bool) Dashboard {
 	if !was || d.mapShown() {
 		return d
 	}
-	if d.mapModel.mapHooks.MapClosed != nil {
-		d.mapModel.mapHooks.MapClosed()
-	}
-	d.mapModel = d.mapModel.stopPropagation(d.mapEnv()) // nothing is fetched for a map no longer shown (FR-4.2)
-	d.mapModel.mapCloses++
-	gen := d.mapModel.mapCloses
-	return d.withCmd(tea.Batch(d.pendingCmd, d.after(d.mapModel.mapReleaseAfter, mapReleaseMsg{gen: gen})))
+	mm, release := d.mapModel.Closed(d.mapEnv())
+	d.mapModel = mm
+	return d.withCmd(tea.Batch(d.pendingCmd, release))
 }
 
 // closeWindow is close's work: back to the window under it, or to none.
@@ -1600,15 +1571,12 @@ func (d Dashboard) closeWindow() Dashboard {
 func (d Dashboard) resume() (Dashboard, tea.Cmd) {
 	m := d.resumed
 	d.resumed = modalNone
-	if m != modalMap || d.modal != modalMap || d.mapModel.mapPane.m == nil {
+	if m != modalMap || d.modal != modalMap {
 		return d, nil
 	}
-	e := d.mapEnv()
-	mm := d.mapModel.renderMap(e)
-	mm, radar := mm.refreshRadar(e)
-	mm, temp := mm.refreshTemp(e)
+	mm, cmd := d.mapModel.Resumed(d.mapEnv())
 	d.mapModel = mm
-	return d, tea.Batch(mm.mapWorkCmd(e), radar, temp)
+	return d, cmd
 }
 
 // handleRadio owns the messages the radio sends the dashboard: the deck's

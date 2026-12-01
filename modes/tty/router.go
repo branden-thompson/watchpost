@@ -9,27 +9,26 @@ package tty
 // OBSERVER RENDERS AND BEHAVES AS IT WOULD ALONE; the Router is a delegation.
 
 import (
-	tea "charm.land/bubbletea/v2"
 	"strconv"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
 
-// Surface names which UI is on screen.
-type Surface int
+// Surface names which UI is on screen: the kit's (0.19.6 design MS-3), which
+// the map reads too, named here for the app.
+type Surface = frame.Surface
 
+// The surfaces, and the bound a guard walks them by.
 const (
-	// SurfaceObserver is the zero value because Observer is what starts.
-	SurfaceObserver Surface = iota
-	SurfaceBroadcaster
-
-	// numSurfaces bounds the set; it is not itself a surface. A guard walks
-	// the type rather than a hand-written list, so adding a surface cannot
-	// leave a check silently green (INST-1).
-	numSurfaces
+	SurfaceObserver    = frame.SurfaceObserver
+	SurfaceBroadcaster = frame.SurfaceBroadcaster
+	numSurfaces        = frame.NumSurfaces
 )
 
 // The console's own actions. They are ACTIONS rather than literal keys so a
@@ -388,20 +387,10 @@ func observerScoped(msg tea.Msg) bool {
 	// delivered to the console they would be dropped and the search box would
 	// never settle, which is D-128's defect with a timer in front of it.
 	case resolvedMsg, committedMsg, castSavedMsg, uiSavedMsg, historyClearedMsg, // W18: Clear history's answer is the Settings window's (D-177)
-		locatePauseMsg, locateVerdictMsg,
-		mapWorkedMsg, mapFeedMsg, mapRadarMsg, mapRadarAgainMsg, mapClearedMsg, mapTickMsg, mapViewSettledMsg, // what the map's Work landed, its clock and its settling are owed to Observer's map window
-		mapTempMsg, forecastTickMsg, // W10: the temperature, and Forecast mode's playback, are the map window's too
-		mapReleaseMsg,               // D-221: the map's release, due whichever surface is shown
-		propUpdatedMsg, propTickMsg, // 0.19.0 W4.1: the Propagation mode's update and its refresh are the map window's
-		propChartMsg,  // W5.1: and its chart's answers
-		propFoundMsg,  // FR-1.10: and a find's answer
-		propReachMsg,  // W5.2: and the frequency's reach
-		propAheadMsg,  // W5.4: and the hour ahead
-		propCentreMsg, // W5.4: and the centre's answer
-		mapPanicMsg:   // QA-11: a map command stopped a panic, and the map window is marked failed
+		locatePauseMsg, locateVerdictMsg:
 		return true
 	}
-	return false
+	return MapAnswers(msg) // the map window's own replies (0.19.6 design MS-2)
 }
 
 // Update routes the message and keeps the Router as the program's model,
@@ -1141,7 +1130,7 @@ func (r Router) moveWindowKey(k tea.KeyPressMsg) (Router, bool) {
 		r.observer = r.observer.close()
 		r.observer.cardAct, r.observer.cardMoveTo = cardActionNone, ""
 	case "backspace":
-		r.observer.cardMoveTo = eraseRune(r.observer.cardMoveTo)
+		r.observer.cardMoveTo = frame.EraseRune(r.observer.cardMoveTo)
 		r.observer.cardErr = ""
 	default:
 		// THE KEY'S OWN NAME, NOT ITS `Text`. A terminal fills `Text` for a

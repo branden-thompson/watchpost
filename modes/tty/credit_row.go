@@ -6,6 +6,7 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -25,7 +26,7 @@ const creditIndent = 2
 func badgeWidth(lines []CreditLine) int {
 	w := 0
 	for _, c := range lines { // the set's rows (P10-02)
-		w = max(w, render.Width(chipFace(c.Badge)))
+		w = max(w, render.Width(frame.ChipFace(c.Badge)))
 	}
 	return w
 }
@@ -35,7 +36,7 @@ func badgeWidth(lines []CreditLine) int {
 // a line of its own where the phrase leaves it no room), and the note under
 // the phrase. Measured plain, so the colours never move the margin.
 func creditRows(c CreditLine, width, badgeW int) []string {
-	chip := chipFace(c.Badge)
+	chip := frame.ChipFace(c.Badge)
 	lead := strings.Repeat(" ", creditIndent) + chip + strings.Repeat(" ", max(0, badgeW-render.Width(chip))) + " - "
 	left := lead + c.What
 	host := render.Tint(c.Host, render.Tok(render.AboutHost))

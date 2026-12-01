@@ -196,7 +196,7 @@ func (r *endpointRow) count(h httpx.HostStats, counted bool, now time.Time) {
 }
 
 // badgeFaces are the badges as the table lays them out: each a chip's face,
-// padded as chipFace pads it, so a column measured on it fits the chips
+// padded as frame.ChipFace pads it, so a column measured on it fits the chips
 // drawn over it (chippedSources).
 func badgeFaces(badges []string) string {
 	faces := make([]string, len(badges))
@@ -223,7 +223,7 @@ func chippedSources(lines []string, rows []endpointRow) []string {
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		for _, b := range faces {
-			l = strings.ReplaceAll(l, "  "+b+"  ", chipFace(b))
+			l = strings.ReplaceAll(l, "  "+b+"  ", frame.ChipFace(b))
 		}
 		out[i] = l
 	}
@@ -273,10 +273,8 @@ func (d Dashboard) groupTitle(i int) string {
 	if statusGroups[i].feature != FeatureMap {
 		return title
 	}
-	if m := d.mapModel.mapPane.m; m != nil {
-		if disk := m.CacheUse().Disk; disk.Limit > 0 {
-			title += "  (tiles held " + render.HumanBytes(disk.Held) + " of " + render.HumanBytes(disk.Limit) + ")"
-		}
+	if held := d.mapModel.TilesHeld(); held != "" {
+		title += held
 	}
 	return title
 }
@@ -294,10 +292,7 @@ func (d Dashboard) mapWords(tableW int) []string {
 	for _, s := range d.cfg.MapSources {
 		words = append(words, s.Notes...)
 	}
-	words = append(words, d.mapModel.mapNotesNow(d.mapEnv())...)
-	if s := d.mapModel.mapPane.propSnap; s != nil {
-		words = append(words, propOffsetWords(s.Offset)) // FR-5.4: the live offset beside its typical value
-	}
+	words = d.mapModel.AppendStatusNotes(words, d.mapEnv())
 	words = append(words, mapDisclosure(d.cfg.MapSources))
 	var out []string
 	said := map[string]bool{}

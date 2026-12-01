@@ -45,7 +45,7 @@ func Relation(pa tuimaps.PlaceAlert, inMissing bool) string {
 
 // describeLinesAll is the whole description: every alert in view. It is what
 // the window shows in place of the picture, and what a screen reader reads.
-func (mm mapModel) describeLinesAll(e mapEnv) []string { return mm.describeUpTo(0, e) }
+func (mm MapModel) describeLinesAll(e MapEnv) []string { return mm.describeUpTo(0, e) }
 
 // describeUpTo is the description of what is in view (D-78): while the
 // selected place is in view, its conditions and the alerts that cover it or
@@ -54,7 +54,7 @@ func (mm mapModel) describeLinesAll(e mapEnv) []string { return mm.describeUpTo(
 // the map. Then every other alert in view, most severe first. With most over
 // zero, at most that many alerts are said, and the last line says how many
 // more there are.
-func (mm mapModel) describeUpTo(most int, e mapEnv) []string {
+func (mm MapModel) describeUpTo(most int, e MapEnv) []string {
 	loc := mm.mapPlace(e)
 	if loc == nil {
 		return mm.layerWords(e) // no place to say: what the layers draw is still said (FR-3.3)
@@ -116,10 +116,10 @@ func (mm mapModel) describeUpTo(most int, e mapEnv) []string {
 // (FR-3.3, AX-C): the service area's circle (D-195) and the night (D-199);
 // a layer added later adds its own here, said in every case the alerts'
 // words return early from.
-var mapLayerSentences = []func(mapModel, mapEnv) string{mapModel.zoneWords, mapModel.nightWords}
+var mapLayerSentences = []func(MapModel, MapEnv) string{MapModel.zoneWords, MapModel.nightWords}
 
 // layerWords are the sentences the layers drawn add, in order.
-func (mm mapModel) layerWords(e mapEnv) []string {
+func (mm MapModel) layerWords(e MapEnv) []string {
 	var out []string
 	for _, say := range mapLayerSentences {
 		if w := say(mm, e); w != "" {
@@ -131,7 +131,7 @@ func (mm mapModel) layerWords(e mapEnv) []string {
 
 // viewHeading is the description's first line: the place and how it is now
 // while it is in view, and the view's name when it is not.
-func (mm mapModel) viewHeading(loc snapshot.Location, here bool, e mapEnv) string {
+func (mm MapModel) viewHeading(loc snapshot.Location, here bool, e MapEnv) string {
 	if here {
 		return mm.placeFacts(loc, e)
 	}
@@ -142,7 +142,7 @@ func (mm mapModel) viewHeading(loc snapshot.Location, here bool, e mapEnv) strin
 // viewName is what the view is called: the namer's name for its centre and
 // width; in the Propagation mode, away from every region, its centre's name
 // (AX-1); else the region it is in.
-func (mm mapModel) viewName(e mapEnv) string {
+func (mm MapModel) viewName(e MapEnv) string {
 	size := mm.mapBodySize(e)
 	if mm.mapHooks.MapAreaName != nil && mm.mapPane.m != nil {
 		centre, _ := mm.mapPane.m.Centre()
@@ -170,7 +170,7 @@ type viewAlert struct {
 
 // alertsInView is every alert area drawn that meets the view, once each,
 // the most severe first.
-func (mm mapModel) alertsInView(v MapView) []viewAlert {
+func (mm MapModel) alertsInView(v MapView) []viewAlert {
 	seen := map[string]bool{}
 	var out []viewAlert
 	for id, o := range mm.mapPane.given {
@@ -210,7 +210,7 @@ func featureMeets(f tuimaps.Feature, v MapView) bool {
 
 // viewAlertSentence is an alert in view that neither covers the place nor
 // comes near it: "<event> in effect for <areas> until <time>." (D-74).
-func (mm mapModel) viewAlertSentence(loc snapshot.Location, a viewAlert, e mapEnv) string {
+func (mm MapModel) viewAlertSentence(loc snapshot.Location, a viewAlert, e MapEnv) string {
 	event, areas, until := a.label, "", a.expires
 	if own := mm.alertOnRecord(loc, a.id, e); own != nil {
 		if own.Event != "" {
@@ -232,7 +232,7 @@ func (mm mapModel) viewAlertSentence(loc snapshot.Location, a viewAlert, e mapEn
 }
 
 // placeFacts is the place's own weather, in words.
-func (mm mapModel) placeFacts(loc snapshot.Location, e mapEnv) string {
+func (mm MapModel) placeFacts(loc snapshot.Location, e MapEnv) string {
 	h := loc.Harmonized
 	var now []string
 	if h.Temp != nil {
@@ -252,7 +252,7 @@ func (mm mapModel) placeFacts(loc snapshot.Location, e mapEnv) string {
 }
 
 // alertSentence is one alert against the place.
-func (mm mapModel) alertSentence(loc snapshot.Location, pa tuimaps.PlaceAlert, e mapEnv) string {
+func (mm MapModel) alertSentence(loc snapshot.Location, pa tuimaps.PlaceAlert, e MapEnv) string {
 	own := mm.alertOnRecord(loc, pa.Feature, e)
 	event := pa.Label
 	if own != nil && own.Event != "" {
@@ -290,7 +290,7 @@ func (mm mapModel) alertSentence(loc snapshot.Location, pa tuimaps.PlaceAlert, e
 
 // alertOnRecord is the alert as watchpost holds it, by id: among the selected
 // place's, the station's other places', or the in-view ones the feed drew - its name, its areas and its end time.
-func (mm mapModel) alertOnRecord(loc snapshot.Location, id string, e mapEnv) *snapshot.Alert {
+func (mm MapModel) alertOnRecord(loc snapshot.Location, id string, e MapEnv) *snapshot.Alert {
 	if a := alertByID(loc, id); a != nil {
 		return a
 	}
@@ -336,7 +336,7 @@ func areasInWords(desc string) string {
 }
 
 // untilWords is a time as the place keeps it, with its day.
-func (mm mapModel) untilWords(loc snapshot.Location, t time.Time, e mapEnv) string {
+func (mm MapModel) untilWords(loc snapshot.Location, t time.Time, e MapEnv) string {
 	if loc.TZ != "" { // no zone: the time as given
 		if zone, err := zones.Location(loc.TZ); err == nil { // the memo, not a zoneinfo read a sentence (W14, P-8)
 			t = t.In(zone)

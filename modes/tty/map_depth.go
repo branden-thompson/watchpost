@@ -8,6 +8,7 @@ package tty
 import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -59,8 +60,8 @@ func mapDepthLabel(c mapDepth) string {
 
 // cycleMapDepth moves the colour-depth picker, and round again; the map
 // takes it at its next frame.
-func (mm mapModel) cycleMapDepth(forward bool) (mapModel, mapWant) {
-	mm.mapDepth = cycleIn(mapDepthChoices, itself, mm.mapDepth, forward)
+func (mm MapModel) cycleMapDepth(forward bool) (MapModel, MapWant) {
+	mm.mapDepth = controls.CycleIn(mapDepthChoices, controls.Itself, mm.mapDepth, forward)
 	return mm.wantTouched()
 }
 
@@ -68,7 +69,7 @@ func (mm mapModel) cycleMapDepth(forward bool) (mapModel, mapWant) {
 // set or Automatic chosen, go-tuiMaps' own reading of the terminal, which
 // honours NO_COLOR (D-207); under the Monochrome theme Automatic is no colour,
 // so the hatch and the digits carry what colour would (F-196).
-func (mm mapModel) mapDepthHint(e mapEnv) tuimaps.Depth {
+func (mm MapModel) mapDepthHint(e MapEnv) tuimaps.Depth {
 	if e.NoColor {
 		return tuimaps.TerminalDepth
 	}

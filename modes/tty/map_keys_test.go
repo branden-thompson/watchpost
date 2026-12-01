@@ -106,9 +106,9 @@ func TestTheMapKeysAreActionsHelpShows(t *testing.T) {
 			seen[k] = act
 		}
 	}
-	for _, act := range mapActions {
+	for _, act := range MapActions {
 		_, inMap := d.mapModel.mapKeys[act]
-		_, inChart := d.mapModel.chartKeyMap()[act] // the Bands chart's own scope, listed in the MAP group (D-256)
+		_, inChart := d.mapModel.ChartKeys()[act] // the Bands chart's own scope, listed in the MAP group (D-256)
 		if !inMap && !inChart {
 			t.Errorf("the map's action %s has no binding", act)
 		}

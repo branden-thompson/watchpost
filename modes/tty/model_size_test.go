@@ -20,7 +20,7 @@ func TestTheModelsAreNoLarger(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) != 8 {
 		t.Skip("the sizes are a 64-bit platform's; the gates run on two")
 	}
-	for name, size := range map[string]uintptr{"Router": unsafe.Sizeof(Router{}), "Dashboard": unsafe.Sizeof(Dashboard{}), "Broadcaster": unsafe.Sizeof(console.Broadcaster{}), "mapModel": unsafe.Sizeof(mapModel{})} { // the models (P10-02)
+	for name, size := range map[string]uintptr{"Router": unsafe.Sizeof(Router{}), "Dashboard": unsafe.Sizeof(Dashboard{}), "Broadcaster": unsafe.Sizeof(console.Broadcaster{}), "mapModel": unsafe.Sizeof(MapModel{})} { // the models (P10-02)
 		was := modelSizes[name]
 		t.Logf("%s: %d bytes (at most %d)", name, size, was)
 		if size > was {

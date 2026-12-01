@@ -7,6 +7,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -529,11 +530,11 @@ func TestEveryLineClearsBothMargins(t *testing.T) {
 		checked++
 		lead := len(inner) - len(strings.TrimLeft(inner, " "))
 		trail := len(inner) - len(strings.TrimRight(inner, " "))
-		if lead < modalInset {
-			t.Errorf("a line starts %d cells from the border, want %d: |%s|", lead, modalInset, l)
+		if lead < frame.ModalInset {
+			t.Errorf("a line starts %d cells from the border, want %d: |%s|", lead, frame.ModalInset, l)
 		}
-		if trail < modalInset {
-			t.Errorf("a line ends %d cells from the border, want %d: |%s|", trail, modalInset, l)
+		if trail < frame.ModalInset {
+			t.Errorf("a line ends %d cells from the border, want %d: |%s|", trail, frame.ModalInset, l)
 		}
 	}
 	// THE ROWS AND THE FOOTER MUST BE AMONG WHAT WAS CHECKED. A window that

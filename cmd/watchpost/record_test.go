@@ -161,6 +161,7 @@ var wholeFileClaims = []wholeFileClaim{
 	{"D-100", "app/internal/deck/severe_read_test.go"},
 	{"D-101", "app/feeds.go"}, {"D-101", "app/internal/mapdata/feeds.go"}, {"A-77", "endpoints.go"}, {"A-77", "maps.go"}, {"A-77", "feeds.go"},
 	{"A-78", "app/testdata/sharedlock/fixture/deck/deck.go"},
+	{"D-106", "modes/tty/body.go"}, {"D-106", "modes/tty/map_api.go"}, {"D-107", "modes/tty/internal/controls/chips.go"},
 	// 0.19.6 A-79 names the files the move placed and the root test files the split halves joined
 	{"A-79", "doc.go"}, {"A-79", "app/doc.go"}, {"A-79", "timing.go"},
 	{"A-79", "settings_kept_test.go"}, {"A-79", "wiring_test.go"}, {"A-79", "dashboard_test.go"},

@@ -247,7 +247,7 @@ func TestALookupDrawsAShimmeringRowBeforeItsDataLands(t *testing.T) {
 // TestAPlaceWithoutAZipCanBeFavorited is #23: a place with no ZIP (a park, a
 // lake) is its own place, not "the place whose ZIP is empty". With one such
 // place watched, ctrl+a on another must favorite it; on the same place, it
-// stays inert. Identity is sameLocation's, everywhere.
+// stays inert. Identity is frame.SameLocation's, everywhere.
 func TestAPlaceWithoutAZipCanBeFavorited(t *testing.T) {
 	h := &fakeHooks{}
 	m := dashWithHooks(t, h)

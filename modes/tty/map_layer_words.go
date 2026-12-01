@@ -22,7 +22,7 @@ import (
 )
 
 // layerAnswerWords are the layers' sentences about a place in view.
-func (mm mapModel) layerAnswerWords(loc snapshot.Location, e mapEnv) []string {
+func (mm MapModel) layerAnswerWords(loc snapshot.Location, e MapEnv) []string {
 	if mm.mapMode(e) == modePropagation {
 		return nil // the mode says its own (D-210)
 	}
@@ -53,7 +53,7 @@ func (mm mapModel) layerAnswerWords(loc snapshot.Location, e mapEnv) []string {
 // answerLayer is the layer an answer is about, when that layer is on and
 // the moment shown draws the overlay: alerts are said on their own, and the
 // radar's frames are the radar's only in Radar mode.
-func (mm mapModel) answerLayer(a tuimaps.Answer, e mapEnv) (string, bool) {
+func (mm MapModel) answerLayer(a tuimaps.Answer, e MapEnv) (string, bool) {
 	key, _, _ := strings.Cut(a.Overlay, "/")
 	switch {
 	case key == AlertLayer:
@@ -72,7 +72,7 @@ func (mm mapModel) answerLayer(a tuimaps.Answer, e mapEnv) (string, bool) {
 }
 
 // handedIn is an overlay as watchpost handed it to the map.
-func (mm mapModel) handedIn(id string) (tuimaps.Overlay, bool) {
+func (mm MapModel) handedIn(id string) (tuimaps.Overlay, bool) {
 	for _, given := range []map[string]tuimaps.Overlay{mm.mapPane.given, mm.mapPane.tempGiven, mm.mapPane.radarGiven} {
 		if o, ok := given[id]; ok {
 			return o, true
@@ -82,7 +82,7 @@ func (mm mapModel) handedIn(id string) (tuimaps.Overlay, bool) {
 }
 
 // momentShown is the moment the map draws: Forecast mode's step, else now.
-func (mm mapModel) momentShown(e mapEnv) (time.Time, time.Time) {
+func (mm MapModel) momentShown(e MapEnv) (time.Time, time.Time) {
 	switch mm.mapMode(e) {
 	case modeForecast:
 		steps := mm.forecastSteps(e)
@@ -112,7 +112,7 @@ const (
 
 // answerSentence is one layer's answer as a sentence, in the words of its
 // shape.
-func (mm mapModel) answerSentence(layer, place string, a tuimaps.Answer) string {
+func (mm MapModel) answerSentence(layer, place string, a tuimaps.Answer) string {
 	switch a.Form {
 	case answerField:
 		return fieldWords(layer, place, a)
@@ -142,7 +142,7 @@ func fieldWords(layer, place string, a tuimaps.Answer) string {
 
 // imageWords: the radar's class at the place as the legend words it, and
 // the nearest heavier echo's distance and way.
-func (mm mapModel) imageWords(layer, place string, a tuimaps.Answer) string {
+func (mm MapModel) imageWords(layer, place string, a tuimaps.Answer) string {
 	s := layer + ": no echo at " + place
 	if words := mm.classWords(a.Overlay, a.Class); !a.NoData && a.Class > 0 && words != "" {
 		s = layer + " at " + place + ": " + words
@@ -154,7 +154,7 @@ func (mm mapModel) imageWords(layer, place string, a tuimaps.Answer) string {
 }
 
 // classWords are an overlay's class as its legend says it, with the unit.
-func (mm mapModel) classWords(id string, class int) string {
+func (mm MapModel) classWords(id string, class int) string {
 	for _, e := range mm.mapPane.legend {
 		if e.ID == id && class >= 0 && class < len(e.Classes) {
 			return strings.TrimSpace(e.Classes[class].Label + " " + e.Unit)
@@ -188,7 +188,7 @@ func nearWords(layer string, a tuimaps.Answer) string {
 
 // motionWords are the radar's observed motion near the place, when the
 // heavier rain moves.
-func (mm mapModel) motionWords(place string, e mapEnv) []string {
+func (mm MapModel) motionWords(place string, e MapEnv) []string {
 	var out []string
 	for _, m := range mm.mapPane.motion {
 		if !m.Moving || m.Missing != 0 {
@@ -208,7 +208,7 @@ func (mm mapModel) motionWords(place string, e mapEnv) []string {
 }
 
 // speedWords is a speed in the station's units.
-func (mm mapModel) speedWords(kmh float64, e mapEnv) string {
+func (mm MapModel) speedWords(kmh float64, e MapEnv) string {
 	if e.Opts.Units == render.UnitF {
 		return roundWords(units.MilesOf(kmh)) + " miles an hour" // km to miles, the same per hour
 	}

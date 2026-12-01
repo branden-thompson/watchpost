@@ -9,15 +9,12 @@ package tty
 import (
 	"time"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
 // tickerItemHold is how long the still ticker shows each item (A-107 (10)).
 const tickerItemHold = 5 * time.Second
-
-// steadyMark is how long a pressed chip stays marked under Reduce motion:
-// until the next key clears it, which comes long before this.
-const steadyMark = 24 * time.Hour
 
 // reduceMotionLabel is the row's choice as the Settings say it.
 func reduceMotionLabel(on bool) string {
@@ -33,23 +30,10 @@ func reduceMotionLabel(on bool) string {
 func (d Dashboard) cycleReduceMotion(bool) Dashboard {
 	d.reduceMotion = !d.reduceMotion
 	if d.reduceMotion {
-		d.mapModel.mapPane.fcPlaying, d.mapModel.mapPane.fcGen = false, d.mapModel.mapPane.fcGen+1
 		d.frame, d.vizBands = 0, nil
 	}
-	d.mapModel = d.mapModel.applyMotion(d.mapEnv())
+	d.mapModel = d.mapModel.MotionChanged(d.mapEnv())
 	return d.uiTouched()
-}
-
-// applyMotion hands the map the listener's choice; the same answer again
-// changes nothing.
-func (mm mapModel) applyMotion(e mapEnv) mapModel {
-	m := mm.mapPane.m
-	if m == nil {
-		return mm
-	}
-	on := e.ReduceMotion
-	mm.mapPane.call("ReduceMotion", func() { m.ReduceMotion(on) })
-	return mm
 }
 
 // shimmerStep moves the loading dots one phase on the tick; under Reduce
@@ -65,15 +49,8 @@ func (d Dashboard) shimmerStep() Dashboard {
 // markEnds is when a pressed chip's acknowledgement ends: after the 350 ms
 // blink, or under Reduce motion at the next key. Each blink is set and ended
 // on the model's clock, so a test that pins the clock pins the blinks.
-func (d Dashboard) markEnds() time.Time { return markEndsAt(d.now, d.reduceMotion) }
-
-// markEndsAt is that end on a model's clock, for the Dashboard and the map
-// alike.
-func markEndsAt(now func() time.Time, reduce bool) time.Time {
-	if reduce {
-		return clockOf(now).Add(steadyMark)
-	}
-	return clockOf(now).Add(pickerFlashDur)
+func (d Dashboard) markEnds() time.Time {
+	return controls.MarkEnds(d.now, d.reduceMotion)
 }
 
 // keyClearsMarks ends every pressed chip's mark as a key arrives under
@@ -82,7 +59,8 @@ func (d Dashboard) keyClearsMarks() Dashboard {
 	if !d.reduceMotion {
 		return d
 	}
-	d.volFlash, d.mapModel.mapPane.flash, d.mapModel.mapPane.menuFlash, d.setup.flash = "", "", flashNone, flashNone
+	d.volFlash, d.setup.flash = "", controls.FlashNone
+	d.mapModel = d.mapModel.ClearMarks()
 	return d
 }
 

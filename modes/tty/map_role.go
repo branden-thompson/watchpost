@@ -1,6 +1,9 @@
 package tty
 
-import "github.com/branden-thompson/watchpost/platform/snapshot"
+import (
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
+	"github.com/branden-thompson/watchpost/platform/snapshot"
+)
 
 // mapPlaceKind is whose place a UI mode's map is on (D-195).
 type mapPlaceKind uint8
@@ -29,34 +32,34 @@ type mapRole struct {
 // through the places and explores from the map's centre; the Broadcaster is
 // on its station, its service area always drawn, and answers from the
 // station, the centre a target.
-var mapRoles = [numSurfaces]mapRole{
-	SurfaceObserver:    {place: mapOnSelected, placeKeys: true, prop: propRole{origin: propFromCentre}},
-	SurfaceBroadcaster: {place: mapOnStation, zone: true, prop: propRole{origin: propFromStation, target: true}},
+var mapRoles = [frame.NumSurfaces]mapRole{
+	frame.SurfaceObserver:    {place: mapOnSelected, placeKeys: true, prop: propRole{origin: propFromCentre}},
+	frame.SurfaceBroadcaster: {place: mapOnStation, zone: true, prop: propRole{origin: propFromStation, target: true}},
 }
 
 // mapRole is the UI mode on screen's role; an unruled one is Observer's.
-func (mm mapModel) mapRole(e mapEnv) mapRole {
-	if e.Surface < 0 || e.Surface >= numSurfaces || mapRoles[e.Surface].place == mapPlaceUnruled {
-		return mapRoles[SurfaceObserver]
+func (mm MapModel) mapRole(e MapEnv) mapRole {
+	if e.Surface < 0 || e.Surface >= frame.NumSurfaces || mapRoles[e.Surface].place == mapPlaceUnruled {
+		return mapRoles[frame.SurfaceObserver]
 	}
 	return mapRoles[e.Surface]
 }
 
 // propRole is the UI mode on screen's Propagation role (D-193).
-func (mm mapModel) propRole(e mapEnv) propRole { return mm.mapRole(e).prop }
+func (mm MapModel) propRole(e MapEnv) propRole { return mm.mapRole(e).prop }
 
 // mapPlace is the place the map is on (D-195): the selected place, or the
 // station's; nil with none.
-func (mm mapModel) mapPlace(e mapEnv) *snapshot.Location {
+func (mm MapModel) mapPlace(e MapEnv) *snapshot.Location {
 	if mm.mapRole(e).place == mapOnStation {
 		return mm.stationPlace(e)
 	}
-	return e.Pick.location()
+	return e.Pick.Location()
 }
 
 // noTransmitter reports whether no transmitter is set: the selected place
 // stands in for the station (D-193).
-func (mm mapModel) noTransmitter(e mapEnv) bool {
+func (mm MapModel) noTransmitter(e MapEnv) bool {
 	t := e.Station.Transmitter
 	return t == nil || (t.Lat == 0 && t.Lon == 0)
 }
@@ -65,9 +68,9 @@ func (mm mapModel) noTransmitter(e mapEnv) bool {
 // Settings - the watchlist's own record where one is at its place, so its
 // alerts come with it - or, with none set, the selected place, standing in;
 // nil with neither.
-func (mm mapModel) stationPlace(e mapEnv) *snapshot.Location {
+func (mm MapModel) stationPlace(e MapEnv) *snapshot.Location {
 	if mm.noTransmitter(e) {
-		return e.Pick.location()
+		return e.Pick.Location()
 	}
 	t := e.Station.Transmitter
 	if e.Pick.Snap != nil {

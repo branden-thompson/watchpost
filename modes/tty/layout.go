@@ -9,6 +9,7 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -48,7 +49,7 @@ func (d Dashboard) layout() frameLayout {
 	// The bands are the last thing to give (UAT 2026-08-27): only when the
 	// compact layout still cannot hold the table's floor do they fall back
 	// to one row, and the geometry is resolved again on that basis.
-	if fl.compact && d.height-fl.chrome-bottomInset < recentWindow {
+	if fl.compact && d.height-fl.chrome-frame.BottomInset < recentWindow {
 		o.ThinBands = true
 		fl = d.layoutWith(o, rows)
 	}
@@ -90,7 +91,7 @@ func (d Dashboard) priorityHeight(o render.Opts, days int) int {
 // the terminal holds above the bottom inset, at least recentWindow, and on a
 // terminal too short for that, the inset gives way first, then the window.
 func fitWindow(chrome, height int) int {
-	window := max(recentWindow, height-chrome-bottomInset)
+	window := max(recentWindow, height-chrome-frame.BottomInset)
 	if chrome+window > height {
 		window = max(1, height-chrome)
 	}
@@ -117,7 +118,7 @@ func (d Dashboard) layoutWith(o render.Opts, built layoutRows) frameLayout {
 	// when the full layout cannot deliver the breakpoint do they minimize.
 	rows := max(recentWindow, min(d.numRecent(), tableBreakpoint-d.numPriority()))
 	bandExtra := 2 * (o.BandHeight() - 1) // the two bands' rows beyond the one chromeLines counts each
-	need := chromeLines + bandExtra + (fl.controlRows - 1) + 1 + fullRadioH + 1 + fullAlertH + 1 + d.numPriority() + rows + bottomInset
+	need := chromeLines + bandExtra + (fl.controlRows - 1) + 1 + fullRadioH + 1 + fullAlertH + 1 + d.numPriority() + rows + frame.BottomInset
 	fl.compact = d.height < need
 	fl.alertH = fullAlertH
 	if fl.compact {
@@ -125,7 +126,7 @@ func (d Dashboard) layoutWith(o render.Opts, built layoutRows) frameLayout {
 	}
 	fl.radioH = render.BoxHeight(built.radio.rows(fl.compact, built.viz)) // a short frame takes the two-row player
 	// UAT 46.1/58: the window expands to fill tall terminals; the content
-	// ends exactly bottomInset rows above the bottom.
+	// ends exactly frame.BottomInset rows above the bottom.
 	fl.priorityRows = d.numPriority()
 	fl.chrome = chromeLines + bandExtra + (fl.controlRows - 1) + 1 + fl.radioH + 1 + fl.alertH + 1 + d.priorityHeight(o, fl.days)
 	fl.window = fitWindow(fl.chrome, d.height)
@@ -136,12 +137,8 @@ func (d Dashboard) layoutWith(o render.Opts, built layoutRows) frameLayout {
 // the header box 3, blank, the alert→controls gap 1 (the radio and alert boxes
 // touch — HUM LEAD UAT 2026-08-28), priority headers 2, and the 0.12.0
 // global ticker row + its blank (2) — the band/showing rows are counted
-// with the window. bottomInset mirrors the top padding.
-const (
-	chromeLines = 11
-	bottomInset = 2
-	topInset    = 2 // the frame's top padding (UAT 10.3), which bottomInset mirrors
-)
+// with the window. The frame's own insets are the kit's (frame.TopInset).
+const chromeLines = 11
 
 // compact reports whether the terminal is too short for the full modules
 // (UAT 34/47) — the layout's decision, exposed for the tests and the

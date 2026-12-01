@@ -27,7 +27,7 @@ func enterFreq(t *testing.T, d Dashboard, text string) Dashboard {
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propReachAsked = propReachKey{} // the harness dropped the command the Update armed: ask again
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropReach(d.mapEnv())
+	d.mapModel, cmd = d.mapModel.ArmPropReach(d.mapEnv())
 	if cmd != nil {
 		m, _ = d.Update(cmd())
 		d = m.(Dashboard)

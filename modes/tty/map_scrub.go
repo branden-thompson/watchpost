@@ -11,6 +11,7 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -21,11 +22,11 @@ const scrubBoxW = controlsInner + 2
 
 // scrubBoxFits reports whether the controls sit beside the timeline: under
 // 60 columns the timeline takes the width, and the keys are in Help.
-func (mm mapModel) scrubBoxFits(e mapEnv) bool { return mm.mapTextW(e) >= 60 }
+func (mm MapModel) scrubBoxFits(e MapEnv) bool { return mm.mapTextW(e) >= 60 }
 
 // scrubW is the timeline's width: the text width, less the controls box and
 // a gap when it fits beside it.
-func (mm mapModel) scrubW(e mapEnv) int {
+func (mm MapModel) scrubW(e MapEnv) int {
 	if mm.scrubBoxFits(e) {
 		return mm.mapTextW(e) - scrubBoxW - 1
 	}
@@ -39,7 +40,7 @@ const scrubBoxRows = 1 + radarRows + 1
 
 // timelineBlock is a weather mode's rows beside the controls: the loop's
 // row, the timeline's rows, and the cost estimate under its right end.
-func (mm mapModel) timelineBlock(tl []string, e mapEnv) []string {
+func (mm MapModel) timelineBlock(tl []string, e MapEnv) []string {
 	block := []string{mm.loopRow(mm.scrubW(e), e)}
 	for i := range radarRows {
 		l := ""
@@ -53,7 +54,7 @@ func (mm mapModel) timelineBlock(tl []string, e mapEnv) []string {
 }
 
 // scrubRows are the rows under the map while the timeline is held (D-103).
-func (mm mapModel) scrubRows(width int, e mapEnv) []string {
+func (mm MapModel) scrubRows(width int, e MapEnv) []string {
 	var out, notes []string
 	switch {
 	case mm.mapMode(e) == modeRadar:
@@ -106,7 +107,7 @@ const badgeGap = "    "
 // are named, in full in the Status window (D-131). A layer off, one with
 // nothing drawn yet, and the radar - its chip is where it was - have none. A
 // second row only when one cannot hold them; a badge is never cut.
-func (mm mapModel) badgeRows(width int, e mapEnv) []string {
+func (mm MapModel) badgeRows(width int, e MapEnv) []string {
 	var rows []string
 	row := ""
 	for _, b := range mm.badges(e) {
@@ -126,7 +127,7 @@ func (mm mapModel) badgeRows(width int, e mapEnv) []string {
 }
 
 // badges are the layers drawn, each its label and its sources' chips.
-func (mm mapModel) badges(e mapEnv) []string {
+func (mm MapModel) badges(e MapEnv) []string {
 	var out []string
 	mode := mm.mapMode(e)
 	for _, l := range e.Layers {
@@ -142,7 +143,7 @@ func (mm mapModel) badges(e mapEnv) []string {
 		}
 		faces := make([]string, len(chips))
 		for i, c := range chips {
-			faces[i] = chipFace(c)
+			faces[i] = frame.ChipFace(c)
 		}
 		out = append(out, badgeLabel(l)+" "+strings.Join(faces, "")) // each chip its ground alone, side by side: no brackets (D-174)
 	}
@@ -165,7 +166,7 @@ func outlineDigit(s tuimaps.Severity) string { return s.Digit() + " " + strings.
 // outlineKey is the badge keying each digit the picture draws on an alert's
 // outline to its severity, "" while none is drawn or no picture is meant
 // (not mapPicture: the map's fit counts this badge).
-func (mm mapModel) outlineKey(e mapEnv) string {
+func (mm MapModel) outlineKey(e MapEnv) string {
 	if e.Opts.ASCII || mm.mapDesc == mapDescInstead || mm.mapMode(e) == modePropagation {
 		return ""
 	}
@@ -209,7 +210,7 @@ func badgeLabel(l MapLayer) string {
 
 // pictureStatus is the picture's own state and the refresh's estimate, on a
 // row of their own (D-105): loading, offline or coarser; nothing when whole.
-func (mm mapModel) pictureStatus(e mapEnv) string {
+func (mm MapModel) pictureStatus(e MapEnv) string {
 	var parts []string
 	if s := mm.mapStatusText(e); s != "" {
 		parts = append(parts, s)
@@ -218,7 +219,7 @@ func (mm mapModel) pictureStatus(e mapEnv) string {
 }
 
 // scrubLead is where the timeline's bar starts: past its back key's chip.
-func (mm mapModel) scrubLead(e mapEnv) int {
+func (mm MapModel) scrubLead(e MapEnv) int {
 	o := e.Opts
 	arrow := strings.NewReplacer("shift+left", "shift+←", "shift+right", "shift+→")
 	if o.ASCII {
@@ -267,7 +268,7 @@ func spread(items []placed, from, to int) string {
 // REDUCE MOTION while that holds it still - or PLAYING in green; in Forecast
 // mode FORECAST, the step and the same state.
 // Where there is no loop yet, what the radar says of itself.
-func (mm mapModel) loopRow(width int, e mapEnv) string {
+func (mm MapModel) loopRow(width int, e MapEnv) string {
 	from, to := mm.scrubLead(e), width-mm.scrubLead(e)+1
 	items, ok := mm.loopItems(e)
 	if !ok {
@@ -279,7 +280,7 @@ func (mm mapModel) loopRow(width int, e mapEnv) string {
 // loopWords are the loop's row as a line of text, its items in order, for a
 // window without the picture (AX-5); where there is no loop yet, what the
 // radar says of itself.
-func (mm mapModel) loopWords(e mapEnv) string {
+func (mm MapModel) loopWords(e MapEnv) string {
 	items, ok := mm.loopItems(e)
 	if !ok {
 		return mm.mapPane.radarLine
@@ -292,7 +293,7 @@ func (mm mapModel) loopWords(e mapEnv) string {
 }
 
 // loopItems are the loop's row's items, false where there is no loop yet.
-func (mm mapModel) loopItems(e mapEnv) ([]placed, bool) {
+func (mm MapModel) loopItems(e MapEnv) ([]placed, bool) {
 	state := func(playing bool) placed {
 		switch {
 		case playing:
@@ -307,7 +308,7 @@ func (mm mapModel) loopItems(e mapEnv) ([]placed, bool) {
 		at := min(mm.mapPane.fcStep, len(steps)-1)
 		lead := "FORECAST"
 		if mm.tempOn(e) {
-			lead += " " + chipFace(mm.tempFace(e))
+			lead += " " + frame.ChipFace(mm.tempFace(e))
 		}
 		return []placed{item(lead), item("STEP " + strconv.Itoa(at+1) + " / " + strconv.Itoa(len(steps))), state(mm.mapPane.fcPlaying)}, true
 	}
@@ -323,7 +324,7 @@ func (mm mapModel) loopItems(e mapEnv) ([]placed, bool) {
 	}
 	lead := item("RADAR " + mm.radarChip(e.Opts.ASCII))
 	if st.Forecast && mm.mapPane.radarAhead != "" { // the hours ahead: a model's, said so (D-113)
-		lead = item("FORECAST " + chipFace(mm.aheadName()))
+		lead = item("FORECAST " + frame.ChipFace(mm.aheadName()))
 	}
 	return []placed{lead, item("FRAME " + strconv.Itoa(st.Index+1) + " / " + strconv.Itoa(st.Count)),
 		item(newest), state(st.Playing)}, true
@@ -331,7 +332,7 @@ func (mm mapModel) loopItems(e mapEnv) ([]placed, bool) {
 
 // scrubControls is the controls box beside the timeline (D-103): the arrows
 // and zoom, and the place keys; the region keys have a row of their own.
-func (mm mapModel) scrubControls(e mapEnv) []string {
+func (mm MapModel) scrubControls(e MapEnv) []string {
 	return boxed("Controls", []string{
 		"    " + mm.controlCap(actMapPanUp, "↑", e) + "     " + mm.controlCap(actMapZoomIn, "+", e),
 		" " + mm.controlCap(actMapPanLeft, "←", e) + mm.controlCap(actMapPanDown, "↓", e) + mm.controlCap(actMapPanRight, "→", e) + "  " + mm.controlCap(actMapZoomOut, "-", e),
@@ -345,7 +346,7 @@ var mapRegionNames = []string{"CONT. US", "Alaska", "Hawaii", "US Caribbean", "A
 // regionsRow is the region keys as a row of their own (D-103): MAPS: and
 // each number's region, shorter names where the full ones do not fit, the
 // region the map is bound to said shown (AX-6).
-func (mm mapModel) regionsRow(width int, e mapEnv) string {
+func (mm MapModel) regionsRow(width int, e MapEnv) string {
 	build := func(names []string) string {
 		parts := []string{"MAPS:"}
 		for i, act := range mapRegionActs {
@@ -370,6 +371,6 @@ func (mm mapModel) regionsRow(width int, e mapEnv) string {
 
 // chipsRow is the window's keys as chips: Description, the mode, Overlays
 // (D-63, D-65, D-94; no legend chip, D-103).
-func (mm mapModel) chipsRow(width int, e mapEnv) string {
+func (mm MapModel) chipsRow(width int, e MapEnv) string {
 	return render.TruncateCells(strings.Join(mm.mapChips(e), "   "), width)
 }

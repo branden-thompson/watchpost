@@ -12,6 +12,7 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -46,7 +47,7 @@ func poolNote(query string, ref *snapshot.LocationRef, outside bool) (fact, asid
 // to 112, "Broadcast Radius" comes out grey under a red sentence (HUM LEAD,
 // UAT 2026-09-14).
 func modalHelperWidth(width int) int {
-	return max(12, width-4-2*modalInset-4)
+	return max(12, width-4-2*frame.ModalInset-4)
 }
 
 // poolNoteLines draws the note at the given content width.

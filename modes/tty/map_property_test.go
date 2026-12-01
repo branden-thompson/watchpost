@@ -110,7 +110,7 @@ func TestThePrintedMapIsAFreshRender(t *testing.T) {
 		if want := secondMapLines(t, d, feed); !slices.Equal(d.mapModel.mapPane.lines, want) {
 			t.Fatalf("run %d, after %v: the printed map is not a fresh render of the same inputs:\n%s", run, trail, lineDiff(d.mapModel.mapPane.lines, want))
 		}
-		d.mapModel.closeMap()
+		d.mapModel.Release()
 	}
 }
 

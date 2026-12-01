@@ -17,6 +17,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/invariant"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
@@ -42,8 +43,8 @@ const (
 	relayFaultLabelW = 11
 
 	// relayFaultPad is the air this window adds on top of the panel's own, so
-	// every line clears the border by modalInset on the LEFT.
-	relayFaultPad = modalInset - panelSide
+	// every line clears the border by frame.ModalInset on the LEFT.
+	relayFaultPad = frame.ModalInset - frame.PanelSide
 
 	// relayFaultSeconds is how long the window waits for an answer before it
 	// takes the fall-through itself (MVS-D-76, ratified).
@@ -64,7 +65,7 @@ const (
 // is fixed and clears the edge by chance; the ROWS carry a station's real
 // label and would run straight into the border.
 func relayFaultContentFor(o render.Opts) int {
-	return max(min(o.Width, relayFaultWidth)-2-2*modalInset, 8)
+	return max(min(o.Width, relayFaultWidth)-2-2*frame.ModalInset, 8)
 }
 
 // relayFaultState is the open window: what it offers, what is focused, and how
@@ -101,9 +102,9 @@ func (d Dashboard) relayFaultRows() []struct{ label, text, key string } {
 	return append(out, struct{ label, text, key string }{"Fall-Thru", "Read the Watchpost Report instead", ""})
 }
 
-// relayFaultInsetLines puts a line inside the window's margins: modalInset cells
+// relayFaultInsetLines puts a line inside the window's margins: frame.ModalInset cells
 // of air on the left, and WRAPPED — never cut — so it never reaches within
-// modalInset of the right.
+// frame.ModalInset of the right.
 //
 // WRAPPED, NOT TRUNCATED (HUM LEAD, UAT 2026-09-05). Cutting these to fit is
 // the class UAT 25 rules out in as many words on WrapLines:
@@ -112,7 +113,7 @@ func (d Dashboard) relayFaultRows() []struct{ label, text, key string } {
 // told to tune to, in the one window that exists because something is already
 // wrong. Information must not be lost here of all places.
 func relayFaultInsetLines(text string, content int) []string {
-	return insetModalLines([]string{text}, content)
+	return frame.InsetModalLines([]string{text}, content)
 }
 
 // relayFaultLines is the body, to the mock exactly. The span the focused row

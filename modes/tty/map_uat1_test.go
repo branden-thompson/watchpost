@@ -17,6 +17,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
@@ -46,8 +47,8 @@ func TestTheMapWindowLeavesTheDashboardInSight(t *testing.T) {
 	if w := d.modalWidth(); w != 133*85/100 {
 		t.Errorf("at 133 columns the window is %d wide; want 85%%, %d", w, 133*85/100)
 	}
-	if rows := len(strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")); rows > 44-topInset-bottomInset {
-		t.Errorf("at 44 rows the window is %d tall; past the insets' %d", rows, 44-topInset-bottomInset)
+	if rows := len(strings.Split(ttytest.StripANSI(d.renderModal(d.opts())), "\n")); rows > 44-frame.TopInset-frame.BottomInset {
+		t.Errorf("at 44 rows the window is %d tall; past the insets' %d", rows, 44-frame.TopInset-frame.BottomInset)
 	}
 	small := openMap(t, Config{MapDescription: "off"}, 80, 24)
 	if !small.mapModel.mapFits(small.mapEnv()) {
@@ -145,23 +146,23 @@ func TestTheTitleNamesWhatIsInView(t *testing.T) {
 		return "California"
 	}
 	d := openMap(t, Config{Map: &Hooks{MapAreaName: namer}}, 133, 44)
-	if got := d.mapModel.mapTitle(d.mapEnv()); got != "Map · Southern California · Oceanside, CA" {
+	if got := d.mapModel.Title(d.mapEnv()); got != "Map · Southern California · Oceanside, CA" {
 		t.Errorf("at the state scale the title is %q", got)
 	}
 	for range 3 {
 		d = pressCode(d, '+', "+")
 	}
-	if got := d.mapModel.mapTitle(d.mapEnv()); got != "Map · Oceanside, CA" {
+	if got := d.mapModel.Title(d.mapEnv()); got != "Map · Oceanside, CA" {
 		t.Errorf("zoomed in the title is %q", got)
 	}
 	for range 12 {
 		m, _ := d.Update(tea.KeyPressMsg{Code: tea.KeyRight})
 		d = m.(Dashboard)
 	}
-	if got := d.mapModel.mapTitle(d.mapEnv()); strings.Contains(got, "· Oceanside, CA") && got != "Map · Oceanside, CA" {
+	if got := d.mapModel.Title(d.mapEnv()); strings.Contains(got, "· Oceanside, CA") && got != "Map · Oceanside, CA" {
 		t.Errorf("panned away, the title still names the place: %q", got)
 	}
-	if got := mapModel.mapTitle(envOf(openMap(t, Config{}, 133, 44))); got != "Map · Oceanside, CA" {
+	if got := MapModel.Title(envOf(openMap(t, Config{}, 133, 44))); got != "Map · Oceanside, CA" {
 		t.Errorf("with no namer the title is %q, want the place", got)
 	}
 }

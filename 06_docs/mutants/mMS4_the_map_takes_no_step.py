@@ -4,6 +4,6 @@ import pathlib
 # Killed by TestClosingTheAcknowledgementRecordsItSeen and
 # TestTheMapFollowsTheSelection.
 p = pathlib.Path('modes/tty/observer_map.go'); s = p.read_text()
-old = '\tif w.Then == mapStepNone {\n\t\treturn d, cmd\n\t}\n'
+old = '\tif w.Then == MapStepNone {\n\t\treturn d, cmd\n\t}\n'
 assert s.count(old) == 1, 'mMS4'
 p.write_text(s.replace(old, '\tif true {\n\t\treturn d, cmd\n\t}\n', 1))

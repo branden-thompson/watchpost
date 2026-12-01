@@ -14,16 +14,12 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"reflect"
-	"strings"
 	"time"
 
-	tuimaps "github.com/branden-thompson/go-tuimaps"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
-	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/report"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
-	"github.com/branden-thompson/watchpost/platform/term"
 )
 
 // bodyKey is every input the two tables read. Adding an input to row(),
@@ -230,33 +226,14 @@ type modalKey struct {
 	setupGen uint64   // Setup's state, by generation while it is open
 	stats    [32]byte // the [S] stats, fingerprinted while it is open
 	darkBG   bool
-	mapsOff  bool   // the map's Settings, drawn by Settings and by the map window
+	// mapKey is the map's part (0.19.6 design MS-2): its Settings, which
+	// Settings and the map window both draw, and the open map window's own.
+	mapKey   MapKey
 	mapWords string // the map's disclosure and retention words, drawn by Settings and the map window
-	mapDesc  mapDescMode
-	// The Maps tab's others and the estimate: Settings draws
-	// them, and the map window draws the warning.
-	mapScale  mapScaleMode
-	mapNearby int
-	mapLayers string
-	mapCost   MapCost
-	mapDetail string
-	mapLevel  string // the detail level (D-67)
-	// The boxes over the map (UAT-1): which are open, the menu's cursor and
-	// the key blinking in the controls.
-	mapAlerts, mapMenu bool
-	mapMenuAt          int // position: a row of the menu, whose rows mapLayers, mapDetail, mapLevel and the mode carry (#12)
-	mapFlash           term.Action
-	mapEdge            geo.Direction // the edge's chip (D-81): which side, and whether it shows
-	mapEdgeOn          bool
-	mapRadarSource     string // the radar's chip and its line (W8, D-83)
-	mapTemp            string // the temperature and Forecast mode: the source, notes, refusal, step, high or low, playback and timeline (W10)
-	mapRadarLine       string
-	mapRadarTimeline   string
-	mapTitle           string // what is in view, in the window's title (D-64)
-	theme              uint64
-	minute             int64 // Details\' "N min ago" labels, projected while Details is open (a label may lag its rollover ≤ 59 s)
-	second             int64 // [S] ages, while it is open
-	shimmer            int   // Details' LoadingDots while a row loads
+	theme    uint64
+	minute   int64 // Details\' "N min ago" labels, projected while Details is open (a label may lag its rollover ≤ 59 s)
+	second   int64 // [S] ages, while it is open
+	shimmer  int   // Details' LoadingDots while a row loads
 	// faultFocus and faultLeft are the relay-fault window's cursor and clock,
 	// BOTH OF WHICH THE FRAME SHOWS. Absent from this key the window would render
 	// once and the memo replay that frame for the life of the window: the arrows
@@ -288,29 +265,6 @@ type modalKey struct {
 	reqState          uint8
 	reqAt             int // position: a row of the fixed set of report kinds (#12)
 	reqChosen         report.Set
-
-	// THE MAP'S DRAW, by generation, and why it could not draw (0.18.0 W2.1).
-	// The lines are drawn in Update and raise the generation each time, so the
-	// key moves with every frame the library gave (F-30's rule, D-45).
-	mapGen                        uint64
-	mapFailed                     string
-	mapOffline                    bool           // the status line's offline note
-	mapStatus                     tuimaps.Status // and whether the picture is whole
-	mapPending                    bool           // and whether it is still loading
-	mapOutside                    string         // the place in no region, which the window states instead
-	mapProp                       bool           // the Propagation mode
-	mapPropSay                    string         // its status, as said
-	mapPropLyr                    int            // its layer
-	propChart                     propChartKey   // the chart window's answers (D-176)
-	mapPropRadius                 int            // the near-vertical radius the block says (D-100)
-	freqQuery                     string         // the frequency entry as typed, why it was not taken, and the frequency held (D-178)
-	findQuery, findErr, findLabel string         // the place finder's: what is typed, why none was found, the place marked (FR-1.10)
-	findBusy                      bool
-	freqErr                       string
-	freqHeld                      float64
-	chartRow                      int    // and the row its typical day is drawn for; position: a row of the chart's fixed targets (#12)
-	mapNotes                      string // the feed's notes, printed under the map
-	mapLegend                     bool   // the legend over the map
 }
 
 // modalMemo is the single slot.
@@ -339,13 +293,10 @@ func (d Dashboard) modalKeyFor(o render.Opts) modalKey {
 		surface:  d.surface,
 		voiceIdx: d.voiceIdx, nvoices: len(d.voiceList),
 		darkBG: d.darkBG, theme: render.ThemeGeneration(),
-		mapsOff: d.mapModel.mapsOff, mapDesc: d.mapModel.mapDesc,
-		mapScale: d.mapModel.mapScale, mapNearby: d.mapModel.mapNearbyKm, mapPropRadius: d.mapModel.propRadiusKm(d.mapEnv()), mapLayers: d.mapModel.mapLayerChoice, mapCost: d.mapModel.mapCost, mapDetail: d.mapModel.mapDetailChoice, mapLevel: d.mapModel.mapDetailLevel.String(),
-		mapWords: d.cfg.MapRetention, // the map's sources are the Status window's, which keys on its own inputs
+		mapKey:   d.mapModel.MemoKey(d.mapEnv()), // the map's Settings, and its open window's own
+		mapWords: d.cfg.MapRetention,             // the map's sources are the Status window's, which keys on its own inputs
 	}
 	switch d.modal {
-	case modalPropChart, modalPropFreq, modalPropFind, modalMap:
-		k = d.mapModalKey(k)
 	case modalSetup:
 		// The GENERATION, not the state. Formatting the whole struct — which
 		// carries two maps — would run on every frame and grow with them, the
@@ -400,37 +351,6 @@ func (d Dashboard) formModalKey(k modalKey) modalKey {
 		// works perfectly — the arrows move the cursor, the clock runs down, the
 		// fall-through fires on time, and the DISPLAY never changes (UAT 2026-09-05).
 		k.faultFocus, k.faultLeft, k.faultHeld = d.relayFault.focus, d.relayFault.left, d.relayFault.held
-	}
-	return k
-}
-
-// mapModalKey is the map's windows' part of the key - the chart, the
-// frequency entry, the finder and the map itself: everything each draws that
-// moves.
-func (d Dashboard) mapModalKey(k modalKey) modalKey {
-	switch d.modal {
-	case modalPropChart:
-		k.propChart, k.chartRow, k.mapGen = d.mapModel.mapPane.propChart.key, d.mapModel.mapPane.propChartRow, d.mapModel.mapPane.gen
-		k.freqHeld = d.mapModel.mapPane.propFreqMHz
-	case modalPropFreq:
-		k.freqQuery, k.freqErr, k.freqHeld = d.mapModel.mapPane.propFreqQuery, d.mapModel.mapPane.propFreqErr, d.mapModel.mapPane.propFreqMHz
-	case modalPropFind:
-		k.findQuery, k.findErr, k.findBusy = d.mapModel.mapPane.propFindQuery, d.mapModel.mapPane.propFindErr, d.mapModel.mapPane.propFindBusy
-		if f := d.mapModel.mapPane.propFound; f != nil {
-			k.findLabel = f.Label
-		}
-	case modalMap:
-		k.mapGen, k.mapFailed = d.mapModel.mapPane.gen, d.mapModel.mapPane.failed
-		k.mapOffline, k.mapStatus, k.mapPending = d.mapModel.mapPane.offline, d.mapModel.mapPane.status, d.mapModel.mapPane.pending
-		k.mapOutside, k.mapNotes, k.mapProp = d.mapModel.mapPane.outside, strings.Join(d.mapModel.mapPane.notes, "\n"), d.mapModel.mapPane.prop
-		k.mapPropSay, k.mapPropLyr = d.mapModel.propStatusWords(d.mapEnv()), d.mapModel.mapPane.propLayer // the words carry the age, to the minute, and STALE past the hour (D-166, FR-5.1)
-		k.mapLegend = d.mapModel.mapPane.modeChip
-		k.mapAlerts, k.mapMenu, k.mapMenuAt, k.mapFlash = d.mapModel.mapPane.alertsOn, d.mapModel.mapPane.menuOn, d.mapModel.mapPane.menuAt, d.mapModel.mapPane.flash
-		k.mapEdge, k.mapEdgeOn = d.mapModel.mapPane.edge, d.mapModel.mapPane.edgeShown
-		k.mapRadarSource, k.mapRadarLine = d.mapModel.mapPane.radarSource+"|"+d.mapModel.mapPane.radarAhead, d.mapModel.mapPane.radarLine
-		k.mapRadarTimeline = strings.Join(d.mapModel.mapPane.radarTimeline, "\n") + "\n" + d.mapModel.mapPane.radarBadgeTime
-		k.mapTitle = d.mapModel.mapPane.title
-		k.mapTemp = d.mapModel.tempMemoKey(d.mapEnv())
 	}
 	return k
 }

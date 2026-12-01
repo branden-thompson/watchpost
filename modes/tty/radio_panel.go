@@ -466,7 +466,7 @@ func (d Dashboard) radioToggle() (Dashboard, bool) {
 		}
 		return d, true
 	}
-	ref := refOf(*loc)
+	ref := frame.RefOf(*loc)
 	if d.radioPlaying && d.radioKey == snapshot.Key(ref) { // already playing THIS location: stop
 		d.radioPlaying = false
 		return d.withCmd(func() tea.Msg { radio.Stop(); return nil }), true

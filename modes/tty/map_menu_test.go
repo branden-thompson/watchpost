@@ -11,6 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
@@ -181,11 +182,11 @@ func TestTheMenusPickersAreTheAppsPickers(t *testing.T) {
 		t.Errorf("the Fire row is %q; want the picker, Named", ttytest.StripANSI(fire))
 	}
 	d.mapModel.mapPane.menuFlashEnd = d.mapModel.mapPane.menuFlashEnd.Add(-time.Hour)
-	if got := d.applyTick(); got.mapModel.mapPane.menuFlash != flashNone || strings.Contains(strings.Join(got.mapModel.overlaysBox(got.mapEnv()), ""), lit) {
+	if got := d.applyTick(); got.mapModel.mapPane.menuFlash != controls.FlashNone || strings.Contains(strings.Join(got.mapModel.overlaysBox(got.mapEnv()), ""), lit) {
 		t.Error("the tick after the blink's window did not end it")
 	}
 	d = at(t, d, WindLayer)
-	if d = menuKey(t, d, "right"); d.mapModel.mapPane.menuFlash != flashNone && d.mapModel.mapPane.menuFlashAt == d.mapModel.mapPane.menuAt {
+	if d = menuKey(t, d, "right"); d.mapModel.mapPane.menuFlash != controls.FlashNone && d.mapModel.mapPane.menuFlashAt == d.mapModel.mapPane.menuAt {
 		t.Error("→ on a box with no picker blinked a chip")
 	}
 }
@@ -201,7 +202,7 @@ func TestTheMenuBlinkKeepsATickUntilItEnds(t *testing.T) {
 	if d.tickNeeded() {
 		t.Fatal("control: something else keeps a tick armed here, so this test proves nothing")
 	}
-	d.mapModel.mapPane.menuFlash, d.mapModel.mapPane.menuFlashEnd = flashRight, time.Now().Add(time.Second)
+	d.mapModel.mapPane.menuFlash, d.mapModel.mapPane.menuFlashEnd = controls.FlashRight, time.Now().Add(time.Second)
 	if !d.tickNeeded() {
 		t.Error("the menu's blink shows with no tick armed: nothing will clear it")
 	}
@@ -222,7 +223,7 @@ func TestEveryBoxIsDrawnOnce(t *testing.T) {
 		if r.overlay {
 			on = d.mapModel.ticked(r.key, d.mapEnv())
 		}
-		cell := regexp.MustCompile(regexp.QuoteMeta(ttytest.StripANSI(checkMark(d.opts(), on))+" "+r.label) + `( |$)`)
+		cell := regexp.MustCompile(regexp.QuoteMeta(ttytest.StripANSI(controls.CheckMark(d.opts(), on))+" "+r.label) + `( |$)`)
 		if n := len(cell.FindAllStringIndex(plain, -1)); n != 1 {
 			t.Errorf("the box %q is drawn %d times:\n%s", r.label, n, plain)
 		}

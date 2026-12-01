@@ -5,6 +5,7 @@ package frame
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -72,3 +73,11 @@ func Plural(n int) string {
 // stand-in origin both say it, an honest absence, never a mock's values
 // (0.19.6 A-31).
 const NoTransmitter = "(no transmitter set)"
+
+// EraseRune is backspace on a text field: the last letter goes whole, never
+// one byte of it, and an empty field stays empty (0.19.5 D-5). Every window
+// that takes typed text erases through it.
+func EraseRune(s string) string {
+	_, size := utf8.DecodeLastRuneInString(s)
+	return s[:len(s)-size]
+}

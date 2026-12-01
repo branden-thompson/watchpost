@@ -176,3 +176,8 @@ func LevelControl(o render.Opts, label string, level int, minus, plus string, wi
 		strings.Repeat(o.Glyphs().Fill, width-filled) +
 		plus + " " + render.Tint(fmt.Sprintf("%3d", level), render.Tok(render.TextBright))
 }
+
+// RefOf is a location's request identity (the one builder — three callers).
+func RefOf(l snapshot.Location) snapshot.LocationRef {
+	return snapshot.LocationRef{Label: l.Label, Tag: l.Tag, Zip: l.Zip, Lat: l.Lat, Lon: l.Lon, TZ: l.TZ}
+}

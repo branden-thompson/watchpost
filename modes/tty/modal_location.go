@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -65,7 +66,7 @@ func (d Dashboard) handleAddKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 		d = d.close()
 		d.addQuery, d.addErr, d.addLocate = "", "", locateState{}
 	case "backspace":
-		d.addQuery = eraseRune(d.addQuery)
+		d.addQuery = frame.EraseRune(d.addQuery)
 		return d.afterLookupEdit()
 	default:
 		if key.Text != "" {
@@ -145,7 +146,7 @@ func (d Dashboard) handleResolved(v resolvedMsg) (Dashboard, tea.Cmd) {
 			return d, nil
 		}
 		for _, r := range watch { // F4: a duplicate would leave the assembler with nothing to publish
-			if sameLocation(r, v.ref) { // the lists' identity: zip first (UAT 106)
+			if frame.SameLocation(r, v.ref) { // the lists' identity: zip first (UAT 106)
 				d.addErr = v.ref.Label + " is already on the watchlist"
 				return d, nil
 			}
@@ -233,14 +234,9 @@ func refsOf(sn *snapshot.Snapshot) []snapshot.LocationRef {
 	}
 	refs := make([]snapshot.LocationRef, 0, len(sn.Locations))
 	for _, l := range sn.Locations {
-		refs = append(refs, refOf(l))
+		refs = append(refs, frame.RefOf(l))
 	}
 	return refs
-}
-
-// refOf is a location's request identity (the one builder — three callers).
-func refOf(l snapshot.Location) snapshot.LocationRef {
-	return snapshot.LocationRef{Label: l.Label, Tag: l.Tag, Zip: l.Zip, Lat: l.Lat, Lon: l.Lon, TZ: l.TZ}
 }
 
 // withoutRef drops ref (by location key) from refs, order kept — the
@@ -249,24 +245,19 @@ func refOf(l snapshot.Location) snapshot.LocationRef {
 func withoutRef(refs []snapshot.LocationRef, ref snapshot.LocationRef) []snapshot.LocationRef {
 	out := make([]snapshot.LocationRef, 0, len(refs))
 	for _, r := range refs {
-		if !sameLocation(r, ref) {
+		if !frame.SameLocation(r, ref) {
 			out = append(out, r)
 		}
 	}
 	return out
 }
 
-// sameLocation: the identity the lists dedupe on, snapshot.PlaceID's.
-func sameLocation(a, b snapshot.LocationRef) bool {
-	return snapshot.PlaceID(a) == snapshot.PlaceID(b)
-}
-
-// prependRef puts ref at the head, deduped by sameLocation (#23: an empty
+// prependRef puts ref at the head, deduped by frame.SameLocation (#23: an empty
 // ZIP is no identity), capped at RecentCap.
 func prependRef(refs []snapshot.LocationRef, ref snapshot.LocationRef) []snapshot.LocationRef {
 	out := []snapshot.LocationRef{ref}
 	for _, r := range refs {
-		if sameLocation(r, ref) || len(out) == RecentCap {
+		if frame.SameLocation(r, ref) || len(out) == RecentCap {
 			continue
 		}
 		out = append(out, r)

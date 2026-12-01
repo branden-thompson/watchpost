@@ -105,7 +105,7 @@ func TestTheBoxFollowsTheViewAwayFromThePlace(t *testing.T) {
 	if !strings.Contains(text, "No alerts in view") {
 		t.Errorf("an empty view does not say so:\n%s", text)
 	}
-	if got := d.mapModel.mapTitle(d.mapEnv()); strings.Contains(got, "Oceanside") {
+	if got := d.mapModel.Title(d.mapEnv()); strings.Contains(got, "Oceanside") {
 		t.Errorf("away from the place, the title still names it: %q", got)
 	}
 }

@@ -3,6 +3,8 @@ package tty
 import (
 	"testing"
 	"time"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 )
 
 // TestABlinkEndsOnTheModelsClock is 0.19.5 Q3.1 (the router trace's seam): a
@@ -15,16 +17,16 @@ func TestABlinkEndsOnTheModelsClock(t *testing.T) {
 	d := benchDash(t, 133, 44).(Dashboard)
 	d.now = func() time.Time { return at }
 	d.volFlash, d.volFlashEnd = "+", d.markEnds()
-	d.setup.flash, d.setup.flashEnd = flashLeft, d.markEnds()
-	if want := at.Add(pickerFlashDur); !d.volFlashEnd.Equal(want) {
+	d.setup.flash, d.setup.flashEnd = controls.FlashLeft, d.markEnds()
+	if want := at.Add(controls.FlashDur); !d.volFlashEnd.Equal(want) {
 		t.Fatalf("the blink ends at %v; want %v, the model's clock plus the blink", d.volFlashEnd, want)
 	}
-	d.now = func() time.Time { return at.Add(pickerFlashDur - time.Millisecond) }
-	if lit := d.applyTick(); lit.volFlash == "" || lit.setup.flash == flashNone {
+	d.now = func() time.Time { return at.Add(controls.FlashDur - time.Millisecond) }
+	if lit := d.applyTick(); lit.volFlash == "" || lit.setup.flash == controls.FlashNone {
 		t.Error("a tick 1 ms before the blink ends cleared it")
 	}
-	d.now = func() time.Time { return at.Add(pickerFlashDur) }
-	if done := d.applyTick(); done.volFlash != "" || done.setup.flash != flashNone {
+	d.now = func() time.Time { return at.Add(controls.FlashDur) }
+	if done := d.applyTick(); done.volFlash != "" || done.setup.flash != controls.FlashNone {
 		t.Error("the first tick once the blink ends left it lit")
 	}
 }

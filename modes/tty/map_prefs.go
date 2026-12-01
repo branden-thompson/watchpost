@@ -6,7 +6,6 @@ package tty
 // and the warning when they would cost a lot (W1.14, FR-9.2).
 
 import (
-	ionomaps "github.com/branden-thompson/go-ionomaps"
 	"math"
 	"slices"
 	"sort"
@@ -14,6 +13,9 @@ import (
 	"strings"
 	"time"
 
+	ionomaps "github.com/branden-thompson/go-ionomaps"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/category"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -73,7 +75,7 @@ func AlertCategoryKey(c category.Category) (string, bool) {
 
 // alertCategoriesOff are the alert categories unchecked in the Overlays
 // menu, as the feed's ask says them (D-160).
-func (mm mapModel) alertCategoriesOff(e mapEnv) []string {
+func (mm MapModel) alertCategoriesOff(e MapEnv) []string {
 	var off []string
 	for _, c := range AlertCategories() {
 		if !mm.layerOn(AlertCategorySwitch(c.Key), e) {
@@ -149,10 +151,10 @@ func mapCostLine(c MapCost, width int) []string {
 	return render.WrapLines([]string{render.Tint(head, render.Tok(render.ListPointer)) + " " + costAdvice}, width)
 }
 
-// refreshMapCost asks the app's estimate again, with the layers as chosen:
+// RefreshCost asks the app's estimate again, with the layers as chosen:
 // on opening the map or Settings, on the map's new data, and on a layer's
 // switch. The frame reads the answer; it never asks.
-func (mm mapModel) refreshMapCost(e mapEnv) mapModel {
+func (mm MapModel) RefreshCost(e MapEnv) MapModel {
 	if mm.mapHooks.MapCost == nil {
 		return mm
 	}
@@ -165,8 +167,8 @@ func (mm mapModel) refreshMapCost(e mapEnv) mapModel {
 // and what it is lent held together, so the hook is handed one method value
 // as before (0.19.6 design MS-10: no new escape).
 type layerSwitches struct {
-	mm mapModel
-	e  mapEnv
+	mm MapModel
+	e  MapEnv
 }
 
 // on is whether layer key is drawn.
@@ -229,8 +231,8 @@ func mapScaleByKey(key string) mapScaleMode {
 
 // cycleMapScale moves the scale's picker: region, state, county, in order of
 // closeness, and round again.
-func (mm mapModel) cycleMapScale(forward bool) (mapModel, mapWant) {
-	mm.mapScale = cycleIn([]mapScaleMode{mapScaleRegion, mapScaleState, mapScaleCounty}, itself, mm.mapScale, forward)
+func (mm MapModel) cycleMapScale(forward bool) (MapModel, MapWant) {
+	mm.mapScale = controls.CycleIn([]mapScaleMode{mapScaleRegion, mapScaleState, mapScaleCounty}, controls.Itself, mm.mapScale, forward)
 	return mm.wantTouched()
 }
 
@@ -250,8 +252,8 @@ func mapNearbyByKm(km int) int {
 }
 
 // cycleNearby moves the nearby picker through the choices, and round again.
-func (mm mapModel) cycleNearby(forward bool) (mapModel, mapWant) {
-	mm.mapNearbyKm = cycleIn(mapNearbyChoices, itself, mm.mapNearbyKm, forward)
+func (mm MapModel) cycleNearby(forward bool) (MapModel, MapWant) {
+	mm.mapNearbyKm = controls.CycleIn(mapNearbyChoices, controls.Itself, mm.mapNearbyKm, forward)
 	return mm.wantTouched()
 }
 
@@ -272,8 +274,8 @@ func propRadiusByKm(km int) int {
 }
 
 // cyclePropRadius moves the near-vertical radius picker, and round again.
-func (mm mapModel) cyclePropRadius(forward bool) (mapModel, mapWant) {
-	mm.mapPropRadiusKm = cycleIn(propRadiusChoices, itself, mm.mapPropRadiusKm, forward)
+func (mm MapModel) cyclePropRadius(forward bool) (MapModel, MapWant) {
+	mm.mapPropRadiusKm = controls.CycleIn(propRadiusChoices, controls.Itself, mm.mapPropRadiusKm, forward)
 	return mm.wantTouched()
 }
 
@@ -319,16 +321,16 @@ func propNoiseLabel(n ionomaps.Noise) string {
 // cyclePropNoise moves the noise picker, and round again; the mode, if
 // open, asks for its snapshot with the new noise, which go-ionomaps answers
 // without a request (D-187).
-func (mm mapModel) cyclePropNoise(forward bool) (mapModel, mapWant) {
-	mm.mapPropNoise = cycleIn(propNoiseChoices, itself, mm.mapPropNoise, forward)
+func (mm MapModel) cyclePropNoise(forward bool) (MapModel, MapWant) {
+	mm.mapPropNoise = controls.CycleIn(propNoiseChoices, controls.Itself, mm.mapPropNoise, forward)
 	return mm.wantTouched()
 }
 
 // propRadiusLabel is the radius in the units the description speaks.
-func (mm mapModel) propRadiusLabel(e mapEnv) string { return mm.distanceLabel(mm.mapPropRadiusKm, e) }
+func (mm MapModel) propRadiusLabel(e MapEnv) string { return mm.distanceLabel(mm.mapPropRadiusKm, e) }
 
 // toggleRadarSource switches the lower 48's radar between MRMS and IEM (D-83).
-func (mm mapModel) toggleRadarSource() (mapModel, mapWant) {
+func (mm MapModel) toggleRadarSource() (MapModel, MapWant) {
 	mm.mapRadarIEM = !mm.mapRadarIEM
 	return mm.wantTouched() // the next open asks for the source chosen
 }
@@ -374,8 +376,8 @@ func quakeFeedLabel(k string) string {
 }
 
 // cycleQuakeFeed moves the quakes picker, and round again.
-func (mm mapModel) cycleQuakeFeed(forward bool) (mapModel, mapWant) {
-	mm.mapQuakeFeed = cycleIn(quakeFeeds, itself, mm.mapQuakeFeed, forward)
+func (mm MapModel) cycleQuakeFeed(forward bool) (MapModel, MapWant) {
+	mm.mapQuakeFeed = controls.CycleIn(quakeFeeds, controls.Itself, mm.mapQuakeFeed, forward)
 	return mm.wantTouched()
 }
 
@@ -400,14 +402,14 @@ func uvCitiesNote(n int) string {
 }
 
 // cycleUVCities moves the UV cities picker, and round again (D-202).
-func (mm mapModel) cycleUVCities(forward bool) (mapModel, mapWant) {
-	mm.mapUVCities = cycleIn(uvCityChoices, itself, mm.mapUVCities, forward)
+func (mm MapModel) cycleUVCities(forward bool) (MapModel, MapWant) {
+	mm.mapUVCities = controls.CycleIn(uvCityChoices, controls.Itself, mm.mapUVCities, forward)
 	return mm.wantTouched()
 }
 
 // cycleRadarAhead moves the hours-ahead picker, and round again.
-func (mm mapModel) cycleRadarAhead(forward bool) (mapModel, mapWant) {
-	mm.mapRadarAhead = cycleIn(radarAheadChoices, itself, mm.mapRadarAhead, forward)
+func (mm MapModel) cycleRadarAhead(forward bool) (MapModel, MapWant) {
+	mm.mapRadarAhead = controls.CycleIn(radarAheadChoices, controls.Itself, mm.mapRadarAhead, forward)
 	return mm.wantTouched()
 }
 
@@ -421,7 +423,7 @@ func radarSourceKey(iem bool) string {
 
 // radarSourceLabel is the row's words: MRMS by default, or IEM, which covers
 // the lower 48 alone.
-func (mm mapModel) radarSourceLabel() string {
+func (mm MapModel) radarSourceLabel() string {
 	if mm.mapRadarIEM {
 		return "IEM (lower 48)"
 	}
@@ -429,11 +431,11 @@ func (mm mapModel) radarSourceLabel() string {
 }
 
 // nearbyLabel is the distance in the units the description speaks.
-func (mm mapModel) nearbyLabel(e mapEnv) string { return mm.distanceLabel(mm.mapNearbyKm, e) }
+func (mm MapModel) nearbyLabel(e MapEnv) string { return mm.distanceLabel(mm.mapNearbyKm, e) }
 
 // distanceLabel is a distance in kilometres as the description speaks it:
 // kilometres, or miles with the kilometres beside them.
-func (mm mapModel) distanceLabel(km int, e mapEnv) string {
+func (mm MapModel) distanceLabel(km int, e MapEnv) string {
 	metric := strconv.Itoa(km) + " km"
 	if e.Opts.Units != render.UnitF {
 		return metric
@@ -445,7 +447,7 @@ func (mm mapModel) distanceLabel(km int, e mapEnv) string {
 // builders' default. A key the registry does not name is drawn. In the
 // Propagation mode no weather layer is (D-21, FR-1.4); the choices are kept
 // for the weather modes.
-func (mm mapModel) layerOn(key string, e mapEnv) bool {
+func (mm MapModel) layerOn(key string, e MapEnv) bool {
 	if mm.mapMode(e) == modePropagation {
 		return false
 	}
@@ -459,7 +461,7 @@ func (mm mapModel) layerOn(key string, e mapEnv) bool {
 // mapMode reads the radar through it rather than through layerOn, which
 // would ask mapMode again - a cycle P10 forbids (W14, S-3); the radar is
 // never Forecast mode's own, so the answer is the same.
-func (mm mapModel) chosen(key string, e mapEnv) bool {
+func (mm MapModel) chosen(key string, e MapEnv) bool {
 	if g, ok := layerGroup[key]; ok && !mm.groupOn(g) {
 		return false // its group disabled: drawn nowhere, its tick kept (D-143)
 	}
@@ -482,7 +484,7 @@ var layerGroup = map[string]string{WindLayer: groupPoints, WaveLayer: groupPoint
 	RainLayer: groupPoints, FireLayer: groupHazards, QuakeLayer: groupHazards}
 
 // groupOn reports whether a group is enabled: on until switched off.
-func (mm mapModel) groupOn(group string) bool {
+func (mm MapModel) groupOn(group string) bool {
 	on, ok := choiceOf(mm.mapLayerChoice, group)
 	return on || !ok
 }
@@ -499,7 +501,7 @@ const (
 var fireModes = []string{FireAll, FireNamed, FireHotspots}
 
 // fireMode is the Fire row's choice, All until another is chosen.
-func (mm mapModel) fireMode() string {
+func (mm MapModel) fireMode() string {
 	for _, m := range fireModes[1:] {
 		if chosenOn(mm.mapLayerChoice, "fire:"+m) {
 			return m
@@ -510,7 +512,7 @@ func (mm mapModel) fireMode() string {
 
 // ticked is a layer's own switch, its group aside: the listener's choice, or
 // the layer's default.
-func (mm mapModel) ticked(key string, e mapEnv) bool {
+func (mm MapModel) ticked(key string, e MapEnv) bool {
 	if on, ok := choiceOf(mm.mapLayerChoice, key); ok {
 		return on
 	}
@@ -538,14 +540,14 @@ func layerChoiceKey(choice map[string]bool) string {
 }
 
 // layerChoices are the choices as the file keeps them.
-func (mm mapModel) layerChoices() map[string]bool { return choicesOf(mm.mapLayerChoice) }
+func (mm MapModel) layerChoices() map[string]bool { return choicesOf(mm.mapLayerChoice) }
 
 // toggleLayer switches the layer under the row's cursor, and asks the
 // estimate again.
-func (mm mapModel) toggleLayer(layerAt int, e mapEnv) (mapModel, mapWant) {
+func (mm MapModel) toggleLayer(layerAt int, e MapEnv) (MapModel, MapWant) {
 	layers := e.Layers
 	if len(layers) == 0 {
-		return mm, mapWant{}
+		return mm, MapWant{}
 	}
 	key := layers[min(layerAt, len(layers)-1)].Key
 	choice := mm.layerChoices()
@@ -562,15 +564,15 @@ func (mm mapModel) toggleLayer(layerAt int, e mapEnv) (mapModel, mapWant) {
 		}
 	}
 	mm.mapLayerChoice = layerChoiceKey(choice)
-	return mm.refreshMapCost(e).wantTouched()
+	return mm.RefreshCost(e).wantTouched()
 }
 
-// stepLayer moves the layers row's cursor a layer up or down: false at
+// StepLayer moves the layers row's cursor a layer up or down: false at
 // either end, where ↑↓ leave the group.
-func (mm mapModel) stepLayer(down bool, layerAt int, e mapEnv) (mapWant, bool) {
+func (mm MapModel) StepLayer(down bool, layerAt int, e MapEnv) (MapWant, bool) {
 	n := len(e.Layers)
 	at := min(layerAt, max(n-1, 0))
-	var w mapWant
+	var w MapWant
 	switch {
 	case down && at < n-1:
 		w.Settings.LayerAt = at + 1
@@ -586,7 +588,7 @@ func (mm mapModel) stepLayer(down bool, layerAt int, e mapEnv) (mapWant, bool) {
 // feedForLayers is the feed with the layers switched off taken out: their
 // overlays, an alert category's when it is off, and - with the alert areas
 // off - the notes and the missing zones that speak for them.
-func (mm mapModel) feedForLayers(f MapFeed, e mapEnv) MapFeed {
+func (mm MapModel) feedForLayers(f MapFeed, e MapEnv) MapFeed {
 	var out MapFeed
 	for _, o := range f.Overlays {
 		key, rest, _ := strings.Cut(o.ID, "/")
@@ -604,43 +606,43 @@ func (mm mapModel) feedForLayers(f MapFeed, e mapEnv) MapFeed {
 	return out // the feed's times are not passed on: its overlays are drawn on every frame of both modes (D-275)
 }
 
-// mapPrefArrow is ←→ on the scale, the nearby distance and the layers.
-func (mm mapModel) mapPrefArrow(forward bool, focus setupRowID, layerAt int, e mapEnv) (mapModel, mapWant, bool) {
-	var w mapWant
+// SettingArrow is ←→ on the scale, the nearby distance and the layers.
+func (mm MapModel) SettingArrow(forward bool, focus MapRow, layerAt int, e MapEnv) (MapModel, MapWant, bool) {
+	var w MapWant
 	switch focus {
-	case rowMapScale:
+	case MapRowScale:
 		mm, w = mm.cycleMapScale(forward)
-	case rowMapColours:
+	case MapRowColours:
 		mm, w = mm.cycleMapDepth(forward)
-	case rowMapPlayback:
+	case MapRowPlayback:
 		mm, w = mm.cycleMapPlayback(forward)
-	case rowMapNearby:
+	case MapRowNearby:
 		mm, w = mm.cycleNearby(forward)
-	case rowMapRadarSource:
+	case MapRowRadarSource:
 		mm, w = mm.toggleRadarSource()
-	case rowMapTempSource:
+	case MapRowTempSource:
 		mm, w = mm.toggleTempSource()
-	case rowMapRainDetail:
+	case MapRowRainDetail:
 		mm, w = mm.toggleRainDetail()
-	case rowMapUVCities:
+	case MapRowUVCities:
 		mm, w = mm.cycleUVCities(forward)
-	case rowMapPropRadius:
+	case MapRowPropRadius:
 		mm, w = mm.cyclePropRadius(forward)
-	case rowMapPropNoise:
+	case MapRowPropNoise:
 		mm, w = mm.cyclePropNoise(forward)
-	case rowMapPropRefresh:
+	case MapRowPropRefresh:
 		mm, w = mm.cyclePropRefresh(forward)
-	case rowMapPropReadings:
+	case MapRowPropReadings:
 		mm, w = mm.togglePropCorrect()
-	case rowMapPropStations:
+	case MapRowPropStations:
 		mm, w = mm.togglePropStations()
-	case rowMapRadarAhead:
+	case MapRowRadarAhead:
 		mm, w = mm.cycleRadarAhead(forward)
-	case rowMapQuakes:
+	case MapRowQuakes:
 		mm, w = mm.cycleQuakeFeed(forward)
-	case rowMapDetailLevel:
+	case MapRowDetailLevel:
 		mm, w = mm.cycleDetailLevel(forward, e).wantTouched()
-	case rowMapLayers:
+	case MapRowLayers:
 		mm, w = mm.toggleLayer(layerAt, e) // ←→ switch it, as every Enabled / Disabled picker does
 	default:
 		return mm.toggleDetailRow(focus, e)
@@ -716,10 +718,10 @@ const (
 // holds its alerts in the recent snapshot, and without it they are not
 // drawn (UAT-1 U1-14). The watchlist's snapshot is shared, so the selected
 // place joins a copy.
-func (mm mapModel) mapAsk(e mapEnv) MapAsk {
+func (mm MapModel) mapAsk(e MapEnv) MapAsk {
 	place := mm.mapPlace(e)
 	snap := e.Pick.Snap
-	if place != nil && e.Pick.Selected >= e.Pick.priorityRows() {
+	if place != nil && e.Pick.Selected >= e.Pick.PriorityRows() {
 		joined := snapshot.Snapshot{}
 		if snap != nil {
 			joined = *snap
@@ -733,19 +735,19 @@ func (mm mapModel) mapAsk(e mapEnv) MapAsk {
 
 // detailRowLayer is the detail layer a Map detail row switches, and whether the
 // row is one (UAT-1 U1-35: a row each, in mapDetailLayers' order).
-func detailRowLayer(id setupRowID) (mapDetailLayer, bool) {
-	if id < rowMapDetailBorders || id > rowMapDetailNight {
+func detailRowLayer(id MapRow) (mapDetailLayer, bool) {
+	if id < MapRowDetailBorders || id > MapRowDetailNight {
 		return mapDetailLayer{}, false
 	}
-	return mapDetailLayers()[id-rowMapDetailBorders], true
+	return mapDetailLayers()[id-MapRowDetailBorders], true
 }
 
 // toggleDetailRow switches the focused detail row's layer: two states, so
 // space and either arrow are "the other one", as every on/off row is.
-func (mm mapModel) toggleDetailRow(id setupRowID, e mapEnv) (mapModel, mapWant, bool) {
+func (mm MapModel) toggleDetailRow(id MapRow, e MapEnv) (MapModel, MapWant, bool) {
 	l, ok := detailRowLayer(id)
 	if !ok {
-		return mm, mapWant{}, false
+		return mm, MapWant{}, false
 	}
 	mm, w := mm.setDetail(l.key, !mm.detailOn(l.key), e).wantTouched()
 	return mm, w, true

@@ -79,7 +79,7 @@ func TestTheMapAsksToBeDrawnWhenItSaysSo(t *testing.T) {
 	if !d.mapModel.mapPane.tickAt.Equal(at) {
 		t.Fatalf("the outstanding tick is for %v, the library wants %v", d.mapModel.mapPane.tickAt, at)
 	}
-	if _, again := d.mapModel.armMapTick(d.mapEnv()); again != nil {
+	if _, again := d.mapModel.ArmMapTick(d.mapEnv()); again != nil {
 		t.Error("a tick already outstanding was armed again")
 	}
 	gen := d.mapModel.mapPane.gen
@@ -120,7 +120,7 @@ func TestClosingTheMapJoinsItsWorkers(t *testing.T) {
 	}
 	calls := &[]string{}
 	d.mapModel.mapPane.calls = calls
-	d.mapModel.closeMap()
+	d.mapModel.Release()
 	if finished.Load() != 1 {
 		t.Fatal("the close returned with a worker still running")
 	}

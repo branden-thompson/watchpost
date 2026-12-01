@@ -9,6 +9,7 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -19,49 +20,9 @@ func chipBox(text string) []string {
 	return []string{"┌" + strings.Repeat("─", w) + "┐", "│ " + text + " │", "└" + strings.Repeat("─", w) + "┘"}
 }
 
-// chipGrounds are the sources' chips' grounds, by the name a chip shows
-// (D-83, D-134): every source its own.
-var chipGrounds = map[string]render.Token{
-	"MRMS": render.MapRadarMRMSBG, "IEM": render.MapRadarIEMBG, "HRRR": render.MapRadarModelBG,
-	"NWS": render.MapChipNWSBG, "NDFD": render.MapChipNDFDBG, "O-METEO": render.MapChipOMeteoBG,
-	"USGS": render.MapChipUSGSBG, "NIFC": render.MapChipNIFCBG, "HMS": render.MapChipHMSBG,
-	"NDBC": render.MapChipNDBCBG, "CO-OPS": render.MapChipCOOPSBG, "AIRNOW": render.MapChipAirNowBG,
-	"EPA":       render.MapChipEPABG, // UV's cold start (D-167)
-	"NHC":       render.MapChipNHCBG, // the credits' sources without a map layer yet (D-235)
-	"NWR":       render.MapChipNWRBG,
-	"FIRMS":     render.MapChipFIRMSBG,
-	"RELAYS":    render.MapChipRelaysBG,
-	"GEONAMES":  render.MapChipGeoNamesBG,
-	"OFM":       render.MapChipOFMBG,
-	"PIPER":     render.MapChipPiperBG,
-	"SWPC":      render.MapChipSWPCBG, // the Propagation mode's sources (0.19.0 FR-4.1)
-	"PYIRI":     render.MapChipPyIRIBG,
-	"IGRF-14":   render.MapChipIGRFBG,
-	"GIRO":      render.MapChipGIROBG,
-	"ITUHFPROP": render.MapChipITUBG,
-	"P.372":     render.MapChipITUBG, // ITU's blue, as ITUHFProp's: the noise constants (go-ionomaps NOTICE 5)
-	"MUF(3000)": render.MapChipMUFBG, // the Propagation mode's fields (D-165)
-	"foF2":      render.MapChipFoF2BG,
-	"RECORDED":  render.MapChipRecordedBG, // not a source: the history, appended after one (D-173, D-178)
-}
-
 // ChipKnown reports whether a source has a chip of its own, so the app can
-// hold every source it names to one (D-134).
-func ChipKnown(name string) bool {
-	_, ok := chipGrounds[name]
-	return ok
-}
-
-// chipFace is a source's chip, one way everywhere (D-134, the HUM LEAD's
-// "<space><space><label><space><space>"): its name, bold, black or white as
-// reads the more, on the source's own ground. MRMS≈ is MRMS's (D-132).
-func chipFace(face string) string {
-	ground, ok := chipGrounds[strings.TrimRight(face, "≈~")]
-	if !ok {
-		return "  " + face + "  "
-	}
-	return render.TintRaw("  "+face+"  ", render.ChipTones(ground))
-}
+// hold every source it names to one (D-134): the kit's chips' (frame.ChipKnown).
+func ChipKnown(name string) bool { return frame.HasChip(name) }
 
 // chipDimmed is a chip whose source fed nothing shown: its words in the
 // muted tone the app dims with (D-143), on no ground (D-168), and in
@@ -81,39 +42,6 @@ func mapBadge(title, chip, moment string) string {
 		}
 	}
 	return " " + strings.Join(parts, "  ") + " "
-}
-
-// tabMinLeft is the least of the frame's top edge a tab leaves to the
-// window's title.
-const tabMinLeft = 12
-
-// titleChrome is the top edge around a window's title up to the tab: the
-// corner and its rule before the title, a space and a rule after it.
-const titleChrome = 6
-
-// tabCol is the column a badge's tab opens at on a window's frame.
-func tabCol(rows []string, words string) int {
-	if len(rows) == 0 {
-		return 0
-	}
-	return render.Width(rows[0]) - render.Width(words) - 2
-}
-
-// withTab joins a badge to a window's frame as a tab on its top right
-// (D-120): the frame's top edge opens into it, its words on the first row
-// against the frame's right side, and its bottom edge closes into that side.
-// As wide as its words; where the window is too narrow to leave its title
-// room, the frame is left as it is.
-func withTab(rows []string, words string, g render.BoxGlyphs) []string {
-	w := render.Width(words)
-	if len(rows) < 3 || w == 0 {
-		return rows
-	}
-	col := tabCol(rows, words)
-	if col < tabMinLeft {
-		return rows
-	}
-	return spliceBox(rows, []string{g.T, g.Rail + words, g.BL + strings.Repeat(g.Rule, w) + g.R}, 0, col)
 }
 
 // scrubAlign is where a label under the scrubber sits against its point.
@@ -146,7 +74,7 @@ type scrubber struct {
 // draw is the scrubber's three rows at a width: the words over the cursor;
 // the bar between the step keys' chips, its ticks and its cursor; the words
 // under it. Too narrow for a bar of ten cells, three blank rows.
-func (mm mapModel) draw(s scrubber, width int, e mapEnv) []string {
+func (mm MapModel) draw(s scrubber, width int, e MapEnv) []string {
 	o := e.Opts
 	arrow := strings.NewReplacer("shift+left", "shift+←", "shift+right", "shift+→") // the sketch's faces (D-86)
 	if o.ASCII {

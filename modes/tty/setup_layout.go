@@ -12,6 +12,8 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -68,7 +70,7 @@ func (d Dashboard) tabWidth() int {
 	o := d.opts()
 	blocks := d.setupBlocks(o)
 	want := max(widestBlock(blocks), render.Width(d.tabRowAt(o, d.tabsShown(), " ", "  ")))
-	return max(setupOneColWidth, min(d.setupMaxWidth(o), want+panelFrame+panelRail+columnMargin))
+	return max(setupOneColWidth, min(d.setupMaxWidth(o), want+frame.PanelFrame+panelRail+columnMargin))
 }
 
 // setupOneColWidth is the window's floor, which the DATA group's lines were
@@ -125,7 +127,7 @@ func (d Dashboard) dataGroupLines(o render.Opts, b setupBlock, at int, focus set
 	// LISTENER's (D-18 row 1) and the provider key is SHARED (row 3), so this
 	// group is half-drawn on the console rather than skipped.
 	if d.rowVisible(rowLocation) {
-		b.lines = append(b.lines, d.setupLocationLines(o, setupMark(o, focus == rowLocation))...)
+		b.lines = append(b.lines, d.setupLocationLines(o, controls.Mark(o, focus == rowLocation))...)
 		if focus == rowLocation {
 			b.at, b.end = at, len(b.lines)
 		}
@@ -137,20 +139,20 @@ func (d Dashboard) dataGroupLines(o render.Opts, b setupBlock, at int, focus set
 	// along: DATA answers "where is this app pointed" for whichever subject
 	// the surface has.
 	if d.rowVisible(rowTransmitter) {
-		b.lines = append(b.lines, d.setupTransmitterLines(o, setupMark(o, focus == rowTransmitter))...)
+		b.lines = append(b.lines, d.setupTransmitterLines(o, controls.Mark(o, focus == rowTransmitter))...)
 		if focus == rowTransmitter {
 			b.at, b.end = at, len(b.lines)
 		}
 		b.lines = append(b.lines, "")
 		at = len(b.lines)
-		b.lines = append(b.lines, d.setupServiceLines(o, setupMark(o, focus == rowServiceRadius))...)
+		b.lines = append(b.lines, d.setupServiceLines(o, controls.Mark(o, focus == rowServiceRadius))...)
 		if focus == rowServiceRadius {
 			b.at, b.end = at, len(b.lines)
 		}
 		b.lines = append(b.lines, "")
 		at = len(b.lines)
 	}
-	b.lines = append(b.lines, d.setupKeyLines(o, setupMark(o, focus == rowFIRMSKey))...)
+	b.lines = append(b.lines, d.setupKeyLines(o, controls.Mark(o, focus == rowFIRMSKey))...)
 	if focus == rowFIRMSKey {
 		b.at, b.end = at, len(b.lines)
 	}
@@ -178,26 +180,26 @@ func (d Dashboard) setupBlock(o render.Opts, g setupGroupID) setupBlock {
 		b.lines = append(b.lines, d.toneLines(o)...)
 		b.at, b.end = at+toneLineOf(classRowOrder(), focus), len(b.lines)
 	case groupStation:
-		b.lines = append(b.lines, d.setupTransmitterLines(o, setupMark(o, focus == rowTransmitter))...)
+		b.lines = append(b.lines, d.setupTransmitterLines(o, controls.Mark(o, focus == rowTransmitter))...)
 		if focus == rowTransmitter {
 			b.at, b.end = at, len(b.lines)
 		}
 		b.lines = append(b.lines, "")
 		svc := len(b.lines)
-		b.lines = append(b.lines, d.setupServiceLines(o, setupMark(o, focus == rowServiceRadius))...)
+		b.lines = append(b.lines, d.setupServiceLines(o, controls.Mark(o, focus == rowServiceRadius))...)
 		if focus == rowServiceRadius {
 			b.at, b.end = svc, len(b.lines)
 		}
 	case groupMap:
-		ml, mAt := d.mapModel.mapSettingLines(o, d.mapSettings(), nil, 0, d.mapEnv())
+		ml, mAt := d.mapModel.SettingLines(o, d.mapSettings(), nil, 0, d.mapEnv())
 		b.lines = append(b.lines, ml...)
 		b.at, b.end = at+mAt, len(b.lines)
 	case groupLayers:
-		ll, lAt := d.mapModel.layerLines(o, d.mapSettings(), d.mapEnv())
+		ll, lAt := d.mapModel.LayerLines(o, d.mapSettings(), d.mapEnv())
 		b.lines = append(b.lines, ll...)
 		b.at, b.end = at+lAt, at+lAt+1
 	case groupMapLayers:
-		ml, mAt := d.mapModel.mapLayerLines(o, d.mapSettings(), nil, 0)
+		ml, mAt := d.mapModel.DetailLines(o, d.mapSettings(), nil, 0)
 		b.lines = append(b.lines, ml...)
 		b.at, b.end = at+mAt, len(b.lines)
 	case groupHistory:

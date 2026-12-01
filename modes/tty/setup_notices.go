@@ -6,27 +6,16 @@ package tty
 // label, " - ", and the words wrapped under their own column.
 
 import (
-	"strconv"
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
-)
-
-// noticeTone is what kind of thing a notice says, which its mark's colour
-// tells.
-type noticeTone int
-
-const (
-	noticeInfo noticeTone = iota // a fact: a size, a rate, a place
-	noticeWarn                   // a cost to weigh before choosing
-	noticeDone                   // an action's outcome
-	noticeFail                   // an action that did not finish
 )
 
 // settingsNotice is one notice: the setting it is about, and its words.
 type settingsNotice struct {
 	label, text string
-	tone        noticeTone
+	tone        controls.Tone
 }
 
 // noticeSlot is a place in a tab's notice area: the notice it shows now, if
@@ -46,7 +35,7 @@ const noticeIndent = creditIndent
 // first line. Measured plain, so the colours never move the column.
 func noticeRows(n settingsNotice, width, labelW int) []string {
 	mark := "! " + n.label
-	if code := n.tone.code(); code != "" {
+	if code := n.tone.Code(); code != "" {
 		mark = render.Tint(mark, code)
 	}
 	lead := strings.Repeat(" ", noticeIndent) + mark + strings.Repeat(" ", max(0, labelW-render.Width(n.label))) + " - "
@@ -61,19 +50,6 @@ func noticeRows(n settingsNotice, width, labelW int) []string {
 		out = append(out, strings.Repeat(" ", leadW)+w)
 	}
 	return out
-}
-
-// code is the tone's colour; a fact keeps the window's own.
-func (t noticeTone) code() string {
-	switch t {
-	case noticeWarn:
-		return render.Tok(render.AlertLabel)
-	case noticeDone:
-		return render.Tok(render.ProviderOK)
-	case noticeFail:
-		return render.Tok(render.AlertDanger)
-	}
-	return ""
 }
 
 // setupNotices is the open tab's notice area, a blank setting it off the
@@ -121,7 +97,7 @@ func (d Dashboard) tabNoticeSlots() []noticeSlot {
 	case tabRadio:
 		slots = []noticeSlot{d.castNoticeSlot()}
 	case tabBroadcaster:
-		slots = []noticeSlot{slotOf(settingsNotice{"Audio", sharedDeviceNote, noticeInfo}, true)} // FR-2.2, D-85
+		slots = []noticeSlot{slotOf(settingsNotice{"Audio", sharedDeviceNote, controls.ToneInfo}, true)} // FR-2.2, D-85
 	}
 	kept := slots[:0]
 	for _, s := range slots { // the tab's slots (P10-02)
@@ -148,28 +124,23 @@ func slotOf(n settingsNotice, shown bool, could ...string) noticeSlot {
 // while their rows are chosen the UV cities' asks and the HF refresh and
 // stations.
 func (d Dashboard) mapNoticeSlots() []noticeSlot {
-	return []noticeSlot{
-		slotOf(settingsNotice{"Temperature", meteredNote, noticeWarn}, !d.mapModel.mapTempNDFD),
-		slotOf(settingsNotice{"Rain Day 4+", rainFullNote, noticeWarn}, d.mapModel.mapRainFull),
-		slotOf(settingsNotice{"UV cities", uvCitiesNote(d.mapModel.mapUVCities), noticeInfo}, d.setup.focus == rowMapUVCities, uvCitiesNote(uvCityChoices[len(uvCityChoices)-1])),
-		slotOf(settingsNotice{"HF refresh", propRefreshNote(d.mapModel.mapPropRefresh), noticeInfo}, d.setup.focus == rowMapPropRefresh, propRefreshNote(refreshEvery10)),
-		slotOf(settingsNotice{"HF stations", stationsNote(d.mapModel.mapPropNoGIRO), noticeInfo}, d.setup.focus == rowMapPropStations, stationsNote(false)),
-	}
+	n := d.mapModel.Notices(setupRowOf(d.setup.focus).mapRow)
+	return []noticeSlot{mapSlot(n[0]), mapSlot(n[1]), mapSlot(n[2]), mapSlot(n[3]), mapSlot(n[4])}
+}
+
+// mapSlot is a slot for one of the map's notices.
+func mapSlot(n MapNotice) noticeSlot {
+	return slotOf(settingsNotice{n.Label, n.Text, n.Tone}, n.Shown, n.Room)
 }
 
 // mapLayersNoticeSlots are the Map Layers tab's (D-364): what the layers
 // cost, and what the map keeps or what clearing it did.
 func (d Dashboard) mapLayersNoticeSlots() []noticeSlot {
-	head, detail := costWarningParts(d.mapModel.mapCost)
-	worstHead, worstDetail := costWarningParts(worstMapCost)
 	return []noticeSlot{
-		slotOf(settingsNotice{"Map layers", strings.TrimSpace(head + " " + detail), noticeWarn}, true, worstHead+" "+worstDetail),
-		d.outcomeSlot("Map data", d.cfg.MapRetention, rowMapClear, mapClearedNote(MapCleared{Files: 99999, Zones: 99999})),
+		mapSlot(d.mapModel.LayersNotice()),
+		d.outcomeSlot("Map data", d.cfg.MapRetention, rowMapClear, ClearedNote(MapCleared{Files: 99999, Zones: 99999})),
 	}
 }
-
-// worstMapCost is the largest estimate the layers' notice is kept room for.
-var worstMapCost = MapCost{Bytes: 999_900_000, Requests: 99_999}
 
 // historyNoticeSlot is the Data tab's: how much the history holds and where,
 // or what clearing it did.
@@ -199,15 +170,9 @@ func (d Dashboard) castNoticeSlot() noticeSlot {
 	if setupRowOf(focus).group == groupCast {
 		n.text = d.castNote(focus)
 		if name := d.setup.cast.Names[roleOf(focus)]; name != "" && !d.voiceInstalled(name) {
-			n.tone = noticeWarn
+			n.tone = controls.ToneWarn
 		}
 	}
-	longest := strings.Repeat("W", pickerNameW) + " not installed - press p again to download (" + voiceDownloadSize + ")"
+	longest := strings.Repeat("W", controls.PickerNameW) + " not installed - press p again to download (" + voiceDownloadSize + ")"
 	return slotOf(n, true, longest)
-}
-
-// mapClearedNote says what "Clear map data" removed, under the Map data
-// label.
-func mapClearedNote(r MapCleared) string {
-	return "Cleared: " + strconv.Itoa(r.Files) + " tile files and " + strconv.Itoa(r.Zones) + " zone outlines removed."
 }

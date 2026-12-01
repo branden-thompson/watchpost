@@ -8,6 +8,7 @@ import (
 
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
@@ -173,7 +174,7 @@ func TestTheSourcesBadgesSayWhatFedTheSnapshot(t *testing.T) {
 		for badge, lit := range c.lit {
 			want := chipDimmed(badge)
 			if lit {
-				want = chipFace(badge)
+				want = frame.ChipFace(badge)
 			}
 			if !strings.Contains(head, want) {
 				t.Errorf("%s: %s is not %s: %q", c.name, badge, map[bool]string{true: "lit", false: "dimmed"}[lit], head)

@@ -32,12 +32,12 @@ func pressMap(t *testing.T, d Dashboard, key string) Dashboard {
 // weather mode last used.
 func TestThePropagationModeIsAKeymapAction(t *testing.T) {
 	b := defaultMapKeyMap()[actMapProp]
-	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(mapActions, actMapProp) {
-		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(mapActions, actMapProp))
+	if !slices.Equal(b.Keys, []string{"P"}) || b.Help != "Propagation On / Off" || !slices.Contains(MapActions, actMapProp) {
+		t.Fatalf("P is %+v, listed %v; want P, Propagation On / Off, among the map's actions", b, slices.Contains(MapActions, actMapProp))
 	}
 	var help []string
-	for _, r := range mapHelpRows(defaultMapKeyMap(), false) {
-		help = append(help, r.keys+"  "+r.help)
+	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
+		help = append(help, r.Keys+"  "+r.Help)
 	}
 	if text := strings.Join(help, "\n"); !strings.Contains(text, "P") || !strings.Contains(text, "Propagation") {
 		t.Errorf("Help does not list P and the Propagation mode:\n%s", text)

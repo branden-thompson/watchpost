@@ -28,23 +28,33 @@ import (
 const densityRule = "P10-05-INVARIANT-DENSITY"
 
 // measured is a density finding's figure; floor is a row's ratified one, and
-// fileFloor one file's within a row, written after the file's path.
+// ownFloor that floor as D-277 states it, "FLOOR x.xx over n", which a row
+// can hold beside a floor it only mentions (0.19.6 D-108); fileFloor is one
+// file's within a row, written after the file's path.
 var (
 	measured  = regexp.MustCompile(`invariant density ([0-9]+\.[0-9]+)`)
 	floor     = regexp.MustCompile(`FLOOR ([0-9]+\.[0-9]+)`)
+	ownFloor  = regexp.MustCompile(`FLOOR ([0-9]+\.[0-9]+) over [0-9]+`)
 	fileFloor = regexp.MustCompile(`(\S+\.go) FLOOR ([0-9]+\.[0-9]+)`)
 )
 
 // floorFor is the floor a row's reason holds file to: the file's own when the
 // reason names one for it, else the row's, read with every file's own taken
-// out so one cannot stand for the row.
+// out so one cannot stand for the row. The row's is the last it states as
+// "FLOOR x.xx over n", so a floor the reason only mentions, its parent's say,
+// cannot stand for it (0.19.6 D-108); a row with none in that form is held to
+// its first "FLOOR x.xx".
 func floorFor(reason, file string) []string {
 	for _, m := range fileFloor.FindAllStringSubmatch(reason, -1) { // bounded by the reason (P10-02)
 		if m[1] == file {
 			return []string{m[0], m[2]}
 		}
 	}
-	return floor.FindStringSubmatch(fileFloor.ReplaceAllString(reason, ""))
+	rest := fileFloor.ReplaceAllString(reason, "")
+	if own := ownFloor.FindAllStringSubmatch(rest, -1); len(own) > 0 {
+		return own[len(own)-1]
+	}
+	return floor.FindStringSubmatch(rest)
 }
 
 // finding is the part of a2dh's finding this reads.
@@ -74,7 +84,7 @@ func run(args []string, out, errOut io.Writer) int {
 		if err := selfTest(); err != nil {
 			return fail(1, "p10floor SELF-TEST FAILED:", err)
 		}
-		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, an unread figure refused (OK)")
+		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, a row held to its own floor beside one it mentions, an unread figure refused (OK)")
 		return 0
 	}
 	b, err := os.ReadFile(args[0])
@@ -168,6 +178,14 @@ func selfTest() error {
 	}
 	if held != 2 || len(under) != 1 || !strings.HasPrefix(under[0], "planted/p.go") {
 		return fmt.Errorf("a file's own floor: %d held, under %v; want 2 held and planted/p.go alone under the row's", held, under)
+	}
+	another := "moved from where it rode its parent's row (FLOOR 0.42). FLOOR 0.64 over 33 changed functions"
+	held, under, _, err = judge([]finding{row("0.60", another)})
+	if err != nil {
+		return err
+	}
+	if held != 1 || len(under) != 1 {
+		return fmt.Errorf("a row naming another's floor before its own: %d held, under %v; want it held to its own, 0.64, and under it", held, under)
 	}
 	_, _, _, err = judge([]finding{{File: "planted/p.go", RuleID: densityRule, Message: "no figure", Exempted: true, ExemptReason: "FLOOR 0.43"}})
 	if err == nil {

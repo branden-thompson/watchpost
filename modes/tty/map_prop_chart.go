@@ -6,13 +6,14 @@ package tty
 
 import (
 	"fmt"
-	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
+	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -44,9 +45,9 @@ func chartKeysFrom(overrides term.KeyMap) (term.KeyMap, error) {
 	return scopeKeysFrom(defaultChartKeyMap(), overrides)
 }
 
-// chartKeyMap is the chart's bindings as the listener has them; the
+// ChartKeys is the chart's bindings as the listener has them; the
 // defaults for a hand-built dashboard.
-func (mm mapModel) chartKeyMap() term.KeyMap {
+func (mm MapModel) ChartKeys() term.KeyMap {
 	if mm.chartKeys == nil {
 		return defaultChartKeyMap()
 	}
@@ -87,7 +88,7 @@ type propChartMsg struct{ chart propChart }
 // propChartWanted is the chart the window wants: for the snapshot shown and
 // the mode's origin (D-193), in the Propagation mode with the map shown;
 // false when there is nothing to work it out from.
-func (mm mapModel) propChartWanted(e mapEnv) (propChartKey, bool) {
+func (mm MapModel) propChartWanted(e MapEnv) (propChartKey, bool) {
 	shown, ok := mm.propShown()
 	origin := mm.mapPane.propOrigin
 	if !ok || !e.Shown || !mm.inPropagation(e) || !origin.ok {
@@ -100,14 +101,14 @@ func (mm mapModel) propChartWanted(e mapEnv) (propChartKey, bool) {
 	return key, true
 }
 
-// armPropChart asks for the chart when what it is worked out from has
+// ArmPropChart asks for the chart when what it is worked out from has
 // changed, once, in a command (FR-1.17): after every Update, as the map's
 // clock is armed. A chart from the map's centre waits for the view to settle -
 // unless the chart's own window is open: it holds the keys, so the view cannot
 // move under it, and the settle it would wait for waits in turn for the map to
 // be in front again (applyViewSettled), so the chart would never be asked.
-func (mm mapModel) armPropChart(e mapEnv) (mapModel, tea.Cmd) {
-	if mm.viewSettling() && mm.propRole(e).origin == propFromCentre && e.Window != mapModalPropChart {
+func (mm MapModel) ArmPropChart(e MapEnv) (MapModel, tea.Cmd) {
+	if mm.viewSettling() && mm.propRole(e).origin == propFromCentre && e.Window != MapModalPropChart {
 		return mm, nil
 	}
 	key, ok := mm.propChartWanted(e)
@@ -120,11 +121,11 @@ func (mm mapModel) armPropChart(e mapEnv) (mapModel, tea.Cmd) {
 // viewSettling is whether the view or the hour is still moving: an answer
 // from or to the map's centre, and the reach, are asked once it settles, not
 // at every step (P-1, D-227).
-func (mm mapModel) viewSettling() bool { return mm.mapPane.viewGen != mm.mapPane.viewAsked }
+func (mm MapModel) viewSettling() bool { return mm.mapPane.viewGen != mm.mapPane.viewAsked }
 
 // applyPropAnswer keeps an answer when it is to the ask made last - an older
 // ask's is dropped - and draws it; a reach is handed to the map as well.
-func (mm mapModel) applyPropAnswer(msg tea.Msg, e mapEnv) mapModel {
+func (mm MapModel) applyPropAnswer(msg tea.Msg, e MapEnv) MapModel {
 	switch v := msg.(type) {
 	case propChartMsg:
 		if v.chart.key != mm.mapPane.propChartAsked {
@@ -152,7 +153,7 @@ func (mm mapModel) applyPropAnswer(msg tea.Msg, e mapEnv) mapModel {
 // reach, the centre - is asked for: in a command, never in Update
 // (FR-1.17), when what it is worked out from has changed, and once; the
 // snapshot on screen is copied for it only then (P-5).
-func askAnswer[K comparable](mm *mapModel, wanted K, ok bool, held K, asked *K, work func(ionomaps.Snapshot, K) tea.Msg) tea.Cmd {
+func askAnswer[K comparable](mm *MapModel, wanted K, ok bool, held K, asked *K, work func(ionomaps.Snapshot, K) tea.Msg) tea.Cmd {
 	if !ok || wanted == held || wanted == *asked {
 		return nil
 	}
@@ -163,12 +164,12 @@ func askAnswer[K comparable](mm *mapModel, wanted K, ok bool, held K, asked *K, 
 
 // answered draws an answer kept, and says a refused one in diagnostics
 // (D-124), never to the listener.
-func (mm mapModel) answered(err error, what string, e mapEnv) mapModel {
+func (mm MapModel) answered(err error, what string, e MapEnv) MapModel {
 	if err != nil {
 		mm.problem("Propagation: "+what+" - "+err.Error(), e)
 	}
 	mm.mapPane.gen++
-	if e.Window == mapModalMap {
+	if e.Window == MapModalMap {
 		return mm.renderMap(e)
 	}
 	return mm
@@ -183,14 +184,14 @@ func workPropChart(snap ionomaps.Snapshot, key propChartKey) propChart {
 
 // propChartShown reports whether the chart answers for what the window
 // shows now.
-func (mm mapModel) propChartShown(e mapEnv) bool {
+func (mm MapModel) propChartShown(e MapEnv) bool {
 	key, ok := mm.propChartWanted(e)
 	c := mm.mapPane.propChart
 	return ok && key == c.key && c.err == nil && len(c.targets) == len(key.targets())
 }
 
 // propChartFailed reports whether the chart wanted could not be worked out.
-func (mm mapModel) propChartFailed(e mapEnv) bool {
+func (mm MapModel) propChartFailed(e MapEnv) bool {
 	key, ok := mm.propChartWanted(e)
 	c := mm.mapPane.propChart
 	return ok && key == c.key && c.err != nil
@@ -199,13 +200,13 @@ func (mm mapModel) propChartFailed(e mapEnv) bool {
 // propNotAvailable is what is said for an answer that could not be worked
 // out (AX-9): not "being worked out" for ever, and the key that asks again
 // (D-124: never an error without a way to resolve it).
-func (mm mapModel) propNotAvailable() string {
+func (mm MapModel) propNotAvailable() string {
 	return "not available; " + mm.firstKey(actMapRefresh) + " tries again"
 }
 
 // propBestLine is the block's line for the continents (D-176): each one's
 // highest open band, and the key that opens the chart.
-func (mm mapModel) propBestLine(e mapEnv) string {
+func (mm MapModel) propBestLine(e MapEnv) string {
 	if !mm.propChartShown(e) {
 		return ""
 	}
@@ -242,7 +243,7 @@ const (
 var propASCIIMarks = map[rune]string{propOpenGlyph: "O", propDisturbedGlyph: "D", propAbsorbedGlyph: "A", propWeakGlyph: "W", propClosedGlyph: "-", propNowGlyph: "v"}
 
 // mark is a chart glyph as the window draws it: under --ascii, its letter.
-func (mm mapModel) mark(g rune, e mapEnv) string {
+func (mm MapModel) mark(g rune, e MapEnv) string {
 	if e.Opts.ASCII {
 		return propASCIIMarks[g]
 	}
@@ -251,7 +252,7 @@ func (mm mapModel) mark(g rune, e mapEnv) string {
 
 // propChartRows are the chart's rows: the near-vertical area, then each
 // continent.
-func (mm mapModel) propChartRows() (names []string, rows []ionomaps.Answer) {
+func (mm MapModel) propChartRows() (names []string, rows []ionomaps.Answer) {
 	names = []string{fmt.Sprintf("Local, ~%d km", int(mm.mapPane.propChart.key.radiusKm))}
 	rows = []ionomaps.Answer{mm.mapPane.propChart.local}
 	for i, t := range mm.mapPane.propChart.key.targets() {
@@ -265,12 +266,12 @@ func (mm mapModel) propChartRows() (names []string, rows []ionomaps.Answer) {
 // propChartLines are the chart window's lines (D-176): the origin and the
 // hour; each row's bands now and its limit; the selected row's typical day,
 // band by hour, and whether now differs from it (D-135).
-func (mm mapModel) propChartLines(o render.Opts, e mapEnv) []string {
+func (mm MapModel) propChartLines(o render.Opts, e MapEnv) []string {
 	if mm.propChartFailed(e) {
-		return insetModalLines([]string{"The chart is " + mm.propNotAvailable() + "."}, debugProseWidth(o, propChartWidth))
+		return frame.InsetModalLines([]string{"The chart is " + mm.propNotAvailable() + "."}, frame.ProseWidth(o, propChartWidth))
 	}
 	if !mm.propChartShown(e) {
-		return insetModalLines([]string{"The chart is being worked out."}, debugProseWidth(o, propChartWidth))
+		return frame.InsetModalLines([]string{"The chart is being worked out."}, frame.ProseWidth(o, propChartWidth))
 	}
 	c := mm.mapPane.propChart
 	name := "the selected place"
@@ -329,7 +330,7 @@ func (mm mapModel) propChartLines(o render.Opts, e mapEnv) []string {
 // propChartControls is the chart window's controls line (AX-6), as every
 // window has: the arrows choose the row whose typical day is drawn, PgUp and
 // PgDn scroll, Esc or the chart's key closes it.
-func (mm mapModel) propChartControls(o render.Opts) string {
+func (mm MapModel) propChartControls(o render.Opts) string {
 	closeKeys := "esc"
 	if k := mm.firstKey(actMapChart); k != "" {
 		closeKeys = k + "/esc"
@@ -385,7 +386,7 @@ const propNameW = 16
 // propBandCells are a row's bands now, a glyph each under its band's
 // number, three cells a band: each band found by the band it names, never
 // by its place in the answer, a band the answer lacks left blank.
-func (mm mapModel) propBandCells(bands []ionomaps.BandStatus, e mapEnv) string {
+func (mm MapModel) propBandCells(bands []ionomaps.BandStatus, e MapEnv) string {
 	var b strings.Builder
 	for _, hb := range hfBands {
 		s, found := ionomaps.BandStatus{}, false
@@ -415,7 +416,7 @@ func (mm mapModel) propBandCells(bands []ionomaps.BandStatus, e mapEnv) string {
 
 // propGlyph is a band's mark: open in the providers' working tone, above the
 // upper limit muted, no data blank.
-func (mm mapModel) propGlyph(open, noData bool, e mapEnv) string {
+func (mm MapModel) propGlyph(open, noData bool, e MapEnv) string {
 	switch {
 	case noData:
 		return " "
@@ -426,7 +427,7 @@ func (mm mapModel) propGlyph(open, noData bool, e mapEnv) string {
 }
 
 // propDayHead marks the typical day's hours every three, and the hour shown.
-func (mm mapModel) propDayHead(hour time.Time, e mapEnv) string {
+func (mm MapModel) propDayHead(hour time.Time, e MapEnv) string {
 	var b strings.Builder
 	b.WriteString(render.PadTo("", 6))
 	now := hour.UTC().Hour()
@@ -445,7 +446,7 @@ func (mm mapModel) propDayHead(hour time.Time, e mapEnv) string {
 
 // propDayRows are a target's typical day, a band a row, an hour a column:
 // open where the band is typically open that hour (D-135).
-func (mm mapModel) propDayRows(bands []ionomaps.BandStatus, e mapEnv) []string {
+func (mm MapModel) propDayRows(bands []ionomaps.BandStatus, e MapEnv) []string {
 	out := make([]string, 0, len(bands))
 	for _, s := range bands {
 		var b strings.Builder
@@ -463,16 +464,16 @@ func (mm mapModel) propDayRows(bands []ionomaps.BandStatus, e mapEnv) []string {
 }
 
 // openPropChart is B: the chart over the map, in the Propagation mode alone.
-func (mm mapModel) openPropChart(e mapEnv) mapWant {
+func (mm MapModel) openPropChart(e MapEnv) MapWant {
 	if !mm.inPropagation(e) {
-		return mapWant{}
+		return MapWant{}
 	}
-	return mapWant{Open: mapModalPropChart}
+	return MapWant{Open: MapModalPropChart}
 }
 
 // inPropagation reports whether the map is in the Propagation mode, every
 // mode named (W2.0).
-func (mm mapModel) inPropagation(e mapEnv) bool {
+func (mm MapModel) inPropagation(e MapEnv) bool {
 	switch mm.mapMode(e) {
 	case modePropagation:
 		return true
@@ -485,24 +486,24 @@ func (mm mapModel) inPropagation(e mapEnv) bool {
 // closes it, back to the map; its own previous and next target keys - the
 // arrows by default (D-256) - move the target its day is drawn for; the page
 // keys scroll; every other key does nothing.
-func (mm mapModel) onPropChartKey(key tea.KeyPressMsg) (mapModel, tea.Cmd, mapWant) {
+func (mm MapModel) onPropChartKey(key tea.KeyPressMsg) (MapModel, tea.Cmd, MapWant) {
 	k := key.String()
 	if act, ok := mm.mapKeys.Lookup(k); k == "esc" || (ok && act == actMapChart) {
-		return mm, nil, mapWant{Close: true}
+		return mm, nil, MapWant{Close: true}
 	}
-	if act, ok := mm.chartKeyMap().Lookup(k); ok && act == actChartPrev {
+	if act, ok := mm.ChartKeys().Lookup(k); ok && act == actChartPrev {
 		mm.mapPane.propChartRow = max(mm.mapPane.propChartRow-1, 0)
-		return mm, nil, mapWant{}
+		return mm, nil, MapWant{}
 	}
-	if act, ok := mm.chartKeyMap().Lookup(k); ok && act == actChartNext {
+	if act, ok := mm.ChartKeys().Lookup(k); ok && act == actChartNext {
 		mm.mapPane.propChartRow = min(mm.mapPane.propChartRow+1, len(mm.mapPane.propChart.key.targets()))
-		return mm, nil, mapWant{}
+		return mm, nil, MapWant{}
 	}
 	switch k {
 	case "pgup":
-		return mm, nil, mapWant{ModalNav: "nav-up"}
+		return mm, nil, MapWant{ModalNav: "nav-up"}
 	case "pgdown":
-		return mm, nil, mapWant{ModalNav: "nav-down"}
+		return mm, nil, MapWant{ModalNav: "nav-down"}
 	}
-	return mm, nil, mapWant{}
+	return mm, nil, MapWant{}
 }

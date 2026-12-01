@@ -110,16 +110,16 @@ func TestAPropagationFieldCrossesTheSea(t *testing.T) {
 func TestEveryPropagationControlIsAnAction(t *testing.T) {
 	km := defaultMapKeyMap()
 	for act, key := range map[term.Action]string{actMapProp: "P", actMapLayer: "L", actMapRefresh: "U", actMapFind: "/"} {
-		if !slices.Equal(km[act].Keys, []string{key}) || !slices.Contains(mapActions, act) || km[act].Help == "" {
-			t.Errorf("%s is %+v, listed %v; want %s", act, km[act], slices.Contains(mapActions, act), key)
+		if !slices.Equal(km[act].Keys, []string{key}) || !slices.Contains(MapActions, act) || km[act].Help == "" {
+			t.Errorf("%s is %+v, listed %v; want %s", act, km[act], slices.Contains(MapActions, act), key)
 		}
 		if keys, err := mapKeysFrom(term.KeyMap{act: {Keys: []string{"ctrl+t"}}}); err != nil || !slices.Equal(keys[act].Keys, []string{"ctrl+t"}) {
 			t.Errorf("[keys] did not rebind %s: %v %v", act, keys[act].Keys, err)
 		}
 	}
 	var help []string
-	for _, r := range mapHelpRows(km, false) {
-		help = append(help, r.keys+"  "+r.help)
+	for _, r := range MapHelpRows(km, false) {
+		help = append(help, r.Keys+"  "+r.Help)
 	}
 	text := strings.Join(help, "\n")
 	for _, want := range []string{"L", "U", "Layer", "Refresh"} {

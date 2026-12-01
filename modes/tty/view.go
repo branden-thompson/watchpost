@@ -22,7 +22,7 @@ func (d Dashboard) View() tea.View {
 	o := fl.o
 	var b strings.Builder
 	b.Grow(len(priority) + len(recent) + 8192) // one buffer for the frame, no growth copies (Q3)
-	for range topInset {                       // top padding: 2 blank lines (UAT 10.3), written without allocating
+	for range frame.TopInset {                 // top padding: 2 blank lines (UAT 10.3), written without allocating
 		b.WriteByte('\n')
 	}
 	b.WriteString(d.header(o))
@@ -33,7 +33,7 @@ func (d Dashboard) View() tea.View {
 	overlay, y := d.modalView(o), -1 // centred (UAT 8.3: lipgloss compositing)
 	if overlay != "" {
 		if d.modal == modalMap {
-			y = topInset // the Map window alone runs from the top inset to the bottom one (D-194)
+			y = frame.TopInset // the Map window alone runs from the top inset to the bottom one (D-194)
 		}
 		content = render.OverlayAt(content, overlay, d.width, y) // the one open window
 	}
@@ -115,13 +115,13 @@ func (d Dashboard) renderModal(o render.Opts) string {
 	case modalMap:
 		return d.mapWindow(o)
 	case modalPropAck:
-		return d.floatModal(o, d.modalWidth(), "Propagation", d.mapModel.propAckLines(o)) // D-46, D-81
+		return d.floatModal(o, d.modalWidth(), "Propagation", d.mapModel.Lines(MapModalPropAck, o, d.mapEnv())) // D-46, D-81
 	case modalPropChart:
-		return d.floatModal(o, d.modalWidth(), "Best Bands", d.mapModel.propChartLines(o, d.mapEnv())) // D-176
+		return d.floatModal(o, d.modalWidth(), "Best Bands", d.mapModel.Lines(MapModalPropChart, o, d.mapEnv())) // D-176
 	case modalPropFreq:
-		return d.floatModal(o, d.modalWidth(), "Your Frequency", d.mapModel.propFreqLines(o)) // D-178
+		return d.floatModal(o, d.modalWidth(), "Your Frequency", d.mapModel.Lines(MapModalPropFreq, o, d.mapEnv())) // D-178
 	case modalPropFind:
-		return d.floatModal(o, d.modalWidth(), "Find a Place", d.mapModel.propFindLines(o)) // FR-1.10
+		return d.floatModal(o, d.modalWidth(), "Find a Place", d.mapModel.Lines(MapModalPropFind, o, d.mapEnv())) // FR-1.10
 	case modalSevere:
 		return d.severeModal(o) // 0.13.0
 	case modalCard:
@@ -144,16 +144,7 @@ func (d Dashboard) renderModal(o render.Opts) string {
 
 // modalMax is the modal body height budget (UAT 10.4: expand to fit tall
 // terminals, window + rail on short ones).
-func (d Dashboard) modalMax() int { return modalRows(d.height, d.modal == modalMap) }
-
-// modalRows is that budget at a height, the map's window or another's, for
-// the Dashboard and the map alike (0.19.6 A-31: the map derives its sizes).
-func modalRows(height int, mapWindow bool) int {
-	if mapWindow {
-		return mapCeilingAt(height) // D-194: the Map window runs from the top inset to the bottom one
-	}
-	return max(5, height-12)
-}
+func (d Dashboard) modalMax() int { return frame.ModalRows(d.height, d.modal == modalMap) }
 
 // modalWidth is the open modal's width — ONE source for the render sites
 // and the scroll bounds.
@@ -178,7 +169,7 @@ func (d Dashboard) modalWidth() int {
 		_, w, _ := d.aboutPlan(d.opts(), d.opts().Width) // two columns of data sets when they fit (W21.2)
 		return w
 	case modalMap, modalPropAck, modalPropChart, modalPropFreq, modalPropFind:
-		return mapWindowWidth(mapModalOf(d.modal), d.width) // the map's windows' widths are the map's
+		return MapWindowWidth(mapModalOf(d.modal), d.width) // the map's windows' widths are the map's
 	case modalHelp:
 		return d.helpWidth(d.opts(), d.opts().Width) // two columns when they fit, else the single column
 	case modalCard:
@@ -191,26 +182,6 @@ func (d Dashboard) modalWidth() int {
 		return 130 // every column at 133 cols, DETECTION included; the ladder below
 	}
 	return 56 // help, add/lookup, remove, theme
-}
-
-// mapWindowColsAt is the map window's width at a terminal's width: 85% of
-// it (D-194, from U1-13's 80%), at least a 69-column map and its borders
-// (FR-1.4, U1-27), never past the frame. Its own function, so the map's
-// sizing reads it without the switch above - whose Help arm leads back to
-// the window's height, a cycle P10 forbids (W14, D-159).
-func mapWindowColsAt(width int) int {
-	return max(min(width-2, max(width*mapWindowPct/100, mapMinBody.Cols+2)), 10)
-}
-
-// mapWindowPct is the Map window's share of the terminal's width (D-194).
-const mapWindowPct = 85
-
-// mapCeilingAt is the Map window's body budget at a terminal's height
-// (D-194): every row between the frame's top and bottom insets but its two
-// borders; never fewer than five. The window's height, the map's rows and the
-// notes' collapse (D-159) all read it.
-func mapCeilingAt(height int) int {
-	return max(5, height-topInset-bottomInset-2)
 }
 
 // modalLines is the open modal's full body, wrapped exactly as the
@@ -241,7 +212,7 @@ func (d Dashboard) modalLines() []string {
 	case modalAbout:
 		raw = d.aboutLines(o)
 	case modalMap, modalPropAck, modalPropChart, modalPropFreq, modalPropFind:
-		return d.mapModel.windowLines(d.mapEnv()) // the map wraps its own windows' bodies, as here
+		return d.mapModel.WindowLines(d.mapEnv()) // the map wraps its own windows' bodies, as here
 	case modalSevere:
 		raw = d.severeDetailLines(o) // only the record scrolls; the table windows itself
 	case modalCard:
@@ -273,20 +244,7 @@ func (d Dashboard) wrapModal(lines []string, w int) []string {
 // scroll has to count in the coordinates the panel draws in (FR-5), and asking
 // twice costs a second wrap of the whole body on the memo-miss frame.
 func (d Dashboard) wrapModalAt(lines []string, w int) ([]string, int) {
-	return wrapModalRows(lines, w, d.modal == modalMap, d.modalMax())
-}
-
-// wrapModalRows is that wrap for a window rows high, the map's flush or
-// another's inset, for the Dashboard and the map alike.
-func wrapModalRows(lines []string, w int, mapWindow bool, rows int) ([]string, int) {
-	used := 4 // the two borders and the panel's inset
-	if mapWindow {
-		used = 2 // the map window is flush: its borders alone (UAT-1 U1-27)
-	}
-	if full := render.WrapLines(lines, w-used); len(full) <= rows {
-		return full, w - used
-	}
-	return render.WrapLines(lines, w-used-modalRailCols), w - used - modalRailCols
+	return frame.WrapModalRows(lines, w, d.modal == modalMap, d.modalMax())
 }
 
 // footerModalScrollMax is how far a pinned-footer window scrolls: its wrapped
@@ -429,17 +387,17 @@ func (d Dashboard) mapWindow(o render.Opts) string {
 	o.Flush = true
 	fg, bg := render.ModalTone(d.darkBG)
 	e := d.mapEnv()
-	body, title, words := d.wrapModal(d.mapModel.mapBodyLines(e), o.Width), d.mapModel.mapTitle(e), d.mapModel.mapBadgeWords(e)
+	body, title, words := d.wrapModal(d.mapModel.Lines(MapModalMap, o, e), o.Width), d.mapModel.Title(e), d.mapModel.BadgeWords(e)
 	panel := o.ScrollPanel(title, body, d.modalScroll, d.modalMax())
 	rows := strings.Split(panel, "\n")
-	if room := tabCol(rows, words) - titleChrome; words != "" && render.Width(title) > room && room > 0 {
+	if room := frame.TabCol(rows, words) - frame.TitleChrome; words != "" && render.Width(title) > room && room > 0 {
 		// THE TITLE GIVES WAY, NEVER THE TAB: the tab says the moment and
 		// STALE, which are never hidden (FR-5.4).
 		dots := o.Glyphs().Ellipsis
 		short := strings.TrimRight(render.TruncateCells(title, max(room-render.Width(dots), 1)), " ") + dots
 		rows = strings.Split(o.ScrollPanel(short, body, d.modalScroll, d.modalMax()), "\n")
 	}
-	return o.Block(strings.Join(withTab(rows, words, render.LightBox(o.ASCII)), "\n"), fg, bg)
+	return o.Block(strings.Join(frame.WithTab(rows, words, render.LightBox(o.ASCII)), "\n"), fg, bg)
 }
 
 func (d Dashboard) floatModalToned(o render.Opts, width int, title string, lines []string, fg, bg string) string {

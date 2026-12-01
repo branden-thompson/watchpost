@@ -18,6 +18,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -61,9 +62,9 @@ const radarRefresh = 2 * time.Minute
 // the last, a six-second loop would never be drawn at all. BUT A REGION LEFT
 // IS CANCELLED (D-130): its answer could not be drawn, and waiting for it
 // would make `1` two cold loops, about fifteen seconds (UAT-2 U2-35).
-func (mm mapModel) askRadar(e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) askRadar(e MapEnv) (MapModel, tea.Cmd) {
 	radar := mm.mapHooks.MapRadar
-	if radar == nil || mm.mapPane.m == nil || e.Window != mapModalMap {
+	if radar == nil || mm.mapPane.m == nil || e.Window != MapModalMap {
 		return mm, nil
 	}
 	region := mm.mapPane.region.Name
@@ -88,7 +89,7 @@ func (mm mapModel) askRadar(e mapEnv) (mapModel, tea.Cmd) {
 
 // refreshRadar asks again on new data only once the loop has stood for
 // radarRefresh.
-func (mm mapModel) refreshRadar(e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) refreshRadar(e MapEnv) (MapModel, tea.Cmd) {
 	if e.Now().Sub(mm.mapPane.radarAt) < radarRefresh {
 		return mm, nil
 	}
@@ -99,14 +100,14 @@ func (mm mapModel) refreshRadar(e mapEnv) (mapModel, tea.Cmd) {
 // has. A loop handed in is drawn once the library has prepared it - the
 // work's answer draws it - so the map is not redrawn in between, where the
 // radar would blink out (D-85). A want kept while this ran is asked now.
-func (mm mapModel) applyMapRadar(v mapRadarMsg, e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) applyMapRadar(v mapRadarMsg, e MapEnv) (MapModel, tea.Cmd) {
 	mm.mapPane.radarBusy = false
 	if mm.mapPane.radarStop != nil {
 		mm.mapPane.radarStop() // its context let go
 		mm.mapPane.radarStop = nil
 	}
 	m := mm.mapPane.m
-	if m == nil || e.Window != mapModalMap {
+	if m == nil || e.Window != MapModalMap {
 		return mm, nil
 	}
 	if v.region != mm.mapPane.region.Name { // a region left (D-130): nothing of it is drawn; the kept ask goes now
@@ -142,7 +143,7 @@ func (mm mapModel) applyMapRadar(v mapRadarMsg, e mapEnv) (mapModel, tea.Cmd) {
 		cmds = append(cmds, again)
 	}
 	if wait, region := v.radar.AheadIn, v.region; wait > 0 { // the hours ahead still owed (D-204)
-		cmds = append(cmds, tickAfter(e.Ticks, wait, mapRadarAgainMsg{region: region}))
+		cmds = append(cmds, frame.TickAfter(e.Ticks, wait, mapRadarAgainMsg{region: region}))
 	}
 	return mm, tea.Batch(cmds...)
 }
@@ -153,7 +154,7 @@ func (mm mapModel) applyMapRadar(v mapRadarMsg, e mapEnv) (mapModel, tea.Cmd) {
 // loop for up to four. Where a new box's loop is still refused, the new
 // loops go and the held ones come back: a zoom never leaves the map without
 // the radar it had. refused is the first refusal.
-func (mm mapModel) replaceLoops(had map[string]tuimaps.Overlay, want []tuimaps.Overlay) (given map[string]tuimaps.Overlay, set bool, refused error) {
+func (mm MapModel) replaceLoops(had map[string]tuimaps.Overlay, want []tuimaps.Overlay) (given map[string]tuimaps.Overlay, set bool, refused error) {
 	m := mm.mapPane.m
 	wanted := map[string]bool{}
 	for _, o := range want {
@@ -204,15 +205,15 @@ type mapRadarAgainMsg struct{ region string }
 
 // applyRadarAgain asks the radar again for the hours ahead, while the map is
 // open on the region they were owed for and the radar is on.
-func (mm mapModel) applyRadarAgain(v mapRadarAgainMsg, e mapEnv) (mapModel, tea.Cmd) {
-	if e.Window != mapModalMap || mm.mapPane.m == nil || v.region != mm.mapPane.region.Name || !mm.layerOn(RadarLayer, e) {
+func (mm MapModel) applyRadarAgain(v mapRadarAgainMsg, e MapEnv) (MapModel, tea.Cmd) {
+	if e.Window != MapModalMap || mm.mapPane.m == nil || v.region != mm.mapPane.region.Name || !mm.layerOn(RadarLayer, e) {
 		return mm, nil
 	}
 	return mm.askRadar(e)
 }
 
 // radarChipText is the chip's words: the source in use, or nothing.
-func (mm mapModel) radarChipText(e mapEnv) string {
+func (mm MapModel) radarChipText(e MapEnv) string {
 	if mm.mapPane.radarSource == "" || !mm.layerOn(RadarLayer, e) {
 		return ""
 	}
@@ -221,7 +222,7 @@ func (mm mapModel) radarChipText(e mapEnv) string {
 
 // radarFace is the radar's source as its chips say it: MRMS≈, its colours
 // read from its legend and so approximate (D-132), or IEM.
-func (mm mapModel) radarFace(ascii bool) string {
+func (mm MapModel) radarFace(ascii bool) string {
 	if mm.mapPane.radarSource != "MRMS" {
 		return mm.mapPane.radarSource
 	}
@@ -235,21 +236,21 @@ func (mm mapModel) radarFace(ascii bool) string {
 // source's chip in the badge's colours; the frame's time in the listener's
 // clock, STALE before it when the newest frame is old. It takes the
 // library's top-row stamp over (go-tuiMaps D-87).
-func (mm mapModel) radarBadge(e mapEnv) string {
+func (mm MapModel) radarBadge(e MapEnv) string {
 	if mm.radarChipText(e) == "" {
 		return ""
 	}
 	if mm.atForecast() { // the loop's hours ahead: a model's frames, said so (D-113)
-		chip := chipFace(mm.aheadName()) // its ground and label alone, no brackets (D-174)
+		chip := frame.ChipFace(mm.aheadName()) // its ground and label alone, no brackets (D-174)
 		return mapBadge(render.Tint("RADAR FCST", render.Tok(render.ModalTitle)), chip, mm.mapPane.radarBadgeTime)
 	}
-	chip := chipFace(mm.radarFace(e.Opts.ASCII))
+	chip := frame.ChipFace(mm.radarFace(e.Opts.ASCII))
 	return mapBadge(render.Tint("RADAR DATA", render.Tok(render.ModalTitle)), chip, mm.mapPane.radarBadgeTime)
 }
 
 // aheadName is the hours ahead's source as its chip says it: HRRR, or
 // O-METEO where they are Open-Meteo's (D-115), as temperature's chip says it.
-func (mm mapModel) aheadName() string {
+func (mm MapModel) aheadName() string {
 	if mm.mapPane.radarAhead == "Open-Meteo" {
 		return "O-METEO"
 	}
@@ -268,14 +269,14 @@ func newestObserved(st tuimaps.LoopState) time.Time {
 
 // atForecast reports whether the loop's moment shown is one of its hours
 // ahead (D-113).
-func (mm mapModel) atForecast() bool {
+func (mm MapModel) atForecast() bool {
 	return mm.mapPane.m != nil && mm.mapPane.radarAhead != "" && mm.mapPane.m.Loop().Forecast
 }
 
-// mapBadgeWords are the badge's words for the mode (D-92, D-94): radar's, or
+// BadgeWords are the badge's words for the mode (D-92, D-94): radar's, or
 // Forecast mode's in its place. The library draws no stamp while the badge
 // says the moment (go-tuiMaps D-87).
-func (mm mapModel) mapBadgeWords(e mapEnv) string {
+func (mm MapModel) BadgeWords(e MapEnv) string {
 	switch mm.mapMode(e) {
 	case modePropagation:
 		return mm.propagationBadge()
@@ -299,7 +300,7 @@ const (
 
 // handlePlayback drives the library's loop: the host keeps no playback state
 // of its own (go-tuiMaps L-1.13).
-func (mm mapModel) handlePlayback(act term.Action, e mapEnv) (mapModel, bool) {
+func (mm MapModel) handlePlayback(act term.Action, e MapEnv) (MapModel, bool) {
 	m := mm.mapPane.m
 	switch act {
 	case actMapPlay:
@@ -322,7 +323,7 @@ func (mm mapModel) handlePlayback(act term.Action, e mapEnv) (mapModel, bool) {
 
 // applyPlayback turns the library's playback on at the speed chosen (D-361):
 // the map opens stopped on the newest frame, and space plays (W8.9a).
-func (mm mapModel) applyPlayback() mapModel {
+func (mm MapModel) applyPlayback() MapModel {
 	m := mm.mapPane.m
 	if m == nil {
 		return mm
@@ -341,7 +342,7 @@ const radarStale = 10 * time.Minute
 // radarStatus is the loop's line: the source, the moment shown and how old
 // the newest frame is - stale marked, never hidden (FR-5.4) - where it is in
 // the loop, and whether it plays.
-func (mm mapModel) radarStatus(e mapEnv) string {
+func (mm MapModel) radarStatus(e MapEnv) string {
 	m := mm.mapPane.m
 	if m == nil || mm.mapPane.radarSource == "" || !mm.layerOn(RadarLayer, e) {
 		switch {
@@ -388,12 +389,12 @@ const radarExtraRows = 6
 // radarLegendRow is the radar's colours under the map (D-89), lightest to
 // heaviest, from the library's legend: a swatch a class, painted in the
 // class's own colour, or its words where colour is off.
-func (mm mapModel) radarLegendRow(width int) string {
+func (mm MapModel) radarLegendRow(width int) string {
 	return mm.rainRow("RADAR LEGEND │ ", "radar", width)
 }
 
 // rainRow is radar's colours as a row under a head of its own.
-func (mm mapModel) rainRow(head, preset string, width int) string {
+func (mm MapModel) rainRow(head, preset string, width int) string {
 	classes := mm.legendClasses(preset)
 	lighter, heavier := "LIGHTER ", " HEAVIER"
 	room := width - render.Width(head+lighter+heavier)
@@ -414,13 +415,13 @@ func (mm mapModel) rainRow(head, preset string, width int) string {
 
 // radarChip is the source in the badge's colours (D-83), for the status line
 // (D-89).
-func (mm mapModel) radarChip(ascii bool) string {
-	return chipFace(mm.radarFace(ascii))
+func (mm MapModel) radarChip(ascii bool) string {
+	return frame.ChipFace(mm.radarFace(ascii))
 }
 
 // radarBadgeTimeNow is the badge's time row: the moment shown in the
 // listener's clock, STALE before it past radarStale (FR-5.4: never hidden).
-func (mm mapModel) radarBadgeTimeNow(e mapEnv) string {
+func (mm MapModel) radarBadgeTimeNow(e MapEnv) string {
 	m := mm.mapPane.m
 	if m == nil || mm.radarChipText(e) == "" {
 		return ""
@@ -439,10 +440,10 @@ func (mm mapModel) radarBadgeTimeNow(e mapEnv) string {
 // radarTimelineOn reports whether the timeline's rows are held: in both
 // modes (D-94) - Radar mode's loop, or Forecast mode's steps - so the map's
 // size never depends on the mode.
-func (mm mapModel) radarTimelineOn() bool { return mm.mapHooks.MapRadar != nil }
+func (mm MapModel) radarTimelineOn() bool { return mm.mapHooks.MapRadar != nil }
 
 // radarChipWords are the R chip's words: the mode the key switches (D-94).
-func (mm mapModel) radarChipWords(e mapEnv) string {
+func (mm MapModel) radarChipWords(e MapEnv) string {
 	switch mm.mapMode(e) {
 	case modeRadar:
 		return "Radar On"
@@ -456,7 +457,7 @@ func (mm mapModel) radarChipWords(e mapEnv) string {
 // keys at its ends, a tick at now; beneath, the end times, OBSERVED before
 // now and FORECAST after it. Read from the library's loop in Update; the
 // window keeps no playback state of its own (go-tuiMaps L-1.13).
-func (mm mapModel) radarTimeline(width int, e mapEnv) []string {
+func (mm MapModel) radarTimeline(width int, e MapEnv) []string {
 	if mm.mapPane.m == nil || !mm.radarTimelineOn() {
 		return nil
 	}
@@ -470,7 +471,7 @@ func (mm mapModel) radarTimeline(width int, e mapEnv) []string {
 // radarScrubber is the loop's scrubber: where the frame shown is, where NOW
 // is, and the words under them, all by time along the loop; false with no
 // loop to draw.
-func (mm mapModel) radarScrubber(e mapEnv) (scrubber, bool) {
+func (mm MapModel) radarScrubber(e MapEnv) (scrubber, bool) {
 	m := mm.mapPane.m
 	if m == nil || mm.mapPane.radarSource == "" {
 		return scrubber{}, false
@@ -506,12 +507,12 @@ func (mm mapModel) radarScrubber(e mapEnv) (scrubber, bool) {
 }
 
 // clockAt is a moment in the listener's clock and zone.
-func (mm mapModel) clockAt(t time.Time, e mapEnv) string {
+func (mm MapModel) clockAt(t time.Time, e MapEnv) string {
 	return e.Opts.Clock.Time(t.In(e.Now().Location()))
 }
 
 // firstKey is an action's first bound key, as the listener's [keys] set it.
-func (mm mapModel) firstKey(act term.Action) string {
+func (mm MapModel) firstKey(act term.Action) string {
 	if keys := mm.mapKeys[act].Keys; len(keys) > 0 {
 		return keys[0]
 	}

@@ -20,6 +20,7 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -30,18 +31,6 @@ const (
 	actMapAlerts   term.Action = "map.alerts"   // U1-7: the Description box (D-365)
 	actMapOverlays term.Action = "map.overlays" // U1-9: the Overlays menu
 )
-
-// spliceBox lays a box over lines with its top-left cell at (row, col). Rows
-// past the lines are not drawn: the box is cut, the map never grows.
-func spliceBox(lines, box []string, row, col int) []string {
-	out := append([]string(nil), lines...)
-	for i, b := range box {
-		if r := row + i; r >= 0 && r < len(out) {
-			out[r] = render.SpliceCells(out[r], b, col)
-		}
-	}
-	return out
-}
 
 // boxed frames content in a box of an inner width, titled on its top edge.
 func boxed(title string, content []string, inner int) []string {
@@ -69,7 +58,7 @@ const mapDescOverflow = "… the rest: Settings, Maps, Description, Instead of t
 
 // descriptionBox is the description in a box (D-63). Longer than two thirds of the map,
 // it ends with a line saying where the whole text is.
-func (mm mapModel) descriptionBox(size tuimaps.Size, e mapEnv) []string {
+func (mm MapModel) descriptionBox(size tuimaps.Size, e MapEnv) []string {
 	inner := descriptionBoxInner(size.Cols)
 	var content []string
 	for _, l := range mm.describeUpTo(boxAlerts(size), e) {
@@ -89,11 +78,11 @@ func (mm mapModel) descriptionBox(size tuimaps.Size, e mapEnv) []string {
 }
 
 // withDescriptionBox lays the box over the map's upper left while it is open.
-func (mm mapModel) withDescriptionBox(lines []string, size tuimaps.Size, e mapEnv) []string {
+func (mm MapModel) withDescriptionBox(lines []string, size tuimaps.Size, e MapEnv) []string {
 	if !mm.mapPane.alertsOn || mm.mapPane.menuOn || len(lines) == 0 {
 		return lines // the menu takes the corner while it is open
 	}
-	return spliceBox(lines, mm.descriptionBox(size, e), 0, insetCols)
+	return frame.SpliceBox(lines, mm.descriptionBox(size, e), 0, insetCols)
 }
 
 // insetCols is where the map's first cell is in a drawn line: the first
@@ -105,7 +94,7 @@ const controlsInner = 17
 
 // controlsBox is the map's keys as chips (U1-11), the one pressed inverted
 // until its blink ends - the same acknowledgement the Settings pickers give.
-func (mm mapModel) controlsBox(e mapEnv) []string {
+func (mm MapModel) controlsBox(e MapEnv) []string {
 	o := e.Opts
 	return boxed("Controls", []string{
 		"    " + mm.controlCap(actMapPanUp, "↑", e) + "     " + mm.controlCap(actMapZoomIn, "+", e),
@@ -117,7 +106,7 @@ func (mm mapModel) controlsBox(e mapEnv) []string {
 
 // placeRow is the controls box's place line: [ and ] where the UI mode
 // steps through the places; where it does not (D-195), what the red ring is.
-func (mm mapModel) placeRow(e mapEnv) string {
+func (mm MapModel) placeRow(e MapEnv) string {
 	if !mm.mapRole(e).placeKeys {
 		return " red: service"
 	}
@@ -126,9 +115,9 @@ func (mm mapModel) placeRow(e mapEnv) string {
 
 // controlCap is a key's chip, inverted while it blinks (U1-11); a region
 // key blinks all six chips' - the one pressed among them.
-func (mm mapModel) controlCap(act term.Action, face string, e mapEnv) string {
+func (mm MapModel) controlCap(act term.Action, face string, e MapEnv) string {
 	o := e.Opts
-	if mm.mapPane.flash == act && clockOf(e.Now).Before(mm.mapPane.flashEnd) {
+	if mm.mapPane.flash == act && frame.ClockOf(e.Now).Before(mm.mapPane.flashEnd) {
 		return o.KeyCapInverted(face)
 	}
 	return o.KeyCap(face)
@@ -147,7 +136,7 @@ func regionCaps(o render.Opts, blink bool) string {
 // withControls lays the controls over the map's lower right, where there is
 // room for them beside the legend: a map under 14 rows or 60 columns draws
 // none (its keys are in Help and on the status line).
-func (mm mapModel) withControls(lines []string, size tuimaps.Size, e mapEnv) []string {
+func (mm MapModel) withControls(lines []string, size tuimaps.Size, e MapEnv) []string {
 	return spliceAt(lines, size, func(s tuimaps.Size) ([]string, int, int, bool) { return mm.controlsPlace(s, e) })
 }
 
@@ -157,13 +146,13 @@ func spliceAt(lines []string, size tuimaps.Size, place func(tuimaps.Size) ([]str
 	if !ok || len(lines) < size.Rows {
 		return lines
 	}
-	return spliceBox(lines, box, row, col)
+	return frame.SpliceBox(lines, box, row, col)
 }
 
 // controlsPlace is the controls box and where it lies, while it shows. ABOVE
 // THE LAST ROW: the library writes the scale and the credit there, and the
 // credit is the attribution, which is never covered (FR-14, UAT-1 U1-26).
-func (mm mapModel) controlsPlace(size tuimaps.Size, e mapEnv) (box []string, row, col int, ok bool) {
+func (mm MapModel) controlsPlace(size tuimaps.Size, e MapEnv) (box []string, row, col int, ok bool) {
 	if mm.radarTimelineOn() || size.Rows < 14 || size.Cols < 60 {
 		return nil, 0, 0, false
 	}
@@ -173,7 +162,7 @@ func (mm mapModel) controlsPlace(size tuimaps.Size, e mapEnv) (box []string, row
 
 // edgeChipText is the chip's words: the region beyond, with the arrow that
 // crosses to it on the side it points (D-81) - "US CARIBBEAN →", "← HAWAII".
-func (mm mapModel) edgeChipText() string {
+func (mm MapModel) edgeChipText() string {
 	next, ok := geo.Neighbour(mm.mapPane.region.Name, mm.mapPane.edge)
 	if !ok {
 		return ""
@@ -192,7 +181,7 @@ func (mm mapModel) edgeChipText() string {
 
 // edgeWords are the edge chip as a sentence, for a window without the
 // picture (AX-5): which edge, and the region the next press crosses to.
-func (mm mapModel) edgeWords() string {
+func (mm MapModel) edgeWords() string {
 	if !mm.mapPane.edgeShown {
 		return ""
 	}
@@ -215,12 +204,12 @@ func (mm mapModel) edgeWords() string {
 // withEdgeChip lays the chip at the edge it names while it shows: east and
 // west at the middle of that side, north at the top's middle, south above the
 // credit row (FR-14, never covered).
-func (mm mapModel) withEdgeChip(lines []string, size tuimaps.Size) []string {
+func (mm MapModel) withEdgeChip(lines []string, size tuimaps.Size) []string {
 	return spliceAt(lines, size, mm.edgeChipPlace)
 }
 
 // edgeChipPlace is the edge chip and where it lies, while it shows.
-func (mm mapModel) edgeChipPlace(size tuimaps.Size) (chip []string, row, col int, ok bool) {
+func (mm MapModel) edgeChipPlace(size tuimaps.Size) (chip []string, row, col int, ok bool) {
 	text := mm.edgeChipText()
 	if !mm.mapPane.edgeShown || text == "" || size.Rows < 5 {
 		return nil, 0, 0, false
@@ -248,12 +237,12 @@ const modeChipText = "FORECAST MODE: TEMP ENABLED"
 // withModeChip lays the mode's chip at the map's top centre while it shows
 // (D-103): Forecast mode turned temperature on, so the map is not blank. Any
 // key takes it away, as the edge chip's (D-81).
-func (mm mapModel) withModeChip(lines []string, size tuimaps.Size) []string {
+func (mm MapModel) withModeChip(lines []string, size tuimaps.Size) []string {
 	if !mm.mapPane.modeChip || len(lines) < 3 {
 		return lines
 	}
 	chip := chipBox(modeChipText)
-	return spliceBox(lines, chip, 0, insetCols+(size.Cols-render.Width(chip[0]))/2)
+	return frame.SpliceBox(lines, chip, 0, insetCols+(size.Cols-render.Width(chip[0]))/2)
 }
 
 // openMeteoLayers are the overlays drawn from Open-Meteo's forecast and
@@ -266,7 +255,7 @@ var openMeteoLayers = []string{TemperatureLayer, FeelsLayer, WindLayer, UVLayer,
 // such overlay drawn from a fallback, "Falling back to ‹source›"; none,
 // "Resets ‹time›" (the listener's clock, with the day where not today); both,
 // "Resets ‹time› // ‹n› Fall-back(s) active". "" when there is nothing to say.
-func (mm mapModel) quotaNoticeText(e mapEnv) string {
+func (mm MapModel) quotaNoticeText(e MapEnv) string {
 	q := mm.mapPane.temp.Quota
 	if q == nil {
 		return ""
@@ -298,7 +287,7 @@ func (mm mapModel) quotaNoticeText(e mapEnv) string {
 // sources they are drawn from (D-183): drawn from another source, a
 // fallback; drawing nothing, missing; drawn from Open-Meteo still - its
 // last answer, held - neither. sources are the fallbacks' own, once each.
-func (mm mapModel) quotaLayers(e mapEnv) (fallbacks, missing int, sources []string) {
+func (mm MapModel) quotaLayers(e MapEnv) (fallbacks, missing int, sources []string) {
 	mode := mm.mapMode(e)
 	for _, key := range openMeteoLayers { // six (P10-02)
 		if !mm.layerOn(key, e) || rainIsRadar(key, mode) {
@@ -325,7 +314,7 @@ func (mm mapModel) quotaLayers(e mapEnv) (fallbacks, missing int, sources []stri
 // row above the credit row, on its dark-orange ground (D-182) - giving way to
 // a control (D-181): above the controls box while it shows, and above an
 // edge chip it would meet. A map too short to hold it above them draws none.
-func (mm mapModel) withQuotaNotice(lines []string, size tuimaps.Size, e mapEnv) []string {
+func (mm MapModel) withQuotaNotice(lines []string, size tuimaps.Size, e MapEnv) []string {
 	text := mm.quotaNoticeText(e)
 	if text == "" || len(lines) < size.Rows {
 		return lines
@@ -346,12 +335,12 @@ func (mm mapModel) withQuotaNotice(lines []string, size tuimaps.Size, e mapEnv) 
 	for i, l := range box {
 		box[i] = render.TintRaw(l, tones)
 	}
-	return spliceBox(lines, box, row, col)
+	return frame.SpliceBox(lines, box, row, col)
 }
 
 // flashMapKey marks a map key pressed, for the controls box to blink.
-func (mm mapModel) flashMapKey(act term.Action, e mapEnv) mapModel {
-	mm.mapPane.flash, mm.mapPane.flashEnd = act, markEndsAt(e.Now, e.ReduceMotion)
+func (mm MapModel) flashMapKey(act term.Action, e MapEnv) MapModel {
+	mm.mapPane.flash, mm.mapPane.flashEnd = act, controls.MarkEnds(e.Now, e.ReduceMotion)
 	return mm
 }
 
@@ -421,9 +410,9 @@ func detailLevelLabel(l tuimaps.Detail) string {
 
 // cycleDetailLevel moves the level round the four and sets every switch to
 // its preset (D-79).
-func (mm mapModel) cycleDetailLevel(forward bool, e mapEnv) mapModel {
+func (mm MapModel) cycleDetailLevel(forward bool, e MapEnv) MapModel {
 	night := mm.detailOn(nightDetailKey)
-	mm.mapDetailLevel = cycleIn(mapDetailLevels(), itself, mm.mapDetailLevel, forward)
+	mm.mapDetailLevel = controls.CycleIn(mapDetailLevels(), controls.Itself, mm.mapDetailLevel, forward)
 	mm.mapDetailChoice = "" // the preset: every switch as the level sets it ...
 	if night {
 		mm.mapDetailChoice = layerChoiceKey(map[string]bool{nightDetailKey: true}) // ... but Day / night, which no level sets (D-199)
@@ -442,7 +431,7 @@ func detailShows(l mapDetailLayer) string {
 
 // detailLevelShown is the level's words, or "Custom" once a switch differs
 // from the level's preset (D-79).
-func (mm mapModel) detailLevelShown() string {
+func (mm MapModel) detailLevelShown() string {
 	for _, l := range mapDetailLayers() {
 		if !l.overlay && mm.detailOn(l.key) != (l.level <= mm.mapDetailLevel) { // Day / night is no level's (D-199)
 			return "Custom"
@@ -453,7 +442,7 @@ func (mm mapModel) detailLevelShown() string {
 
 // detailOn reports whether a detail layer is drawn: the listener's switch,
 // or the level's preset (D-79).
-func (mm mapModel) detailOn(key string) bool {
+func (mm MapModel) detailOn(key string) bool {
 	if on, ok := choiceOf(mm.mapDetailChoice, key); ok {
 		return on
 	}
@@ -498,7 +487,7 @@ func choicesOf(word string) map[string]bool {
 
 // applyDetail puts every detail layer as chosen on the library's map: on each
 // open, and after a switch.
-func (mm mapModel) applyDetail(e mapEnv) mapModel {
+func (mm MapModel) applyDetail(e MapEnv) MapModel {
 	m := mm.mapPane.m
 	if m == nil {
 		return mm
@@ -523,7 +512,7 @@ func (mm mapModel) applyDetail(e mapEnv) mapModel {
 }
 
 // setDetail switches a detail layer and keeps the choice.
-func (mm mapModel) setDetail(key string, on bool, e mapEnv) mapModel {
+func (mm MapModel) setDetail(key string, on bool, e MapEnv) MapModel {
 	choice := choicesOf(mm.mapDetailChoice)
 	if choice == nil {
 		choice = map[string]bool{}
@@ -569,7 +558,7 @@ var (
 // Hazards and Alert Areas, each its switch over its boxes - and MAP DETAIL -
 // the preset over its switches. A layer the app registered that no group
 // names is a data point, so a new layer plugs in without edits (W1.13).
-func (mm mapModel) overlayRows(e mapEnv) []overlayRow {
+func (mm MapModel) overlayRows(e MapEnv) []overlayRow {
 	registered := map[string]string{}
 	var order []string
 	for _, l := range e.Layers {
@@ -662,7 +651,7 @@ const menuWarning = "You may experience performance issues with this many overla
 // past the thresholds; OVERLAYS - the tints as radio rows, each group's
 // switch over its boxes two to a line, a disabled group's boxes dimmed and
 // keeping their ticks; MAP DETAIL - the preset over its switches.
-func (mm mapModel) overlaysBox(e mapEnv) []string {
+func (mm MapModel) overlaysBox(e MapEnv) []string {
 	o := e.Opts
 	content := mm.menuWarningLines()
 	content = append(content, mm.menuRowLines(e)...)
@@ -673,7 +662,7 @@ func (mm mapModel) overlaysBox(e mapEnv) []string {
 
 // menuWarningLines is the menu's warning and a blank line under it, while
 // the layers on would cost past the thresholds; none otherwise.
-func (mm mapModel) menuWarningLines() []string {
+func (mm MapModel) menuWarningLines() []string {
 	h, _ := costWarningParts(mm.mapCost)
 	if h == "" {
 		return nil
@@ -691,10 +680,10 @@ func (mm mapModel) menuWarningLines() []string {
 
 // menuRowLines is the menu's rows under their section headings: OVERLAYS
 // over MAP DETAIL.
-func (mm mapModel) menuRowLines(e mapEnv) []string {
+func (mm MapModel) menuRowLines(e MapEnv) []string {
 	head := func(s string) string { return render.Tint(s, render.Tok(render.ModalTitle)) } // as Settings' groups (D-103)
 	rows := mm.overlayRows(e)
-	chips := newArrowChips(e.Opts)
+	chips := controls.NewArrowChips(e.Opts)
 	var content []string
 	heading := ""
 	for i := 0; i < len(rows); i++ {
@@ -732,15 +721,15 @@ func menuLine(left, right string) string {
 
 // menuRowLine is a row that takes a line of its own - a tint, a group's
 // switch, fire, the preset; false for a box drawn two to a line.
-func (mm mapModel) menuRowLine(r overlayRow, i int, chips arrowChips, e mapEnv) (string, bool) {
+func (mm MapModel) menuRowLine(r overlayRow, i int, chips controls.ArrowChips, e MapEnv) (string, bool) {
 	o := e.Opts
 	mark := o.ListMark(i == mm.mapPane.menuAt)
 	choice := func(s string) string { // THE APP'S PICKER, [←] value [→], blinking as pressed (D-147)
-		return pickerCellW(s, chips, mm.menuFlashFor(i, e), menuChoiceW)
+		return controls.PickerCellW(s, chips, mm.menuFlashFor(i, e), menuChoiceW)
 	}
 	switch r.kind {
 	case menuRadio:
-		face := " " + mark + radioMark(mm.tintChosen(r.key, e), o.ASCII) + " " + r.label
+		face := " " + mark + controls.RadioMark(mm.tintChosen(r.key, e), o.ASCII) + " " + r.label
 		if r.key != TemperatureLayer {
 			return face, true
 		}
@@ -757,7 +746,7 @@ func (mm mapModel) menuRowLine(r overlayRow, i int, chips arrowChips, e mapEnv) 
 		return menuLine(" "+mark+r.label, choice(state)), true
 	case menuFire:
 		mode := strings.ToUpper(mm.fireMode()[:1]) + mm.fireMode()[1:]
-		return mm.dimmed(r, menuLine(" "+mark+checkMark(o, mm.ticked(r.key, e))+" "+r.label, choice(mode)), e), true
+		return mm.dimmed(r, menuLine(" "+mark+controls.CheckMark(o, mm.ticked(r.key, e))+" "+r.label, choice(mode)), e), true
 	case menuPreset:
 		return menuLine(" "+mark+"Preset:", choice(mm.detailLevelShown())), true
 	}
@@ -766,7 +755,7 @@ func (mm mapModel) menuRowLine(r overlayRow, i int, chips arrowChips, e mapEnv) 
 
 // menuCellPair is a box row, two to a line: row i and, when it is the same
 // kind in the same group, row i+1 beside it (pair true).
-func (mm mapModel) menuCellPair(rows []overlayRow, i int, e mapEnv) (string, bool) {
+func (mm MapModel) menuCellPair(rows []overlayRow, i int, e MapEnv) (string, bool) {
 	o := e.Opts
 	cellW := (overlayMenuW - 4) / 2
 	cell := func(r overlayRow, at int) string {
@@ -774,7 +763,7 @@ func (mm mapModel) menuCellPair(rows []overlayRow, i int, e mapEnv) (string, boo
 		if r.overlay {
 			on = mm.ticked(r.key, e)
 		}
-		return mm.dimmed(r, render.PadTo(o.ListMark(at == mm.mapPane.menuAt)+checkMark(o, on)+" "+r.label, cellW), e)
+		return mm.dimmed(r, render.PadTo(o.ListMark(at == mm.mapPane.menuAt)+controls.CheckMark(o, on)+" "+r.label, cellW), e)
 	}
 	row := " " + cell(rows[i], i)
 	if i+1 < len(rows) && rows[i+1].kind == rows[i].kind && rows[i+1].group == rows[i].group {
@@ -804,7 +793,7 @@ func detailShowsLines() []string {
 }
 
 // dimmed is a box of a disabled group, dimmed: its tick kept (D-143).
-func (mm mapModel) dimmed(r overlayRow, s string, e mapEnv) string {
+func (mm MapModel) dimmed(r overlayRow, s string, e MapEnv) string {
 	if r.group == "" || mm.rowGroupOn(r.group, e) {
 		return s
 	}
@@ -812,7 +801,7 @@ func (mm mapModel) dimmed(r overlayRow, s string, e mapEnv) string {
 }
 
 // rowGroupOn is a group's switch: the alert layer's own for Alert Areas.
-func (mm mapModel) rowGroupOn(group string, e mapEnv) bool {
+func (mm MapModel) rowGroupOn(group string, e MapEnv) bool {
 	if group == AlertLayer {
 		return mm.ticked(AlertLayer, e)
 	}
@@ -821,7 +810,7 @@ func (mm mapModel) rowGroupOn(group string, e mapEnv) bool {
 
 // tintChosen reports whether a radio row is the tint chosen: Temperature's
 // is either of its measures (D-119).
-func (mm mapModel) tintChosen(key string, e mapEnv) bool {
+func (mm MapModel) tintChosen(key string, e MapEnv) bool {
 	if key == propagationRowKey {
 		return mm.mapMode(e) == modePropagation
 	}
@@ -833,7 +822,7 @@ func (mm mapModel) tintChosen(key string, e mapEnv) bool {
 
 // pickFeels reports whether Temperature's row reads Feels like: the measure
 // drawn, or the one last picked while none is.
-func (mm mapModel) pickFeels(e mapEnv) bool {
+func (mm MapModel) pickFeels(e MapEnv) bool {
 	switch {
 	case mm.layerOn(FeelsLayer, e):
 		return true
@@ -848,9 +837,9 @@ const menuChoiceW = 10
 
 // menuFlashFor is the blink of a menu row's picker: only the row pressed,
 // only while its window is open - Settings' pickers' rule (D-147).
-func (mm mapModel) menuFlashFor(row int, e mapEnv) pickerFlash {
-	if row != mm.mapPane.menuFlashAt || mm.mapPane.menuFlash == flashNone || !clockOf(e.Now).Before(mm.mapPane.menuFlashEnd) {
-		return flashNone
+func (mm MapModel) menuFlashFor(row int, e MapEnv) controls.Flash {
+	if row != mm.mapPane.menuFlashAt || mm.mapPane.menuFlash == controls.FlashNone || !frame.ClockOf(e.Now).Before(mm.mapPane.menuFlashEnd) {
+		return controls.FlashNone
 	}
 	return mm.mapPane.menuFlash
 }
@@ -864,17 +853,17 @@ func hasChoice(r overlayRow) bool {
 const pickFeelsKey = "pick:feels"
 
 // withOverlays lays the menu over the map's upper left while it is open.
-func (mm mapModel) withOverlays(lines []string, e mapEnv) []string {
+func (mm MapModel) withOverlays(lines []string, e MapEnv) []string {
 	if !mm.mapPane.menuOn || len(lines) == 0 {
 		return lines
 	}
-	return spliceBox(lines, mm.overlaysBox(e), 0, insetCols)
+	return frame.SpliceBox(lines, mm.overlaysBox(e), 0, insetCols)
 }
 
 // overlaysText is the menu without a picture to lay it over (D-267): the
 // same rows as the box, the focused one marked, the keys that close it under
 // them, and a blank line.
-func (mm mapModel) overlaysText(e mapEnv) []string {
+func (mm MapModel) overlaysText(e MapEnv) []string {
 	o := e.Opts
 	out := []string{render.Tint("MAP DETAILS / OVERLAYS", render.Tok(render.ModalTitle)), ""}
 	out = append(out, mm.menuWarningLines()...)
@@ -886,12 +875,12 @@ func (mm mapModel) overlaysText(e mapEnv) []string {
 // handleOverlaysKey is the menu's keys while it is open: it owns ↑↓, ←→,
 // space, esc and its own key (modal control priority, D-61). ←→ change a
 // row's choice; space switches a row.
-func (mm mapModel) handleOverlaysKey(key string, e mapEnv) (mapModel, mapWant, bool) {
+func (mm MapModel) handleOverlaysKey(key string, e MapEnv) (MapModel, MapWant, bool) {
 	rows := mm.overlayRows(e)
 	if len(rows) == 0 {
-		return mm, mapWant{}, key == "esc"
+		return mm, MapWant{}, key == "esc"
 	}
-	var w mapWant
+	var w MapWant
 	r := rows[mm.mapPane.menuAt%len(rows)]
 	switch key {
 	case "up":
@@ -900,9 +889,9 @@ func (mm mapModel) handleOverlaysKey(key string, e mapEnv) (mapModel, mapWant, b
 		mm.mapPane.menuAt = (mm.mapPane.menuAt + 1) % len(rows)
 	case "left", "right":
 		if hasChoice(r) { // the chip pressed blinks, as Settings' pickers do (D-147)
-			mm.mapPane.menuFlash, mm.mapPane.menuFlashAt, mm.mapPane.menuFlashEnd = flashLeft, mm.mapPane.menuAt, markEndsAt(e.Now, e.ReduceMotion)
+			mm.mapPane.menuFlash, mm.mapPane.menuFlashAt, mm.mapPane.menuFlashEnd = controls.FlashLeft, mm.mapPane.menuAt, controls.MarkEnds(e.Now, e.ReduceMotion)
 			if key == "right" {
-				mm.mapPane.menuFlash = flashRight
+				mm.mapPane.menuFlash = controls.FlashRight
 			}
 		}
 		mm, w = mm.chooseOnRow(r, key == "right", e)
@@ -911,25 +900,25 @@ func (mm mapModel) handleOverlaysKey(key string, e mapEnv) (mapModel, mapWant, b
 	case "esc":
 		mm.mapPane.menuOn = false
 	default:
-		return mm, mapWant{}, false
+		return mm, MapWant{}, false
 	}
 	mm.mapPane.gen++ // the menu is drawn with the window: a switch or a move redraws it
 	return mm, w, true
 }
 
 // withChoice is the layer choices with one set, as their word.
-func (mm mapModel) withChoice(set func(choice map[string]bool), e mapEnv) (mapModel, mapWant) {
+func (mm MapModel) withChoice(set func(choice map[string]bool), e MapEnv) (MapModel, MapWant) {
 	choice := choicesOf(mm.mapLayerChoice)
 	if choice == nil {
 		choice = map[string]bool{}
 	}
 	set(choice)
 	mm.mapLayerChoice = layerChoiceKey(choice)
-	return mm.refreshMapCost(e).requestFeed().wantDirty() // written as Settings writes it (uiApplyCmd)
+	return mm.RefreshCost(e).requestFeed().wantDirty() // written as Settings writes it (uiApplyCmd)
 }
 
 // switchRow is space on a row.
-func (mm mapModel) switchRow(r overlayRow, e mapEnv) (mapModel, mapWant) {
+func (mm MapModel) switchRow(r overlayRow, e MapEnv) (MapModel, MapWant) {
 	switch r.kind {
 	case menuRadio:
 		key := r.key
@@ -960,11 +949,11 @@ func (mm mapModel) switchRow(r overlayRow, e mapEnv) (mapModel, mapWant) {
 
 // chooseOnRow is ←→ on a row with a choice; on any other row, nothing - the
 // open menu owns the keys.
-func (mm mapModel) chooseOnRow(r overlayRow, forward bool, e mapEnv) (mapModel, mapWant) {
+func (mm MapModel) chooseOnRow(r overlayRow, forward bool, e MapEnv) (MapModel, MapWant) {
 	switch r.kind {
 	case menuRadio:
 		if r.key != TemperatureLayer {
-			return mm, mapWant{}
+			return mm, MapWant{}
 		}
 		feels, chosen := !mm.pickFeels(e), mm.tintChosen(TemperatureLayer, e) // Actual and Feels like: two, either way is the other
 		return mm.withChoice(func(c map[string]bool) {
@@ -976,7 +965,7 @@ func (mm mapModel) chooseOnRow(r overlayRow, forward bool, e mapEnv) (mapModel, 
 	case menuGroup:
 		return mm.switchRow(r, e)
 	case menuFire:
-		next := cycleIn(fireModes, itself, mm.fireMode(), forward)
+		next := controls.CycleIn(fireModes, controls.Itself, mm.fireMode(), forward)
 		return mm.withChoice(func(c map[string]bool) {
 			for _, m := range fireModes[1:] {
 				c["fire:"+m] = m == next
@@ -985,13 +974,13 @@ func (mm mapModel) chooseOnRow(r overlayRow, forward bool, e mapEnv) (mapModel, 
 	case menuPreset:
 		return mm.cycleDetailLevel(forward, e).wantDirty()
 	}
-	return mm, mapWant{}
+	return mm, MapWant{}
 }
 
 // mapTitleAt names what is in view (D-64): the app's namer for the view's
 // centre and width, with the selected place while it is in view. With no
 // namer, the selected place.
-func (mm mapModel) mapTitleAt(size tuimaps.Size, e mapEnv) string {
+func (mm MapModel) mapTitleAt(size tuimaps.Size, e MapEnv) string {
 	loc, m := mm.mapPlace(e), mm.mapPane.m
 	if loc == nil {
 		return ""
@@ -1028,7 +1017,7 @@ func viewWidthKm(v MapView, centreLat float64) float64 {
 // viewBox is the map's view at a size, from the library's centre and zoom
 // and its published scale (256-dot tiles, a braille cell two dots wide and
 // four high); nothing when no map is built.
-func (mm mapModel) viewBox(size tuimaps.Size) MapView {
+func (mm MapModel) viewBox(size tuimaps.Size) MapView {
 	m := mm.mapPane.m
 	if m == nil {
 		return MapView{}

@@ -501,7 +501,7 @@ func TestAFailedAnswerSaysHowToAskAgain(t *testing.T) {
 	if d.mapModel.mapPane.propChart.err != nil || d.mapModel.mapPane.propReach.err != nil || d.mapModel.mapPane.propCentre.err != nil || d.mapModel.mapPane.propChart.key != (propChartKey{}) {
 		t.Error("the refresh key left a failed answer held, so it is never asked again")
 	}
-	if !mapModel.propChartShown(envOf(workChart(t, d))) {
+	if !MapModel.propChartShown(envOf(workChart(t, d))) {
 		t.Error("asked again, the chart is not answered")
 	}
 }

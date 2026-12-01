@@ -25,6 +25,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -114,7 +116,7 @@ type setupState struct {
 	// notice area shows it while that row's tab is open (D-237).
 	note     string
 	noteRow  setupRowID
-	noteTone noticeTone
+	noteTone controls.Tone
 	// offered is the voice a preview has already asked about, for FR-4's
 	// ask-once flow.
 	offered string
@@ -122,7 +124,7 @@ type setupState struct {
 	// flash blinks the chip a ←→ press landed on, the way the player's volume
 	// chips do (UAT 41). The list wraps, so there is no inert end to mute
 	// against and the blink is the only acknowledgement a key did anything.
-	flash    pickerFlash
+	flash    controls.Flash
 	flashEnd time.Time
 
 	// layerAt is the layers row's cursor: which layer space switches (0.18.0).
@@ -170,7 +172,7 @@ func (d Dashboard) openSetupAt(at setupRowID) Dashboard {
 // seeded from config), alone on top.
 func (d Dashboard) openSetup() Dashboard {
 	d = d.toggle(modalSetup)
-	d.mapModel = d.mapModel.refreshMapCost(d.mapEnv()) // the Maps tab's warning reads the estimate
+	d.mapModel = d.mapModel.RefreshCost(d.mapEnv()) // the Maps tab's warning reads the estimate
 	// Seeded from config, so the window opens showing what is in force — the
 	// cast and the tone state are copied so editing them cannot reach the
 	// stored config before a save.
@@ -334,7 +336,7 @@ func (d Dashboard) setupRowText(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 func (d Dashboard) setupRowKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
 	picker := setupRowOf(d.setup.focus).picker
 	if d.setup.focus == rowMapClear && (key.String() == "space" || key.String() == "enter") {
-		mm, cmd, w := d.mapModel.clearMapData()
+		mm, cmd, w := d.mapModel.ClearData()
 		return d.withMap(mm, w), cmd, true
 	}
 	if d.setup.focus == rowHistoryClear && (key.String() == "space" || key.String() == "enter") {
@@ -345,7 +347,7 @@ func (d Dashboard) setupRowKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
 	case "up", "down":
 		down := key.String() == "down"
 		if d.setup.focus == rowMapLayers { // ↑↓ walk the layers, then leave (HUM LEAD, 2026-09-30)
-			if w, moved := d.mapModel.stepLayer(down, d.setup.layerAt, d.mapEnv()); moved {
+			if w, moved := d.mapModel.StepLayer(down, d.setup.layerAt, d.mapEnv()); moved {
 				return d.withMap(d.mapModel, w), nil, true
 			}
 		}
@@ -396,12 +398,12 @@ func (d Dashboard) setupRowKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
 func (d Dashboard) cycleFocused(forward bool) (Dashboard, bool) {
 	switch d.setup.focus {
 	case rowMapsOn:
-		d.mapModel.mapsOff = !d.mapModel.mapsOff // two states, so either arrow is "the other one"
+		d.mapModel = d.mapModel.SwitchMaps() // two states, so either arrow is "the other one"
 		return d.uiTouched(), true
 	case rowMapDesc:
-		return d.withMap(d.mapModel.cycleMapDesc(forward)), true
+		return d.withMap(d.mapModel.CycleDesc(forward)), true
 	}
-	if mm, w, ok := d.mapModel.mapPrefArrow(forward, d.setup.focus, d.setup.layerAt, d.mapEnv()); ok {
+	if mm, w, ok := d.mapModel.SettingArrow(forward, setupRowOf(d.setup.focus).mapRow, d.setup.layerAt, d.mapEnv()); ok {
 		return d.withMap(mm, w), true
 	}
 	row := setupRowOf(d.setup.focus)
@@ -425,9 +427,9 @@ func (d Dashboard) cycleFocused(forward bool) (Dashboard, bool) {
 // flashed lights the arrow that was pressed on the focused picker, until
 // markEnds says, and settles the window.
 func (d Dashboard) flashed(forward bool) Dashboard {
-	d.setup.flash, d.setup.flashEnd = flashLeft, d.markEnds()
+	d.setup.flash, d.setup.flashEnd = controls.FlashLeft, d.markEnds()
 	if forward {
-		d.setup.flash = flashRight
+		d.setup.flash = controls.FlashRight
 	}
 	return d.settled()
 }
@@ -514,7 +516,7 @@ func (d Dashboard) rowVisible(id setupRowID) bool {
 
 // setupSpace operates the focused control: select a radio, toggle a checkbox.
 func (d Dashboard) setupSpace() Dashboard {
-	if mm, w, ok := d.mapModel.mapPrefArrow(true, d.setup.focus, d.setup.layerAt, d.mapEnv()); ok {
+	if mm, w, ok := d.mapModel.SettingArrow(true, setupRowOf(d.setup.focus).mapRow, d.setup.layerAt, d.mapEnv()); ok {
 		return d.withMap(mm, w) // the map's pickers and switches: space is their → (one owner, mapPrefArrow)
 	}
 	switch id := d.setup.focus; id {
@@ -533,10 +535,10 @@ func (d Dashboard) setupSpace() Dashboard {
 	case rowClockMil:
 		return d.setClock(render.ClockMil)
 	case rowMapsOn:
-		d.mapModel.mapsOff = !d.mapModel.mapsOff // live: g says so at once (W1.8)
+		d.mapModel = d.mapModel.SwitchMaps() // live: g says so at once (W1.8)
 		return d.uiTouched()
 	case rowMapDesc:
-		return d.withMap(d.mapModel.cycleMapDesc(true))
+		return d.withMap(d.mapModel.CycleDesc(true))
 	default:
 		switch setupRowOf(id).kind {
 		case rowToggle:
@@ -619,8 +621,8 @@ func (d Dashboard) commitToModel() Dashboard {
 		moved = moved || d.cfg.ServiceRadiusMi != v
 		d.cfg.ServiceRadiusMi = v
 	}
-	if e := d.mapEnv(); moved && d.mapModel.mapPane.m != nil && d.mapModel.mapRole(e).zone {
-		d.mapModel = d.mapModel.followSelection(e).setZone(e)
+	if moved {
+		d.mapModel = d.mapModel.StationMoved(d.mapEnv())
 	}
 	if d.cfg.SetRelayLang != nil && d.setup.relayLang != "" {
 		d.cfg.RelayLang = d.setup.relayLang
@@ -800,7 +802,7 @@ func (d Dashboard) setupLocationKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 	case "down":
 		d.setup.idx = min(max(0, len(d.setup.hints)-1), d.setup.idx+1)
 	case "backspace":
-		d.setup.query = eraseRune(d.setup.query)
+		d.setup.query = frame.EraseRune(d.setup.query)
 		d = d.setupSuggest()
 	default:
 		if key.Text != "" {
@@ -830,7 +832,7 @@ func (d Dashboard) setupServiceKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 		return d.setupAdvance()
 	case "backspace":
 		d.setup.serviceSeeded = false
-		d.setup.serviceMi = eraseRune(d.setup.serviceMi)
+		d.setup.serviceMi = frame.EraseRune(d.setup.serviceMi)
 	default:
 		if r := key.Text; r >= "0" && r <= "9" {
 			if d.setup.serviceSeeded {
@@ -852,7 +854,7 @@ func (d Dashboard) setupKeyKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 	case "enter":
 		return d.setupAdvance() // the key row ends DATA: this saves
 	case "backspace":
-		d.setup.key = eraseRune(d.setup.key)
+		d.setup.key = frame.EraseRune(d.setup.key)
 	default:
 		if key.Text != "" {
 			d.setup.key += key.Text
@@ -874,7 +876,7 @@ func (d Dashboard) setupAlertKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
 		// Editing is taking the field over as surely as typing is: after a
 		// backspace the buffer is the listener's, so the next digit appends.
 		d.setup.radiusSeeded = false
-		d.setup.radiusMi = eraseRune(d.setup.radiusMi)
+		d.setup.radiusMi = frame.EraseRune(d.setup.radiusMi)
 	default:
 		if r := key.Text; r >= "0" && r <= "9" {
 			// A KEY THAT CHANGES NOTHING SELECTS NOTHING (VALIDATE red team,
@@ -917,7 +919,7 @@ func (d Dashboard) currentDefault() *snapshot.LocationRef {
 	if d.snap == nil || len(d.snap.Locations) == 0 {
 		return nil
 	}
-	ref := refOf(d.snap.Locations[0])
+	ref := frame.RefOf(d.snap.Locations[0])
 	return &ref
 }
 
@@ -983,7 +985,7 @@ func (d Dashboard) setupFinishCmd(key string) tea.Cmd {
 	setTones, tones := d.cfg.SetTones, ToneState{Mode: d.setup.toneMode, Muted: d.setup.mutedClassKeys()}
 	watch := []snapshot.LocationRef{def}
 	for _, r := range refsOf(d.snap) {
-		if !sameLocation(r, def) {
+		if !frame.SameLocation(r, def) {
 			watch = append(watch, r)
 		}
 	}

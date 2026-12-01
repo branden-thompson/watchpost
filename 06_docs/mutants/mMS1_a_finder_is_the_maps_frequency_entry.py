@@ -4,6 +4,6 @@ import pathlib
 # Killed by TestTheMapsWindowsTranslateBothWays and
 # TestFocusReturnsAfterAFind.
 p = pathlib.Path('modes/tty/observer_map.go'); s = p.read_text()
-old = '\tmapModalPropFind:  modalPropFind,\n'
+old = '\tMapModalPropFind:  modalPropFind,\n'
 assert s.count(old) == 1, 'mMS1'
-p.write_text(s.replace(old, '\tmapModalPropFind:  modalPropFreq,\n', 1))
+p.write_text(s.replace(old, '\tMapModalPropFind:  modalPropFreq,\n', 1))

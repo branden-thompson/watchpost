@@ -365,3 +365,7 @@ says exactly what passed.
 | 2026-11-30T23:55:50Z | 11a0c81c | ad28d9794d3d | verify | green | 5028 |
 | 2026-12-01T02:35:42Z | 47a67765 | d7f6f678fd47 | verify-full | green | 7506 |
 | 2026-12-01T03:06:54Z | 59849ce8 | a161a012936b | verify-docs | green | 649 |
+| 2026-12-01T05:11:16Z | d72e0723 | 8fdfed786f91 | verify | FAILED (exit 2) | 1633 |
+| 2026-12-01T05:35:51Z | d72e0723 | 71848221e7a0 | verify | FAILED (exit 2) | 1398 |
+| 2026-12-01T07:08:03Z | d72e0723 | c5cd662a0cc9 | verify | FAILED (exit 2) | 5453 |
+| 2026-12-01T08:54:36Z | d72e0723 | 67ddd1bde5c9 | verify | green | 6216 |

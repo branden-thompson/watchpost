@@ -6,36 +6,26 @@ package tty
 // takes the same rules.
 
 import (
-	"strings"
-
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
-// columnGap is the air between two columns; panelFrame is what the panel
-// spends around a body that fits (its frame, 4), panelRail what the scroll
-// rail and its gap add when the body does not (3) — the same rule the
-// panel itself draws by (wrapModal: w-4 / w-7).
+// columnGap is the air between two columns; panelRail is what the scroll
+// rail and its gap add to the panel's frame (frame.PanelFrame) when the body
+// does not fit (3) — the same rule the panel itself draws by (wrapModal: w-4 /
+// w-7).
 const (
-	columnGap  = 4
-	panelFrame = 4
-	panelRail  = 3
-
-	// panelSide is the frame's chrome on ONE side — what the panel has already
-	// inset a body line by before the window adds anything of its own.
-	//
-	// DERIVED, and the ONE owner of it: no window restates its own `= 2` for
-	// this, which is the panel's number and not theirs to restate (D-1, red team
-	// 2026-09-05).
-	panelSide = panelFrame / 2
+	columnGap = 4
+	panelRail = 3
 )
 
 // panelChromeFor is the panel's chrome for a body of bodyLines against the
 // modal's line budget.
 func panelChromeFor(bodyLines, maxLines int) int {
 	if bodyLines > maxLines {
-		return panelFrame + panelRail
+		return frame.PanelFrame + panelRail
 	}
-	return panelFrame
+	return frame.PanelFrame
 }
 
 // widest is the widest line of a block set, in cells.
@@ -49,52 +39,10 @@ func widest(blocks ...[]string) int {
 	return w
 }
 
-// modalInset is the air between a floating window's border and its content, on
-// BOTH sides (HUM LEAD: UAT 2026-08-28 for the left, 2026-09-05 for the right).
-//
-// ONE OWNER (D-1). Without it each window keeps its own margin or none, and
-// nothing holds the right — so a window whose content happens to be short looks
-// correct, and the same window with a real station name in it runs into the
-// border.
-const modalInset = 3
-
-// insetModalLines puts a window's body inside its margins: modalInset cells of
-// air on the left, and WRAPPED — never cut — so no line reaches within
-// modalInset of the right.
-//
-// THE SINGLE OWNER IS A HELPER, NOT A CONSTANT (red team 2026-09-05). modalInset
-// alone cannot be one: windows that each do their own arithmetic against it, in
-// the panel's coordinates rather than the body's, each get a different answer —
-// 2, 3 or 4 cells — with the right-hand margin unenforced. The number is not the
-// rule; APPLYING it is.
-//
-// content is the room between the two margins; the panel's own chrome
-// (panelSide) is already there, so this makes up only the difference. It is NOT
-// a parameter: every caller would pass the same 2, which is the panel's number
-// rather than any window's, and a knob nothing turns is one more thing that can
-// be turned wrongly (P10-07).
-//
-// A blank line stays blank: there is nothing to inset, and padding it would
-// make the window's air visible to anything measuring trailing space.
-func insetModalLines(lines []string, content int) []string {
-	pad := strings.Repeat(" ", max(modalInset-panelSide, 0))
-	out := make([]string, 0, len(lines))
-	for _, l := range lines { // bounded by the body (P10-02)
-		if strings.TrimSpace(l) == "" {
-			out = append(out, l)
-			continue
-		}
-		for _, w := range render.WrapLines([]string{strings.TrimLeft(l, " ")}, content) {
-			out = append(out, pad+w)
-		}
-	}
-	return out
-}
-
 // columnMargin is the air between the right column and the panel's edge. The
 // SAME rule as the left inset, which is why it is that constant rather than its
 // own 3: the two match, and a second literal is a second thing to forget.
-const columnMargin = modalInset
+const columnMargin = frame.ModalInset
 
 // twoColumnsWidth is the window width two columns need with this chrome.
 func twoColumnsWidth(leftW, rightW, chrome int) int {

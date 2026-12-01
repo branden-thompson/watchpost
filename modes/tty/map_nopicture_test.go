@@ -124,7 +124,7 @@ func TestTheMenusFocusStaysOnScreenWithoutAPicture(t *testing.T) {
 func TestEveryMapKeyChangesTheScreen(t *testing.T) {
 	for _, mode := range screenModes {
 		keys := screenDash(t, mode.desc, mode.ascii).mapModel.mapKeys
-		for _, act := range mapActions {
+		for _, act := range MapActions {
 			for _, key := range keys[act].Keys {
 				if _, ok := invisibleKeys[mode.name][key]; ok {
 					continue

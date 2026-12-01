@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -47,7 +48,7 @@ const bcManageWidth = 62
 // movePrompt is the [P] window: a position, and the two keys that settle it.
 func (d Dashboard) movePrompt(o render.Opts) []string {
 	centre := func(s string) string {
-		return strings.Repeat(" ", max((bcManageWidth-2-2*modalInset-render.Width(s))/2+modalInset-panelSide, 0)) + s
+		return strings.Repeat(" ", max((bcManageWidth-2-2*frame.ModalInset-render.Width(s))/2+frame.ModalInset-frame.PanelSide, 0)) + s
 	}
 	lo, hi := console.ScheduledFrom, console.MainTrackSlots-1
 	rows := []string{"", centre("MOVE THIS CARD TO POSITION")}
@@ -57,13 +58,13 @@ func (d Dashboard) movePrompt(o render.Opts) []string {
 	// THE RANGE IS DERIVED, NOT WRITTEN. `ScheduledFrom` and `MainTrackSlots`
 	// are what the table actually draws, so the prompt cannot come to promise a
 	// position the running order does not have.
-	rows = append(rows, insetModalLines([]string{
+	rows = append(rows, frame.InsetModalLines([]string{
 		"Positions " + strconv.Itoa(lo) + " to " + strconv.Itoa(hi) + ". The card takes that place " +
-			"in the running order and everything below it shifts down.", ""}, bcManageWidth-2*modalInset)...)
+			"in the running order and everything below it shifts down.", ""}, bcManageWidth-2*frame.ModalInset)...)
 	if d.cardErr != "" {
-		rows = append(rows, strings.Repeat(" ", modalInset)+o.Glyphs().Alert+" "+d.cardErr, "")
+		rows = append(rows, strings.Repeat(" ", frame.ModalInset)+o.Glyphs().Alert+" "+d.cardErr, "")
 	}
-	return append(rows, strings.Repeat(" ", modalInset)+o.KeyCap("esc")+"  Cancel   "+
+	return append(rows, strings.Repeat(" ", frame.ModalInset)+o.KeyCap("esc")+"  Cancel   "+
 		o.KeyCap("enter")+"  Confirm", "")
 }
 
@@ -76,17 +77,17 @@ func (d Dashboard) movePrompt(o render.Opts) []string {
 // card removes a TOWN from their station would stop using the control.
 func (d Dashboard) dropPrompt(o render.Opts) []string {
 	centre := func(s string) string {
-		return strings.Repeat(" ", max((bcManageWidth-2-2*modalInset-render.Width(s))/2+modalInset-panelSide, 0)) + s
+		return strings.Repeat(" ", max((bcManageWidth-2-2*frame.ModalInset-render.Width(s))/2+frame.ModalInset-frame.PanelSide, 0)) + s
 	}
 	rows := []string{"", centre("ARE YOU SURE?"), ""}
-	rows = append(rows, insetModalLines([]string{
+	rows = append(rows, frame.InsetModalLines([]string{
 		"This card is dropped from the running order and goes into the discard pile. " +
 			"It is not read.",
 		"",
 		"The LOCATION stays in your location pool, and the Producer may offer it again " +
 			"later — dropping a card is not removing a place from your station.",
-		""}, bcManageWidth-2*modalInset)...)
-	return append(rows, strings.Repeat(" ", modalInset)+o.KeyCap("esc")+"  Cancel   "+
+		""}, bcManageWidth-2*frame.ModalInset)...)
+	return append(rows, strings.Repeat(" ", frame.ModalInset)+o.KeyCap("esc")+"  Cancel   "+
 		o.KeyCap("enter")+"  Drop from Line-Up", "")
 }
 

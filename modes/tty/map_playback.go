@@ -8,6 +8,8 @@ package tty
 import (
 	"strconv"
 	"time"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 )
 
 // playbackChoices are the row's choices, slowest first.
@@ -61,7 +63,7 @@ func forecastHoldSteps(step time.Duration) int {
 
 // cycleMapPlayback moves the speed picker, and round again; the radar's loop
 // takes it at once, Forecast mode at its next step.
-func (mm mapModel) cycleMapPlayback(forward bool) (mapModel, mapWant) {
-	mm.mapPlayback = cycleIn(playbackChoices, itself, mm.mapPlayback, forward)
+func (mm MapModel) cycleMapPlayback(forward bool) (MapModel, MapWant) {
+	mm.mapPlayback = controls.CycleIn(playbackChoices, controls.Itself, mm.mapPlayback, forward)
 	return mm.applyPlayback().wantTouched()
 }

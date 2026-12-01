@@ -11,6 +11,7 @@ package tty
 import (
 	"time"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -96,7 +97,7 @@ func relayLangLabel(code string) string {
 
 // cycleRelayLang moves the picker one entry, wrapping at both ends.
 func cycleRelayLang(cur string, forward bool) string {
-	return cycleIn(relayLangs(), func(l relayLang) string { return l.code }, cur, forward).code
+	return controls.CycleIn(relayLangs(), func(l relayLang) string { return l.code }, cur, forward).code
 }
 
 func defaultRelayDwell() time.Duration { return 5 * time.Minute }
@@ -128,7 +129,7 @@ func relayDwellLabel(d time.Duration) string {
 // cycleRelayDwell moves the picker one entry, wrapping at both ends like every
 // other picker in the window.
 func cycleRelayDwell(cur time.Duration, forward bool) time.Duration {
-	return cycleIn(relayDwells(), func(c relayDwell) time.Duration { return c.d }, cur, forward).d
+	return controls.CycleIn(relayDwells(), func(c relayDwell) time.Duration { return c.d }, cur, forward).d
 }
 
 // relayLines draws the group: the picker row and its support line.
@@ -139,14 +140,14 @@ func cycleRelayDwell(cur time.Duration, forward bool) time.Duration {
 // with the first.
 func (d Dashboard) relayLines(o render.Opts) []string {
 	focused := d.setup.focus == rowRelayDwell
-	chips := newArrowChips(o)
-	row := castRowIndent + setupMark(o, focused) +
-		settingLabel(render.PadTo(relayDwellLabelText, relayLabelW()), focused) +
-		pickerCellW(relayDwellLabel(d.setup.relayDwell), chips, d.pickerFlashFor(rowRelayDwell), relayCellW)
+	chips := controls.NewArrowChips(o)
+	row := castRowIndent + controls.Mark(o, focused) +
+		controls.Label(render.PadTo(relayDwellLabelText, relayLabelW()), focused) +
+		controls.PickerCellW(relayDwellLabel(d.setup.relayDwell), chips, d.pickerFlashFor(rowRelayDwell), relayCellW)
 	langFocused := d.setup.focus == rowRelayLang
-	langRow := castRowIndent + setupMark(o, langFocused) +
-		settingLabel(render.PadTo(relayLangLabelText, relayLabelW()), langFocused) +
-		pickerCellW(relayLangLabel(d.setup.relayLang), chips, d.pickerFlashFor(rowRelayLang), relayCellW)
+	langRow := castRowIndent + controls.Mark(o, langFocused) +
+		controls.Label(render.PadTo(relayLangLabelText, relayLabelW()), langFocused) +
+		controls.PickerCellW(relayLangLabel(d.setup.relayLang), chips, d.pickerFlashFor(rowRelayLang), relayCellW)
 	return []string{
 		row,
 		castNoteIndent + "Shortest: 30 seconds / Longest: 5 minutes",

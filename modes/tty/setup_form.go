@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -35,7 +36,7 @@ func (d Dashboard) setupLocationLines(o render.Opts, mark string) []string {
 	unset := false
 	// The mock's wording (OP-2): a label and the value on one line. The hint
 	// moves to the support line under it, where the other groups keep theirs.
-	head := "  " + mark + settingLabel("Default location: ", st.focus == rowLocation)
+	head := "  " + mark + controls.Label("Default location: ", st.focus == rowLocation)
 	// THE APPLICATION'S DEFAULT IS SHOWN, AND SAID TO BE ONE (T4.2, R-4). With
 	// no watchlist and nothing chosen, a bare "Default location: " and then
 	// nothing at all tells a listener neither what the station would reason from
@@ -101,10 +102,10 @@ func (d Dashboard) setupKeyLines(o render.Opts, mark string) []string {
 	// one line high and the focus mark would not be on the line recorded.
 	var lines []string
 	if hint != "" { // UAT 111: a stored key is shown to be there, with how it is doing, and can be replaced
-		lines = append(lines, "  "+mark+settingLabel("NASA FIRMS key: stored ("+o.Glyphs().Ellipsis+hint+") "+o.Glyphs().Dash+" ", st.focus == rowFIRMSKey)+d.firmsHealth(o),
+		lines = append(lines, "  "+mark+controls.Label("NASA FIRMS key: stored ("+o.Glyphs().Ellipsis+hint+") "+o.Glyphs().Dash+" ", st.focus == rowFIRMSKey)+d.firmsHealth(o),
 			"       Paste new key to replace "+o.Glyphs().Dash+" empty keeps")
 	} else {
-		lines = append(lines, "  "+mark+settingLabel("NASA FIRMS key: ", st.focus == rowFIRMSKey)+"none (optional)",
+		lines = append(lines, "  "+mark+controls.Label("NASA FIRMS key: ", st.focus == rowFIRMSKey)+"none (optional)",
 			"       A free key, from:", // the address on a line of its own (U1-36)
 			"       firms.modaps.eosdis.nasa.gov/api/map_key",
 			"       Empty = the default data set, no key")
@@ -143,28 +144,13 @@ func (d Dashboard) setupAlertLines(o render.Opts) []string {
 		buf += o.Glyphs().Cursor // the miles cursor, only while editing a distance
 	}
 	lines := []string{
-		"  " + setupMark(o, st.focus == rowEventsAll) + radioMark(!st.filtered, o.ASCII) + " " + settingLabel("All locations (Default)", st.focus == rowEventsAll),
-		"  " + setupMark(o, st.focus == rowEventsWithin) + radioMark(st.filtered, o.ASCII) + " " + settingLabel("Within", st.focus == rowEventsWithin) + " [" + render.PadTo(buf, 4) + "] mi of Default Location",
+		"  " + controls.Mark(o, st.focus == rowEventsAll) + controls.RadioMark(!st.filtered, o.ASCII) + " " + controls.Label("All locations (Default)", st.focus == rowEventsAll),
+		"  " + controls.Mark(o, st.focus == rowEventsWithin) + controls.RadioMark(st.filtered, o.ASCII) + " " + controls.Label("Within", st.focus == rowEventsWithin) + " [" + render.PadTo(buf, 4) + "] mi of Default Location",
 	}
 	if st.err != "" && (st.focus == rowEventsAll || st.focus == rowEventsWithin) {
 		lines = append(lines, supportIndent+o.Glyphs().Alert+" "+st.err)
 	}
 	return lines
-}
-
-// radioMark is a radio-button glyph: ● selected / ○ not (or * / o under
-// --ascii) — the mark carries the choice without colour (R-12a).
-func radioMark(selected, ascii bool) string {
-	switch {
-	case selected && ascii:
-		return "*"
-	case selected:
-		return "●"
-	case ascii:
-		return "o"
-	default:
-		return "○"
-	}
 }
 
 // firmsHealth words the FIRMS provider's state for the Setup window (UAT
@@ -208,7 +194,7 @@ func (d Dashboard) firmsHealth(o render.Opts) string {
 // same rule the row above follows for the application's own default.
 func (d Dashboard) setupTransmitterLines(o render.Opts, mark string) []string {
 	st := d.setup
-	head := "  " + mark + settingLabel("Transmitter (epicenter): ", st.focus == rowTransmitter)
+	head := "  " + mark + controls.Label("Transmitter (epicenter): ", st.focus == rowTransmitter)
 	// THE BORROWING IS SAID ON THE VALUE, NOT IN THE HINT (HUM LEAD, 2026-09-13).
 	// The hint is one sentence for both states — "Broadcasting location -
 	// Enter City, ST or Zip" — and the ruling that came with it was "borrowing
@@ -227,7 +213,7 @@ func (d Dashboard) setupTransmitterLines(o render.Opts, mark string) []string {
 	case cur != nil:
 		head += placeWithZip(*cur)
 		if d.cfg.Transmitter == nil {
-			borrowed = []string{supportIndent + settingSupport("(following your default location)")}
+			borrowed = []string{supportIndent + controls.Support("(following your default location)")}
 		}
 	default:
 		head += "(not set)"
@@ -239,7 +225,7 @@ func (d Dashboard) setupTransmitterLines(o render.Opts, mark string) []string {
 	// is a real person's antenna at metre precision; the operator is told once,
 	// here, what the application does with it — and a test holds the dump to it.
 	lines := append(append([]string{head}, borrowed...), supportIndent+"Broadcasting location - Enter City, ST or Zip",
-		supportIndent+settingSupport("Stored in config.toml; only sent to the NWS as required.")) // UAT-1 U1-32 (D-75): one line, so no wrap splits its tint (U1-31)
+		supportIndent+controls.Support("Stored in config.toml; only sent to the NWS as required.")) // UAT-1 U1-32 (D-75): one line, so no wrap splits its tint (U1-31)
 	if st.focus == rowTransmitter {
 		lines = append(lines, supportIndent+"Search: "+st.query+o.Glyphs().Cursor)
 		for i, h := range st.hints { // bounded by the suggestion list (P10-02)
@@ -263,7 +249,7 @@ func (d Dashboard) setupTransmitterLines(o render.Opts, mark string) []string {
 // it is one that has not been set up, and the floor says so.
 func (d Dashboard) setupServiceLines(o render.Opts, mark string) []string {
 	st := d.setup
-	head := "  " + mark + settingLabel("Service radius: ", st.focus == rowServiceRadius) +
+	head := "  " + mark + controls.Label("Service radius: ", st.focus == rowServiceRadius) +
 		"[" + render.PadTo(st.serviceMi, 4) + "] mi"
 	lo, hi, _ := d.serviceBounds()
 	return []string{head, supportIndent + "how far the station's line-up reaches " +

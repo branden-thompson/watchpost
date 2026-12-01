@@ -24,22 +24,28 @@
 //	`ticker.go`, `alerts.go`                   the ticker band and the alert module
 //	`radio_panel.go`, `relayfault.go`          the radio player panel and the relay-fault window
 //	`detail*`, `modal_location.go`,            Location Details, the lookup and its answer,
-//	`locate.go`, `textfield.go`, `poolnote.go` the text field, and the station-pool note
+//	`locate.go`, `poolnote.go`                 and the station-pool note
 //	`severe.go`                                the severe events window
 //	`status*`, `help_about.go`,                Status, Help, About and its credits,
 //	`credit_row.go`, `debug.go`                and the ctrl+d diagnostics window
 //	`setup*`                                   Settings: the row table, the tabs, the layout, each group
 //	`map_*`                                    the map pane, its modes, layers, Settings rows, and the
-//	                                           Propagation mode (`map_prop_*`), on the map's model
+//	                                           Propagation mode (`map_prop_*`), on the map's model;
+//	                                           what the root calls it by (`map_api.go`, `map_model.go`,
+//	                                           `map_memo.go`), its Settings and its rows
+//	                                           (`map_choices.go`, `map_rows.go`)
 //	`observer_map.go`                          the Observer's side of the map's seam: what it lends the
 //	                                           map, what it does for it, the map windows' key adapters
 //	`request.go`                               the console's Line-Up Request window
 //	`card_window.go`                           the Observer's window for a console card: the card it
 //	                                           is handed to draw, and its move and drop prompts
 //
-// What both surfaces draw the same way is the kit's, internal/frame: the
-// masthead, the location row, the cursor, the shimmer's tick, the memo
-// counters and the text helpers (0.19.6 A-21). The Router reaches the console
+// What both surfaces and the map draw the same way is the kit's,
+// internal/frame: the masthead, the location row, the cursor, the shimmer's
+// tick, the memo counters, the text helpers, the floating window's chrome, a
+// source's chip, the selection and which surface is on screen (0.19.6 A-21,
+// design MS-3). The D-147 controls the Settings window and the map's Overlays
+// menu both draw are internal/controls' (0.19.6 D-25). The Router reaches the console
 // through its API alone: New, the messages Scoped names, SetMirror,
 // SetListenerMuted, WithSnapshot, WithRecent and its getters.
 package tty

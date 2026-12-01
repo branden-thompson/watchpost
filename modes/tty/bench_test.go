@@ -321,7 +321,7 @@ var setupAllocBudget = map[string]float64{
 // knowing before someone else goes looking.
 
 // Each picker is two key CHIPS rather than a dropdown cell, and the focused
-// label is tinted (settingLabel): more styled spans per frame, and the chips
+// label is tinted (controls.Label): more styled spans per frame, and the chips
 // are what make the control honest about the keys that move it.
 
 // setupBench is the Setup window open over the fixture dashboard at w×h, with

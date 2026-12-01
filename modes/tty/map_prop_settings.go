@@ -1,6 +1,10 @@
 package tty
 
-import "time"
+import (
+	"time"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+)
 
 // propRefresh is how often an open Propagation mode asks again (FR-4.10,
 // D-120): hourly by default (D-332), each new GloTEC grid, or only on the
@@ -55,7 +59,7 @@ func (r propRefresh) staleAfter() time.Duration { return time.Hour + r.every() }
 
 // propRefreshLabel is the choice as the Settings say it, the refresh-now key
 // named as bound.
-func (mm mapModel) propRefreshLabel() string {
+func (mm MapModel) propRefreshLabel() string {
 	switch mm.mapPropRefresh {
 	case refreshEvery10:
 		return "Every 10 min"
@@ -79,9 +83,9 @@ func propRefreshNote(r propRefresh) string {
 }
 
 // cyclePropRefresh moves the refresh picker, and round again; an open mode
-// sets its next tick by the new choice (armPropRefresh).
-func (mm mapModel) cyclePropRefresh(forward bool) (mapModel, mapWant) {
-	mm.mapPropRefresh = cycleIn(propRefreshChoices, itself, mm.mapPropRefresh, forward)
+// sets its next tick by the new choice (ArmPropRefresh).
+func (mm MapModel) cyclePropRefresh(forward bool) (MapModel, MapWant) {
+	mm.mapPropRefresh = controls.CycleIn(propRefreshChoices, controls.Itself, mm.mapPropRefresh, forward)
 	return mm.wantTouched()
 }
 
@@ -108,8 +112,8 @@ func noReadingsLabel(corrected bool) string {
 
 // togglePropCorrect switches the no-readings correction; an open mode asks
 // for its snapshot with it, which go-ionomaps answers without a request
-// (armPropOptions).
-func (mm mapModel) togglePropCorrect() (mapModel, mapWant) {
+// (ArmPropOptions).
+func (mm MapModel) togglePropCorrect() (MapModel, MapWant) {
 	mm.mapPropCorrect = !mm.mapPropCorrect
 	return mm.wantTouched()
 }
@@ -146,8 +150,8 @@ func stationsNote(noGIRO bool) string {
 
 // togglePropStations switches GIRO's stations; an open mode asks for its
 // snapshot with the choice, which go-ionomaps answers without a request
-// (armPropOptions).
-func (mm mapModel) togglePropStations() (mapModel, mapWant) {
+// (ArmPropOptions).
+func (mm MapModel) togglePropStations() (MapModel, MapWant) {
 	mm.mapPropNoGIRO = !mm.mapPropNoGIRO
 	return mm.wantTouched()
 }

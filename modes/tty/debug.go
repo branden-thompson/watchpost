@@ -24,6 +24,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -60,21 +62,6 @@ func (d Dashboard) debugScenarios() []DebugScenario {
 	return d.cfg.DebugScenarios
 }
 
-// debugProseWidth is the width this window's prose wraps to: the panel's RAIL
-// budget, less the window's own inset.
-//
-// WRAPPED ONCE, AND WITH A MARGIN LEFT. Wrapping to the box width lets the panel
-// wrap a second time three columns narrower, and at 80 columns the prose comes
-// apart into orphan lines reading "a", "and", "correctly". Leaving the wrap to
-// the panel costs the right margin — the panel wraps to its border, and every
-// other window in the app clears it by three. Wrapping to the
-// NARROWER of the two budgets does both: the panel's wrap is then a no-op, and
-// on a frame with no scroll rail the text is three cells short of what it could
-// be, which is invisible.
-func debugProseWidth(o render.Opts, box int) int {
-	return max(min(o.Width, box)-7-(modalInset-panelSide), 8)
-}
-
 // debugTitle is the window's border: its name, and the warning it carries
 // wherever it is drawn.
 //
@@ -95,13 +82,13 @@ func (d Dashboard) debugLines(o render.Opts) (out []string, focusAt, focusEnd in
 	// ONE PARAGRAPH, WRAPPED BY ITS OWNER. Hand-wrapped literals are wrapped a
 	// second time by the panel at 80 columns and come apart into orphan lines
 	// ("a", "and", "correctly") — a paragraph the window wraps once cannot.
-	out = insetModalLines([]string{
+	out = frame.InsetModalLines([]string{
 		"Tools to verify Watchpost machinery is working as intended. USE RESPONSIBLY. Audio " +
 			"diagnostics will have Diagnostic messages attached to the beginning and ending of the " +
 			"audio feed for safety purposes to ensure listeners do not confuse the diagnostic event " +
 			"as a real weather report, situation, or emergency.",
 		"",
-	}, debugProseWidth(o, debugWidth))
+	}, frame.ProseWidth(o, debugWidth))
 
 	sc := d.debugScenarios()
 	if len(sc) == 0 {
@@ -109,22 +96,22 @@ func (d Dashboard) debugLines(o render.Opts) (out []string, focusAt, focusEnd in
 		// is a focused row, so the scroll would never move: at 80x24 every line of
 		// what this window exists to say would sit below the fold with no key
 		// that reached it.
-		return append(out, insetModalLines([]string{
+		return append(out, frame.InsetModalLines([]string{
 			"INJECTION IS NOT AVAILABLE.", "",
 			"No injector is connected to this window, so no test alert can be sent from here."},
-			debugProseWidth(o, debugWidth))...), -1, -1
+			frame.ProseWidth(o, debugWidth))...), -1, -1
 	}
-	out = append(out, insetModalLines([]string{
-		"ALERT INJECTION - ENSURE ALERTING AND TICKER TAKEOVER WORKS", ""}, debugProseWidth(o, debugWidth))...)
+	out = append(out, frame.InsetModalLines([]string{
+		"ALERT INJECTION - ENSURE ALERTING AND TICKER TAKEOVER WORKS", ""}, frame.ProseWidth(o, debugWidth))...)
 	// THROUGH THE SETTINGS ROW'S OWN CONTROLS (D-1). The mark, the label and the
 	// picker are the Settings window's, because this is the same gesture on the
 	// same shape of question — and because the --ascii scan and the AA register
 	// already know those three.
 	focusAt = len(out)
 	focusEnd = focusAt
-	out = append(out, strings.Repeat(" ", modalInset)+o.ListMark(true)+" "+
-		settingLabel("Alert Type:", true)+"   "+
-		pickerCellW(sc[d.debugPick()].Label, newArrowChips(o), flashNone, debugPickW))
+	out = append(out, strings.Repeat(" ", frame.ModalInset)+o.ListMark(true)+" "+
+		controls.Label("Alert Type:", true)+"   "+
+		controls.PickerCellW(sc[d.debugPick()].Label, controls.NewArrowChips(o), controls.FlashNone, debugPickW))
 	return append(out, ""), focusAt, focusEnd
 }
 
@@ -167,21 +154,21 @@ const debugConfirmWidth = 65
 func (d Dashboard) debugConfirmLines(o render.Opts) []string {
 	centre := func(s string) string { return confirmCentre(s, debugConfirmWidth) }
 	out := []string{"", centre("ARE YOU SURE?"), centre("*** ONCE CONFIRMED, YOU CANNOT STOP THIS ACTION ***"), ""}
-	out = append(out, insetModalLines([]string{
+	out = append(out, frame.InsetModalLines([]string{
 		"Watchpost has taken every reasonable measure to ensure an injected alert is clearly " +
 			"marked as such in the UI, and in the audio read scripts to minimize any potential " +
 			"confusion to anyone listening to the audio or your broadcast.  However, as the " +
 			"operator, responsibility for the contents of your station broadcast is ultimately " +
 			"yours.",
-		""}, debugProseWidth(o, debugConfirmWidth))...)
-	return append(out, strings.Repeat(" ", modalInset)+o.KeyCap("esc")+"  Cancel   "+
+		""}, frame.ProseWidth(o, debugConfirmWidth))...)
+	return append(out, strings.Repeat(" ", frame.ModalInset)+o.KeyCap("esc")+"  Cancel   "+
 		o.KeyCap("enter")+" CONFIRM: I UNDERSTAND", "")
 }
 
 // confirmCentre centres a line in an ARE YOU SURE of width w: ctrl+d's and
 // Clear history's, one shape (D-152, D-177).
 func confirmCentre(s string, w int) string {
-	return strings.Repeat(" ", max((w-2-2*modalInset-render.Width(s))/2+modalInset-panelSide, 0)) + s
+	return strings.Repeat(" ", max((w-2-2*frame.ModalInset-render.Width(s))/2+frame.ModalInset-frame.PanelSide, 0)) + s
 }
 
 // handleDebugNav walks the window: the questions with tab, the focused

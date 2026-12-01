@@ -21,6 +21,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 )
 
 // mapJoinLimit bounds how long a close waits for the map's commands. They
@@ -146,11 +148,11 @@ func (w *mapWorkers) endLoop() { w.loops.Add(-1) }
 // loopsFull reports whether mapWorkLoops are in Work now.
 func (w *mapWorkers) loopsFull() bool { return w != nil && w.loops.Load() >= mapWorkLoops }
 
-// mapPanicked marks the map failed when a call or a command stopped a panic
+// MapPanicked marks the map failed when a call or a command stopped a panic
 // since the last Update (QA-11): the panic's words go to the diagnostics, the
 // map is let go so the next open builds a new one, and the window says how to
 // open it again (D-124).
-func (mm mapModel) mapPanicked(e mapEnv) mapModel {
+func (mm MapModel) MapPanicked(e MapEnv) MapModel {
 	panics := mm.mapPane.workers.takePanics()
 	if len(panics) == 0 {
 		return mm
@@ -183,11 +185,11 @@ func (w *mapWorkers) shut() {
 // mapTickMsg is the map's clock: a draw the library asked for at a time.
 type mapTickMsg struct{ at time.Time }
 
-// armMapTick keeps one tick outstanding at the library's NextCall while the
+// ArmMapTick keeps one tick outstanding at the library's NextCall while the
 // window is open, and none while it is closed.
-func (mm mapModel) armMapTick(e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) ArmMapTick(e MapEnv) (MapModel, tea.Cmd) {
 	m := mm.mapPane.m
-	if m == nil || e.Window != mapModalMap {
+	if m == nil || e.Window != MapModalMap {
 		mm.mapPane.tickAt = time.Time{}
 		return mm, nil
 	}
@@ -199,13 +201,13 @@ func (mm mapModel) armMapTick(e mapEnv) (mapModel, tea.Cmd) {
 		return mm, nil
 	}
 	mm.mapPane.tickAt = at
-	return mm, tickAfter(e.Ticks, max(at.Sub(now), mapTickFloor), mapTickMsg{at: at})
+	return mm, frame.TickAfter(e.Ticks, max(at.Sub(now), mapTickFloor), mapTickMsg{at: at})
 }
 
 // applyMapTick draws for the tick outstanding; one for a time no longer
 // wanted is dropped, the newer one being already armed.
-func (mm mapModel) applyMapTick(v mapTickMsg, e mapEnv) mapModel {
-	if e.Window != mapModalMap || !v.at.Equal(mm.mapPane.tickAt) {
+func (mm MapModel) applyMapTick(v mapTickMsg, e MapEnv) MapModel {
+	if e.Window != MapModalMap || !v.at.Equal(mm.mapPane.tickAt) {
 		return mm
 	}
 	mm.mapPane.tickAt = time.Time{}
@@ -231,7 +233,3 @@ func goroutineID() uint64 {
 	n, _ := strconv.ParseUint(string(buf), 10, 64)
 	return n
 }
-
-// CloseMap lets Observer's map go when the program ends: the app calls it
-// with the model the program ended with.
-func (r Router) CloseMap() { r.observer.mapModel.closeMap() }

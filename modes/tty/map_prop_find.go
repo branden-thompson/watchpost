@@ -14,9 +14,9 @@ import (
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"github.com/branden-thompson/watchpost/platform/term"
@@ -44,14 +44,14 @@ type propFoundMsg struct {
 
 // openPropFind is /: the find entry over the map, in the Propagation mode
 // alone.
-func (mm mapModel) openPropFind(e mapEnv) (mapModel, mapWant) {
-	return mm.openPropEntry(mapModalPropFind, e)
+func (mm MapModel) openPropFind(e MapEnv) (MapModel, MapWant) {
+	return mm.openPropEntry(MapModalPropFind, e)
 }
 
 // propFindLines are the entry's lines: what is typed, that it is being
 // found, why it was not, the place found now, that none is kept, and the
 // keys.
-func (mm mapModel) propFindLines(o render.Opts) []string {
+func (mm MapModel) propFindLines(o render.Opts) []string {
 	lines := []string{"", "  City, ZIP, coordinates or grid locator:", "  " + mm.mapPane.propFindQuery + o.Glyphs().Cursor, ""}
 	switch {
 	case mm.mapPane.propFindBusy:
@@ -73,16 +73,16 @@ func (mm mapModel) propFindLines(o render.Opts) []string {
 // typed, so no binding fires mid-typing; Enter finds it - off the UI
 // goroutine, the lookup may go online - or with nothing typed takes the
 // mark off; Esc leaves everything as it was.
-func (mm mapModel) onPropFindKey(key tea.KeyPressMsg, e mapEnv) (mapModel, tea.Cmd, mapWant) {
+func (mm MapModel) onPropFindKey(key tea.KeyPressMsg, e MapEnv) (MapModel, tea.Cmd, MapWant) {
 	switch key.String() {
 	case "enter":
 		q := strings.TrimSpace(mm.mapPane.propFindQuery)
 		if q == "" {
-			return mm.markFound(nil, e), nil, mapWant{Close: true, Then: mapStepRender}
+			return mm.markFound(nil, e), nil, MapWant{Close: true, Then: MapStepRender}
 		}
 		find := mm.mapHooks.FindPlace
 		if find == nil || mm.mapPane.propFindBusy {
-			return mm, nil, mapWant{}
+			return mm, nil, MapWant{}
 		}
 		mm.mapPane.propFindSeq++
 		mm.mapPane.propFindBusy, mm.mapPane.propFindErr = true, ""
@@ -93,24 +93,24 @@ func (mm mapModel) onPropFindKey(key tea.KeyPressMsg, e mapEnv) (mapModel, tea.C
 			defer cancel()
 			ref, err := find(ctx, q)
 			return propFoundMsg{seq: seq, ref: ref, err: err}
-		}, mapWant{}
+		}, MapWant{}
 	case "esc":
-		return mm.dropFind(), nil, mapWant{Close: true}
+		return mm.dropFind(), nil, MapWant{Close: true}
 	case "backspace":
-		mm.mapPane.propFindQuery = eraseRune(mm.mapPane.propFindQuery)
+		mm.mapPane.propFindQuery = frame.EraseRune(mm.mapPane.propFindQuery)
 	default:
 		if key.Text != "" && len([]rune(mm.mapPane.propFindQuery)) < propFindMost {
 			mm.mapPane.propFindQuery += key.Text
 		}
 	}
 	mm.mapPane.propFindErr = ""
-	return mm, nil, mapWant{}
+	return mm, nil, MapWant{}
 }
 
 // dropFind cancels the find in flight, if one is: its answer is dropped
 // (AX-11) and its request stopped with it - a query the listener took back,
 // or one from a session since ended (D-27), is not sent on.
-func (mm mapModel) dropFind() mapModel {
+func (mm MapModel) dropFind() MapModel {
 	if !mm.mapPane.propFindBusy {
 		return mm
 	}
@@ -126,9 +126,9 @@ func (mm mapModel) dropFind() mapModel {
 // which stays open to change what was typed; a place is marked, and centred
 // on the Broadcaster alone (D-204); the entry closes and the map has the
 // focus again.
-func (mm mapModel) applyPropFound(v propFoundMsg, e mapEnv) (mapModel, tea.Cmd, mapWant) {
+func (mm MapModel) applyPropFound(v propFoundMsg, e MapEnv) (MapModel, tea.Cmd, MapWant) {
 	if v.seq != mm.mapPane.propFindSeq {
-		return mm, nil, mapWant{} // a later find's answer is the one wanted
+		return mm, nil, MapWant{} // a later find's answer is the one wanted
 	}
 	mm.mapPane.propFindBusy = false
 	if v.err != nil {
@@ -136,20 +136,20 @@ func (mm mapModel) applyPropFound(v propFoundMsg, e mapEnv) (mapModel, tea.Cmd, 
 		if cause := errors.Unwrap(v.err); cause != nil {
 			mm.problem("Propagation finder: "+cause.Error(), e) // the cause for the diagnostics; the words above are the listener's (D-124)
 		}
-		return mm, nil, mapWant{}
+		return mm, nil, MapWant{}
 	}
 	ref := v.ref
 	mm = mm.markFound(&ref, e)
-	if e.Window == mapModalPropFind {
-		return mm, nil, mapWant{Close: true, Then: mapStepFoundRecentre} // focus back on the map (FR-1.10), then the place
+	if e.Window == MapModalPropFind {
+		return mm, nil, MapWant{Close: true, Then: MapStepFoundRecentre} // focus back on the map (FR-1.10), then the place
 	}
 	mm, cmd := mm.foundRecentre(e)
-	return mm, cmd, mapWant{}
+	return mm, cmd, MapWant{}
 }
 
 // foundRecentre is the map on the place found (0.19.6 design MS-1's S3),
 // the finder closed: recentred where the role centres on it, and drawn.
-func (mm mapModel) foundRecentre(e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) foundRecentre(e MapEnv) (MapModel, tea.Cmd) {
 	ref := *mm.mapPane.propFound
 	if m := mm.mapPane.m; m != nil && mm.propRole(e).target { // the Broadcaster's target is the centre; on the Observer the place is a target row and the map stays (D-204)
 		mm.mapPane.call("Recentre", func() { _ = m.Recentre(tuimaps.LonLat{Lon: ref.Lon, Lat: ref.Lat}) })
@@ -161,7 +161,7 @@ func (mm mapModel) foundRecentre(e mapEnv) (mapModel, tea.Cmd) {
 
 // markFound marks the place found, or with nil takes the mark off: a ring,
 // named for it, on the map's places (D-147: the map's own marks).
-func (mm mapModel) markFound(ref *snapshot.LocationRef, e mapEnv) mapModel {
+func (mm MapModel) markFound(ref *snapshot.LocationRef, e MapEnv) MapModel {
 	mm.mapPane.propFound = ref
 	m := mm.mapPane.m
 	if m == nil {
@@ -187,7 +187,7 @@ func (mm mapModel) markFound(ref *snapshot.LocationRef, e mapEnv) mapModel {
 }
 
 // propFoundWords say the place found, while it is marked (FR-1.10).
-func (mm mapModel) propFoundWords(e mapEnv) string {
+func (mm MapModel) propFoundWords(e MapEnv) string {
 	f := mm.mapPane.propFound
 	if f == nil {
 		return ""

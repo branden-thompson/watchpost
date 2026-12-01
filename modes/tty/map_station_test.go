@@ -59,7 +59,7 @@ func TestTheConsoleOpensTheMapOnTheStation(t *testing.T) {
 		for _, k := range keys {
 			r = press(t, r, k)
 		}
-		t.Cleanup(r.observer.mapModel.closeMap)
+		t.Cleanup(r.observer.mapModel.Release)
 		if r.observer.modal != modalMap || r.observer.mapModel.mapPane.m == nil {
 			t.Errorf("%v on the console: the window shown is %v, not the map", keys, r.observer.modal)
 			continue
@@ -162,8 +162,8 @@ func TestTheBroadcastersMapOffersNoPlaceKeys(t *testing.T) {
 	if box := ttytest.StripANSI(strings.Join(bc.mapModel.controlsBox(bc.mapEnv()), "\n")); strings.Contains(box, "place") || !strings.Contains(box, "red: service") {
 		t.Errorf("the Broadcaster's controls box offers the place keys, or does not say the red ring:\n%s", box)
 	}
-	for _, r := range mapHelpRows(bc.helpKeys(), false) { // the keys Help lists on the Broadcaster (D-195)
-		if r.keys == "" && r.help == "" {
+	for _, r := range MapHelpRows(bc.helpKeys(), false) { // the keys Help lists on the Broadcaster (D-195)
+		if r.Keys == "" && r.Help == "" {
 			t.Error("the Broadcaster's Help lists an empty row for keys it does not bind")
 		}
 	}
@@ -184,11 +184,11 @@ func TestTheBroadcastersMapOffersNoPlaceKeys(t *testing.T) {
 // tower - not its colour, which the map draws only where it draws colour
 // (AX-12); Observer's say nothing of one.
 func TestTheServiceAreaIsSaid(t *testing.T) {
-	words := strings.Join(mapModel.describeLinesAll(envOf(stationMap(t, Config{}))), " ")
+	words := strings.Join(MapModel.describeLinesAll(envOf(stationMap(t, Config{}))), " ")
 	if !strings.Contains(words, "The circle around Bonsall, CA is the station's service area: ") || strings.Contains(words, "red") {
 		t.Errorf("the words do not say the service area: %q", words)
 	}
-	if obs := strings.Join(mapModel.describeLinesAll(envOf(openMap(t, Config{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
+	if obs := strings.Join(MapModel.describeLinesAll(envOf(openMap(t, Config{ServiceRadiusMi: 100}, 133, 44))), " "); strings.Contains(obs, "service area") {
 		t.Errorf("Observer's words speak of a service area: %q", obs)
 	}
 }

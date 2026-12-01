@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
@@ -22,7 +23,7 @@ func TestACreditRowIsOneComponent(t *testing.T) {
 		t.Fatalf("a row with no note is %d lines; want one", len(plain))
 	}
 	row := plain[0]
-	if !strings.Contains(row, chipFace("NWS")) || !strings.HasSuffix(row, render.Tint("api.weather.gov", render.Tok(render.AboutHost))) || render.Width(row) != 70 {
+	if !strings.Contains(row, frame.ChipFace("NWS")) || !strings.HasSuffix(row, render.Tint("api.weather.gov", render.Tok(render.AboutHost))) || render.Width(row) != 70 {
 		t.Errorf("the row is %q (%d cells); want NWS's chip, the host light blue at the margin, 70 cells", row, render.Width(row))
 	}
 	noted := creditRows(CreditLine{Badge: "GEONAMES", What: "Cities & Postal Codes", Host: "geonames.org", Note: "CC BY 4.0"}, 70, badgeW)

@@ -143,7 +143,7 @@ func TestTheBroadcasterAnswersAFoundPlaceAsItsTarget(t *testing.T) {
 	d := stationDash(t)
 	ownHooks(&d).FindPlace = func(context.Context, string) (snapshot.LocationRef, error) { return reykjavik, nil }
 	d = typeFind(t, d, "Reykjavik")
-	if words := mapModel.propCentreWords(envOf(workCentre(t, d))); !strings.Contains(words, "64.") {
+	if words := MapModel.propCentreWords(envOf(workCentre(t, d))); !strings.Contains(words, "64.") {
 		t.Errorf("the centre's answer is not for the place found: %q", words)
 	}
 	centred := "Found Reykjavik, IS: marked at the map's centre, and not kept."

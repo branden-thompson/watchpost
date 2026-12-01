@@ -150,8 +150,8 @@ func TestThePlaybackKeysDriveTheLoop(t *testing.T) {
 		t.Error("space again did not stop")
 	}
 	var help []string
-	for _, r := range mapHelpRows(defaultMapKeyMap(), false) {
-		help = append(help, r.keys+" "+r.help)
+	for _, r := range MapHelpRows(defaultMapKeyMap(), false) {
+		help = append(help, r.Keys+" "+r.Help)
 	}
 	if !strings.Contains(strings.Join(help, "\n"), "space Play") {
 		t.Errorf("Help does not list the playback keys:\n%s", strings.Join(help, "\n"))

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -100,7 +101,7 @@ func perturbations(t *testing.T, base Dashboard) []perturbed {
 	ttytest.PerturbEach(t, base, nestedExcuse, dashboardWriter, func(path string, next Dashboard) {
 		out = append(out, perturbed{field: path, model: next})
 	})
-	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next mapModel) {
+	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next MapModel) {
 		d := base
 		d.mapModel = next
 		dashboardWriter(path, &d)
@@ -205,7 +206,7 @@ func fixtureFor(t *testing.T, m modal) Dashboard {
 		ownHooks(&d).NewMap = embeddedMap
 		next, _ := d.Update(SnapshotMsg{Snap: placedSnap()})
 		d = next.(Dashboard).toggleMap()
-		t.Cleanup(d.mapModel.closeMap)
+		t.Cleanup(d.mapModel.Release)
 		return settleMap(t, d)
 	case modalRelayFault:
 		return d.openRelayFault(RelaySilentMsg{Candidates: []RelayCandidate{
@@ -322,7 +323,7 @@ func TestEveryWindowClearsItsMargins(t *testing.T) {
 				}
 				return
 			}
-			ok := lead >= modalInset && trail >= modalInset
+			ok := lead >= frame.ModalInset && trail >= frame.ModalInset
 			if why, listed := known[m]; listed {
 				if ok {
 					t.Errorf("%s clears both margins now (%d/%d) — delete its row from `known`, "+
@@ -334,7 +335,7 @@ func TestEveryWindowClearsItsMargins(t *testing.T) {
 			}
 			if !ok {
 				t.Errorf("%s leads at %d and trails at %d, want %d on both: content runs into the border",
-					modalName(m), lead, trail, modalInset)
+					modalName(m), lead, trail, frame.ModalInset)
 			}
 		})
 	}

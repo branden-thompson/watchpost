@@ -19,7 +19,7 @@ func stepAhead(t *testing.T, d Dashboard, key string) Dashboard {
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propAheadAsked = 0 // the harness dropped the command the Update armed: ask again
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropAhead()
+	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	if cmd != nil {
 		m, _ = d.Update(cmd())
 		d = m.(Dashboard)
@@ -129,7 +129,7 @@ func TestANewSnapshotMissesTheAnswerMemo(t *testing.T) {
 	}
 	d.mapModel.mapPane.propAheadAsked = 0
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropAhead()
+	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	m, _ = d.Update(cmd()) // the hour ahead lands; the Update asks for the chart of the new snapshot
 	if d = m.(Dashboard); d.mapModel.mapPane.propChartAsked.made.computed != next.Computed {
 		t.Error("the chart was not asked again for the new snapshot")
@@ -202,7 +202,7 @@ func TestAnHourAheadOfARebuiltSnapshotIsDropped(t *testing.T) {
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propAheadAsked = 0
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropAhead()
+	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	if cmd == nil {
 		t.Fatal("control: no hour ahead was asked")
 	}
@@ -231,7 +231,7 @@ func TestARebuildAndBackIsAnsweredAgain(t *testing.T) {
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propAheadAsked = 0
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropAhead()
+	d.mapModel, cmd = d.mapModel.ArmPropAhead()
 	if cmd == nil {
 		t.Fatal("control: no hour ahead was asked")
 	}

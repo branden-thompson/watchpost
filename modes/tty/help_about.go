@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -46,11 +47,11 @@ func (d Dashboard) helpBlocks(o render.Opts) []helpBlock {
 		var rows []string
 		if g.rows != nil { // a window's own group, from its declaration (F-184)
 			for _, pr := range g.rows(keys, o.ASCII) {
-				if pr.keys == "" {
-					rows = append(rows, "   "+o.Marks(pr.help)) // key-name pairs (AX-6)
+				if pr.Keys == "" {
+					rows = append(rows, "   "+o.Marks(pr.Help)) // key-name pairs (AX-6)
 					continue
 				}
-				rows = append(rows, fmt.Sprintf("   %-12s - %s", pr.keys, o.Marks(pr.help)))
+				rows = append(rows, fmt.Sprintf("   %-12s - %s", pr.Keys, o.Marks(pr.Help)))
 			}
 			for _, act := range g.actions {
 				seen[act] = true
@@ -128,26 +129,12 @@ func (d Dashboard) helpLines(o render.Opts) []string {
 		}
 	}
 	lines = append(lines, d.helpLegend(o))
-	lines = append(lines, d.mapHelpNotes(o)...)
+	lines = append(lines, d.mapModel.HelpNotes(o.ASCII)...)
 	if d.surface == SurfaceBroadcaster {
 		lines = append(lines, "", " "+sharedDeviceNote) // FR-2.2, D-85
 	}
 	lines = append(lines, d.helpWithheld()...)
 	return append(lines, "", "  "+o.Controls("   ", render.Ctl("esc", "Close"), render.Ctl("↑↓", "Scroll"))) // chips like every other modal (UAT 68.2)
-}
-
-// mapHelpNotes are Help's lines on the map's picture: the outline digits
-// keyed (AX-8) and, outside --ascii, that the picture is braille and the
-// remedy for a font without it (F-191); none with the map off.
-func (d Dashboard) mapHelpNotes(o render.Opts) []string {
-	if d.mapModel.mapsOff {
-		return nil
-	}
-	notes := []string{"", " " + outlineKeyHelp()}
-	if o.ASCII {
-		return notes
-	}
-	return append(notes, "", " "+mapBrailleNote)
 }
 
 // sharedDeviceNote is FR-2.2's statement (D-80, D-85): the broadcast and a
@@ -238,7 +225,7 @@ type helpGroup struct {
 	actions []term.Action
 	// rows lists the group a row an idea, where a window declares its own
 	// (window_keys.go): several actions that are one idea on one line.
-	rows func(keys term.KeyMap, ascii bool) []mapHelpRow
+	rows func(keys term.KeyMap, ascii bool) []MapHelpRow
 }
 
 // helpGroups is the one owner of the grouping; a binding's group is its
@@ -290,21 +277,14 @@ func helpGroups(surface Surface) []helpGroup {
 func (d Dashboard) helpKeys() term.KeyMap {
 	if d.surface == SurfaceBroadcaster {
 		out := maps.Clone(d.consoleKeyMap()) // a copy: the console's own map is never written
-		placeKeys := d.mapModel.mapRole(d.mapEnv()).placeKeys
-		for act, bind := range d.mapModel.mapKeys { // the map window's own scope, as on Observer (D-61) ...
-			if placeKeys || (act != actMapPrev && act != actMapNext) { // ... less what its role does not bind (D-195)
-				out[act] = bind
-			}
-		}
-		maps.Copy(out, d.mapModel.chartKeyMap()) // the Bands chart's own scope (D-256)
+		d.mapModel.KeysInto(out, d.mapEnv()) // the map window's own scope, as on Observer, as its role binds it (D-61, D-195)
 		return out
 	}
 	out := term.KeyMap{}
 	for act, bind := range d.keys {
 		out[act] = bind
 	}
-	maps.Copy(out, d.mapModel.mapKeys)       // the map window's own scope, listed in its own group (D-61)
-	maps.Copy(out, d.mapModel.chartKeyMap()) // and the Bands chart's, a row of that group (D-256)
+	d.mapModel.KeysInto(out, d.mapEnv()) // the map window's own scope, listed in its own group (D-61), and the Bands chart's (D-256)
 	bc := d.consoleKeyMap()
 	for _, act := range []term.Action{actSwapObserver, actSwapBroadcaster} {
 		if bind, ok := bc[act]; ok {
@@ -337,7 +317,7 @@ const aboutWidth = 78
 
 // aboutColumn is one column of data sets: the single-column window's room
 // between its margins.
-const aboutColumn = aboutWidth - 2 - 2*modalInset
+const aboutColumn = aboutWidth - 2 - 2*frame.ModalInset
 
 // aboutPlan is the layout for a terminal content width: two columns of data
 // sets when the window fits, else one; its width, and whether it scrolls.
@@ -346,8 +326,8 @@ func (d Dashboard) aboutPlan(o render.Opts, avail int) (twoCol bool, width int, 
 	fixed := len(d.aboutHead()) + len(d.aboutFoot(o)) + 2
 	if len(blocks) > 1 { // two columns need two groups to share between them
 		twoBody := fixed + len(helpTwoColumns(blocks, aboutColumn))
-		twoWidth := 2 + 2*modalInset + 2*aboutColumn + columnGap
-		if w := twoWidth + panelChromeFor(twoBody, d.modalMax()) - panelFrame; w <= avail {
+		twoWidth := 2 + 2*frame.ModalInset + 2*aboutColumn + columnGap
+		if w := twoWidth + panelChromeFor(twoBody, d.modalMax()) - frame.PanelFrame; w <= avail {
 			return true, w, twoBody > d.modalMax()
 		}
 	}
@@ -355,7 +335,7 @@ func (d Dashboard) aboutPlan(o render.Opts, avail int) (twoCol bool, width int, 
 	for _, b := range blocks { // the groups (P10-02)
 		oneBody += len(b.lines) + 1
 	}
-	return false, aboutWidth + panelChromeFor(oneBody, d.modalMax()) - panelFrame, oneBody > d.modalMax()
+	return false, aboutWidth + panelChromeFor(oneBody, d.modalMax()) - frame.PanelFrame, oneBody > d.modalMax()
 }
 
 // aboutHead is what comes before the data sets: the warnings, a blank row
@@ -383,11 +363,11 @@ func (d Dashboard) aboutLines(o render.Opts) []string {
 	if rail {
 		interior -= panelRail
 	}
-	content := interior - 2*modalInset
+	content := interior - 2*frame.ModalInset
 	centre := func(text string) string {
 		return strings.Repeat(" ", max(0, (interior-render.Width(text))/2)) + text
 	}
-	inset := func(text string) string { return strings.Repeat(" ", modalInset) + text }
+	inset := func(text string) string { return strings.Repeat(" ", frame.ModalInset) + text }
 	lines := []string{centre(render.Tint("WATCHPOST", render.Tok(render.FocusPointer)) + "    v. " + d.cfg.Version), ""} // the name bold white (D-235)
 	for _, h := range d.aboutHead() {                                                                                    // the warnings and the terms (P10-02)
 		if h == "" {

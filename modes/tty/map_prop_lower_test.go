@@ -76,7 +76,7 @@ func TestTheNoiseSettingIsTheUpdates(t *testing.T) {
 	}
 	d = d.withMap(d.mapModel.cyclePropNoise(true)) // City
 	var again tea.Cmd
-	d.mapModel, again = d.mapModel.armPropOptions(d.mapEnv())
+	d.mapModel, again = d.mapModel.ArmPropOptions(d.mapEnv())
 	if again == nil {
 		t.Fatal("the Setting changed and the snapshot, made for Residential, was not asked again")
 	}
@@ -86,7 +86,7 @@ func TestTheNoiseSettingIsTheUpdates(t *testing.T) {
 	city := stationsSnap(0, ionomaps.Fresh)
 	city.Noise = ionomaps.NoiseCity
 	d.mapModel.mapPane.propSnap = &city
-	if _, again := d.mapModel.armPropOptions(d.mapEnv()); again != nil {
+	if _, again := d.mapModel.ArmPropOptions(d.mapEnv()); again != nil {
 		t.Error("a snapshot made for the Setting's noise was asked again")
 	}
 	if propNoiseKey(ionomaps.NoiseCity) != "city" || propNoiseByKey("quiet-rural") != ionomaps.NoiseQuietRural || propNoiseByKey("nonsense") != ionomaps.NoiseResidential || propNoiseKey(ionomaps.NoiseResidential) != "" {

@@ -1,11 +1,12 @@
 package tty
 
 import (
-	tea "charm.land/bubbletea/v2"
-
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/lineup"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -304,8 +305,8 @@ func TestTheRequestWindowKeepsNonASCIILetters(t *testing.T) {
 }
 
 // THE REQUEST WINDOW IS BUILT FROM THE APP'S CONTROLS (W14 S-7, D-147): a
-// report's box is Settings' checkMark, the row under the pointer wears the
-// list's ListMark, and the position is chosen with radioMark - never
+// report's box is Settings' controls.CheckMark, the row under the pointer wears the
+// list's ListMark, and the position is chosen with controls.RadioMark - never
 // look-alikes, which drift from the originals one fix at a time.
 func TestTheRequestWindowUsesTheAppsControls(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
@@ -323,17 +324,17 @@ func TestTheRequestWindowUsesTheAppsControls(t *testing.T) {
 	body, _, _ := d.requestBody(o)
 	text := strings.Join(body, "\n")
 	first := report.Of(rows[0]).Label
-	if want := o.ListMark(true) + checkMark(o, true) + " " + render.PadTo(first, 7); !strings.Contains(text, want) {
+	if want := o.ListMark(true) + controls.CheckMark(o, true) + " " + render.PadTo(first, 7); !strings.Contains(text, want) {
 		t.Errorf("the focused, chosen report row is not the list's pointer and Settings' tick: want %q in\n%s", want, ttytest.StripANSI(text))
 	}
 	if len(rows) > 1 {
-		if want := o.ListMark(false) + checkMark(o, false) + " " + render.PadTo(report.Of(rows[1]).Label, 7); !strings.Contains(text, want) {
+		if want := o.ListMark(false) + controls.CheckMark(o, false) + " " + render.PadTo(report.Of(rows[1]).Label, 7); !strings.Contains(text, want) {
 			t.Errorf("an unchosen row is not Settings' empty box: want %q", want)
 		}
 	}
 	plain := ttytest.StripANSI(text)
-	if !strings.Contains(plain, radioMark(true, o.ASCII)+"  Line-Up Slot") || !strings.Contains(plain, radioMark(false, o.ASCII)+"  ") {
-		t.Errorf("the position is not chosen with radioMark:\n%s", plain)
+	if !strings.Contains(plain, controls.RadioMark(true, o.ASCII)+"  Line-Up Slot") || !strings.Contains(plain, controls.RadioMark(false, o.ASCII)+"  ") {
+		t.Errorf("the position is not chosen with controls.RadioMark:\n%s", plain)
 	}
 	if strings.Contains(plain, "("+o.Glyphs().OK+")") || strings.Contains(plain, "( )") {
 		t.Errorf("a hand-built radio is still drawn:\n%s", plain)

@@ -48,7 +48,7 @@ func (d Dashboard) statusLines() []string {
 // destroys it.
 func (d Dashboard) statusWidth() int {
 	b := d.statusBlocks(0) // natural: what the content wants before any stretch
-	want := widest(b.sources, b.pipelines, b.issues, b.dumps) + panelFrame + panelRail + columnMargin
+	want := widest(b.sources, b.pipelines, b.issues, b.dumps) + frame.PanelFrame + panelRail + columnMargin
 	return min(d.opts().Width, max(max(68, d.width*60/100), want))
 }
 
@@ -56,7 +56,7 @@ func (d Dashboard) statusWidth() int {
 // rail — what a table may fill, and what the headline row is padded to, so the
 // two end on the same column.
 func (d Dashboard) statusInner() int {
-	return min(d.opts().Width, d.statusWidth()) - panelFrame - panelRail
+	return min(d.opts().Width, d.statusWidth()) - frame.PanelFrame - panelRail
 }
 
 // statusHeadline is the window's own row: how long this run has been up on the
@@ -228,7 +228,7 @@ const statusForms = 4
 // Measured from the TERMINAL, not the window: the window's width is computed
 // FROM these lines, so asking it would be a circle (the same reason the tone
 // group measures the terminal).
-func statusAvail(o render.Opts) int { return o.Width - panelFrame - panelRail - columnMargin }
+func statusAvail(o render.Opts) int { return o.Width - frame.PanelFrame - panelRail - columnMargin }
 
 // providerTable renders the table at one form, and reports whether it fits.
 //
@@ -346,7 +346,7 @@ const statusMarkW = 2
 // column zero and a table that starts where the header does reads as a
 // continuation of it.
 //
-// IT CANNOT DRIFT FROM modalInset, and it stays a CONST to do it. A second
+// IT CANNOT DRIFT FROM frame.ModalInset, and it stays a CONST to do it. A second
 // copy of one ruled number is a second carrier of one rule (D-1, red team
 // 2026-09-05) — but deriving it with strings.Repeat would make it a
 // package-level variable, which P10-06 refuses and rightly: it would then be
@@ -355,8 +355,8 @@ const statusMarkW = 2
 const statusInset = "   "
 
 // The compile-time tie. A negative or over-long index here is a build error, so
-// statusInset can only ever be modalInset cells wide.
-var _ = [1]struct{}{}[len(statusInset)-modalInset]
+// statusInset can only ever be frame.ModalInset cells wide.
+var _ = [1]struct{}{}[len(statusInset)-frame.ModalInset]
 
 // statusEndpointMax caps how much of the fill the longest host may claim as its
 // floor: past this it is truncatable like any other cell, so one very long name

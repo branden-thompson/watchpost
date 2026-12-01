@@ -17,6 +17,14 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 )
 
+// Timing is one measured interval: what started the clock, what it reached,
+// and how long that took.
+type Timing struct {
+	Trigger string // "open", a map action's name, "overlay", "tick", "key"
+	Event   string // what it reached: "answered:<lane>", "complete", "m5", "settled", "tick", "key" and the rest perf-measurement.md lists
+	After   time.Duration
+}
+
 // mapClock is the map's running clock: when the listener last asked for
 // something, what it was, and which of its moments have been said.
 type mapClock struct {
@@ -39,7 +47,7 @@ const (
 var answerSeen = map[string]uint8{"answered:feed": seenFeed, "answered:radar": seenRadar, "answered:temp": seenTemp}
 
 // timeFrom starts the map's clock at an ask: g, a map key, a switch.
-func (mm mapModel) timeFrom(what string, e mapEnv) mapModel {
+func (mm MapModel) timeFrom(what string, e MapEnv) MapModel {
 	if mm.mapHooks.Timed == nil {
 		return mm
 	}
@@ -51,7 +59,7 @@ func (mm mapModel) timeFrom(what string, e mapEnv) mapModel {
 // ONCE SETTLED, and an answer is timed once a kind: a trigger that outlives
 // its ask (space, for the loop) would otherwise time every later refresh
 // from the key press (W14).
-func (mm mapModel) timed(event string, e mapEnv) mapModel {
+func (mm MapModel) timed(event string, e MapEnv) MapModel {
 	c := &mm.mapPane.clock
 	if mm.mapHooks.Timed == nil || c.from.IsZero() || c.seen&seenSettled != 0 {
 		return mm
@@ -73,7 +81,7 @@ func (mm mapModel) timed(event string, e mapEnv) mapModel {
 //     asked since the ask drawn (an ask that asks no alerts has no m5);
 //   - settled: nothing left to come - the view still, no work, radar,
 //     temperature or alerts in flight.
-func (mm mapModel) timeDraw(e mapEnv) mapModel {
+func (mm MapModel) timeDraw(e MapEnv) MapModel {
 	if mm.mapHooks.Timed == nil || mm.mapPane.clock.from.IsZero() {
 		return mm
 	}
@@ -109,7 +117,7 @@ func (mm mapModel) timeDraw(e mapEnv) mapModel {
 // timeBelowFloor says a draw fell under the map's floor and showed the notice
 // in its place: the render check a workload run reads (W14 - "everything
 // that's supposed to render, ACTUALLY renders"). It carries no interval.
-func (mm mapModel) timeBelowFloor() {
+func (mm MapModel) timeBelowFloor() {
 	if mm.mapHooks.Timed != nil {
 		mm.mapHooks.Timed(Timing{Trigger: "render", Event: "below-floor"})
 	}
@@ -117,7 +125,7 @@ func (mm mapModel) timeBelowFloor() {
 
 // timeTick says how late the map's clock landed against the moment the
 // library asked for (M6: the loop's pace is the ticks').
-func (mm mapModel) timeTick(at time.Time, e mapEnv) {
+func (mm MapModel) timeTick(at time.Time, e MapEnv) {
 	if mm.mapHooks.Timed == nil {
 		return
 	}

@@ -2384,3 +2384,84 @@ out of `app/stats.go`, a root file that stays; m183 is caught by its recorded ki
 green, the whole corpus judged, 7,506 s; `make test-platforms` green as linux and as darwin (D-24).
 `make p10` on `59849ce8`: 0 live, 0 unmatched, 0 unratified. B7 in commits: 5, the plan's 2, as the
 batch map says.
+
+## B8's prep: the seam's production side, in place (D-105 to D-108; A-81)
+
+**What it holds.** On this tree the root reaches the map only through exported entry points, and the
+map names nothing of the root's: a type-aware probe over `modes/tty`, the map's files as one package
+and the controls and the kit as theirs, reads 0 unexported uses each way, where `d72e0723` read 151
+from the map into the root and 227 from the root into the map. The move then changes where the
+files live and how they are qualified, and nothing else.
+
+**The seam's names (D-105).** The seam's types are exported `Map`-prefixed in place (`MapModel`,
+`MapEnv`, `MapWant`, `MapModal`, `MapStep`, `MapStation`, `MapSettingsView`, `MapSettingsWant`,
+their values with them); a commit after the move renames them to design MS-6's. The methods the root
+calls take their final names: the nine arms and `Answer`, `Press`, `Continue`, `Opened`, `WordsPlace`,
+`FollowReader`, `WindowLines`, and the Settings' (`SettingArrow`, `StepLayer`, `CycleDesc`,
+`ClearData`, `RefreshCost`, `SettingLines`, `LayerLines`, `DetailLines`, `PartlyCleared`).
+
+**What the root called into, carved onto the map (design MS-6).** The model's construction and its
+words in and out (`NewMapModel`, `MapWords`, `Saved`; the root keeps `mapWordsOf`); the moments the
+Dashboard has one for it (`Resized`, `SnapshotLanded`, `Resumed`, `Redrawn`, `Closed`, `Tick`,
+`Blinking`, `ClearMarks`, `MotionChanged`, `StationMoved`, `SwitchMaps`); its memo key (`MapKey`,
+`MemoKey`, the 40 fields `modalKey` held, one field there now); its notices (`MapNotice`, `Notices`,
+`LayersNotice`); Help's keys and notes (`Keys`, `KeysInto`, `HelpNotes`, `MapHelpRows`,
+`MapActions`); its windows' bodies (`Lines`, `Title`, `BadgeWords`, `MapWindowWidth`); the router's
+reply set (`MapAnswers`); and what Status and the cursor read (`TilesHeld`, `AppendStatusNotes`,
+`AlertsShown`). Two keep the shape the root batched by: `SnapshotLanded` hands back its three
+commands apart, and `Notices` a fixed array, so the root builds its one slice as before.
+
+**The Settings seam (D-25).** The map names its 28 rows (`MapRow`, `map_rows.go`, the root's order);
+the row table gains one column, `mapRow`, and `rowOfMap` reads it back. The two history rows, which
+the map's row helper drew, are `controls.Row`.
+
+**The controls and the kit.** The D-147 controls are `modes/tty/internal/controls`, created here
+rather than at the move; `MarkEnds` keeps the model's clock and reads it through the kit's
+`ClockOf`, so the map's `flashMapKey` inlines into its key handler as at `d72e0723` (cost 73), and
+the controls import the kit for it. The kit gains what both surfaces and the map draw with (design
+MS-3): the floating window's chrome, a source's chip, the selection (`Pick`, one owner, design MS-2),
+`Surface` (`tty` names it for the app by an alias), `ClockOf`, `TickAfter`, `EraseRune`, `RefOf` and
+`SameLocation`. `Timing` is the map's; `actMap` and `Router.CloseMap` are the root's.
+
+**Two names a bare-name loop would have read as recursion (D-32).** The model's `closeMap` is
+`Release`, beside the library's `Close` it calls, and the kit's chip test is `HasChip`, beside the
+map's `ChipKnown` (D-26's, kept) that asks it.
+
+**The compiler (gcprobe).** `renames.tsv` gains B8's lines and `moves.tsv` the controls' package;
+`excused-B4.tsv`'s 129 fields re-keyed to the new names, `route`'s tuple row gone (its escape is
+`Resized`'s) and `WrapModalRows`' two rows keyed to the kit, and 58 rows more, each a call or escape
+carved with its code onto the map, the same count where it now stands (each checked against a record
+of the tree and of `d72e0723`), or a key the move map rewrites: go-tuimaps' `Feature` field `Label`
+in a shape key read as `controls.Label`, and `tty.Surface` read as the kit's. Two losses were real and
+are gone: `mapRow` fell out of the Settings rows' inlining when its helper drew through
+`controls.Row`, and `flashMapKey` out of the key handler's when the kit's clock read and `MarkEnds`
+both inlined into it; each is back at its `d72e0723` cost. `gcprobe` is OK: no new escape, no lost
+inlining, 364 keys excused.
+
+**P10.** The root's density, 0.39 across 619, is D-106's floor; the controls' row, 0.13 across 15,
+D-107's; the kit's, 0.60 across 52, D-108's. D-108 found `p10floor` took the first "FLOOR" in a
+row's reason, which held the kit to the root's 0.42 since D-64; it now reads the row's own "FLOOR
+x.xx over n", seen failing first on a planted row that mentions another floor before its own.
+
+**The changed-line table.**
+
+| Kind | Lines | What |
+|---|---|---|
+| production, `modes/tty` | 73 files, +1,834 −1,874; `map_api.go`, `map_choices.go`, `map_rows.go`, `map_memo.go` new, `textfield.go` gone | the entry points carved onto the map, the root re-pointed onto them, the exports and renames, the row column, the memo key |
+| production, the kit and the controls | 13 files, +606 −4; `controls` new, `frame`'s `window.go`, `chips.go`, `pick.go`, `surface.go` new | the declarations moved, unchanged in body, under their exported names |
+| tests, `modes/tty` | 46 files, +159 −141 | identifiers only, the renames' (D-14); the post-update order list's names (MS-5) and its planted control's; the memo positions check reads `map_memo.go`'s `MapKey` |
+| instruments | `tools/p10floor`, `renames.tsv`, `moves.tsv`, `excused-B4.tsv`, `union-decls.txt`, `exported-tty.txt` | D-108's fix and its planted row; gcprobe's lines and rows; the union re-captured; 113 entry points listed |
+| mutants | 50 files | re-pointed (A-81 (8)) |
+| docs | `docs/extending.md`, `docs/where-things-happen.md`, `docs/architecture.md`, the three package maps, `as-built-packages.md` | a map Setting's recipe through the map's own words and rows; the map's open; the controls' row |
+
+**The first gate failed** in `race` after 1,633 s (`verify-runs.md`), on the documents alone: the
+packages page said "B0–B7, and B8's prep", which the as-built check reads as batch 7, and the atlas had
+not been rendered again. The page reads "B0–B8, B8 at its prep", and the atlas is rendered.
+
+**The second gate failed** in `race` after 1,398 s, on one ruling row: D-109 named
+`modes/tty/observer_map.go` without a line or a symbol, which `TestEveryRulingNamingCodeCitesItsLine`
+refuses. The row cites `modes/tty/observer_map.go:Dashboard.applyMapWant`.
+
+**The third gate failed** in `mutant-check` after 5,453 s: four mutants, m155, m196, m206 and
+m392, wrote `mapWant{}` into their replacement, a name the prep made `MapWant`; their anchors
+matched, so the tree failed to compile only once each was applied. The four write `MapWant{}`.

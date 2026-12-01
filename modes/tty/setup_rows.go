@@ -13,9 +13,7 @@ package tty
 // into it rather than a state. Everything else reads the table.
 
 import (
-	"time"
-
-	"github.com/branden-thompson/watchpost/platform/render"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 )
 
 // setupGroupID names a group of rows — the headings the mock draws.
@@ -224,6 +222,10 @@ type setupRow struct {
 
 	// class is the tone-class key this row mutes, "" when it mutes none.
 	class string
+
+	// mapRow is the map's own name for the row (0.19.6 D-25), MapRowNone for
+	// a row that is not the map's: the one place the two are mapped.
+	mapRow MapRow
 }
 
 // setupTable builds the table: setupRows holds the one the package reads, and
@@ -256,38 +258,38 @@ func setupTable() [setupRowCount]setupRow {
 
 		// THE MAP IS THE LISTENER'S (0.18.0): Observer draws it, the console does not.
 		// ONE LINE EACH: the WATCHPOST UI group must still fit the window unscrolled.
-		rowMapsOn:          {id: rowMapsOn, group: groupMap, scope: scopeObserver, kind: rowToggle},
-		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true}, // "Instead of the map" is one Setting for both UI modes (D-121)
-		rowMapScale:        {id: rowMapScale, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true},  // both UI modes draw a map (D-195)
-		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true}, // both UI modes play the map (D-195)
-		rowMapNearby:       {id: rowMapNearby, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapRadarSource:  {id: rowMapRadarSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapTempSource:   {id: rowMapTempSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapRainDetail:   {id: rowMapRainDetail, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapUVCities:     {id: rowMapUVCities, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true}, // the Broadcaster keeps its service radius (D-121)
-		rowMapPropNoise:    {id: rowMapPropNoise, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true},  // one Setting for both UI modes (D-121)
-		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true}, // one Setting for both UI modes (D-121)
-		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true}, // one Setting for both UI modes (D-121)
-		rowMapRadarAhead:   {id: rowMapRadarAhead, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
-		rowMapQuakes:       {id: rowMapQuakes, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true},
+		rowMapsOn:          {id: rowMapsOn, group: groupMap, scope: scopeObserver, kind: rowToggle, mapRow: MapRowOn},
+		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowDesc}, // "Instead of the map" is one Setting for both UI modes (D-121)
+		rowMapScale:        {id: rowMapScale, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowScale},
+		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowColours},   // both UI modes draw a map (D-195)
+		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPlayback}, // both UI modes play the map (D-195)
+		rowMapNearby:       {id: rowMapNearby, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowNearby},
+		rowMapRadarSource:  {id: rowMapRadarSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRadarSource},
+		rowMapTempSource:   {id: rowMapTempSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowTempSource},
+		rowMapRainDetail:   {id: rowMapRainDetail, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRainDetail},
+		rowMapUVCities:     {id: rowMapUVCities, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowUVCities},
+		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowPropRadius}, // the Broadcaster keeps its service radius (D-121)
+		rowMapPropNoise:    {id: rowMapPropNoise, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowPropNoise},
+		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropRefresh},   // one Setting for both UI modes (D-121)
+		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropReadings}, // one Setting for both UI modes (D-121)
+		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropStations}, // one Setting for both UI modes (D-121)
+		rowMapRadarAhead:   {id: rowMapRadarAhead, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRadarAhead},
+		rowMapQuakes:       {id: rowMapQuakes, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowQuakes},
 		// A BOX PER LAYER THE REGISTRY NAMES (W1.13): space switches the one
 		// under the cursor; ←→ move it when there is more than one.
-		rowMapLayers: {id: rowMapLayers, group: groupLayers, scope: scopeObserver, kind: rowCheck},
+		rowMapLayers: {id: rowMapLayers, group: groupLayers, scope: scopeObserver, kind: rowCheck, mapRow: MapRowLayers},
 		// THE MAP'S OWN DETAIL (D-65): the library's basemap layers, weather-first.
-		rowMapDetailLevel:   {id: rowMapDetailLevel, group: groupMapLayers, scope: scopeObserver, kind: rowPicker, picker: true}, // go-tuiMaps D-82, D-67
-		rowMapDetailBorders: {id: rowMapDetailBorders, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailWater:   {id: rowMapDetailWater, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailRivers:  {id: rowMapDetailRivers, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailNames:   {id: rowMapDetailNames, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailRoads:   {id: rowMapDetailRoads, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailRail:    {id: rowMapDetailRail, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailParks:   {id: rowMapDetailParks, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
-		rowMapDetailNight:   {id: rowMapDetailNight, group: groupMapLayers, scope: scopeObserver, kind: rowToggle},
+		rowMapDetailLevel:   {id: rowMapDetailLevel, group: groupMapLayers, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowDetailLevel}, // go-tuiMaps D-82, D-67
+		rowMapDetailBorders: {id: rowMapDetailBorders, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailBorders},
+		rowMapDetailWater:   {id: rowMapDetailWater, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailWater},
+		rowMapDetailRivers:  {id: rowMapDetailRivers, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRivers},
+		rowMapDetailNames:   {id: rowMapDetailNames, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailNames},
+		rowMapDetailRoads:   {id: rowMapDetailRoads, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRoads},
+		rowMapDetailRail:    {id: rowMapDetailRail, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRail},
+		rowMapDetailParks:   {id: rowMapDetailParks, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailParks},
+		rowMapDetailNight:   {id: rowMapDetailNight, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailNight},
 		// AN ACTION, operated by space: it empties the map's data (W3.8).
-		rowMapClear: {id: rowMapClear, group: groupMapLayers, scope: scopeObserver, kind: rowCheck},
+		rowMapClear: {id: rowMapClear, group: groupMapLayers, scope: scopeObserver, kind: rowCheck, mapRow: MapRowClear},
 
 		// OBSERVER'S ALERT RADIUS (D-18 row 25, per D-20): it bounds ARRIVALS over
 		// an unbounded location set. The station's service radius is a HARD bound
@@ -340,6 +342,17 @@ var setupRows = setupTable()
 
 // setupRowOf is row id of the Settings table.
 func setupRowOf(id setupRowID) setupRow { return setupRows[id] }
+
+// rowOfMap is the Settings row the map names (0.19.6 D-25), read back
+// through the table's mapRow column; setupRowCount for one it does not have.
+func rowOfMap(r MapRow) setupRowID {
+	for id := range setupRows { // bounded by the table (P10-02)
+		if r != MapRowNone && setupRows[id].mapRow == r {
+			return setupRowID(id)
+		}
+	}
+	return setupRowCount
+}
 
 // The role keys, as the registry spells them. They are duplicated here as
 // STRINGS because modes/tty may not import domains/radio/cast
@@ -475,164 +488,11 @@ func stepRow(cur setupRowID, step int, visible func(setupRowID) bool) setupRowID
 // enter to save.
 func enterSaves(cur setupRowID) bool { return setupRowOf(cur).kind != rowInput }
 
-// setupMark and settingLabel are the shared list-focus pattern
-// (platform/render/list.go), which is also where the reason it differs from the
-// dashboard table's focus is written down.
-func setupMark(o render.Opts, focused bool) string { return o.ListMark(focused) }
-
-func settingLabel(text string, focused bool) string { return render.ListLabel(text, focused) }
-
-// settingSupport is the grey a note beside a VALUE reads in.
-//
-// QUESTIONS READ WHITE, SUPPORT GREY (UAT 111.5), and this is the one note that
-// does not get its own support LINE: "(following your default location)" is
-// about the value it follows, so it sits on the value's row and takes the
-// support tone to say it is an explanation rather than part of the answer.
-func settingSupport(text string) string { return render.Tint(text, render.Tok(render.TableMuted)) }
-
-// checkMark is a checkbox: [✔] ticked, [ ] not.
-//
-// A TICK, not an ✘ or an x. These boxes say "this class IS muted" and "this
-// report HAS its own correspondent" — they enable a thing. An x reads as
-// crossing something out, which inverts the metaphor exactly where the two
-// groups are least alike: one silences, the other assigns (HUM LEAD, UAT
-// 2026-08-30).
-//
-// The mark carries the state without colour (R-12a), and it goes through the
-// glyph set so --ascii has its own form.
-func checkMark(o render.Opts, ticked bool) string {
-	if !ticked {
-		return "[ ]"
-	}
-	return "[" + o.Glyphs().OK + "]"
-}
-
-// toggleCell draws a two-state control as `[←] STATE [→]` — the same chips as a
-// voice picker, because it is the same gesture, and the STATE rather than a box.
-//
-// A checkbox makes a listener combine two things to know an answer: the box's
-// tick and the group's mode. The state word answers it outright, which is what
-// the group is for.
-func toggleCell(state string, c arrowChips, flash pickerFlash) string {
-	left, right := c.pick(flash)
-	return left + " " + render.PadTo(state, toggleStateW) + " " + right
-}
-
-// arrowChips are the ←→ key caps, rendered ONCE per frame and shared by every
-// row that draws them.
-//
-// Thirteen controls draw two chips each, and a chip is a styled span: building
-// twenty-six of them per frame — twenty-four of which are byte-identical —
-// would be the single largest thing this window allocates. The flashed pair is
-// still built per press, which is one chip on one row.
-type arrowChips struct{ left, right, litLeft, litRight string }
-
-func newArrowChips(o render.Opts) arrowChips {
-	return arrowChips{
-		left: o.KeyCap("←"), right: o.KeyCap("→"),
-		litLeft: o.KeyCapInverted("←"), litRight: o.KeyCapInverted("→"),
-	}
-}
-
-func (c arrowChips) pick(flash pickerFlash) (left, right string) {
-	switch flash {
-	case flashLeft:
-		return c.litLeft, c.right
-	case flashRight:
-		return c.left, c.litRight
-	}
-	return c.left, c.right
-}
-
-// toggleStateW holds the widest state word, so a column of toggles lines up.
-const toggleStateW = 7 // "Enabled"
-
-// pickerCell draws a voice picker as `[←] <name> [→]` — key chips, not the
-// mock's `│ <name> │ ▾ │` dropdown.
-//
-// The mock draws a dropdown as though a sub-panel opens. None does: `←→`
-// cycle the list in place. A control that LOOKS like a dropdown and
-// is not is a promise the window cannot keep, and the chips say exactly which
-// keys move it — the same shape as the player's volume control, which is the
-// other place in the app where two keys step through a value in place.
-//
-// The name is padded to pickerNameW so a column of pickers lines up, and
-// truncated there when it is too long — the full name goes in the row's note
-// (Task 4.6), never lost. PlainLine here, once: a voice name can come from a
-// hand-edited config, and this is the one place it is drawn (NFR-6).
-func pickerCell(name string, c arrowChips, flash pickerFlash) string {
-	// The press acknowledgement is an INVERSION, not a colour.
-	//
-	// The volume's chips blink green up and red down because those directions
-	// mean something and either can be at its end. A voice list WRAPS: neither
-	// direction is more than the other and neither can be exhausted, so a
-	// colour would be saying something untrue. An inversion says only "that
-	// landed" — and reads the same on a light terminal as a dark one, because
-	// it swaps whatever the chip's own colours already are.
-	return pickerCellW(name, c, flash, pickerNameW)
-}
-
-// pickerCellW is pickerCell at a stated width. The voice pickers all want the
-// same wide cell so their chips line up down the column; a picker whose values
-// are SHORT (a duration, say) wants a cell its values fit, because a cell
-// sized for "Samantha (Enhanced)" carrying "30s" is eleven columns of nothing
-// — and eleven columns is the difference between the window fitting in two
-// balanced columns at 133 and needing a scroll rail.
-func pickerCellW(name string, c arrowChips, flash pickerFlash, w int) string {
-	left, right := c.pick(flash)
-	return left + " " + render.PadTo(render.TruncateCells(render.PlainLine(name), w), w) + " " + right
-}
-
-// pickerFlash is which chip is blinking on a picker.
-type pickerFlash int
-
-const (
-	flashNone pickerFlash = iota
-	flashLeft
-	flashRight
-)
-
 // pickerFlashFor is the blink state of one row's picker: only the FOCUSED row
 // can blink, and only while its window is open.
-func (d Dashboard) pickerFlashFor(id setupRowID) pickerFlash {
-	if d.setup.focus != id || d.setup.flash == flashNone || !d.clock().Before(d.setup.flashEnd) {
-		return flashNone
+func (d Dashboard) pickerFlashFor(id setupRowID) controls.Flash {
+	if d.setup.focus != id || d.setup.flash == controls.FlashNone || !d.clock().Before(d.setup.flashEnd) {
+		return controls.FlashNone
 	}
 	return d.setup.flash
-}
-
-// pickerNameW is the picker's name column: "System Voice" plus room for the
-// longer catalogue names without widening the window.
-const pickerNameW = 17
-
-// pickerFlashFor's window, matching the volume chips' 350 ms (UAT 41).
-const pickerFlashDur = 350 * time.Millisecond
-
-// itself is cycleIn's key for a list of the choices themselves.
-func itself[T any](t T) T { return t }
-
-// cycleIn moves one entry through a picker's list, wrapping at both ends.
-//
-// ONE OWNER FOR THE WRAP ARITHMETIC (metric D, W14 S-7): every picker that
-// steps through a list of choices - the relay language and dwell, a role's
-// voice, the map's scale, detail level, fire, nearby distance, quakes, UV
-// cities and hours ahead, the Settings tabs - steps through this, so
-// `((at+step)%len+len)%len`, the expression that makes -1 wrap to the end,
-// exists once and an off-by-one cannot hide in one copy.
-//
-// A value not in the list starts at index 0: a config written by hand can
-// name a choice a later build removed, and the picker has to land somewhere.
-func cycleIn[T any, K comparable](list []T, key func(T) K, cur K, forward bool) T {
-	at := 0
-	for i, it := range list { // bounded by the list (P10-02)
-		if key(it) == cur {
-			at = i
-			break
-		}
-	}
-	step := 1
-	if !forward {
-		step = -1
-	}
-	return list[((at+step)%len(list)+len(list))%len(list)]
 }

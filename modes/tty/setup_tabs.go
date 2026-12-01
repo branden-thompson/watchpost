@@ -10,6 +10,7 @@ package tty
 import (
 	"strings"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -100,7 +101,7 @@ func (d Dashboard) stepTab(step int) setupRowID {
 	if len(tabs) == 0 {
 		return d.setup.focus
 	}
-	next := cycleIn(tabs, itself, d.setupTab(), step > 0)
+	next := controls.CycleIn(tabs, controls.Itself, d.setupTab(), step > 0)
 	if id, ok := d.firstRowOfTab(next); ok {
 		return id
 	}

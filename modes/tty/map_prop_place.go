@@ -28,13 +28,13 @@ type wordsPlace struct {
 
 // wordsShown reports whether the window shows the Propagation mode's words
 // in place of the picture: the only time a place is kept.
-func (mm mapModel) wordsShown(e mapEnv) bool {
-	return e.Window == mapModalMap && mm.mapMode(e) == modePropagation && !mm.mapPicture(e) && !mm.mapPane.menuOn
+func (mm MapModel) wordsShown(e MapEnv) bool {
+	return e.Window == MapModalMap && mm.mapMode(e) == modePropagation && !mm.mapPicture(e) && !mm.mapPane.menuOn
 }
 
 // wordSentencesAll are the window's sentences in the Propagation mode, with
 // their kinds: the mode's, then the place's heading and the layers' (D-210).
-func (mm mapModel) wordSentencesAll(e mapEnv) []wordSentence {
+func (mm MapModel) wordSentencesAll(e MapEnv) []wordSentence {
 	all := mm.describeLinesAll(e)
 	loc := mm.mapPlace(e)
 	if loc == nil {
@@ -50,7 +50,7 @@ func (mm mapModel) wordSentencesAll(e mapEnv) []wordSentence {
 // sentenceStarts are the rows of the window's lines each sentence begins at,
 // in order - a row that begins a sentence is the start of its text, however
 // the window wrapped it - and -1 for one not found.
-func (mm mapModel) sentenceStarts(lines []string, sentences []wordSentence) []int {
+func (mm MapModel) sentenceStarts(lines []string, sentences []wordSentence) []int {
 	starts := make([]int, len(sentences))
 	from := 0
 	for i, s := range sentences {
@@ -77,21 +77,21 @@ func sentenceRows(starts []int, i, lines int) int {
 }
 
 // readersScroll reports whether a message is the reader's own scroll.
-func (mm mapModel) readersScroll(msg tea.Msg, e mapEnv) bool {
+func (mm MapModel) readersScroll(msg tea.Msg, e MapEnv) bool {
 	key, ok := msg.(tea.KeyPressMsg)
-	if !ok || e.Window != mapModalMap {
+	if !ok || e.Window != MapModalMap {
 		return false
 	}
 	act, bound := mm.mapKeys.Lookup(key.String())
 	return bound && (act == actMapScrollUp || act == actMapScrollDown)
 }
 
-// wordsPlaceNow is the reader's place before a message is handled: the one
+// WordsPlace is the reader's place before a message is handled: the one
 // kept since the reader last scrolled - held while the words grow short
 // enough to need no scroll, and found again when they grow back - else the
 // sentence at the top now; false when none is kept: the words not shown, at
 // their top, or the message the reader's own scroll.
-func (mm mapModel) wordsPlaceNow(msg tea.Msg, e mapEnv) (wordsPlace, bool) {
+func (mm MapModel) WordsPlace(msg tea.Msg, e MapEnv) (wordsPlace, bool) {
 	if !mm.wordsShown(e) || mm.readersScroll(msg, e) {
 		return wordsPlace{}, false
 	}
@@ -106,9 +106,9 @@ func (mm mapModel) wordsPlaceNow(msg tea.Msg, e mapEnv) (wordsPlace, bool) {
 
 // wordsTop is the sentence at the window's top and the rows of it scrolled
 // past.
-func (mm mapModel) wordsTop(e mapEnv) (wordsPlace, bool) {
+func (mm MapModel) wordsTop(e MapEnv) (wordsPlace, bool) {
 	sentences := mm.wordSentencesAll(e)
-	starts := mm.sentenceStarts(mm.windowLines(e), sentences)
+	starts := mm.sentenceStarts(mm.WindowLines(e), sentences)
 	top := -1
 	for i, at := range starts {
 		if at >= 0 && at <= e.Scroll {
@@ -121,11 +121,11 @@ func (mm mapModel) wordsTop(e mapEnv) (wordsPlace, bool) {
 	return wordsPlace{keys: sentences[top].keys, within: e.Scroll - starts[top]}, true
 }
 
-// followReader keeps the reader's place after a message (D-211): after
+// FollowReader keeps the reader's place after a message (D-211): after
 // their own scroll, the place they scrolled to; after anything else, the
 // place they were at, put back at the top.
-func (mm mapModel) followReader(msg tea.Msg, place wordsPlace, keep bool, e mapEnv) (mapModel, mapWant) {
-	var w mapWant
+func (mm MapModel) FollowReader(msg tea.Msg, place wordsPlace, keep bool, e MapEnv) (MapModel, MapWant) {
+	var w MapWant
 	switch {
 	case !mm.wordsShown(e):
 		mm.mapPane.wordsAt = wordsPlace{} // the words not shown: nothing to keep
@@ -159,19 +159,19 @@ type wordsAnchor struct {
 }
 
 // wordsAnchorNow is the words' anchor as the dashboard stands.
-func (mm mapModel) wordsAnchorNow(e mapEnv) wordsAnchor {
+func (mm MapModel) wordsAnchorNow(e MapEnv) wordsAnchor {
 	return wordsAnchor{gen: mm.mapPane.gen, w: e.Width, h: e.Height, minute: e.Now().Truncate(time.Minute)}
 }
 
 // keepWordsPlace puts the sentence the reader was at back at the window's
 // top: by its own kind first - a target by its first name - then by any
 // kind it shared, else the scroll is left as it is.
-func (mm mapModel) keepWordsPlace(p wordsPlace, e mapEnv) mapWant {
+func (mm MapModel) keepWordsPlace(p wordsPlace, e MapEnv) MapWant {
 	if !mm.wordsShown(e) || len(p.keys) == 0 {
-		return mapWant{}
+		return MapWant{}
 	}
 	sentences := mm.wordSentencesAll(e)
-	lines := mm.windowLines(e)
+	lines := mm.WindowLines(e)
 	starts := mm.sentenceStarts(lines, sentences)
 	primary := p.keys[0]
 	if len(p.keys) > 1 {
@@ -183,8 +183,8 @@ func (mm mapModel) keepWordsPlace(p wordsPlace, e mapEnv) mapWant {
 				continue
 			}
 			rows := sentenceRows(starts, i, len(lines))
-			return mapWant{Scroll: min(starts[i]+min(p.within, max(rows-1, 0)), max(len(lines)-e.rows(), 0)), ScrollSet: true}
+			return MapWant{Scroll: min(starts[i]+min(p.within, max(rows-1, 0)), max(len(lines)-e.rows(), 0)), ScrollSet: true}
 		}
 	}
-	return mapWant{}
+	return MapWant{}
 }

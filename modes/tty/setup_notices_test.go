@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
@@ -101,15 +102,15 @@ func TestEveryTabsNotesAreNotices(t *testing.T) {
 func TestANoticesMarkSaysItsKind(t *testing.T) {
 	rendering.SetColorEnabledForTest(true)
 	defer rendering.SetColorEnabledForTest(false)
-	warn := noticeRows(settingsNotice{label: "Rain Day 4+", text: "costs calls", tone: noticeWarn}, 90, 14)
-	done := noticeRows(settingsNotice{label: "History", text: "cleared", tone: noticeDone}, 90, 14)
+	warn := noticeRows(settingsNotice{label: "Rain Day 4+", text: "costs calls", tone: controls.ToneWarn}, 90, 14)
+	done := noticeRows(settingsNotice{label: "History", text: "cleared", tone: controls.ToneDone}, 90, 14)
 	if !strings.Contains(warn[0], render.Tint("! Rain Day 4+", render.Tok(render.AlertLabel))) {
 		t.Errorf("a warning reads %q", warn[0])
 	}
 	if !strings.Contains(done[0], render.Tint("! History", render.Tok(render.ProviderOK))) {
 		t.Errorf("an outcome reads %q", done[0])
 	}
-	long := noticeRows(settingsNotice{label: "Map data", text: strings.Repeat("a long sentence ", 12), tone: noticeInfo}, 90, 14)
+	long := noticeRows(settingsNotice{label: "Map data", text: strings.Repeat("a long sentence ", 12), tone: controls.ToneInfo}, 90, 14)
 	textAt := strings.Index(ttytest.StripANSI(long[0]), "a long")
 	if second := ttytest.StripANSI(long[min(1, len(long)-1)]); len(long) < 2 || len(second)-len(strings.TrimLeft(second, " ")) != textAt {
 		t.Errorf("a long notice does not wrap under its words: %q", long)

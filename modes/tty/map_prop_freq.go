@@ -11,6 +11,7 @@ import (
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 	"github.com/branden-thompson/watchpost/platform/units"
@@ -71,7 +72,7 @@ type propReachMsg struct{ reach propReach }
 // propReachWanted is the reach the window wants: for the frequency held,
 // the snapshot shown and the selected place; false with no frequency held
 // or nothing to work it out from.
-func (mm mapModel) propReachWanted(e mapEnv) (propReachKey, bool) {
+func (mm MapModel) propReachWanted(e MapEnv) (propReachKey, bool) {
 	key, ok := mm.propChartWanted(e)
 	if !ok || mm.mapPane.propFreqMHz == 0 {
 		return propReachKey{}, false
@@ -79,9 +80,9 @@ func (mm mapModel) propReachWanted(e mapEnv) (propReachKey, bool) {
 	return propReachKey{made: key.made, hour: key.hour, origin: key.origin, mhz: mm.mapPane.propFreqMHz}, true
 }
 
-// armPropReach asks for the reach when what it is worked out from has
+// ArmPropReach asks for the reach when what it is worked out from has
 // changed (about 0.2 s, never in Update; D-227), one at a time.
-func (mm mapModel) armPropReach(e mapEnv) (mapModel, tea.Cmd) {
+func (mm MapModel) ArmPropReach(e MapEnv) (MapModel, tea.Cmd) {
 	if mm.viewSettling() {
 		return mm, nil
 	}
@@ -98,7 +99,7 @@ func (mm mapModel) armPropReach(e mapEnv) (mapModel, tea.Cmd) {
 
 // propReachShown is the reach for what the window shows now; false while
 // none is held, or it is being worked out.
-func (mm mapModel) propReachShown(e mapEnv) (ionomaps.ReachField, bool) {
+func (mm MapModel) propReachShown(e MapEnv) (ionomaps.ReachField, bool) {
 	key, ok := mm.propReachWanted(e)
 	r := mm.mapPane.propReach
 	return r.field, ok && key == r.key && r.err == nil
@@ -116,7 +117,7 @@ func propReachOverlay(f ionomaps.ReachField, at time.Time) tuimaps.Overlay {
 // propFreqLine is the block's line for the frequency held (D-179): its
 // value, how far the skip zone runs, and the key that changes it; "" while
 // none is held.
-func (mm mapModel) propFreqLine(e mapEnv) string {
+func (mm MapModel) propFreqLine(e MapEnv) string {
 	if mm.mapPane.propFreqMHz == 0 {
 		return ""
 	}
@@ -130,14 +131,14 @@ func (mm mapModel) propFreqLine(e mapEnv) string {
 // propReachWords say the frequency held's reach (D-178): its skip zone and
 // the limit that stops it, that it reaches nowhere and why, or that it is
 // being worked out - the words in full, the block's row short (propReachRow).
-func (mm mapModel) propReachWords(e mapEnv) string { return mm.propReach(true, e) }
+func (mm MapModel) propReachWords(e MapEnv) string { return mm.propReach(true, e) }
 
 // propReachRow is the reach for the block's row: a reach that goes
 // somewhere without its limit, which the words say, so the row keeps its key.
-func (mm mapModel) propReachRow(e mapEnv) string { return mm.propReach(false, e) }
+func (mm MapModel) propReachRow(e MapEnv) string { return mm.propReach(false, e) }
 
 // propReach is the reach said, in full or short.
-func (mm mapModel) propReach(full bool, e mapEnv) string {
+func (mm MapModel) propReach(full bool, e MapEnv) string {
 	field, ok := mm.propReachShown(e)
 	key, wanted := mm.propReachWanted(e)
 	switch {
@@ -181,7 +182,7 @@ func reachSaid(f ionomaps.ReachField, skip string, full bool) string {
 
 // roundDistance is a distance in the units the description speaks, to the
 // nearest hundred.
-func (mm mapModel) roundDistance(km float64, e mapEnv) string {
+func (mm MapModel) roundDistance(km float64, e MapEnv) string {
 	unit := "km"
 	if e.Opts.Units == render.UnitF {
 		km, unit = units.MilesOf(km), "miles"
@@ -196,22 +197,22 @@ func (mm mapModel) roundDistance(km float64, e mapEnv) string {
 
 // openPropFreq is F: the frequency entry over the map, in the Propagation
 // mode alone, holding the frequency already held.
-func (mm mapModel) openPropFreq(e mapEnv) (mapModel, mapWant) {
-	return mm.openPropEntry(mapModalPropFreq, e)
+func (mm MapModel) openPropFreq(e MapEnv) (MapModel, MapWant) {
+	return mm.openPropEntry(MapModalPropFreq, e)
 }
 
 // openPropEntry opens one of the Propagation mode's two entries over the map,
 // its field emptied: in that mode alone.
-func (mm mapModel) openPropEntry(w mapModal, e mapEnv) (mapModel, mapWant) {
-	if w == mapModalPropFind {
+func (mm MapModel) openPropEntry(w MapModal, e MapEnv) (MapModel, MapWant) {
+	if w == MapModalPropFind {
 		mm.mapPane.propFindQuery, mm.mapPane.propFindErr = "", ""
 	} else {
 		mm.mapPane.propFreqQuery, mm.mapPane.propFreqErr = "", ""
 	}
 	if !mm.inPropagation(e) {
-		return mm, mapWant{} // the Propagation mode's entry, in that mode alone
+		return mm, MapWant{} // the Propagation mode's entry, in that mode alone
 	}
-	return mm, mapWant{Open: w}
+	return mm, MapWant{Open: w}
 }
 
 // propFreqWidth is the entry's width: within the 80-column floor.
@@ -219,7 +220,7 @@ const propFreqWidth = 60
 
 // propFreqLines are the entry's lines (D-178): what is typed, why it was not
 // taken, what is accepted, and its keys.
-func (mm mapModel) propFreqLines(o render.Opts) []string {
+func (mm MapModel) propFreqLines(o render.Opts) []string {
 	lines := []string{"", "  MHz or band: " + mm.mapPane.propFreqQuery + o.Glyphs().Cursor, ""}
 	if mm.mapPane.propFreqErr != "" {
 		lines = append(lines, "  "+o.Glyphs().Alert+" "+mm.mapPane.propFreqErr, "")
@@ -234,30 +235,30 @@ func (mm mapModel) propFreqLines(o render.Opts) []string {
 // onPropFreqKey is the entry's keyboard: printable keys build what is
 // typed, so no binding fires mid-typing; Enter draws it, or with nothing
 // typed clears the frequency held; Esc leaves it as it was.
-func (mm mapModel) onPropFreqKey(key tea.KeyPressMsg) (mapModel, tea.Cmd, mapWant) {
+func (mm MapModel) onPropFreqKey(key tea.KeyPressMsg) (MapModel, tea.Cmd, MapWant) {
 	switch key.String() {
 	case "enter":
 		q := strings.TrimSpace(mm.mapPane.propFreqQuery)
 		if q == "" {
 			mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = 0, ""
-			return mm, nil, mapWant{Close: true, Then: mapStepSetPropRender}
+			return mm, nil, MapWant{Close: true, Then: MapStepSetPropRender}
 		}
 		mhz, label, ok := parsePropFreq(q)
 		if !ok {
 			mm.mapPane.propFreqErr = errFreqWords
-			return mm, nil, mapWant{}
+			return mm, nil, MapWant{}
 		}
 		mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = mhz, label
-		return mm, nil, mapWant{Close: true, Then: mapStepRender}
+		return mm, nil, MapWant{Close: true, Then: MapStepRender}
 	case "esc":
-		return mm, nil, mapWant{Close: true}
+		return mm, nil, MapWant{Close: true}
 	case "backspace":
-		mm.mapPane.propFreqQuery = eraseRune(mm.mapPane.propFreqQuery)
+		mm.mapPane.propFreqQuery = frame.EraseRune(mm.mapPane.propFreqQuery)
 	default:
 		if key.Text != "" && len([]rune(mm.mapPane.propFreqQuery)) < 16 {
 			mm.mapPane.propFreqQuery += key.Text
 		}
 	}
 	mm.mapPane.propFreqErr = ""
-	return mm, nil, mapWant{}
+	return mm, nil, MapWant{}
 }

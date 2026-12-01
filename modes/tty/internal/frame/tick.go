@@ -24,6 +24,24 @@ func TickEvery(d time.Duration, m tea.Msg) tea.Cmd {
 	return tea.Tick(d, func(time.Time) tea.Msg { return m })
 }
 
+// TickAfter is a tick through a model's tick hook, or the frame's own where
+// none is set (0.19.6 design MS-2): the Dashboard's and the map's.
+func TickAfter(ticks func(time.Duration, tea.Msg) tea.Cmd, dur time.Duration, m tea.Msg) tea.Cmd {
+	if ticks != nil {
+		return ticks(dur, m)
+	}
+	return TickEvery(dur, m)
+}
+
+// ClockOf is a model's clock read: now, or time.Now where none is set, for
+// the Dashboard and the map alike (0.19.6 design MS-2).
+func ClockOf(now func() time.Time) time.Time {
+	if now == nil {
+		return time.Now()
+	}
+	return now()
+}
+
 // ShimmerTick is the shimmer's 300 ms clock, made the one way TickEvery
 // makes one (0.19.6 D-59).
 func ShimmerTick() tea.Cmd { return TickEvery(300*time.Millisecond, TickMsg{}) }

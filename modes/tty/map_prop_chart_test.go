@@ -1,7 +1,6 @@
 package tty
 
 import (
-	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/platform/propanswers"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -44,7 +44,7 @@ func workChart(t *testing.T, d Dashboard) Dashboard {
 	d = settled(t, d)
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropChart(d.mapEnv())
+	d.mapModel, cmd = d.mapModel.ArmPropChart(d.mapEnv())
 	if cmd == nil {
 		return d
 	}
@@ -139,7 +139,7 @@ func TestTheChartSaysItsMeasuredAgreement(t *testing.T) {
 		}
 	}
 	d, _ := drawnDash(t)
-	if w, prose := utf8.RuneCountInString(propAgreementLine), debugProseWidth(d.opts(), propChartWidth); w > prose {
+	if w, prose := utf8.RuneCountInString(propAgreementLine), frame.ProseWidth(d.opts(), propChartWidth); w > prose {
 		t.Errorf("the agreement line is %d columns; the window lays its prose %d wide, so it wraps", w, prose)
 	}
 }
@@ -161,7 +161,7 @@ func TestAChartOpenedAsTheViewMovesIsWorkedOut(t *testing.T) {
 		t.Fatalf("B opened window %v; want the chart", d.modal)
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
-	if _, cmd := d.mapModel.armPropChart(d.mapEnv()); cmd == nil {
+	if _, cmd := d.mapModel.ArmPropChart(d.mapEnv()); cmd == nil {
 		t.Fatal("the chart's own window open over a settling view: the chart is never asked")
 	}
 }
@@ -211,10 +211,10 @@ func TestTheOriginFollowsTheUIMode(t *testing.T) {
 	}
 	moved := pressMap(t, d, "right")
 	moved = settled(t, withModel(moved, moved.mapModel.renderMap(moved.mapEnv()))) // asked once the view stands still (P-1)
-	if _, cmd := moved.mapModel.armPropChart(moved.mapEnv()); cmd == nil && moved.mapModel.mapPane.propChartAsked == d.mapModel.mapPane.propChart.key {
+	if _, cmd := moved.mapModel.ArmPropChart(moved.mapEnv()); cmd == nil && moved.mapModel.mapPane.propChartAsked == d.mapModel.mapPane.propChart.key {
 		t.Error("the map panned and Observer's chart was not asked again")
 	}
-	if _, asked := mapModel.propCentreWanted(envOf(workCentre(t, d))); asked || strings.Contains(ttytest.StripANSI(strings.Join(mapModel.mapBodyLines(envOf(workCentre(t, d))), "\n")), "┌─ Centre") {
+	if _, asked := MapModel.propCentreWanted(envOf(workCentre(t, d))); asked || strings.Contains(ttytest.StripANSI(strings.Join(MapModel.mapBodyLines(envOf(workCentre(t, d))), "\n")), "┌─ Centre") {
 		t.Error("Observer's centre is its origin, yet it is asked and drawn as a target")
 	}
 	st := stationDash(t)
@@ -239,10 +239,10 @@ func TestEveryUIModeHasAMapRole(t *testing.T) {
 			t.Errorf("UI mode %d has no map role: rule its place and Propagation origin in mapRoles (D-193, D-195)", s)
 		}
 	}
-	if mapModel.mapRole(envOf(Dashboard{surface: numSurfaces})) != mapRoles[SurfaceObserver] {
+	if MapModel.mapRole(envOf(Dashboard{surface: numSurfaces})) != mapRoles[SurfaceObserver] {
 		t.Error("an unruled UI mode does not fall back to Observer's role")
 	}
-	if mapModel.propRole(envOf(Dashboard{surface: numSurfaces})).origin != propFromCentre {
+	if MapModel.propRole(envOf(Dashboard{surface: numSurfaces})).origin != propFromCentre {
 		t.Error("an unruled UI mode does not explore from the centre")
 	}
 }
@@ -260,11 +260,11 @@ func TestAnswersNeverBlockTheUI(t *testing.T) {
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{} // the harness dropped that command: ask again
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropChart(d.mapEnv())
+	d.mapModel, cmd = d.mapModel.ArmPropChart(d.mapEnv())
 	if cmd == nil {
 		t.Fatal("no command works the chart out")
 	}
-	if _, again := d.mapModel.armPropChart(d.mapEnv()); again != nil {
+	if _, again := d.mapModel.ArmPropChart(d.mapEnv()); again != nil {
 		t.Error("the chart was asked twice for the same snapshot and place")
 	}
 	older := propChartMsg{chart: propChart{key: propChartKey{radiusKm: 1}, targets: make([]ionomaps.Answer, len(propanswers.Continents))}}
@@ -397,13 +397,13 @@ func TestAPanAsksOnceItSettles(t *testing.T) {
 		d = m.(Dashboard)
 	}
 	d.mapModel.mapPane.propChartAsked = propChartKey{} // what the harness's dropped commands had asked
-	if _, cmd := d.mapModel.armPropChart(d.mapEnv()); cmd != nil {
+	if _, cmd := d.mapModel.ArmPropChart(d.mapEnv()); cmd != nil {
 		t.Error("the chart was asked while the view was still moving")
 	}
 	m, _ := d.Update(mapViewSettledMsg{gen: d.mapModel.mapPane.viewGen})
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
-	if _, cmd := d.mapModel.armPropChart(d.mapEnv()); cmd == nil {
+	if _, cmd := d.mapModel.ArmPropChart(d.mapEnv()); cmd == nil {
 		t.Error("the chart was not asked once the view stood still")
 	}
 }
@@ -456,7 +456,7 @@ func TestAPanSettledUnderAWindowIsAnsweredOnReturn(t *testing.T) {
 	m, _ = d.Update(mapViewSettledMsg{gen: gen}) // the tick it waited with
 	d = m.(Dashboard)
 	d.mapModel.mapPane.propChartAsked = propChartKey{}
-	if _, ask := d.mapModel.armPropChart(d.mapEnv()); d.mapModel.mapPane.viewAsked != gen || ask == nil {
+	if _, ask := d.mapModel.ArmPropChart(d.mapEnv()); d.mapModel.mapPane.viewAsked != gen || ask == nil {
 		t.Errorf("back at the map the view is not answered: asked %d of %d, chart asked %v", d.mapModel.mapPane.viewAsked, gen, ask != nil)
 	}
 }

@@ -17,7 +17,7 @@ func workCentre(t *testing.T, d Dashboard) Dashboard {
 	d = settled(t, d)
 	d.mapModel.mapPane.propCentreAsked = propCentreKey{}
 	var cmd tea.Cmd
-	d.mapModel, cmd = d.mapModel.armPropCentre(d.mapEnv())
+	d.mapModel, cmd = d.mapModel.ArmPropCentre(d.mapEnv())
 	if cmd == nil {
 		return d
 	}

@@ -79,7 +79,7 @@ func TestEachRowShowsItsNearestStation(t *testing.T) {
 	if !strings.Contains(text, "▓ "+propanswers.Continents[0].Name) || !strings.Contains(text, "░ "+propanswers.Continents[1].Name) || !strings.Contains(text, "nearest station: ▓ <500 km") {
 		t.Errorf("the rows' shades or their key are not drawn:\n%s", text)
 	}
-	words := mapModel.describeLinesAll(envOf(d.close()))
+	words := MapModel.describeLinesAll(envOf(d.close()))
 	near, far := words[lineWith(words, propanswers.Continents[0].Name+": ")], words[lineWith(words, propanswers.Continents[1].Name+": ")]
 	if !strings.Contains(near, "nearest station ") || strings.Contains(near, "about as good as typical") || !strings.HasSuffix(far, "away, about as good as typical here, or worse.") {
 		t.Errorf("the words do not say each row's nearest station:\n%s\n%s", near, far)
@@ -161,7 +161,7 @@ func TestTheNoReadingsCorrectionIsASetting(t *testing.T) {
 	}
 	d = d.withMap(d.mapModel.togglePropCorrect())
 	var again tea.Cmd
-	d.mapModel, again = d.mapModel.armPropOptions(d.mapEnv())
+	d.mapModel, again = d.mapModel.ArmPropOptions(d.mapEnv())
 	if again == nil {
 		t.Fatal("the Setting changed and the snapshot, asked without the correction, was not asked again")
 	}
@@ -169,7 +169,7 @@ func TestTheNoReadingsCorrectionIsASetting(t *testing.T) {
 		t.Errorf("the update after choosing the correction was asked with %+v", s.opts[len(s.opts)-1])
 	}
 	d.mapModel.mapPane.propSess.busy = false // the ask the Update loop set off has landed: only the kept correction decides
-	if _, more := d.mapModel.armPropOptions(d.mapEnv()); more != nil || !d.mapModel.mapPane.propSnapCorrect {
+	if _, more := d.mapModel.ArmPropOptions(d.mapEnv()); more != nil || !d.mapModel.mapPane.propSnapCorrect {
 		t.Errorf("a snapshot asked with the Setting's correction was asked again, or its correction not kept (%v)", d.mapModel.mapPane.propSnapCorrect)
 	}
 	if noReadingsKey(true) != "corrected" || noReadingsKey(false) != "" || noReadingsLabel(true) != "Typical offset" {
@@ -190,7 +190,7 @@ func TestNoStationsIsASetting(t *testing.T) {
 	}
 	d = d.withMap(d.mapModel.togglePropStations())
 	var again tea.Cmd
-	d.mapModel, again = d.mapModel.armPropOptions(d.mapEnv())
+	d.mapModel, again = d.mapModel.ArmPropOptions(d.mapEnv())
 	if again == nil {
 		t.Fatal("the Setting changed and the snapshot, asked with GIRO, was not asked again")
 	}
@@ -223,7 +223,7 @@ func TestTheRefreshSettingStatesItsCost(t *testing.T) {
 	} {
 		d = d.withMap(d.mapModel.cyclePropRefresh(true))
 		var tick bool
-		if d.mapModel, cmd = d.mapModel.armPropRefresh(d.mapEnv()); cmd != nil {
+		if d.mapModel, cmd = d.mapModel.ArmPropRefresh(d.mapEnv()); cmd != nil {
 			tick = true
 		}
 		if d.mapModel.propRefreshLabel() != want.label || !strings.Contains(propRefreshNote(d.mapModel.mapPropRefresh), want.note) || d.mapModel.mapPane.propSess.tickEvery != want.every || tick != (want.every > 0) {

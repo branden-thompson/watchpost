@@ -908,7 +908,7 @@ func TestUVsCityCountIsASetting(t *testing.T) {
 	if got.MapUVCities != 8 {
 		t.Errorf("esc wrote %d, want 8", got.MapUVCities)
 	}
-	if mapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 48}))).UVCities != 48 || mapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 7}))).UVCities != 24 {
+	if MapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 48}))).UVCities != 48 || MapModel.mapAsk(envOf(mapDash(t, Config{MapUVCities: 7}))).UVCities != 24 {
 		t.Error("the file's number does not open the window as chosen, or a number not offered is not the default")
 	}
 }

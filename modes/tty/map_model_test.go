@@ -11,14 +11,14 @@ import (
 // withModel is d with its map model replaced by mm, the answer of one of the
 // model's methods called with d's Env: the result folded back (0.19.6 design
 // MS-7).
-func withModel(d Dashboard, mm mapModel) Dashboard {
+func withModel(d Dashboard, mm MapModel) Dashboard {
 	d.mapModel = mm
 	return d
 }
 
 // envOf is d's map model and the Env it is called with, for a method
-// expression on what a helper returns: mapModel.mapTitle(envOf(openMap(…))).
-func envOf(d Dashboard) (mapModel, mapEnv) { return d.mapModel, d.mapEnv() }
+// expression on what a helper returns: MapModel.mapTitle(envOf(openMap(…))).
+func envOf(d Dashboard) (MapModel, MapEnv) { return d.mapModel, d.mapEnv() }
 
 // TestTheMapsWindowsTranslateBothWays holds the one switch each way between
 // the Dashboard's windows and the map's (0.19.6 design MS-2, A-31): each of
@@ -28,7 +28,7 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 	theMaps := 0
 	for m := modalNone; m < numModals; m++ { // every window (P10-02)
 		w := mapModalOf(m)
-		if w == mapModalNone {
+		if w == MapModalNone {
 			continue
 		}
 		theMaps++
@@ -36,13 +36,13 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 			t.Errorf("the Dashboard's %s is the map's %d, which is the Dashboard's %s again", modalName(m), w, modalName(back))
 		}
 	}
-	for w := mapModalMap; w <= mapModalPropFreq; w++ { // the map's five (P10-02)
+	for w := MapModalMap; w <= MapModalPropFreq; w++ { // the map's five (P10-02)
 		if mapModalOf(w.modal()) != w {
 			t.Errorf("the map's window %d is the Dashboard's %s, which is the map's %d", w, modalName(w.modal()), mapModalOf(w.modal()))
 		}
 	}
-	if mapModalNone.modal() != modalNone {
-		t.Errorf("the map's none is the Dashboard's %s", modalName(mapModalNone.modal()))
+	if MapModalNone.modal() != modalNone {
+		t.Errorf("the map's none is the Dashboard's %s", modalName(MapModalNone.modal()))
 	}
 	if theMaps != 5 {
 		t.Fatalf("%d of the Dashboard's windows are the map's; the map has 5 (design MS-2): a window added on one side only", theMaps)
@@ -57,7 +57,7 @@ func TestTheEnvLendsNoFuncButTheClockAndTheTicks(t *testing.T) {
 		path string
 		ty   reflect.Type
 	}
-	queue := []at{{"mapEnv", reflect.TypeOf(mapEnv{})}}
+	queue := []at{{"mapEnv", reflect.TypeOf(MapEnv{})}}
 	seen := map[reflect.Type]bool{}
 	var funcs []string
 	for len(queue) > 0 { // each type once: bounded by the types the Env names (P10-02)
@@ -92,7 +92,7 @@ func TestTheEnvLendsNoFuncButTheClockAndTheTicks(t *testing.T) {
 	}
 }
 
-// TestTheMapsRowsFitTheSettingsView holds mapSettingsView's Visible, a bit
+// TestTheMapsRowsFitTheSettingsView holds MapSettingsView's Visible, a bit
 // for each of the map's rows counted from rowMapsOn: every row of the map's
 // three groups lies between rowMapsOn and rowMapLayers, and they fit 64 bits.
 func TestTheMapsRowsFitTheSettingsView(t *testing.T) {

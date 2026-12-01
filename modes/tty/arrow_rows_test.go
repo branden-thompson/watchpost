@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -15,8 +16,8 @@ import (
 // unflashedSettings is the Settings window as drawn, with every key's flash
 // cleared so only what the rows say is compared.
 func unflashedSettings(d Dashboard) string {
-	d.setup.flash = flashNone
-	d.volFlash, d.mapModel.mapPane.flash, d.mapModel.mapPane.menuFlash = "", "", flashNone
+	d.setup.flash = controls.FlashNone
+	d.volFlash, d.mapModel.mapPane.flash, d.mapModel.mapPane.menuFlash = "", "", controls.FlashNone
 	return ttytest.StripANSI(d.View().Content)
 }
 

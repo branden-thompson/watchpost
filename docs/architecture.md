@@ -99,7 +99,8 @@ The main packages. `platform/` has 24; the rest are small helpers, each with a p
 | `platform/geo`, `platform/propanswers` | shapes and bearings; the Propagation mode's answers |
 | `modes/tty` | the live program: the Router, Observer's dashboard and windows, the console's card window and Line-Up Request window, the map pane |
 | `modes/tty/console` | the Broadcaster console: the station operator's surface, which the Router opens with `New` and reaches through its messages and API |
-| `modes/tty/internal/frame` | the kit: what both surfaces draw the same way, the masthead, the location row, the cursor, the shimmer's tick, the memo counters and the text helpers |
+| `modes/tty/internal/frame` | the kit: what both surfaces and the map draw the same way, the masthead, the location row, the cursor, the shimmer's tick, the memo counters, the text helpers, the floating window's chrome, a source's chip, the selection and which surface is on screen |
+| `modes/tty/internal/controls` | the D-147 controls the Settings window and the map's Overlays menu both draw: the marks and labels, the ←→ chips and their blink, the picker's wrap, a notice's tone |
 | `modes/report` | `--json` and `--report-only` |
 | `pkg/schema` | the published JSON Schema of the report |
 | `tools/` | the gates' own instruments (authoring, dupes, wires, atlas, ids and the rest) |

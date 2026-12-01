@@ -15,6 +15,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -57,7 +59,7 @@ func cycleHistory(choices []historyChoice, key string, forward bool) string {
 	if len(choices) == 0 {
 		return key
 	}
-	return cycleIn(choices, func(c historyChoice) string { return c.key }, key, forward).key
+	return controls.CycleIn(choices, func(c historyChoice) string { return c.key }, key, forward).key
 }
 
 // historyLines are the HISTORY group's rows: the two presets, the store's
@@ -68,13 +70,22 @@ func (d Dashboard) historyLines(o render.Opts) ([]string, int) {
 	focus := d.setup.focus
 	// AS NARROW AS THEIR VALUES: the group's own widths, so a picker as wide as
 	// the map's does not widen the Data tab.
-	sv := d.mapSettings()
-	lines, at = d.mapModel.mapRowW(o, sv, lines, at, rowHistoryHours, "Hourly detail -", d.mapModel.mapPickerW(o, sv, rowHistoryHours, historyHourChoices[historyAt(historyHourChoices, d.setup.history.Hours)].label, historyValueW), historyLabelW)
-	lines, at = d.mapModel.mapRowW(o, sv, lines, at, rowHistoryTrends, "Trends -", d.mapModel.mapPickerW(o, sv, rowHistoryTrends, historyTrendChoices[historyAt(historyTrendChoices, d.setup.history.Trends)].label, historyValueW), historyLabelW)
+	for _, r := range [...]struct {
+		id           setupRowID
+		label, value string
+	}{
+		{rowHistoryHours, "Hourly detail -", historyHourChoices[historyAt(historyHourChoices, d.setup.history.Hours)].label},
+		{rowHistoryTrends, "Trends -", historyTrendChoices[historyAt(historyTrendChoices, d.setup.history.Trends)].label},
+	} { // the two presets (P10-02)
+		if focus == r.id {
+			at = len(lines)
+		}
+		lines = append(lines, controls.Row(o, focus == r.id, r.label, historyLabelW, controls.PickerCellW(r.value, controls.NewArrowChips(o), d.pickerFlashFor(r.id), historyValueW)))
+	}
 	if focus == rowHistoryClear {
 		at = len(lines)
 	}
-	lines = append(lines, "  "+setupMark(o, focus == rowHistoryClear)+settingLabel(render.PadTo("History -", historyLabelW), focus == rowHistoryClear)+"  "+o.KeyCap("space")+" clear history")
+	lines = append(lines, "  "+controls.Mark(o, focus == rowHistoryClear)+controls.Label(render.PadTo("History -", historyLabelW), focus == rowHistoryClear)+"  "+o.KeyCap("space")+" clear history")
 	return lines, at
 }
 
@@ -105,7 +116,7 @@ func (d Dashboard) confirmClearHistory(key tea.KeyPressMsg) (Dashboard, tea.Cmd)
 		return d.settled(), nil
 	case "enter":
 		d.setup.confirmClear = false
-		d.setup.note, d.setup.noteRow, d.setup.noteTone = "Clearing the history…", rowHistoryClear, noticeInfo
+		d.setup.note, d.setup.noteRow, d.setup.noteTone = "Clearing the history…", rowHistoryClear, controls.ToneInfo
 		clear := d.cfg.ClearHistory
 		return d.settled(), func() tea.Msg { return historyClearedMsg{err: clear()} }
 	}
@@ -114,9 +125,9 @@ func (d Dashboard) confirmClearHistory(key tea.KeyPressMsg) (Dashboard, tea.Cmd)
 
 // applyHistoryCleared says, beside the row, that it went.
 func (d Dashboard) applyHistoryCleared(v historyClearedMsg) Dashboard {
-	note, tone := historyClearedNote, noticeDone
-	if partly, ok := d.mapModel.partlyCleared("Clear history", leafErrors(v.err), d.mapEnv()); ok {
-		note, tone = partly, noticeFail
+	note, tone := historyClearedNote, controls.ToneDone
+	if partly, ok := d.mapModel.PartlyCleared("Clear history", v.err, d.mapEnv()); ok {
+		note, tone = partly, controls.ToneFail
 	}
 	d.setup.note, d.setup.noteRow, d.setup.noteTone = note, rowHistoryClear, tone
 	return d.settled()
@@ -130,11 +141,11 @@ const historyClearedNote = "Cleared: recording starts again at the next hour."
 func (d Dashboard) historyConfirmLines(o render.Opts) []string {
 	centre := func(s string) string { return confirmCentre(s, debugConfirmWidth) }
 	out := []string{"", centre("ARE YOU SURE?"), centre("*** ONCE CONFIRMED, YOU CANNOT UNDO THIS ACTION ***"), ""}
-	out = append(out, insetModalLines([]string{
+	out = append(out, frame.InsetModalLines([]string{
 		"Clear history removes everything watchpost has recorded - the hours a loop replays when a " +
 			"source fails, and the days kept for trends. Recording starts again at the next hour.",
-		""}, debugProseWidth(o, debugConfirmWidth))...)
-	return append(out, strings.Repeat(" ", modalInset)+o.KeyCap("esc")+"  Cancel   "+o.KeyCap("enter")+" CLEAR HISTORY", "")
+		""}, frame.ProseWidth(o, debugConfirmWidth))...)
+	return append(out, strings.Repeat(" ", frame.ModalInset)+o.KeyCap("esc")+"  Cancel   "+o.KeyCap("enter")+" CLEAR HISTORY", "")
 }
 
 // historyRaise is a longer retention asked about: which preset, from what,
@@ -187,12 +198,12 @@ func (d Dashboard) raiseLines(o render.Opts) []string {
 	from, to := historyLabel(choices, r.from), historyLabel(choices, r.to)
 	centre := func(s string) string { return confirmCentre(s, debugConfirmWidth) }
 	out := []string{"", centre("KEEP MORE HISTORY?"), ""}
-	out = append(out, insetModalLines([]string{
+	out = append(out, frame.InsetModalLines([]string{
 		what + ": " + from + " → " + to + ".",
 		r.cost,
 		"What was not recorded cannot be fetched back: the longer window fills from now on, while watchpost runs.",
-		""}, debugProseWidth(o, debugConfirmWidth))...)
-	return append(out, strings.Repeat(" ", modalInset)+o.KeyCap("esc")+"  Keep "+from+"   "+o.KeyCap("enter")+" KEEP "+strings.ToUpper(to), "")
+		""}, frame.ProseWidth(o, debugConfirmWidth))...)
+	return append(out, strings.Repeat(" ", frame.ModalInset)+o.KeyCap("esc")+"  Keep "+from+"   "+o.KeyCap("enter")+" KEEP "+strings.ToUpper(to), "")
 }
 
 // historyLabel is a preset's words.
