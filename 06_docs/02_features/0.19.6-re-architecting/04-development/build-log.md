@@ -2370,3 +2370,17 @@ shared lock's finding on B6 one (A-78), and D-104's rename one, so the move chan
 the batch map says so. B7 closes on this commit's `make verify-full` and the scoped sweep.
 
 The close's gate: `make verify-full` green, 7,506 s.
+
+## B7 closed: the sweep 19 of 19 CAUGHT, its one report ruled (A-80)
+
+**The sweep.** `make mutant-scoped BATCH_BASE=0493be71 SCOPED_PATHS=06_docs/mutants/scoped-paths-B7.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `59849ce8`, 1,026 s: its baseline green; 19 of 19 CAUGHT,
+none SURVIVED, none NO EVIDENCE; mRW3, which the record lacks, caught by
+`TestTheStatusWindowCarriesTheMapsRows`. One report, as A-80 expected: m183's anchor, A-77's re-point
+out of `app/stats.go`, a root file that stays; m183 is caught by its recorded killer,
+`TestThePropagationClientsAsksReachTheStatusWindow`.
+
+**B7 closed, 2026-11-30.** `make verify-full` on the closing tree, committed as `59849ce8`: every gate
+green, the whole corpus judged, 7,506 s; `make test-platforms` green as linux and as darwin (D-24).
+`make p10` on `59849ce8`: 0 live, 0 unmatched, 0 unratified. B7 in commits: 5, the plan's 2, as the
+batch map says.
