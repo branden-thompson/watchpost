@@ -10,6 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -215,7 +216,7 @@ func TestTheLayersRowTogglesAndSaves(t *testing.T) {
 // group; ↑ from the row below comes back to the last layer.
 func TestALayersRowIsAPickerAndTheArrowsWalkThem(t *testing.T) {
 	d, _ := uiDash(t, rowMapLayers)
-	d.cfg.MapLayers = append(append([]MapLayer(nil), dashAlertLayers...), MapLayer{Key: "quake", Label: "Quakes"})
+	d.cfg.MapLayers = append(append([]mapview.MapLayer(nil), dashAlertLayers...), mapview.MapLayer{Key: "quake", Label: "Quakes"})
 	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeyRight})
 	one := m
 	if one.setupTab() != tabMapLayers || layerShown(one, "alert") {

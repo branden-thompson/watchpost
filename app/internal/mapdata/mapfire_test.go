@@ -18,14 +18,14 @@ import (
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
 	"github.com/branden-thompson/watchpost/domains/fire/wfigs"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
 // fireView is a view over southern California.
-var fireView = tty.MapView{W: -121, S: 32, E: -114, N: 36}
+var fireView = mapview.MapView{W: -121, S: 32, E: -114, N: 36}
 
 // someFire is one of each: a perimeter with a hole, an incident in view and
 // one far out of it, and hotspots strong, weak, too weak and unmeasured.
@@ -50,7 +50,7 @@ func TestFireIsDrawnFromItsThreeSources(t *testing.T) {
 	got := fireOverlays(someFire(), fireView, fire.DefaultRules(), time.Now())
 	var perimeter, incidents, hotspots []tuimaps.Feature
 	for _, o := range got {
-		if !strings.HasPrefix(o.ID, tty.FireLayer+"/") || o.Credit == "" {
+		if !strings.HasPrefix(o.ID, mapview.FireLayer+"/") || o.Credit == "" {
 			t.Errorf("%s: credit %q; want a fire overlay, credited", o.ID, o.Credit)
 		}
 		for _, f := range o.Features {
@@ -91,7 +91,7 @@ func TestFireIsDrawnFromItsThreeSources(t *testing.T) {
 // hotspots are what watchpost already fetches.
 func TestFireIsOnByDefaultAndItsPerimetersAreCosted(t *testing.T) {
 	for _, l := range mapLayers {
-		if l.key == tty.FireLayer {
+		if l.key == mapview.FireLayer {
 			b, r := l.cost(mapInputs{region: geo.RegionContiguous, view: fireView})
 			if !l.on || r != len(fieldBoxes(geo.RegionContiguous, fireView)) || b <= 0 {
 				t.Errorf("fire is on %v, costs %d bytes in %d requests; want on, a request a field box", l.on, b, r)
@@ -122,11 +122,11 @@ func TestTheFeedCarriesTheFire(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}, rules: fire.DefaultRules()}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: tty.MapView{W: -125, S: 42, E: -116, N: 49}, Fire: true}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: mapview.MapView{W: -125, S: 42, E: -116, N: 49}, Fire: true}
 	feed := fd.mapFeedWith(context.Background(), fd.mapInputsFetching(context.Background(), ask), func(snapshot.Location) []string { return nil })
 	n := 0
 	for _, o := range feed.Overlays {
-		if strings.HasPrefix(o.ID, tty.FireLayer+"/") {
+		if strings.HasPrefix(o.ID, mapview.FireLayer+"/") {
 			n += len(o.Features)
 			if tm := feed.Times[o.ID]; !tm.Happened || !tm.From.IsZero() {
 				t.Errorf("%s is timed %+v; want a thing so now, from always", o.ID, tm)
@@ -170,7 +170,7 @@ func TestAPerimeterInTwoBoxesIsDrawnOnce(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}}
-	ask := tty.MapAsk{Region: geo.RegionAlaska}
+	ask := mapview.MapAsk{Region: geo.RegionAlaska}
 	if n := len(fieldBoxes(ask.Region, ask.View)); n != 2 {
 		t.Fatalf("Alaska is %d field boxes; the test needs its two", n)
 	}
@@ -192,15 +192,15 @@ func TestTheFireRowChoosesWhatTheFeedCarries(t *testing.T) {
 		return strings.Join(out, " ")
 	}
 	for mode, want := range map[string]string{
-		tty.FireAll:      "fire/perimeters fire/incidents fire/hotspots",
-		tty.FireNamed:    "fire/perimeters fire/incidents",
-		tty.FireHotspots: "fire/hotspots",
+		mapview.FireAll:      "fire/perimeters fire/incidents fire/hotspots",
+		mapview.FireNamed:    "fire/perimeters fire/incidents",
+		mapview.FireHotspots: "fire/hotspots",
 	} {
 		if got := ids(fireChosen(all, mode)); got != want {
 			t.Errorf("%s keeps %q; want %q", mode, got, want)
 		}
 	}
-	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), tty.MapAsk{FireMode: tty.FireNamed}, false); in.fireMode != tty.FireNamed {
+	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), mapview.MapAsk{FireMode: mapview.FireNamed}, false); in.fireMode != mapview.FireNamed {
 		t.Errorf("the ask's choice reached the inputs as %q", in.fireMode)
 	}
 }

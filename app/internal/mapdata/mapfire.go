@@ -18,6 +18,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
 	"github.com/branden-thompson/watchpost/domains/fire/wfigs"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -25,7 +26,7 @@ import (
 
 // Fire, registered: on by default, as alerts and quakes are (0.18.0 D-76, D-121).
 func init() {
-	registerMapLayer(mapLayer{key: tty.FireLayer, label: "Fire", on: true, cost: fireLayerCost, chips: []string{"NIFC", "HMS"}})
+	registerMapLayer(mapLayer{key: mapview.FireLayer, label: "Fire", on: true, cost: fireLayerCost, chips: []string{"NIFC", "HMS"}})
 }
 
 // fireInView is the fire the feed draws: the perimeters of the view's field
@@ -55,7 +56,7 @@ func (fd *Feeds) fireRules() fire.Rules {
 // fireIn fetches the fire for an ask: the places' own providers, found
 // among the fire set (app/fire.go); each that does not answer is simply
 // not drawn.
-func (fd *Feeds) fireIn(ctx context.Context, ask tty.MapAsk) fireInView {
+func (fd *Feeds) fireIn(ctx context.Context, ask mapview.MapAsk) fireInView {
 	var out fireInView
 	for _, p := range fd.fire {
 		switch p := p.(type) {
@@ -96,7 +97,7 @@ func perimeterKey(p wfigs.Perimeter) string {
 // - its incident carries the words; each incident a marker labelled with its
 // name, acres and containment; the hotspots the rules keep, one overlay of
 // dots, the strong in fire's role and the rest fainter.
-func fireOverlays(f fireInView, view tty.MapView, rules fire.Rules, now time.Time) []tuimaps.Overlay {
+func fireOverlays(f fireInView, view mapview.MapView, rules fire.Rules, now time.Time) []tuimaps.Overlay {
 	var out []tuimaps.Overlay
 	var perims []tuimaps.Feature // one overlay a kind, never a fire (0.18.0 D-129, UAT-2 U2-34)
 	for _, p := range f.perimeters {
@@ -116,7 +117,7 @@ func fireOverlays(f fireInView, view tty.MapView, rules fire.Rules, now time.Tim
 		}
 	}
 	if len(perims) > 0 {
-		out = append(out, tuimaps.Overlay{ID: tty.FireLayer + "/perimeters", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: wfigs.Attribution, Features: perims})
+		out = append(out, tuimaps.Overlay{ID: mapview.FireLayer + "/perimeters", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: wfigs.Attribution, Features: perims})
 	}
 	var incidents []tuimaps.Feature
 	for _, in := range f.incidents {
@@ -127,7 +128,7 @@ func fireOverlays(f fireInView, view tty.MapView, rules fire.Rules, now time.Tim
 			Role: tuimaps.Fire, Label: incidentLabel(in), ID: in.Name + "@" + strconv.FormatFloat(in.Lat, 'f', 3, 64)})
 	}
 	if len(incidents) > 0 {
-		out = append(out, tuimaps.Overlay{ID: tty.FireLayer + "/incidents", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: wfigs.Attribution, Features: incidents})
+		out = append(out, tuimaps.Overlay{ID: mapview.FireLayer + "/incidents", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: wfigs.Attribution, Features: incidents})
 	}
 	var dots []tuimaps.Feature
 	for _, h := range f.hotspots {
@@ -141,14 +142,14 @@ func fireOverlays(f fireInView, view tty.MapView, rules fire.Rules, now time.Tim
 		dots = append(dots, tuimaps.Feature{Kind: tuimaps.Point, Rings: [][]tuimaps.LonLat{{{Lon: h.Lon, Lat: h.Lat}}}, Role: role})
 	}
 	if len(dots) > 0 {
-		out = append(out, tuimaps.Overlay{ID: tty.FireLayer + "/hotspots", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: hmsCredit, Features: dots})
+		out = append(out, tuimaps.Overlay{ID: mapview.FireLayer + "/hotspots", Valid: overlayStamp(now), Keeps: fireKeeps, Credit: hmsCredit, Features: dots})
 	}
 	return out
 }
 
 // areaMeets reports whether an area's outline has a point in the view, or
 // the view lies inside it: a perimeter wider than the view still meets it.
-func areaMeets(area [][][2]float64, v tty.MapView) bool {
+func areaMeets(area [][][2]float64, v mapview.MapView) bool {
 	if len(area) == 0 {
 		return false
 	}
@@ -204,12 +205,12 @@ func fireLayerCost(in mapInputs) (int64, int) {
 // named fires alone - perimeters and incidents; or the satellite hotspots
 // alone.
 func fireChosen(overlays []tuimaps.Overlay, mode string) []tuimaps.Overlay {
-	if mode != tty.FireNamed && mode != tty.FireHotspots {
+	if mode != mapview.FireNamed && mode != mapview.FireHotspots {
 		return overlays
 	}
 	var out []tuimaps.Overlay
 	for _, o := range overlays {
-		if (o.ID == tty.FireLayer+"/hotspots") == (mode == tty.FireHotspots) {
+		if (o.ID == mapview.FireLayer+"/hotspots") == (mode == mapview.FireHotspots) {
 			out = append(out, o)
 		}
 	}

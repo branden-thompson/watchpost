@@ -22,14 +22,14 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 )
 
 // openMeteoRefresh is one refresh of the map's temperature pipeline for an ask:
 // its weight against Open-Meteo's quota, by service.
-func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, by map[string]float64) {
+func openMeteoRefresh(t *testing.T, ask mapview.MapAsk, warm bool) (total float64, by map[string]float64) {
 	t.Helper()
 	get := &costGet{asked: map[string]bool{}, now: time.Now()} // the pipeline reads the clock
 	fd := &Feeds{mu: &sync.Mutex{}, temp: tempSourcesAt(get, "", "", "")}
@@ -64,7 +64,7 @@ func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, b
 	}
 	if !ask.Forecast && ask.Region != geo.RegionContiguous { // where HRRR is not, Radar mode's hours ahead are a model's rain (0.18.0 D-115)
 		view := geo.Box(ask.View)
-		withModelRain(context.Background(), tty.MapRadar{}, fd.temp.openMeteo(), ask.Region, view, ask.Anchor, ask.Anchor.Add(12*time.Hour))
+		withModelRain(context.Background(), mapview.MapRadar{}, fd.temp.openMeteo(), ask.Region, view, ask.Anchor, ask.Anchor.Add(12*time.Hour))
 	}
 	by = map[string]float64{}
 	for u := range get.asked {
@@ -78,14 +78,14 @@ func openMeteoRefresh(t *testing.T, ask tty.MapAsk, warm bool) (total float64, b
 }
 
 // costAsk is a view of a region with every Open-Meteo row on.
-func costAsk(region string, view geo.Box, forecast bool) tty.MapAsk {
-	return tty.MapAsk{Region: region, View: tty.MapView(view), Forecast: forecast,
+func costAsk(region string, view geo.Box, forecast bool) mapview.MapAsk {
+	return mapview.MapAsk{Region: region, View: mapview.MapView(view), Forecast: forecast,
 		UV: true, Air: true, Fahrenheit: true, TempNDFD: true, Anchor: time.Now().Truncate(time.Hour)} // the listener's default since 0.18.0 D-190
 }
 
 // quiet is an ask with UV and air quality off: what temperature, feels-like,
 // wind, rain and waves cost alone.
-func quiet(ask tty.MapAsk) tty.MapAsk {
+func quiet(ask mapview.MapAsk) mapview.MapAsk {
 	ask.UV, ask.Air = false, false
 	return ask
 }
@@ -104,7 +104,7 @@ func TestTheMapsOpenMeteoWeightIsWithinItsBudget(t *testing.T) {
 	california := geo.Box{W: -124.5, S: 32.5, E: -114, N: 42}
 	for _, c := range []struct {
 		name   string
-		ask    tty.MapAsk
+		ask    mapview.MapAsk
 		warm   bool
 		budget float64
 	}{

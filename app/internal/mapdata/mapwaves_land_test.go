@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 )
 
@@ -81,8 +81,8 @@ func TestALaterSessionsFirstAskLeavesTheLandOut(t *testing.T) {
 	ask := tempAsk(true)
 	var before, after [][]int
 	ndfd := fakeWaves{metres: 1, max: 2, gapDays: true}
-	_ = withWaves(context.Background(), tty.MapTemperature{}, ndfd, fakeWaves{metres: 3, max: 4, land: 2, asked: &before}, ask, tempNow, waveKeep{land: landPointsAt(path, clock)})
-	_ = withWaves(context.Background(), tty.MapTemperature{}, ndfd, fakeWaves{metres: 3, max: 4, land: 2, asked: &after}, ask, tempNow, waveKeep{land: landPointsAt(path, clock)})
+	_ = withWaves(context.Background(), mapview.MapTemperature{}, ndfd, fakeWaves{metres: 3, max: 4, land: 2, asked: &before}, ask, tempNow, waveKeep{land: landPointsAt(path, clock)})
+	_ = withWaves(context.Background(), mapview.MapTemperature{}, ndfd, fakeWaves{metres: 3, max: 4, land: 2, asked: &after}, ask, tempNow, waveKeep{land: landPointsAt(path, clock)})
 	if len(before) == 0 || len(after) == 0 || !slices.Contains(before[0], 2) {
 		t.Fatalf("the first session asked %v; want the land among its first ask", before)
 	}

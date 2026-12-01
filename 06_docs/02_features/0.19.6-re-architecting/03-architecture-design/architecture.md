@@ -73,7 +73,7 @@ flowchart TD
 - Nothing outside `modes/tty` imports `frame`, `controls` or `ttytest`; Go's `internal/` rule holds it
   (C-5).
 
-`NoTransmitter`, the one constant the map reads from the console (`modes/tty/map_prop_origin.go:propOriginNow`), moves to
+`NoTransmitter`, the one constant the map reads from the console (`modes/tty/mapview/map_prop_origin.go:propOriginNow`), moves to
 the kit in B2, so `mapview` does not import `console` (A-31).
 
 ## How the Router composes the two surfaces

@@ -15,6 +15,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
@@ -185,7 +186,7 @@ func TestHelpListsTheMapsKeys(t *testing.T) {
 // answered the notice area says what went.
 func TestClearMapDataIsSettingsAndSaysWhatWent(t *testing.T) {
 	asked := 0
-	d := openDashMap(t, Config{Map: &Hooks{ClearMapData: func() MapCleared { asked++; return MapCleared{Files: 7, Zones: 3} }}}, 133, 44)
+	d := openDashMap(t, Config{Map: &mapview.Hooks{ClearMapData: func() mapview.MapCleared { asked++; return mapview.MapCleared{Files: 7, Zones: 3} }}}, 133, 44)
 	d, _ = dashKey(d, "esc")
 	d = d.openSetupAt(rowMapClear)
 	m, cmd, handled := d.setupRowKey(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
@@ -219,14 +220,14 @@ func TestHelpKeysTheOutlineDigits(t *testing.T) {
 // the warning goes, the estimate asked with the layers as chosen.
 func TestSettingsWarnsOfTheLayersCost(t *testing.T) {
 	asked := map[bool]int{}
-	cost := func(_ MapAsk, on func(string) bool) MapCost {
+	cost := func(_ mapview.MapAsk, on func(string) bool) mapview.MapCost {
 		asked[on("alert")]++
 		if on("alert") {
-			return MapCost{Bytes: 5_000_000, Requests: 515}
+			return mapview.MapCost{Bytes: 5_000_000, Requests: 515}
 		}
-		return MapCost{}
+		return mapview.MapCost{}
 	}
-	d := openDashMap(t, Config{MapLayers: dashAlertLayers, Map: &Hooks{MapCost: cost}}, 133, 44)
+	d := openDashMap(t, Config{MapLayers: dashAlertLayers, Map: &mapview.Hooks{MapCost: cost}}, 133, 44)
 	d, _ = dashKey(d, "esc")
 	d = d.openSetupAt(rowMapLayers)
 	if text := strings.Join(footerText(d), "\n"); !strings.Contains(text, "Map layers") || !strings.Contains(text, "Est. 5.0MB") {
@@ -246,8 +247,8 @@ func TestSettingsWarnsOfTheLayersCost(t *testing.T) {
 // the map's estimate.
 func TestOpeningSettingsAsksTheEstimate(t *testing.T) {
 	asked := 0
-	cost := func(MapAsk, func(string) bool) MapCost { asked++; return MapCost{} }
-	d := mapDash(t, Config{MapLayers: dashAlertLayers, Map: &Hooks{MapCost: cost}})
+	cost := func(mapview.MapAsk, func(string) bool) mapview.MapCost { asked++; return mapview.MapCost{} }
+	d := mapDash(t, Config{MapLayers: dashAlertLayers, Map: &mapview.Hooks{MapCost: cost}})
 	d.openSetupAt(rowMapLayers)
 	if asked == 0 {
 		t.Error("opening Settings did not ask the estimate")
@@ -260,8 +261,8 @@ func TestOpeningSettingsAsksTheEstimate(t *testing.T) {
 // pointer is true.
 func TestTheStatusWindowCarriesTheMapsNotes(t *testing.T) {
 	note := "A note the feed carries, which the Status window says in full."
-	feed := func(context.Context, MapAsk) MapFeed { return MapFeed{Notes: []string{note}} }
-	d := openDashMap(t, Config{MapSources: []MapSource{{Name: "tiles", Layers: "Basemap"}}, Map: &Hooks{MapFeed: feed}}, 149, 31)
+	feed := func(context.Context, mapview.MapAsk) mapview.MapFeed { return mapview.MapFeed{Notes: []string{note}} }
+	d := openDashMap(t, Config{MapSources: []MapSource{{Name: "tiles", Layers: "Basemap"}}, Map: &mapview.Hooks{MapFeed: feed}}, 149, 31)
 	status := strings.Join(strings.Fields(ttytest.StripANSI(strings.Join(d.statusBlocks(0).sources, "\n"))), " ")
 	if !strings.Contains(status, note) {
 		t.Errorf("the Status window does not say the map's note %q:\n%s", note, status)
@@ -278,7 +279,7 @@ func TestASavedRadiusReachesTheOpenMap(t *testing.T) {
 	d, cmd := dashKey(d, "g")
 	d = settleDash(t, d, cmd)
 	drawn := func(d Dashboard) string {
-		return ttytest.StripANSI(strings.Join(d.mapModel.Lines(MapModalMap, d.opts(), d.mapEnv()), "\n"))
+		return ttytest.StripANSI(strings.Join(d.mapModel.Lines(mapview.MapModalMap, d.opts(), d.mapEnv()), "\n"))
 	}
 	before := drawn(d)
 	d.setup.serviceMi = "60"
@@ -311,8 +312,8 @@ func TestTheBroadcastersHelpListsNoPlaceKeys(t *testing.T) {
 func TestTheDashboardSavesFirstWhereTheMapAsks(t *testing.T) {
 	var saved []UIPrefs
 	var asked []string
-	d := openDashMap(t, Config{Map: &Hooks{MapRadar: dashRadarFeed(t, "MRMS", &asked)},
-		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar"}}}, 133, 44)
+	d := openDashMap(t, Config{Map: &mapview.Hooks{MapRadar: dashRadarFeed(t, "MRMS", &asked)},
+		MapLayers: []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar"}}}, 133, 44)
 	d.cfg.SetUI = func(p UIPrefs) error { saved = append(saved, p); return nil }
 	d, cmd := dashKey(d, "R")
 	msgs := ttytest.MsgsOf(t, cmd)

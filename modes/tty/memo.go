@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/report"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -228,7 +229,7 @@ type modalKey struct {
 	darkBG   bool
 	// mapKey is the map's part (0.19.6 design MS-2): its Settings, which
 	// Settings and the map window both draw, and the open map window's own.
-	mapKey   MapKey
+	mapKey   mapview.MapKey
 	mapWords string // the map's disclosure and retention words, drawn by Settings and the map window
 	theme    uint64
 	minute   int64 // Details\' "N min ago" labels, projected while Details is open (a label may lag its rollover ≤ 59 s)

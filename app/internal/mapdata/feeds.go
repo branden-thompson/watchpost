@@ -19,6 +19,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/weather/nws"
 	"github.com/branden-thompson/watchpost/domains/weather/nws/zones"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
@@ -73,7 +74,7 @@ type Feeds struct {
 	// mapHooks is the map's hooks, built once at launch, before the program
 	// runs, and never written after: the Dashboard holds a pointer to it
 	// (0.19.6 A-31, D-77).
-	mapHooks tty.Hooks
+	mapHooks mapview.Hooks
 	// areaAlerts asks the service for the alerts of areas by code, and
 	// areaMemo remembers its last answer (0.18.0 D-66, "Alerts in view").
 	areaAlerts func(ctx context.Context, areas []string) ([]snapshot.Alert, error)
@@ -155,7 +156,7 @@ func (fd *Feeds) FillConfig(c *tty.Config, cfg config.Config, find func(context.
 // mapConfig is the map window's Settings (0.18.0), written into c, and its
 // hooks, returned as one keyed literal (0.19.6 A-31, D-77), all but the
 // finder, which FillConfig adds from the root's.
-func (fd *Feeds) mapConfig(c *tty.Config, cfg config.Config) tty.Hooks {
+func (fd *Feeds) mapConfig(c *tty.Config, cfg config.Config) mapview.Hooks {
 	c.MapSources = mapSourceList()                     // 0.18.0 W1.12, D-75: what the map contacts, for the Status window (FR-9.4)
 	c.MapRetention = mapRetention()                    // 0.18.0 W3.8 (FR-3.9)
 	c.Maps = cfg.Maps                                  // 0.18.0 W1.10
@@ -181,7 +182,7 @@ func (fd *Feeds) mapConfig(c *tty.Config, cfg config.Config) tty.Hooks {
 	c.MapDetailChoice = cfg.MapDetail                  // UAT-1 0.18.0 D-65: the map's detail
 	c.MapDetailLevel = cfg.MapDetailLevel              // UAT-1 0.18.0 D-67: its level
 	c.PropagationAck = cfg.PropagationAck              // 0.19.0 A-9: the acknowledgement's wording last seen
-	return tty.Hooks{
+	return mapview.Hooks{
 		NewMap:             fd.newMap(),                                       // the map window builds it on the first g (0.18.0 FR-3.2)
 		MapFeed:            fd.mapFeed,                                        // the alerts it draws (0.18.0 FR-4.1)
 		MapRadar:           fd.mapRadar,                                       // 0.18.0 W8: the radar it draws

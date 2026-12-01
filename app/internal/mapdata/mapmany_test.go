@@ -16,7 +16,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -28,7 +28,7 @@ import (
 func TestEveryLayerOfManyThingsIsOneOverlay(t *testing.T) {
 	const many = 300
 	now := time.Now()
-	view := tty.MapView{W: -125, S: 24, E: -66, N: 50}
+	view := mapview.MapView{W: -125, S: 24, E: -66, N: 50}
 	in := mapInputs{snap: &snapshot.Snapshot{}, region: geo.RegionContiguous, view: view, clock: render.ClockByKey("12h")}
 	for i := range many {
 		lon, lat := -120+float64(i)/10, 30+float64(i%100)/10
@@ -46,7 +46,7 @@ func TestEveryLayerOfManyThingsIsOneOverlay(t *testing.T) {
 	overlays, things := map[string]int{}, map[string]int{}
 	for _, o := range feed.Overlays {
 		kind := o.ID[:strings.LastIndex(o.ID, "/")+1]
-		if strings.HasPrefix(o.ID, tty.FireLayer+"/") {
+		if strings.HasPrefix(o.ID, mapview.FireLayer+"/") {
 			kind = o.ID // the perimeters and the incidents, each its own
 		}
 		overlays[kind]++

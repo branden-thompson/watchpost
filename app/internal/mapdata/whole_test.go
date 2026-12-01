@@ -13,21 +13,21 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 )
 
-func buildTemperature(ctx context.Context, src, fill temperature.Source, ask tty.MapAsk, now time.Time, rescue *fallback) tty.MapTemperature {
+func buildTemperature(ctx context.Context, src, fill temperature.Source, ask mapview.MapAsk, now time.Time, rescue *fallback) mapview.MapTemperature {
 	t, _ := buildTemperatureWhole(ctx, src, fill, ask, now, rescue)
 	return t
 }
 
-func withRainDays(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo, ask tty.MapAsk, now time.Time, rescue *rainRescue) tty.MapTemperature {
+func withRainDays(ctx context.Context, t mapview.MapTemperature, om *temperature.OpenMeteo, ask mapview.MapAsk, now time.Time, rescue *rainRescue) mapview.MapTemperature {
 	t, _ = withRainDaysWhole(ctx, t, om, ask, now, rescue)
 	return t
 }
 
-func withWaves(ctx context.Context, t tty.MapTemperature, ndfd waveSource, om marineSource, ask tty.MapAsk, now time.Time, keep waveKeep) tty.MapTemperature {
+func withWaves(ctx context.Context, t mapview.MapTemperature, ndfd waveSource, om marineSource, ask mapview.MapAsk, now time.Time, keep waveKeep) mapview.MapTemperature {
 	t, _ = withWavesWhole(ctx, t, ndfd, om, ask, now, keep)
 	return t
 }
@@ -49,17 +49,17 @@ func TestTheWholeFlagSaysWhetherEverySourceAnswered(t *testing.T) {
 	}
 
 	ask := tempAsk(true)
-	if _, whole := withRainDaysWhole(ctx, tty.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{}); !whole {
+	if _, whole := withRainDaysWhole(ctx, mapview.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{}); !whole {
 		t.Error("Open-Meteo answered the rain for every box, and the rain is not whole")
 	}
-	if _, whole := withRainDaysWhole(ctx, tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, &rainRescue{}); whole {
+	if _, whole := withRainDaysWhole(ctx, mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, &rainRescue{}); whole {
 		t.Error("Open-Meteo refused the rain, and the rain is whole")
 	}
 
-	if _, whole := withWavesWhole(ctx, tty.MapTemperature{}, fakeWaves{metres: 1, max: 2}, fakeWaves{metres: 1, max: 2}, ask, tempNow, waveKeep{}); !whole {
+	if _, whole := withWavesWhole(ctx, mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2}, fakeWaves{metres: 1, max: 2}, ask, tempNow, waveKeep{}); !whole {
 		t.Error("NDFD answered every box and day, and the waves are not whole")
 	}
-	if _, whole := withWavesWhole(ctx, tty.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{}); whole {
+	if _, whole := withWavesWhole(ctx, mapview.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{}); whole {
 		t.Error("no source answered the waves, and they are whole")
 	}
 }

@@ -18,14 +18,14 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/radar"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
 // quakeLayerKey is the earthquakes' key in the registry, and their overlays'
 // ids' first part.
-const quakeLayerKey = tty.QuakeLayer
+const quakeLayerKey = mapview.QuakeLayer
 
 // The earthquakes, registered: on by default (0.18.0 D-80).
 func init() {
@@ -102,7 +102,7 @@ func quakeLayerCost(in mapInputs) (int64, int) {
 const quakeKeeps = 7 * 24 * time.Hour
 
 // quakesIn is the feed's earthquakes with a point inside the view.
-func quakesIn(feed []globalfeed.Event, v tty.MapView) []globalfeed.Event {
+func quakesIn(feed []globalfeed.Event, v mapview.MapView) []globalfeed.Event {
 	var out []globalfeed.Event
 	for _, e := range feed {
 		if e.Class == globalfeed.ClassQuake && e.HasPoint && v.Contains(e.Lat, e.Lon) {

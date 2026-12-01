@@ -11,7 +11,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -24,14 +24,14 @@ import (
 func TestAnUnchangedOverlayIsTheSameOverlay(t *testing.T) {
 	t1 := time.Date(2026, 9, 29, 14, 0, 30, 0, time.UTC)
 	t2 := t1.Add(time.Minute)
-	view := tty.MapView{W: -121, S: 32, E: -114, N: 36}
+	view := mapview.MapView{W: -121, S: 32, E: -114, N: 36}
 	same := func(name string, a, b []tuimaps.Overlay) {
 		t.Helper()
 		if len(a) == 0 || len(a) != len(b) {
 			t.Fatalf("%s: control: %d and %d overlays", name, len(a), len(b))
 		}
 		for i := range a {
-			if !tty.SameOverlay(a[i], b[i]) {
+			if !mapview.SameOverlay(a[i], b[i]) {
 				t.Errorf("%s: the same data a minute later is a new overlay (Valid %v, then %v)", name, a[i].Valid, b[i].Valid)
 			}
 		}
@@ -42,7 +42,7 @@ func TestAnUnchangedOverlayIsTheSameOverlay(t *testing.T) {
 	same("buoys", []tuimaps.Overlay{b1}, []tuimaps.Overlay{b2})
 	changed := []ndbc.Obs{obs[0]}
 	changed[0].WaveM = new(2.4)
-	if b3, _ := buoyOverlay(changed, view, t2, true); tty.SameOverlay(b1, b3) {
+	if b3, _ := buoyOverlay(changed, view, t2, true); mapview.SameOverlay(b1, b3) {
 		t.Error("control: a changed reading compared the same - the check would pass anything")
 	}
 	next := func(string) (snapshot.TideEvent, bool) {

@@ -9,6 +9,7 @@ import (
 
 	ionomaps "github.com/branden-thompson/go-ionomaps"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/declset"
 )
 
@@ -93,14 +94,14 @@ type unrelatedMsg struct{}
 // this one goes through Dashboard.Update, which is what the split could
 // quietly narrow.
 func TestANonMapMessageStillReasksAStaleSnapshot(t *testing.T) {
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d, cmd := dashKey(dashProp(t, s), "P")
 	d = settleDash(t, d, cmd)
 	asked := len(s.opts)
 	if asked == 0 {
 		t.Fatal("the mode's first update was never asked")
 	}
-	mm, w, _ := d.mapModel.SettingArrow(true, MapRowPropReadings, 0, d.mapEnv()) // the Setting changed, as Settings changes it
+	mm, w, _ := d.mapModel.SettingArrow(true, mapview.MapRowPropReadings, 0, d.mapEnv()) // the Setting changed, as Settings changes it
 	d = d.withMap(mm, w)
 	m, again := d.Update(unrelatedMsg{})
 	if again == nil {

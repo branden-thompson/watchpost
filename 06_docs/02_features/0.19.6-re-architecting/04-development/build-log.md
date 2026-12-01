@@ -2875,3 +2875,97 @@ failing with the step left out. On this tree the probe reads as before. The row'
 | `tools/gcprobe/main_test.go` | `TestAMovedNameInAShapeReadsUnderItsNewPath` | new | one test | none recorded |
 
 The gate: `make verify` green, 1,952 s.
+
+## B8's move: the map in its package (D-112 to D-114; A-84)
+
+**The move (A-84).** The map's 116 files, 38 of code and 78 of tests, and its four radar-over-alert
+goldens `git mv`'d whole to `modes/tty/mapview`, each with its package clause. The package gains a
+`doc.go` (the legend rows by mode, the Overlays menu's sections, the file map) and a `TestMain`,
+`ttytest.Main` alone (D-24); the root's `doc.go` names it in a paragraph where its rows were. The
+qualifiers are the compiler's own list: 202 `mapview.` sites in 30 of the root's files, 475 in 49 of
+the map data's, five in three of app's tests, each import block in HEAD's groups. `go vet ./...` is
+clean and the union test passes on its golden, unchanged.
+
+**The tests.** None reaches both packages to split: B8's test migration rewired them in place (A-82).
+The moved tests change in their package clause, the comment pass and three paths: the colour, hooks
+and vision guards read the two trees from the map's directory, and the radar tests the IEM fixture
+three directories up. The golden test goes with the map with its own `-update-golden` flag (A-33),
+and `TestTheLegendRowGolden` is the legend-row golden A-33 owed here. The straddle re-measure (plan
+item 2): 4 tests in C4 and none in C3, from 105 and 297 before the migration; each reaches
+`Dashboard.toggleMap`, which the design lists as the map's and which is built as the root's adapter
+of the same role (`modes/tty/observer_map.go:toggleMap`), so none reaches past the seam.
+
+**The instruments.**
+- **The surfaces**: the root's exported list loses the map's 157 names, which
+  `06_docs/graph/exported-mapview.txt` holds, a fourth root; the D-26 test reads the names files
+  outside `modes/tty` select from the map, app's code naming 37 of them.
+- **gcprobe** with B8's line in `06_docs/perf/moves.tsv`: without it, 1,787 reports (438 escapes,
+  1,186 inlining keys, 16 types, 147 excuse rows matching nothing). 163 excuse rows take the map's
+  package and its `mapview.` callees, and one type row is new, `mapReleaseMsg`'s, which
+  `MapModel.Closed` compiles. Then OK: 4,070 escapes in 2,027 keys, none new; 8,204 inlined calls in
+  4,975 keys, none lost; 365 keys excused. It reads so on D-111's fix (A-83).
+- **The graph**: the map reach reads the map's package and carries `mapview.Hooks`. M3 on the moved
+  tree: map reach 17 (target at most 23), Dashboard methods 374 (374) in 37 files (38), Settings
+  reach 82 (83), console reach 0, the map's reach by type 0 (40). Hub fan-in is 41 against 39; B9
+  reports it.
+- **The test inventory**'s moved tests are `06_docs/testinv/accept-B8.tsv`, B7's 864 keys and the
+  map's 368, subtests included; B8's close runs it.
+
+**The comment pass (A-33).** The moved code carries 1,749 bare citations, tests included. By B3's
+method 1,599 resolve to a release whose record has the row, and each was checked against
+`git blame -M -C` on its line: where the two disagree and both releases define the ID, or a later
+release rewrote the line (0.19.3's O2, 0.19.5's quality pass, 0.19.6's preps), it was read by hand,
+115 in all; 21 follow-ups take the release that opened them, and 14 that name another project's row
+(go-tuiMaps', go-ionomaps') are left as they read. The readings by hand:
+- the history method takes the first commit that adds the ID to the file, so a later release's row of
+  the same number reads as the earlier's: the GIRO stations' D-214 in `map_choices.go` and
+  `map_hooks.go` is 0.19.0's, not 0.18.0's Settings ruling;
+- the other way, 0.19.0's code cites 0.18.0's rows bare: D-124's "ours to fix, never the
+  listener's", in 16 lines, as 0.19.0 itself writes "0.18.0 D-124" elsewhere, and D-77, D-142,
+  D-143 and FR-8.3;
+- O2's lines (D-360 to D-365, A-107, FR-7.1 to FR-7.4) are 0.19.0's, last written in 0.19.3 (B3's
+  reading); the Settings block 0.19.5 rewrote is read row by row, by subject;
+- the lines B8's prep and B4 cut into new files (`map_api.go`, `map_choices.go`, `map_model.go`,
+  `map_hooks.go`, the host's tests) were traced to the root's files at e57afeaf;
+- `markFound`'s D-147 ("the map's own marks") is neither 0.18.0's chip picker nor 0.19.0's MUF ramp:
+  it keeps 0.19.0, the release that wrote it.
+
+1,263 releases are written (0.18.0 for 967 IDs, 0.19.0 for 765, 0.14.0 for 3), one naming every ID
+after it in its sentence, a UAT round's label after its release. No paragraph is re-wrapped, as in
+B7's pass: a line keeps its place.
+
+**Mutants.** 298 re-pointed by path; mMS1's and mMS4's anchors take `mapview.`; 18 anchors take the
+releases the comment pass wrote. All 1,071 apply.
+
+**P10 (D-112 to D-114).** The map's own row, FLOOR 0.44 over 448 (D-112); the root's, measured again
+with the map gone, FLOOR 0.27 over 177 (D-113); the map data's, its qualifiers bringing 62 functions
+into the measured set, FLOOR 0.50 over 118 (D-114). D-114's question said 29 of the map data's files;
+it is 49, 17 of code and 32 of tests, and its figures, measured rather than counted from files, stand. The
+comment pass then qualified a comment in the bodies of four functions the move otherwise left
+alone, which P10 counts as changed: the map's row reads 0.43 over 452 at the same 197 checks, and
+D-115 rules it FLOOR 0.43 over 452.
+
+**The record.** The living documents follow the code (`docs/where-things-happen.md`,
+`docs/extending.md`, whose Walkthrough 6 gains the map Setting that is also an Overlays row, A-33's
+owed item); the architecture's citation, the packages page and the observer-maps as-built map draw
+the package; the atlas is re-rendered; the release records keep the paths they were written with.
+D-105's interim names keep their prefix through the move; their rename is the next commit.
+
+**The changed-line table.**
+
+| File | Test or helper | Kind | Mutants before | After |
+|---|---|---|---|---|
+| the map's 77 moved test files | package clause; the comment pass's releases | setup, comment | the map's | the same, re-pointed |
+| `modes/tty/mapview/main_test.go` | the map's `TestMain`, `ttytest.Main` alone (D-24) | new | — | — |
+| `modes/tty/mapview/map_golden_test.go` | its own `-update-golden` flag and `mapGolden` (A-33), the radar-over-alert goldens' helper with them | setup | none | none |
+| `modes/tty/mapview/map_golden_test.go` | `TestTheLegendRowGolden`, the legend row's golden | new | — | — |
+| `map_colour_guard_test.go`, `map_hooks_test.go`, `map_vision_test.go` | the two trees read from the map's directory | setup | none | none |
+| `map_radar_test.go` | the IEM fixture three directories up | setup | the radar tests' | the same |
+| the root's 17 other test files | `mapview.` qualifiers | setup, identifiers only | theirs | the same |
+| `modes/tty/memo_positions_test.go` | the map's memo file by its path | setup | none | none |
+| app's two tests, the deck's one, the map data's 32 | `mapview.` qualifiers | setup, identifiers only | theirs | the same |
+| `cmd/watchpost/surfaces_test.go` | the map's exported list, a fourth root; the D-26 test's directory and premise | assertion | none | none |
+
+**The first gate failed** in `race` after 1,376 s: A-84 named `doc.go` and `memo_positions_test.go` without
+a line or a symbol (`TestEveryRulingNamingCodeCitesItsLine`). The row names the package comments as
+such and the memo test by its symbol. The second gate, on that fix: `make verify` green, 4,664 s.

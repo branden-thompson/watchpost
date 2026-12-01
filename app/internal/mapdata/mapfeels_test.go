@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // TestFeelsLikeFollowsTheModes is 0.18.0 D-119: Radar mode's every hour, Forecast
@@ -23,13 +23,13 @@ func TestFeelsLikeFollowsTheModes(t *testing.T) {
 		t.Fatalf("Radar mode's feels-like is %d hours; want the four up to now", len(radarMode.Feels))
 	}
 	for _, o := range radarMode.Feels {
-		if !strings.HasPrefix(o.ID, tty.FeelsLayer+"/") || o.Grid.Type.Preset != "temperature" || !o.Grid.Lines || math.Abs(o.Grid.Values[0]-53.6) > 1e-6 {
+		if !strings.HasPrefix(o.ID, mapview.FeelsLayer+"/") || o.Grid.Type.Preset != "temperature" || !o.Grid.Lines || math.Abs(o.Grid.Values[0]-53.6) > 1e-6 {
 			t.Errorf("%s: %v %+v lines %v; want temperature's look at 53.6 F", o.ID, o.Grid.Values[0], o.Grid.Type, o.Grid.Lines)
 		}
 	}
 	ask := tempAsk(true)
 	fc := buildTemperature(context.Background(), src, nil, ask, tempNow, nil)
-	steps := tty.ForecastSteps(ask.Anchor)
+	steps := mapview.ForecastSteps(ask.Anchor)
 	if len(fc.Feels) != 1 || fc.Feels[0].During != steps[0].Span {
 		t.Fatalf("Forecast mode's Now feels-like is %d grids", len(fc.Feels))
 	}
@@ -43,7 +43,7 @@ func TestFeelsLikeFollowsTheModes(t *testing.T) {
 // rides temperature's requests.
 func TestFeelsLikeIsOffByDefaultAndCostsNothing(t *testing.T) {
 	for _, l := range mapLayers {
-		if l.key == tty.FeelsLayer {
+		if l.key == mapview.FeelsLayer {
 			if l.on || l.cost != nil {
 				t.Errorf("feels-like is on %v, with a cost of its own %v; want off, and nothing of its own", l.on, l.cost != nil)
 			}

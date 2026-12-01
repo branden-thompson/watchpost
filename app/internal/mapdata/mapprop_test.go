@@ -17,6 +17,7 @@ import (
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/domains/propagation"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
@@ -258,7 +259,7 @@ func (g *replayGetter) Get(ctx context.Context, rawURL, etag, lastModified strin
 }
 
 // twoUpdates is NOAA's round and then, when GIRO is due, its burst.
-func twoUpdates(fd *Feeds) tty.PropagationResult {
+func twoUpdates(fd *Feeds) mapview.PropagationResult {
 	r := <-fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})
 	if r.Err == nil && r.Snapshot.Reason == ionomaps.StationsNext {
 		r = <-fd.propagationUpdate(context.Background(), ionomaps.UpdateOptions{})

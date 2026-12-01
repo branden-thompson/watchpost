@@ -12,7 +12,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -119,7 +119,7 @@ func TestTheMapDrawsAirNowFromTheHoursRecord(t *testing.T) {
 	store := history.Open(t.TempDir(), func() time.Time { return now }, airnowHourly)
 	airNational(store, []airquality.Area{{Name: "Fresno", State: "CA", Lat: 36.7, Lon: -119.8, Now: &airquality.Reading{AQI: 77}}}, now.Truncate(time.Hour))
 	fd := &Feeds{mu: &sync.Mutex{}, airnow: airquality.New(get, ""), history: store}
-	got := fd.airnowIn(context.Background(), tty.MapAsk{Air: true, Anchor: now.Truncate(time.Hour)})
+	got := fd.airnowIn(context.Background(), mapview.MapAsk{Air: true, Anchor: now.Truncate(time.Hour)})
 	if len(got) != 1 || got[0].Name != "Fresno" || get.asked != 0 {
 		t.Errorf("the map drew %+v and asked the file %d times; want the hour's record, no ask", got, get.asked)
 	}

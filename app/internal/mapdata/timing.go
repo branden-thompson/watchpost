@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/run"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // timingsKept bounds the log: the newest intervals, enough for a reader
@@ -46,7 +46,7 @@ func newTimingLog() *timingLog {
 }
 
 // hook is the dashboard's Config.Timed: nil without a keeper.
-func (l *timingLog) hook() func(tty.Timing) {
+func (l *timingLog) hook() func(mapview.Timing) {
 	if l == nil {
 		return nil
 	}
@@ -54,7 +54,7 @@ func (l *timingLog) hook() func(tty.Timing) {
 }
 
 // note keeps one interval, dropping the oldest past timingsKept.
-func (l *timingLog) note(t tty.Timing) {
+func (l *timingLog) note(t mapview.Timing) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.seq++
@@ -71,7 +71,7 @@ func (l *timingLog) stage(what string, since time.Time) {
 	if l == nil {
 		return
 	}
-	l.note(tty.Timing{Trigger: "feed", Event: what, After: time.Since(since)})
+	l.note(mapview.Timing{Trigger: "feed", Event: what, After: time.Since(since)})
 }
 
 // last is a copy of the intervals held; nil without a keeper.

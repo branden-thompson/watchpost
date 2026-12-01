@@ -17,6 +17,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -25,8 +26,8 @@ import (
 
 // The sea's stations, registered: off by default (0.18.0 D-127, D-128).
 func init() {
-	registerMapLayer(mapLayer{key: tty.BuoyLayer, label: "Buoys", on: false, cost: buoyLayerCost, chips: []string{"NDBC"}})
-	registerMapLayer(mapLayer{key: tty.TideLayer, label: "Tides", on: false, cost: tideLayerCost, chips: []string{"CO-OPS"}})
+	registerMapLayer(mapLayer{key: mapview.BuoyLayer, label: "Buoys", on: false, cost: buoyLayerCost, chips: []string{"NDBC"}})
+	registerMapLayer(mapLayer{key: mapview.TideLayer, label: "Tides", on: false, cost: tideLayerCost, chips: []string{"CO-OPS"}})
 }
 
 // buoyAge is the oldest reading drawn: two hours (0.18.0 D-127).
@@ -64,7 +65,7 @@ func (fd *Feeds) marineProviders() (*ndbc.Provider, *coops.Provider) {
 }
 
 // buoysIn are the buoys' latest readings, asked only while their row is on.
-func (fd *Feeds) buoysIn(ctx context.Context, ask tty.MapAsk) []ndbc.Obs {
+func (fd *Feeds) buoysIn(ctx context.Context, ask mapview.MapAsk) []ndbc.Obs {
 	b, _ := fd.marineProviders()
 	if !ask.Buoys || b == nil {
 		return nil
@@ -78,7 +79,7 @@ func (fd *Feeds) buoysIn(ctx context.Context, ask tty.MapAsk) []ndbc.Obs {
 
 // tidesIn are the tide stations in view, asked only while their row is on:
 // each with its next tide while few enough are in view.
-func (fd *Feeds) tidesIn(ctx context.Context, ask tty.MapAsk, now time.Time) []tideMark {
+func (fd *Feeds) tidesIn(ctx context.Context, ask mapview.MapAsk, now time.Time) []tideMark {
 	_, c := fd.marineProviders()
 	if !ask.Tides || c == nil {
 		return nil
@@ -102,7 +103,7 @@ func (fd *Feeds) tidesIn(ctx context.Context, ask tty.MapAsk, now time.Time) []t
 
 // tidesHeld is the tide stations in view that the provider already holds,
 // unlabelled and asking nothing: what the estimate counts (W14, C-2).
-func (fd *Feeds) tidesHeld(ask tty.MapAsk) []tideMark {
+func (fd *Feeds) tidesHeld(ask mapview.MapAsk) []tideMark {
 	_, c := fd.marineProviders()
 	if !ask.Tides || c == nil {
 		return nil
@@ -116,7 +117,7 @@ func (fd *Feeds) tidesHeld(ask tty.MapAsk) []tideMark {
 }
 
 // stationsIn is the stations inside the view.
-func stationsIn(stations []coops.Station, view tty.MapView) []coops.Station {
+func stationsIn(stations []coops.Station, view mapview.MapView) []coops.Station {
 	var in []coops.Station
 	for _, s := range stations {
 		if view.Contains(s.Lat, s.Lon) {
@@ -130,7 +131,7 @@ func stationsIn(stations []coops.Station, view tty.MapView) []coops.Station {
 // marker in the buoy's role labelled with its waves and water, or its wind
 // where it has no waves (0.18.0 D-127) - one overlay for them all (D-129: an
 // overlay a station starved the basemap, UAT-2 0.18.0 U2-34).
-func buoyOverlay(obs []ndbc.Obs, view tty.MapView, now time.Time, imperial bool) (tuimaps.Overlay, bool) {
+func buoyOverlay(obs []ndbc.Obs, view mapview.MapView, now time.Time, imperial bool) (tuimaps.Overlay, bool) {
 	var feats []tuimaps.Feature
 	for _, o := range obs {
 		if !view.Contains(o.Lat, o.Lon) || now.Sub(o.At) > buoyAge {
@@ -145,7 +146,7 @@ func buoyOverlay(obs []ndbc.Obs, view tty.MapView, now time.Time, imperial bool)
 	if len(feats) == 0 {
 		return tuimaps.Overlay{}, false
 	}
-	return tuimaps.Overlay{ID: tty.BuoyLayer + "/buoys", Valid: overlayStamp(now), Keeps: marineKeeps, Credit: ndbc.Attribution, Features: feats}, true
+	return tuimaps.Overlay{ID: mapview.BuoyLayer + "/buoys", Valid: overlayStamp(now), Keeps: marineKeeps, Credit: ndbc.Attribution, Features: feats}, true
 }
 
 // buoyLabel is a buoy's words: "4ft 73°", "1.2m 23°", or "12kt" where it
@@ -174,7 +175,7 @@ func buoyLabel(o ndbc.Obs, imperial bool) string {
 // tideOverlay is the tide stations in view, each a marker in the tide's
 // role, labelled with its next high or low while twenty or fewer are in view
 // (0.18.0 D-128) - asked, through next, only then; one overlay for them all (D-129).
-func tideOverlay(stations []coops.Station, view tty.MapView, now time.Time, imperial bool, clock render.Clock, zone *time.Location, next func(id string) (snapshot.TideEvent, bool)) (tuimaps.Overlay, bool) {
+func tideOverlay(stations []coops.Station, view mapview.MapView, now time.Time, imperial bool, clock render.Clock, zone *time.Location, next func(id string) (snapshot.TideEvent, bool)) (tuimaps.Overlay, bool) {
 	var in []coops.Station
 	for _, s := range stations {
 		if view.Contains(s.Lat, s.Lon) {
@@ -194,7 +195,7 @@ func tideOverlay(stations []coops.Station, view tty.MapView, now time.Time, impe
 		}
 		feats = append(feats, tuimaps.Feature{Kind: tuimaps.Point, Rings: [][]tuimaps.LonLat{{{Lon: s.Lon, Lat: s.Lat}}}, Role: tuimaps.Tide, Label: label, ID: s.ID})
 	}
-	return tuimaps.Overlay{ID: tty.TideLayer + "/tides", Valid: overlayStamp(now), Keeps: marineKeeps, Credit: "NOAA CO-OPS tide predictions", Features: feats}, true
+	return tuimaps.Overlay{ID: mapview.TideLayer + "/tides", Valid: overlayStamp(now), Keeps: marineKeeps, Credit: "NOAA CO-OPS tide predictions", Features: feats}, true
 }
 
 // tideLabel is a next tide's words: "H 3.9ft 4:01 PM", or in metres.

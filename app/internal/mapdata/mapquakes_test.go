@@ -17,7 +17,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/fire/wfigs"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -65,7 +65,7 @@ func TestQuakesAreRingsSizedByMagnitudeColouredByAge(t *testing.T) {
 		{ID: "alaska", Class: globalfeed.ClassQuake, Lat: 61.0, Lon: -150.0, HasPoint: true, At: now, Quake: mag(7.0)},
 		{ID: "nopoint", Class: globalfeed.ClassQuake, At: now, Quake: mag(5.0)},
 	}
-	v := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
+	v := mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
 	in := quakesIn(feed, v)
 	if len(in) != 3 {
 		t.Fatalf("the quakes in view are %d, want three", len(in))
@@ -104,12 +104,12 @@ func TestTheMapAsksTheQuakesChosen(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, mapQuakes: newMapQuakes(c, srv.URL+"/")}
-	view := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
-	in := fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true})
+	view := mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
+	in := fd.mapInputsFetching(context.Background(), mapview.MapAsk{View: view, Quakes: true})
 	if len(in.quakes) != 1 || in.quakes[0].ID != "q1" || len(asked) != 1 || asked[0] != "/2.5_week.geojson" {
 		t.Fatalf("the inputs hold %v, asked %v; want q1 alone, from M2.5+ past week", in.quakes, asked)
 	}
-	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Quakes: true, QuakeFeed: "1.0_day"})
+	_ = fd.mapInputsFetching(context.Background(), mapview.MapAsk{View: view, Quakes: true, QuakeFeed: "1.0_day"})
 	if asked[len(asked)-1] != "/1.0_day.geojson" {
 		t.Errorf("M1.0+ past day asked %v", asked)
 	}
@@ -169,12 +169,12 @@ func TestFireAndQuakesAreAskedOnlyWhileOn(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, mapQuakes: newMapQuakes(c, srv.URL+"/"), fire: []snapshot.Provider{wfigs.New(c, srv.URL+"/query", fire.DefaultRules())}, rules: fire.DefaultRules()}
-	view := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
-	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view})
+	view := mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
+	_ = fd.mapInputsFetching(context.Background(), mapview.MapAsk{View: view})
 	if len(asked) != 0 {
 		t.Fatalf("with Fire and Quakes off the feed asked %v", asked)
 	}
-	_ = fd.mapInputsFetching(context.Background(), tty.MapAsk{View: view, Fire: true, Quakes: true})
+	_ = fd.mapInputsFetching(context.Background(), mapview.MapAsk{View: view, Fire: true, Quakes: true})
 	var quake, fires bool
 	for _, p := range asked {
 		quake = quake || strings.HasSuffix(p, ".geojson")

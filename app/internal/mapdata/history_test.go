@@ -17,6 +17,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -177,7 +178,7 @@ func TestAPastHourIsReplayedFromTheHistory(t *testing.T) {
 			t.Errorf("the hour %v before was not replayed as itself", back)
 		}
 	}
-	if chips := got.Chips[tty.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD", "RECORDED"}) {
+	if chips := got.Chips[mapview.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD", "RECORDED"}) {
 		t.Errorf("the temperature's chips are %v; want NDFD then RECORDED (D-173)", chips)
 	}
 	// A RECORD OF ANOTHER BOX IS NOT DRAWN: its points are another place's.
@@ -194,7 +195,7 @@ func TestAPastHourIsReplayedFromTheHistory(t *testing.T) {
 		t.Errorf("a record of another box was replayed (%d)", n)
 	}
 	cold := buildTemperature(context.Background(), &fakeTemp{name: "Open-Meteo", now: now, failed: true}, nil, tempAsk(false), now, &fallback{src: &nowOnly{}, past: recordedHour(history.Open(t.TempDir(), func() time.Time { return now }, ndfdHourly))})
-	if slices.Contains(cold.Chips[tty.TemperatureLayer], "RECORDED") {
+	if slices.Contains(cold.Chips[mapview.TemperatureLayer], "RECORDED") {
 		t.Error("nothing recorded, yet the chips say RECORDED")
 	}
 	stretched := false
@@ -238,14 +239,14 @@ func TestRadarModeOnNDFDDrawsItsPastHoursFromTheHistory(t *testing.T) {
 			t.Errorf("the hour %v before was not drawn from the history: %v", back, until)
 		}
 	}
-	if chips := got.Chips[tty.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD", "RECORDED"}) {
+	if chips := got.Chips[mapview.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD", "RECORDED"}) {
 		t.Errorf("the chips are %v; want NDFD then RECORDED", chips)
 	}
 	if om.asked != 0 {
 		t.Errorf("Open-Meteo was asked %d times; NDFD answered", om.asked)
 	}
 	cold := buildTemperature(context.Background(), &nowOnly{}, om, tempAsk(false), now, &fallback{past: recordedHour(history.Open(t.TempDir(), func() time.Time { return now }, ndfdHourly))})
-	if chips := cold.Chips[tty.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD"}) {
+	if chips := cold.Chips[mapview.TemperatureLayer]; !slices.Equal(chips, []string{"NDFD"}) {
 		t.Errorf("nothing recorded, the chips are %v; want NDFD alone", chips)
 	}
 	stretched := false
@@ -378,23 +379,23 @@ func TestForecastModeOnNDFDDrawsTodayFromTheHistory(t *testing.T) {
 				return 0, false
 			}
 			f := func(c float64) float64 { return c*9/5 + 32 }
-			if v, ok := value(got.Feels, tty.FeelsLayer+"/"+box.Name+"/now"); !ok || math.Abs(v-f(15)) > 0.01 {
+			if v, ok := value(got.Feels, mapview.FeelsLayer+"/"+box.Name+"/now"); !ok || math.Abs(v-f(15)) > 0.01 {
 				t.Errorf("Now's feels-like is %v (%v); want the recorded hour's %v (D-188)", v, ok, f(15))
 			}
-			if v, ok := value(got.High, tty.TemperatureLayer+"/"+box.Name+"/d0/high"); !ok || math.Abs(v-f(20)) > 0.01 {
+			if v, ok := value(got.High, mapview.TemperatureLayer+"/"+box.Name+"/d0/high"); !ok || math.Abs(v-f(20)) > 0.01 {
 				t.Errorf("Today's high is %v (%v); want the recorded hours' highest %v (D-189)", v, ok, f(20))
 			}
-			if v, ok := value(got.Low, tty.TemperatureLayer+"/"+box.Name+"/d0/low"); !ok || math.Abs(v-f(10)) > 0.01 {
+			if v, ok := value(got.Low, mapview.TemperatureLayer+"/"+box.Name+"/d0/low"); !ok || math.Abs(v-f(10)) > 0.01 {
 				t.Errorf("Today's low is %v (%v); want the recorded hours' lowest %v (D-189)", v, ok, f(10))
 			}
-			if v, ok := value(got.FeelsHigh, tty.FeelsLayer+"/"+box.Name+"/d0/high"); !ok || math.Abs(v-61) > 0.01 {
+			if v, ok := value(got.FeelsHigh, mapview.FeelsLayer+"/"+box.Name+"/d0/high"); !ok || math.Abs(v-61) > 0.01 {
 				t.Errorf("Today's feels-like high is %v (%v); want NDFD's own 61 - the history fills only what NDFD left empty", v, ok)
 			}
 			cold := buildTemperature(context.Background(), ndfd, om, ask, tempNow, &fallback{past: recordedHour(history.Open(t.TempDir(), func() time.Time { return tempNow }, ndfdHourly))})
-			if v, ok := value(cold.Feels, tty.FeelsLayer+"/"+box.Name+"/now"); !ok || math.Abs(v-61) > 0.01 {
+			if v, ok := value(cold.Feels, mapview.FeelsLayer+"/"+box.Name+"/now"); !ok || math.Abs(v-61) > 0.01 {
 				t.Errorf("nothing recorded, Now's feels-like is %v (%v); want NDFD's next hour, 61 (D-188)", v, ok)
 			}
-			if v, ok := value(cold.Low, tty.TemperatureLayer+"/"+box.Name+"/d0/low"); !ok || om.asked == 0 || math.Abs(v-41) > 0.01 {
+			if v, ok := value(cold.Low, mapview.TemperatureLayer+"/"+box.Name+"/d0/low"); !ok || om.asked == 0 || math.Abs(v-41) > 0.01 {
 				t.Error("nothing recorded, the empty Today was not Open-Meteo's (D-189)")
 			}
 		})

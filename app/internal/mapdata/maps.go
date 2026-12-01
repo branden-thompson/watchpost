@@ -24,6 +24,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/domains/weather/nws/zones"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
 
@@ -144,8 +145,8 @@ func (fd *Feeds) seedOnFirstMap(ctx context.Context) func() {
 // and the history's UV readings by city (D-269). The window purges its live
 // map's memory itself, its disk cache let go while this runs (0.18.0 PF-4). Every
 // error is kept, joined, so the window can count them (IS-M8).
-func (fd *Feeds) clearMapData() tty.MapCleared {
-	var out tty.MapCleared
+func (fd *Feeds) clearMapData() mapview.MapCleared {
+	var out mapview.MapCleared
 	if fd.maps != nil {
 		m, err := tuimaps.New()
 		if err == nil {
@@ -181,7 +182,7 @@ func (fd *Feeds) clearMapData() tty.MapCleared {
 // forgetTidesAndUVCities empties the rest of what the map keeps (0.18.0 D-269): the
 // CO-OPS client's cached tide predictions, and the history's EPA UV readings
 // by city with the cities known from them - each counted with the files.
-func (fd *Feeds) forgetTidesAndUVCities(out *tty.MapCleared) {
+func (fd *Feeds) forgetTidesAndUVCities(out *mapview.MapCleared) {
 	keep := func(n int, err error) {
 		out.Files += n
 		out.Err = errors.Join(out.Err, err)

@@ -23,6 +23,7 @@ import (
 	"github.com/branden-thompson/watchpost/internal/allocpin"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/declset"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -287,9 +288,9 @@ func TestHelpFitsWithThePropagationKeys(t *testing.T) {
 func TestThePropagationAgeMovesWithTheClock(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Minute)
 	clock := at.Add(20 * time.Second)
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.PropSnapAt(at, 18)}}
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.PropSnapAt(at, 18)}}
 	var asked []string // radar configured, as the app's is: the block under the map is drawn only with its timeline
-	d := openDashMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, MapRadar: dashRadarFeed(t, "MRMS", &asked)}, PropagationAck: ackSeenAny}, 133, 44)
+	d := openDashMap(t, Config{Map: &mapview.Hooks{PropagationUpdate: s.update, MapRadar: dashRadarFeed(t, "MRMS", &asked)}, PropagationAck: ackSeenAny}, 133, 44)
 	d.now = func() time.Time { return clock }
 	d.ticks = ttytest.HeldTicks
 	d, cmd := dashKey(d, "P")
@@ -325,8 +326,8 @@ func between(s, from, to string) string {
 // window's title, shortened if it must be, ends before the tab begins.
 func TestALongTitleGivesWayToTheTab(t *testing.T) {
 	var asked []string
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: alertFeed, MapRadar: dashRadarFeed(t, "MRMS", &asked)},
-		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d := mapDash(t, Config{Map: &mapview.Hooks{MapFeed: alertFeed, MapRadar: dashRadarFeed(t, "MRMS", &asked)},
+		MapLayers: []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	s := ttytest.PlacedSnap()
 	s.Locations[0].Label = "Oceanside, California, far too long a name" // the title names the place the map opens on
@@ -470,7 +471,7 @@ func TestTheRouterClosesObserversMap(t *testing.T) {
 		lib = m
 		return m, err
 	}
-	d := mapDash(t, Config{Map: &Hooks{NewMap: build}})
+	d := mapDash(t, Config{Map: &mapview.Hooks{NewMap: build}})
 	d, _ = dashKey(d, "g")
 	if lib == nil {
 		t.Fatal("control: opening the map built no library map")
@@ -486,8 +487,8 @@ func TestTheRouterClosesObserversMap(t *testing.T) {
 // SEARCHED holds its alerts in the recent snapshot, not the watchlist's; the
 // map is asked with them, so their areas are drawn.
 func TestARecentPlacesAlertsReachTheMap(t *testing.T) {
-	var asked MapAsk
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: func(_ context.Context, ask MapAsk) MapFeed { asked = ask; return MapFeed{} }}})
+	var asked mapview.MapAsk
+	d := mapDash(t, Config{Map: &mapview.Hooks{MapFeed: func(_ context.Context, ask mapview.MapAsk) mapview.MapFeed { asked = ask; return mapview.MapFeed{} }}})
 	ny := snapshot.Location{Label: "New York, NY", Lat: 40.71, Lon: -74.01,
 		Alerts: []snapshot.Alert{{ID: "ny1", Event: "Heat Advisory", Severity: "Moderate"}}}
 	m, _ := d.Update(RecentSnapshotMsg{Snap: &snapshot.Snapshot{Locations: []snapshot.Location{ny}}})
@@ -524,7 +525,7 @@ func TestARecentPlacesAlertsReachTheMap(t *testing.T) {
 func TestMapWindowGoldens(t *testing.T) {
 	for _, size := range []struct{ w, h int }{{80, 24}, {120, 40}, {133, 44}} {
 		t.Run(strconv.Itoa(size.w), func(t *testing.T) {
-			d := goldenDashWith(t, false, &Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed})
+			d := goldenDashWith(t, false, &mapview.Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed})
 			m, _ := d.Update(tea.WindowSizeMsg{Width: size.w, Height: size.h})
 			d, cmd := dashKey(m.(Dashboard), "g")
 			d = settleDash(t, d, cmd)
@@ -542,7 +543,7 @@ func TestMapWindowGoldens(t *testing.T) {
 // cursor stands, steady, at the start of the window's first words; once it
 // closes the cursor leaves it for the map's words (D-362).
 func TestTheCursorStandsOnTheAcknowledgement(t *testing.T) {
-	d := openDashMap(t, Config{Map: &Hooks{SavePropagationAck: func(int) error { return nil }}}, 133, 44)
+	d := openDashMap(t, Config{Map: &mapview.Hooks{SavePropagationAck: func(int) error { return nil }}}, 133, 44)
 	d, _ = dashKey(d, "P")
 	if d.modal != modalPropAck {
 		t.Fatalf("P opened %s; want the acknowledgement", modalName(d.modal))
@@ -648,12 +649,12 @@ var propAllocBudget = map[string]float64{"hit": 1_210 * 1.05, "miss": 1_674 * 1.
 // only the floor's notice, from the top inset down.) That the map is drawn at
 // these sizes is TestTheMapFitsInsetToInset's (0.19.6 D-83).
 func TestTheMapWindowRunsInsetToInset(t *testing.T) {
-	notes := func(context.Context, MapAsk) MapFeed {
-		return MapFeed{Notes: []string{"A note the feed carries about the alerts in view. A", "A note the feed carries about the alerts in view. B", "A note the feed carries about the alerts in view. C"}}
+	notes := func(context.Context, mapview.MapAsk) mapview.MapFeed {
+		return mapview.MapFeed{Notes: []string{"A note the feed carries about the alerts in view. A", "A note the feed carries about the alerts in view. B", "A note the feed carries about the alerts in view. C"}}
 	}
 	var asked []string
 	for _, h := range []int{38, 44, 60} {
-		d := openDashMap(t, Config{Map: &Hooks{MapFeed: notes, MapRadar: dashRadarFeed(t, "MRMS", &asked)}}, 200, h)
+		d := openDashMap(t, Config{Map: &mapview.Hooks{MapFeed: notes, MapRadar: dashRadarFeed(t, "MRMS", &asked)}}, 200, h)
 		if want := h - frame.TopInset - frame.BottomInset - 2; d.modalMax() != want {
 			t.Errorf("at 200x%d the window's body is %d rows, want %d", h, d.modalMax(), want)
 		}
@@ -753,8 +754,8 @@ func padCells(line string, n int) string {
 // TestClosingTheAcknowledgementRecordsItSeen's.
 func TestTheDashboardTakesTheMapsStepAfterItsAsks(t *testing.T) {
 	at := time.Date(2026, 10, 11, 12, 0, 0, 0, time.UTC)
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.PropShaped(at)}}
-	d := openDashMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}}, 133, 44)
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.PropShaped(at)}}
+	d := openDashMap(t, Config{Map: &mapview.Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}}, 133, 44)
 	d, _ = dashKey(d, "P")
 	if d.modal != modalPropAck {
 		t.Fatalf("COULD NOT RUN: P opened %s; want the acknowledgement", modalName(d.modal))
@@ -776,8 +777,8 @@ func TestTheDashboardTakesTheMapsStepAfterItsAsks(t *testing.T) {
 // TestARefreshKeepsTheReadersPlace's.
 func TestTheDashboardKeepsTheReadersPlace(t *testing.T) {
 	at := time.Date(2026, 10, 11, 12, 0, 0, 0, time.UTC)
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.PropShaped(at)}}
-	d := openDashMap(t, Config{MapDescription: "instead", Map: &Hooks{PropagationUpdate: s.update}, PropagationAck: ackSeenAny}, 100, 14) // the words longer than the window
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.PropShaped(at)}}
+	d := openDashMap(t, Config{MapDescription: "instead", Map: &mapview.Hooks{PropagationUpdate: s.update}, PropagationAck: ackSeenAny}, 100, 14) // the words longer than the window
 	d.now = func() time.Time { return at.Add(7 * time.Minute) }
 	d, cmd := dashKey(d, "P")
 	d = settleDash(t, d, cmd)

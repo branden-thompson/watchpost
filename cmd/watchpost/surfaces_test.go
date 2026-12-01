@@ -19,19 +19,21 @@ import (
 // updateExported rewrites the roots' exported-name lists from the tree.
 var updateExported = flag.Bool("update-exported", false, "rewrite 06_docs/graph/exported-*.txt from the tree")
 
-// roots are the two packages 0.19.6 splits, and the map data, whose entry
-// point left app's list with it at B7 (0.19.6 A-79; the deck's surface is its
-// own test's): each directory, its list, and a floor under the list against
-// one that reads as empty or truncated, below the 154 and 11 names each root
-// lists at 0.19.6 B0.12 and the map data's 15 at B7, so a batch that moves
-// names out does not trip it.
+// roots are the two packages 0.19.6 splits, the map data, whose entry point
+// left app's list with it at B7 (0.19.6 A-79), and the map, whose entry points
+// left modes/tty's with it at B8 (the deck's surface is its own test's): each
+// directory, its list, and a floor under the list against one that reads as
+// empty or truncated, below the 154 and 11 names each root lists at 0.19.6
+// B0.12, the map data's 15 at B7, and modes/tty's 99 and the map's 157 at B8,
+// so a batch that moves names out does not trip it.
 var roots = []struct {
 	dir, list string
 	floor     int
 }{
-	{"modes/tty", "06_docs/graph/exported-tty.txt", 100},
+	{"modes/tty", "06_docs/graph/exported-tty.txt", 80},
 	{"app", "06_docs/graph/exported-app.txt", 5},
 	{"app/internal/mapdata", "06_docs/graph/exported-mapdata.txt", 10},
+	{"modes/tty/mapview", "06_docs/graph/exported-mapview.txt", 100},
 }
 
 // exportedNames is a package's exported surface from declset's lines: its
@@ -121,9 +123,9 @@ var testOnlyExports = []string{"ChipKnown", "FireAll", "SameOverlay"}
 // is added silently. A name is used where a file outside modes/tty, importing
 // it, selects it from the import. Seen failing on a planted use.
 func TestOnlyD26sThreeExportsAreUsedOutsideByTestsAlone(t *testing.T) {
-	inTests, inCode := outsideUses(t, "../..", module+"/modes/tty")
+	inTests, inCode := outsideUses(t, "../..", module+"/modes/tty/mapview", "modes/tty")
 	var got []string
-	mapNames := mapDeclared(t, "../../modes/tty", "map_")
+	mapNames := mapDeclared(t, "../../modes/tty/mapview", "map_")
 	for _, n := range testOnly(inTests, inCode) { // bounded by the uses (P10-02)
 		if mapNames[n] {
 			got = append(got, n)
@@ -191,12 +193,12 @@ func testOnly(inTests, inCode map[string]bool) []string {
 	return out
 }
 
-// outsideUses is every name selected from pkg by files outside its
-// directory, split into those named in a test file and those named in code.
-func outsideUses(t *testing.T, root, pkg string) (inTests, inCode map[string]bool) {
+// outsideUses is every name selected from pkg by files outside the directory
+// outside names, split into those named in a test file and those named in code.
+func outsideUses(t *testing.T, root, pkg, outside string) (inTests, inCode map[string]bool) {
 	t.Helper()
 	inTests, inCode = map[string]bool{}, map[string]bool{}
-	own := filepath.Join(root, strings.TrimPrefix(pkg, module+"/"))
+	own := filepath.Join(root, outside)
 	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		switch {
 		case err != nil:
@@ -222,8 +224,8 @@ func outsideUses(t *testing.T, root, pkg string) (inTests, inCode map[string]boo
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(inCode) < 50 {
-		t.Fatalf("COULD NOT RUN: code outside %s names %d of its names; app alone names hundreds", pkg, len(inCode))
+	if len(inCode) < 30 { // app's code names 37 of the map's at 0.19.6 B8
+		t.Fatalf("COULD NOT RUN: code outside %s names %d of its names; app alone names dozens", pkg, len(inCode))
 	}
 	return inTests, inCode
 }

@@ -20,6 +20,7 @@ package tty
 import (
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
 
@@ -55,7 +56,7 @@ type windowKeys struct {
 	// are its own (claimBound): the title, the actions, a row of each idea.
 	helpTitle   string
 	helpActions []term.Action
-	helpRows    func(keys term.KeyMap, ascii bool) []MapHelpRow
+	helpRows    func(keys term.KeyMap, ascii bool) []mapview.MapHelpRow
 }
 
 // windowKeysOf is a window's declaration, and false for one without - which
@@ -94,7 +95,7 @@ func windowKeysOf(m modal) (windowKeys, bool) {
 		return windowKeys{claim: claimAll, all: Dashboard.handleRequestKey, nav: Dashboard.handleRequestNav}, true // R4: a form, walked field by field
 	case modalMap:
 		return windowKeys{claim: claimBound, bound: func(d Dashboard) term.KeyMap { return d.mapModel.Keys() }, onKey: Dashboard.handleMapKey,
-			helpTitle: "MAP", helpActions: MapActions, helpRows: MapHelpRows}, true // D-61: the open map owns the keys it binds
+			helpTitle: "MAP", helpActions: mapview.MapActions, helpRows: mapview.MapHelpRows}, true // D-61: the open map owns the keys it binds
 	}
 	return windowKeys{}, false
 }

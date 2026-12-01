@@ -7,13 +7,14 @@ package tty
 // (map_choices.go). A new Setting lands in its group's struct and its builder.
 
 import (
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
 // mapWordsOf is the map's Settings as the Config has them, for the map to
 // read; a word the file does not offer is the Setting's default there.
-func mapWordsOf(cfg Config) MapWords {
-	return MapWords{
+func mapWordsOf(cfg Config) mapview.MapWords {
+	return mapview.MapWords{
 		Maps:           cfg.Maps,
 		Description:    cfg.MapDescription,
 		Scale:          cfg.MapScale,

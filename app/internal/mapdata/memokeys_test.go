@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 )
 
@@ -55,7 +55,7 @@ func TestTheAppMemoKeysCoverTheirInputs(t *testing.T) {
 	for f := range reflect.TypeFor[tempKey]().Fields() {
 		keyFields[f.Name] = true
 	}
-	for f := range reflect.TypeFor[tty.MapAsk]().Fields() {
+	for f := range reflect.TypeFor[mapview.MapAsk]().Fields() {
 		into, ok := tempKeyInputs[f.Name]
 		switch {
 		case !ok:
@@ -67,16 +67,16 @@ func TestTheAppMemoKeysCoverTheirInputs(t *testing.T) {
 		}
 	}
 	fd, src, now := &Feeds{mu: &sync.Mutex{}}, &nowOnly{}, time.Date(2026, 10, 16, 12, 0, 0, 0, time.UTC)
-	base := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -100, S: 30, E: -90, N: 40}, Anchor: now}
+	base := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -100, S: 30, E: -90, N: 40}, Anchor: now}
 	key := fd.tempKeyFor(base, src, now)
-	for name, change := range map[string]func(*tty.MapAsk){
-		"Region":     func(a *tty.MapAsk) { a.Region = geo.RegionAlaska },
-		"View":       func(a *tty.MapAsk) { a.View = tty.MapView{W: -124.5, S: 32.5, E: -114, N: 42} },
-		"Forecast":   func(a *tty.MapAsk) { a.Forecast = true },
-		"Fahrenheit": func(a *tty.MapAsk) { a.Fahrenheit = true },
-		"RainFull":   func(a *tty.MapAsk) { a.RainFull = true },
-		"RadarAhead": func(a *tty.MapAsk) { a.RadarAhead = 6 },
-		"Anchor":     func(a *tty.MapAsk) { a.Anchor = now.Add(time.Hour) },
+	for name, change := range map[string]func(*mapview.MapAsk){
+		"Region":     func(a *mapview.MapAsk) { a.Region = geo.RegionAlaska },
+		"View":       func(a *mapview.MapAsk) { a.View = mapview.MapView{W: -124.5, S: 32.5, E: -114, N: 42} },
+		"Forecast":   func(a *mapview.MapAsk) { a.Forecast = true },
+		"Fahrenheit": func(a *mapview.MapAsk) { a.Fahrenheit = true },
+		"RainFull":   func(a *mapview.MapAsk) { a.RainFull = true },
+		"RadarAhead": func(a *mapview.MapAsk) { a.RadarAhead = 6 },
+		"Anchor":     func(a *mapview.MapAsk) { a.Anchor = now.Add(time.Hour) },
 	} {
 		ask := base
 		change(&ask)

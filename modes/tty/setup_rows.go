@@ -14,6 +14,7 @@ package tty
 
 import (
 	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // setupGroupID names a group of rows — the headings the mock draws.
@@ -225,7 +226,7 @@ type setupRow struct {
 
 	// mapRow is the map's own name for the row (0.19.6 D-25), MapRowNone for
 	// a row that is not the map's: the one place the two are mapped.
-	mapRow MapRow
+	mapRow mapview.MapRow
 }
 
 // setupTable builds the table: setupRows holds the one the package reads, and
@@ -258,38 +259,38 @@ func setupTable() [setupRowCount]setupRow {
 
 		// THE MAP IS THE LISTENER'S (0.18.0): Observer draws it, the console does not.
 		// ONE LINE EACH: the WATCHPOST UI group must still fit the window unscrolled.
-		rowMapsOn:          {id: rowMapsOn, group: groupMap, scope: scopeObserver, kind: rowToggle, mapRow: MapRowOn},
-		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowDesc}, // "Instead of the map" is one Setting for both UI modes (D-121)
-		rowMapScale:        {id: rowMapScale, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowScale},
-		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowColours},   // both UI modes draw a map (D-195)
-		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPlayback}, // both UI modes play the map (D-195)
-		rowMapNearby:       {id: rowMapNearby, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowNearby},
-		rowMapRadarSource:  {id: rowMapRadarSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRadarSource},
-		rowMapTempSource:   {id: rowMapTempSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowTempSource},
-		rowMapRainDetail:   {id: rowMapRainDetail, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRainDetail},
-		rowMapUVCities:     {id: rowMapUVCities, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowUVCities},
-		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowPropRadius}, // the Broadcaster keeps its service radius (D-121)
-		rowMapPropNoise:    {id: rowMapPropNoise, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowPropNoise},
-		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropRefresh},   // one Setting for both UI modes (D-121)
-		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropReadings}, // one Setting for both UI modes (D-121)
-		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: MapRowPropStations}, // one Setting for both UI modes (D-121)
-		rowMapRadarAhead:   {id: rowMapRadarAhead, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowRadarAhead},
-		rowMapQuakes:       {id: rowMapQuakes, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowQuakes},
+		rowMapsOn:          {id: rowMapsOn, group: groupMap, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowOn},
+		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowDesc}, // "Instead of the map" is one Setting for both UI modes (D-121)
+		rowMapScale:        {id: rowMapScale, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowScale},
+		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowColours},   // both UI modes draw a map (D-195)
+		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowPlayback}, // both UI modes play the map (D-195)
+		rowMapNearby:       {id: rowMapNearby, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowNearby},
+		rowMapRadarSource:  {id: rowMapRadarSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowRadarSource},
+		rowMapTempSource:   {id: rowMapTempSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowTempSource},
+		rowMapRainDetail:   {id: rowMapRainDetail, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowRainDetail},
+		rowMapUVCities:     {id: rowMapUVCities, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowUVCities},
+		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowPropRadius}, // the Broadcaster keeps its service radius (D-121)
+		rowMapPropNoise:    {id: rowMapPropNoise, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowPropNoise},
+		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowPropRefresh},   // one Setting for both UI modes (D-121)
+		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowPropReadings}, // one Setting for both UI modes (D-121)
+		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.MapRowPropStations}, // one Setting for both UI modes (D-121)
+		rowMapRadarAhead:   {id: rowMapRadarAhead, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowRadarAhead},
+		rowMapQuakes:       {id: rowMapQuakes, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowQuakes},
 		// A BOX PER LAYER THE REGISTRY NAMES (W1.13): space switches the one
 		// under the cursor; ←→ move it when there is more than one.
-		rowMapLayers: {id: rowMapLayers, group: groupLayers, scope: scopeObserver, kind: rowCheck, mapRow: MapRowLayers},
+		rowMapLayers: {id: rowMapLayers, group: groupLayers, scope: scopeObserver, kind: rowCheck, mapRow: mapview.MapRowLayers},
 		// THE MAP'S OWN DETAIL (D-65): the library's basemap layers, weather-first.
-		rowMapDetailLevel:   {id: rowMapDetailLevel, group: groupMapLayers, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: MapRowDetailLevel}, // go-tuiMaps D-82, D-67
-		rowMapDetailBorders: {id: rowMapDetailBorders, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailBorders},
-		rowMapDetailWater:   {id: rowMapDetailWater, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailWater},
-		rowMapDetailRivers:  {id: rowMapDetailRivers, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRivers},
-		rowMapDetailNames:   {id: rowMapDetailNames, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailNames},
-		rowMapDetailRoads:   {id: rowMapDetailRoads, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRoads},
-		rowMapDetailRail:    {id: rowMapDetailRail, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailRail},
-		rowMapDetailParks:   {id: rowMapDetailParks, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailParks},
-		rowMapDetailNight:   {id: rowMapDetailNight, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: MapRowDetailNight},
+		rowMapDetailLevel:   {id: rowMapDetailLevel, group: groupMapLayers, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.MapRowDetailLevel}, // go-tuiMaps D-82, D-67
+		rowMapDetailBorders: {id: rowMapDetailBorders, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailBorders},
+		rowMapDetailWater:   {id: rowMapDetailWater, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailWater},
+		rowMapDetailRivers:  {id: rowMapDetailRivers, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailRivers},
+		rowMapDetailNames:   {id: rowMapDetailNames, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailNames},
+		rowMapDetailRoads:   {id: rowMapDetailRoads, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailRoads},
+		rowMapDetailRail:    {id: rowMapDetailRail, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailRail},
+		rowMapDetailParks:   {id: rowMapDetailParks, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailParks},
+		rowMapDetailNight:   {id: rowMapDetailNight, group: groupMapLayers, scope: scopeObserver, kind: rowToggle, mapRow: mapview.MapRowDetailNight},
 		// AN ACTION, operated by space: it empties the map's data (W3.8).
-		rowMapClear: {id: rowMapClear, group: groupMapLayers, scope: scopeObserver, kind: rowCheck, mapRow: MapRowClear},
+		rowMapClear: {id: rowMapClear, group: groupMapLayers, scope: scopeObserver, kind: rowCheck, mapRow: mapview.MapRowClear},
 
 		// OBSERVER'S ALERT RADIUS (D-18 row 25, per D-20): it bounds ARRIVALS over
 		// an unbounded location set. The station's service radius is a HARD bound
@@ -345,9 +346,9 @@ func setupRowOf(id setupRowID) setupRow { return setupRows[id] }
 
 // rowOfMap is the Settings row the map names (0.19.6 D-25), read back
 // through the table's mapRow column; setupRowCount for one it does not have.
-func rowOfMap(r MapRow) setupRowID {
+func rowOfMap(r mapview.MapRow) setupRowID {
 	for id := range setupRows { // bounded by the table (P10-02)
-		if r != MapRowNone && setupRows[id].mapRow == r {
+		if r != mapview.MapRowNone && setupRows[id].mapRow == r {
 			return setupRowID(id)
 		}
 	}

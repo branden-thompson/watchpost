@@ -12,7 +12,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -41,11 +41,11 @@ func TestAFakeLayerPlugsInWithoutEditingTheOthers(t *testing.T) {
 		t.Fatalf("the window is handed layers %v, want alert, fire, buoys, tides, quake, radar, rain, temperature, feels, wind, uv, air, waves, then fake", keys)
 	}
 	all := func(string) bool { return true }
-	with := cfg.Map.MapCost(tty.MapAsk{Snap: &snapshot.Snapshot{}}, all)
+	with := cfg.Map.MapCost(mapview.MapAsk{Snap: &snapshot.Snapshot{}}, all)
 	if with.Bytes != 1_500_000 || with.Requests != 30 {
 		t.Errorf("the fake layer's cost is not in the estimate: %+v", with)
 	}
-	if off := cfg.Map.MapCost(tty.MapAsk{Snap: &snapshot.Snapshot{}}, func(k string) bool { return k != "fake" }); off.Requests != 0 {
+	if off := cfg.Map.MapCost(mapview.MapAsk{Snap: &snapshot.Snapshot{}}, func(k string) bool { return k != "fake" }); off.Requests != 0 {
 		t.Errorf("a layer switched off is still counted: %+v", off)
 	}
 }
@@ -145,7 +145,7 @@ func TestTheEstimateIsReachedFromProduction(t *testing.T) {
 	if cfg.Map.MapCost == nil || len(cfg.MapLayers) == 0 {
 		t.Fatal("the window is handed no layers or no estimate")
 	}
-	if got := cfg.Map.MapCost(tty.MapAsk{}, func(string) bool { return true }); got != (tty.MapCost{}) {
+	if got := cfg.Map.MapCost(mapview.MapAsk{}, func(string) bool { return true }); got != (mapview.MapCost{}) {
 		t.Errorf("no snapshot is estimated at %+v", got)
 	}
 }
@@ -155,14 +155,14 @@ func TestTheEstimateIsReachedFromProduction(t *testing.T) {
 func TestTheEstimateCountsTheOverlaysChosen(t *testing.T) {
 	warning := snapshot.Alert{ID: "w", Event: "Tornado Warning", AffectedZones: []string{"CAZ001", "CAZ002"}}
 	in := mapInputs{snap: &snapshot.Snapshot{Locations: []snapshot.Location{{Alerts: []snapshot.Alert{warning}}}},
-		region: geo.RegionContiguous, view: tty.MapView{W: -125, S: 24, E: -66, N: 50}}
+		region: geo.RegionContiguous, view: mapview.MapView{W: -125, S: 24, E: -66, N: 50}}
 	only := func(keys ...string) func(string) bool {
 		return func(k string) bool { return slices.Contains(keys, k) }
 	}
-	if c := refreshCost(in, only(tty.RadarLayer)); c.Requests != 0 || c.Bytes != 0 {
+	if c := refreshCost(in, only(mapview.RadarLayer)); c.Requests != 0 || c.Bytes != 0 {
 		t.Errorf("radar alone is estimated %+v; the mode is not an overlay chosen", c)
 	}
-	on := refreshCost(in, only(alertLayerKey, tty.AlertCategorySwitch("warnings")))
+	on := refreshCost(in, only(alertLayerKey, mapview.AlertCategorySwitch("warnings")))
 	off := refreshCost(in, only(alertLayerKey))
 	if on.Requests != 2 || off.Requests != 0 {
 		t.Errorf("the warning's two zones: %d requests with Warnings checked, %d without; want 2, then 0", on.Requests, off.Requests)

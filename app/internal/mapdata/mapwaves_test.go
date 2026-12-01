@@ -15,7 +15,7 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 )
@@ -111,27 +111,27 @@ func (f fakeWaves) Waves(_ context.Context, l temperature.Lattice, now time.Time
 // labelled contours; NDFD's where it has them, Open-Meteo's where not.
 func TestWavesFollowTheModes(t *testing.T) {
 	ndfd, om := fakeWaves{metres: 2 * 0.3048, max: 3 * 0.3048, gapDays: true}, fakeWaves{metres: 1, max: 2}
-	radarMode := withWaves(context.Background(), tty.MapTemperature{}, ndfd, om, tempAsk(false), tempNow, waveKeep{})
+	radarMode := withWaves(context.Background(), mapview.MapTemperature{}, ndfd, om, tempAsk(false), tempNow, waveKeep{})
 	if len(radarMode.Waves) != 4 {
 		t.Fatalf("Radar mode's waves are %d hours; want the four up to now", len(radarMode.Waves))
 	}
 	for _, o := range radarMode.Waves {
 		g := o.Grid
-		if !strings.HasPrefix(o.ID, tty.WaveLayer+"/") || g.Type.Preset != "waves" || g.Type.Unit != "ft" || !g.Lines || math.Abs(g.Values[0]-2) > 1e-6 {
+		if !strings.HasPrefix(o.ID, mapview.WaveLayer+"/") || g.Type.Preset != "waves" || g.Type.Unit != "ft" || !g.Lines || math.Abs(g.Values[0]-2) > 1e-6 {
 			t.Errorf("%s: %v %+v lines %v; want NDFD's 2 ft in the wave preset, lined", o.ID, g.Values[0], g.Type, g.Lines)
 		}
 	}
 	ask := tempAsk(true)
 	ask.Fahrenheit = false
-	fc := withWaves(context.Background(), tty.MapTemperature{}, ndfd, om, ask, tempNow, waveKeep{})
-	steps := tty.ForecastSteps(ask.Anchor)
+	fc := withWaves(context.Background(), mapview.MapTemperature{}, ndfd, om, ask, tempNow, waveKeep{})
+	steps := mapview.ForecastSteps(ask.Anchor)
 	if len(fc.Waves) != 1 || fc.Waves[0].During != steps[0].Span || len(fc.WaveDays) != temperature.Days {
 		t.Fatalf("Forecast mode's waves: %d Now, %d days", len(fc.Waves), len(fc.WaveDays))
 	}
 	if d := fc.WaveDays[2]; d.During != steps[3].Span || d.Grid.Type.Unit != "m" || math.Abs(d.Grid.Values[0]-2) > 1e-6 {
 		t.Errorf("day 3's waves are %v %s during %v; want Open-Meteo's 2 m where NDFD has no day", d.Grid.Values[0], d.Grid.Type.Unit, d.During)
 	}
-	if got := strings.Join(fc.Chips[tty.WaveLayer], "/"); got != "NDFD/O-METEO" {
+	if got := strings.Join(fc.Chips[mapview.WaveLayer], "/"); got != "NDFD/O-METEO" {
 		t.Errorf("the waves' badge names %q; want NDFD and Open-Meteo (D-133)", got)
 	}
 }
@@ -139,8 +139,8 @@ func TestWavesFollowTheModes(t *testing.T) {
 // TestWavesThatDidNotAnswerGoToTheDiagnostics is 0.18.0 D-124 for the waves: no
 // Setting offers another source, so a failure is the diagnostics' alone.
 func TestWavesThatDidNotAnswerGoToTheDiagnostics(t *testing.T) {
-	got := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{failed: true}, tempAsk(false), tempNow, waveKeep{})
-	if len(got.Waves) != 0 || len(got.Chips[tty.WaveLayer]) != 0 || len(got.Problems) == 0 {
+	got := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{failed: true}, tempAsk(false), tempNow, waveKeep{})
+	if len(got.Waves) != 0 || len(got.Chips[mapview.WaveLayer]) != 0 || len(got.Problems) == 0 {
 		t.Errorf("failed waves: %d grids, chips %v, problems %v; want the diagnostics told alone", len(got.Waves), got.Chips, got.Problems)
 	}
 }
@@ -148,7 +148,7 @@ func TestWavesThatDidNotAnswerGoToTheDiagnostics(t *testing.T) {
 // TestWavesAreOffByDefaultAndCosted is 0.18.0 D-126 with D-23.
 func TestWavesAreOffByDefaultAndCosted(t *testing.T) {
 	for _, l := range mapLayers {
-		if l.key == tty.WaveLayer {
+		if l.key == mapview.WaveLayer {
 			b, r := l.cost(mapInputs{region: geo.RegionContiguous, view: fireView})
 			if l.on || r != 2*len(fieldBoxes(geo.RegionContiguous, fireView)) || b <= 0 {
 				t.Errorf("waves are on %v, cost %d bytes in %d requests; want off, two requests a field box", l.on, b, r)
@@ -166,7 +166,7 @@ func TestWavesAreOffByDefaultAndCosted(t *testing.T) {
 func TestTheFieldsRunOnIntoTheHoursAhead(t *testing.T) {
 	ask := tempAsk(false)
 	ask.RadarAhead = 1
-	waves := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{metres: 1, max: 2}, ask, tempNow, waveKeep{})
+	waves := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{metres: 1, max: 2}, ask, tempNow, waveKeep{})
 	temp := buildTemperature(context.Background(), &noGap{&fakeTemp{name: "Open-Meteo", now: tempNow}}, nil, ask, tempNow, nil)
 	next := ask.Anchor.Add(time.Hour)
 	for name, grids := range map[string][]tuimaps.Overlay{"waves": waves.Waves, "temperature": temp.Overlays, "wind": temp.Wind, "feels": temp.Feels} {
@@ -193,7 +193,7 @@ func TestEveryHourAheadIsAcceptedByTheLibrary(t *testing.T) {
 	defer func() { _ = m.Close() }()
 	ask := tempAsk(false)
 	ask.RadarAhead = 12
-	got := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{metres: 1, max: 2, ahead: 12, ashore: true}, ask, tempNow, waveKeep{})
+	got := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{metres: 1, max: 2, ahead: 12, ashore: true}, ask, tempNow, waveKeep{})
 	if len(got.Waves) != 16*len(fieldBoxes(ask.Region, ask.View)) {
 		t.Fatalf("%d wave grids; want the three past, the current and twelve ahead, a box", len(got.Waves))
 	}
@@ -227,13 +227,13 @@ func TestAnOverlaysChipsNameWhatItIsDrawnFrom(t *testing.T) {
 		{"NDFD refuses", refused, om, "O-METEO"},
 		{"neither", refused, refused, ""},
 	} {
-		got := withWaves(context.Background(), tty.MapTemperature{}, tc.near, tc.far, tempAsk(true), tempNow, waveKeep{})
-		if chips := strings.Join(got.Chips[tty.WaveLayer], "/"); chips != tc.want {
+		got := withWaves(context.Background(), mapview.MapTemperature{}, tc.near, tc.far, tempAsk(true), tempNow, waveKeep{})
+		if chips := strings.Join(got.Chips[mapview.WaveLayer], "/"); chips != tc.want {
 			t.Errorf("%s: the waves' chips are %q; want %q", tc.name, chips, tc.want)
 		}
 	}
 	nothing := buildTemperature(context.Background(), &fakeTemp{name: "Open-Meteo", now: tempNow, failed: true}, nil, tempAsk(false), tempNow, nil)
-	for _, key := range []string{tty.TemperatureLayer, tty.FeelsLayer, tty.WindLayer} {
+	for _, key := range []string{mapview.TemperatureLayer, mapview.FeelsLayer, mapview.WindLayer} {
 		if chips := nothing.Chips[key]; len(chips) != 0 {
 			t.Errorf("%s drew nothing and names %v", key, chips)
 		}
@@ -269,11 +269,11 @@ func TestTheWavesAreNDFDsFirstAndOpenMeteoOnlyPastItsReach(t *testing.T) {
 	ndfd := fakeWaves{metres: 1, max: 2, fromNext: true, beyond: n - 2}
 	om := fakeWaves{metres: 3, max: 4, land: n - 1, asked: &asks}
 	keep := waveKeep{store: store, land: &landPoints{}}
-	got := withWaves(context.Background(), tty.MapTemperature{}, ndfd, om, ask, tempNow, keep)
+	got := withWaves(context.Background(), mapview.MapTemperature{}, ndfd, om, ask, tempNow, keep)
 	if len(asks) != 1 || len(asks[0]) != 2 || asks[0][0] != n-2 || asks[0][1] != n-1 {
 		t.Fatalf("Open-Meteo was asked for %v; want the two points past NDFD's reach alone", asks)
 	}
-	if chips := strings.Join(got.Chips[tty.WaveLayer], "/"); chips != "NDFD/O-METEO/RECORDED" {
+	if chips := strings.Join(got.Chips[mapview.WaveLayer], "/"); chips != "NDFD/O-METEO/RECORDED" {
 		t.Errorf("the badge names %q; want NDFD, Open-Meteo and RECORDED", chips)
 	}
 	from := map[time.Time]bool{}
@@ -285,13 +285,13 @@ func TestTheWavesAreNDFDsFirstAndOpenMeteoOnlyPastItsReach(t *testing.T) {
 			t.Errorf("the hour %d before was not drawn from the history: %v", back, from)
 		}
 	}
-	withWaves(context.Background(), tty.MapTemperature{}, ndfd, om, ask, tempNow, keep)
+	withWaves(context.Background(), mapview.MapTemperature{}, ndfd, om, ask, tempNow, keep)
 	if len(asks) != 2 || len(asks[1]) != 1 || asks[1][0] != n-2 {
 		t.Errorf("the second refresh asked %v; want the sea point alone - the land learned", asks[1:])
 	}
-	cold := withWaves(context.Background(), tty.MapTemperature{}, ndfd, om, ask, tempNow, waveKeep{land: &landPoints{}})
+	cold := withWaves(context.Background(), mapview.MapTemperature{}, ndfd, om, ask, tempNow, waveKeep{land: &landPoints{}})
 	covered(t, "the waves, nothing recorded", cold.Waves, anchor, tempNow) // every observed frame drawn (0.18.0 U2-55)
-	if slices.Contains(cold.Chips[tty.WaveLayer], "RECORDED") {
+	if slices.Contains(cold.Chips[mapview.WaveLayer], "RECORDED") {
 		t.Error("nothing recorded, yet RECORDED was said")
 	}
 }
@@ -306,15 +306,15 @@ func TestAWaveDayPastNDFDsReachIsOpenMeteos(t *testing.T) {
 	keep := waveKeep{land: &landPoints{}}
 	b := fieldBoxes(ask.Region, ask.View)[0]
 	keep.land.learn(temperature.LatticeFor(b.Name, b.Box), []int{0})
-	got := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{metres: 3, max: 4, asked: &asks}, ask, tempNow, keep)
+	got := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{metres: 3, max: 4, asked: &asks}, ask, tempNow, keep)
 	if len(asks) == 0 || slices.Contains(asks[0], 0) || len(asks[0]) < 2 {
 		t.Fatalf("Open-Meteo was asked for %v; want every sea point, the land's left out", asks)
 	}
 	if len(got.WaveDays) != temperature.Days {
 		t.Errorf("%d wave days drawn; want each day, Open-Meteo's where NDFD has none", len(got.WaveDays))
 	}
-	none := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{land: &landPoints{}})
-	if !slices.ContainsFunc(none.LayerNotes[tty.WaveLayer], func(n string) bool { return strings.Contains(n, "past NDFD's reach") }) {
+	none := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2, gapDays: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{land: &landPoints{}})
+	if !slices.ContainsFunc(none.LayerNotes[mapview.WaveLayer], func(n string) bool { return strings.Contains(n, "past NDFD's reach") }) {
 		t.Errorf("Open-Meteo refusing too, no wave note says why the days are empty: %v", none.LayerNotes)
 	}
 }

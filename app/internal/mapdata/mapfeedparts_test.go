@@ -16,7 +16,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -46,7 +46,7 @@ func TestTheAlertsAreNotHeldBehindAHungLayer(t *testing.T) {
 	hang := &hangGet{}
 	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, airnow: airquality.New(hang, ""),
 		areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) { return nil, nil }}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Air: true, Part: tty.FeedAlerts}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Air: true, Part: mapview.FeedAlerts}
 	done := make(chan struct{})
 	go func() { _ = fd.mapInputsFetching(context.Background(), ask); close(done) }()
 	select {
@@ -58,7 +58,7 @@ func TestTheAlertsAreNotHeldBehindAHungLayer(t *testing.T) {
 		t.Error("the alerts' ask asked the other layers")
 	}
 
-	ask.Part = tty.FeedLayers
+	ask.Part = mapview.FeedLayers
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	go func() { _ = fd.mapInputsFetching(ctx, ask) }()
@@ -79,7 +79,7 @@ func TestAFailedAskForTheViewsAlertsIsSaid(t *testing.T) {
 	fd := &Feeds{mu: &sync.Mutex{}, idx: idx, areaAlerts: func(context.Context, []string) ([]snapshot.Alert, error) {
 		return nil, &httpx.StatusError{Status: 503}
 	}}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Part: tty.FeedAlerts}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, Part: mapview.FeedAlerts}
 	in := fd.mapInputsFetching(context.Background(), ask)
 	feed := fd.mapFeedWith(context.Background(), in, func(snapshot.Location) []string { return nil })
 	if !feed.AlertsFailed {
@@ -113,7 +113,7 @@ func TestAViewsAreasAreWorkedOutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	var l lastViewAreas
-	v := tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
+	v := mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}
 	first := l.of(idx, v)
 	if len(first) == 0 {
 		t.Fatal("the view has no areas: this measures nothing")
@@ -121,7 +121,7 @@ func TestAViewsAreasAreWorkedOutOnce(t *testing.T) {
 	if again := l.of(idx, v); &again[0] != &first[0] {
 		t.Error("the same view was worked out again")
 	}
-	moved := tty.MapView{W: -98, S: 30, E: -96, N: 32}
+	moved := mapview.MapView{W: -98, S: 30, E: -96, N: 32}
 	if got := l.of(idx, moved); strings.Join(got, ",") == strings.Join(first, ",") {
 		t.Errorf("a moved view kept the last view's areas: %v", got)
 	}

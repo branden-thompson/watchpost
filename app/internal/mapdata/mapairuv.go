@@ -20,6 +20,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/domains/uv"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/agememo"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
@@ -36,7 +37,7 @@ import (
 // answered, up to the current one, goes into the history; where it was asked
 // and did not answer, Radar mode draws the hours recorded, and the chip says
 // RECORDED.
-func withUV(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo, asked func(box string) bool, ask tty.MapAsk, now time.Time, store *history.Store, cities *uvCities) tty.MapTemperature {
+func withUV(ctx context.Context, t mapview.MapTemperature, om *temperature.OpenMeteo, asked func(box string) bool, ask mapview.MapAsk, now time.Time, store *history.Store, cities *uvCities) mapview.MapTemperature {
 	live, replayed := 0, 0
 	for _, b := range fieldBoxes(ask.Region, ask.View) {
 		if asked == nil || !asked(b.Name) {
@@ -55,16 +56,16 @@ func withUV(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo
 		live++
 		recordUV(store, b.Name, s, askAnchor(ask, now))
 		m := temperature.Measure{Lattice: lat, Hours: s.Hours, Hourly: s.UV, Max: s.UVMax}
-		hours, days := measureGrids(m, tty.UVLayer, b.Name, ask, now, func(id string, vals []float64, valid, anchor time.Time) (tuimaps.Overlay, bool) {
+		hours, days := measureGrids(m, mapview.UVLayer, b.Name, ask, now, func(id string, vals []float64, valid, anchor time.Time) (tuimaps.Overlay, bool) {
 			return fieldGrid(id, lat, vals, valid, anchor, tuimaps.UVGrid)
 		})
 		t.UV, t.UVDays = append(t.UV, hours...), append(t.UVDays, days...)
 	}
 	var chips []string // what drew, the history last (0.18.0 D-173, D-183)
 	if ask.UV && cities != nil {
-		if marks := cities.markers(ctx, ask.View, tty.UVCitiesByCount(ask.UVCities), askAnchor(ask, now), ask.Forecast, store); len(marks) > 0 {
+		if marks := cities.markers(ctx, ask.View, mapview.UVCitiesByCount(ask.UVCities), askAnchor(ask, now), ask.Forecast, store); len(marks) > 0 {
 			t.UV, chips = append(t.UV, marks...), append(chips, "EPA")
-			t = withNote(t, tty.UVLayer, "UV: EPA's forecast for cities across the view.")
+			t = withNote(t, mapview.UVLayer, "UV: EPA's forecast for cities across the view.")
 		}
 	}
 	if live > 0 {
@@ -74,7 +75,7 @@ func withUV(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo
 		chips = append(chips, recordedChip)
 	}
 	if len(chips) > 0 {
-		t.Chips = withChips(t.Chips, tty.UVLayer, chips...)
+		t.Chips = withChips(t.Chips, mapview.UVLayer, chips...)
 	}
 	return t
 }
@@ -85,7 +86,7 @@ func withUV(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo
 // through Radar mode's loop, and on Forecast mode's Now alone. AirNow's
 // monitors are drawn over it (0.18.0 D-139); Open-Meteo's air-quality API is not
 // asked (0.18.0 D-185).
-func withAir(ctx context.Context, t tty.MapTemperature, airnow *airquality.Provider, grids *airGrids, ask tty.MapAsk, now time.Time) tty.MapTemperature {
+func withAir(ctx context.Context, t mapview.MapTemperature, airnow *airquality.Provider, grids *airGrids, ask mapview.MapAsk, now time.Time) mapview.MapTemperature {
 	if !ask.Air || airnow == nil {
 		return t
 	}
@@ -100,7 +101,7 @@ func withAir(ctx context.Context, t tty.MapTemperature, airnow *airquality.Provi
 		if !ok {
 			continue
 		}
-		o := tuimaps.AirQualityGrid(tty.AirLayer+"/"+b.Name+"/airnow", g, contours.Hour)
+		o := tuimaps.AirQualityGrid(mapview.AirLayer+"/"+b.Name+"/airnow", g, contours.Hour)
 		o.Keeps, o.Credit = 3*time.Hour, airquality.Attribution // AirNow redraws them about hourly
 		if ask.Forecast {
 			o.During = nowStep.Span // the current hour's: Now's alone
@@ -110,15 +111,15 @@ func withAir(ctx context.Context, t tty.MapTemperature, airnow *airquality.Provi
 	// WHY THE FORECAST DAYS ARE NOT FILLED IS SAID (0.18.0 U2-52, D-203): AirNow's
 	// contours are the hour's; its forecasts are by area, two days of them.
 	if len(t.Air) > 0 && ask.Forecast {
-		t = withNote(t, tty.AirLayer, "Air quality: the fill is AirNow's current hour; Today and Tomorrow are its forecasts by area, as markers; none is published past Tomorrow.")
+		t = withNote(t, mapview.AirLayer, "Air quality: the fill is AirNow's current hour; Today and Tomorrow are its forecasts by area, as markers; none is published past Tomorrow.")
 	} else if len(t.Air) > 0 {
-		t = withNote(t, tty.AirLayer, "Air quality: the fill is AirNow's current hour, drawn through the loop.")
+		t = withNote(t, mapview.AirLayer, "Air quality: the fill is AirNow's current hour, drawn through the loop.")
 	}
 	return t
 }
 
 // withNote adds a note of a layer's own, said while that layer is on (0.18.0 D-203).
-func withNote(t tty.MapTemperature, layer string, notes ...string) tty.MapTemperature {
+func withNote(t mapview.MapTemperature, layer string, notes ...string) mapview.MapTemperature {
 	if len(notes) == 0 {
 		return t
 	}
@@ -200,7 +201,7 @@ func contourGrid(box geo.Box, c airquality.Contours) (tuimaps.Grid, bool) {
 // measureGrids are one measure's grids for the mode, as temperature's: Radar
 // mode's every hour to the loop's horizon, each during its hour; Forecast
 // mode's Now and each day's value, each during its step.
-func measureGrids(m temperature.Measure, layer, box string, ask tty.MapAsk, now time.Time,
+func measureGrids(m temperature.Measure, layer, box string, ask mapview.MapAsk, now time.Time,
 	grid func(id string, vals []float64, valid, anchor time.Time) (tuimaps.Overlay, bool)) (hours, days []tuimaps.Overlay) {
 	anchor := askAnchor(ask, now)
 	if !ask.Forecast {
@@ -235,7 +236,7 @@ func fieldGrid(id string, l temperature.Lattice, vals []float64, valid, anchor t
 }
 
 // airnowIn is AirNow's reporting areas, asked only while Air quality is on.
-func (fd *Feeds) airnowIn(ctx context.Context, ask tty.MapAsk) []airquality.Area {
+func (fd *Feeds) airnowIn(ctx context.Context, ask mapview.MapAsk) []airquality.Area {
 	if !ask.Air || fd.airnow == nil {
 		return nil
 	}
@@ -259,7 +260,7 @@ const airLabelMost = 30
 // in Forecast mode AirNow's own forecast for today and tomorrow, each during
 // its step. Labelled "Name 42", or "Name Good" where AirNow forecasts a
 // category alone, while few enough are in view.
-func airnowOverlays(areas []airquality.Area, view tty.MapView, anchor, at time.Time) ([]tuimaps.Overlay, map[string]tty.TimedOverlay) {
+func airnowOverlays(areas []airquality.Area, view mapview.MapView, anchor, at time.Time) ([]tuimaps.Overlay, map[string]mapview.TimedOverlay) {
 	var in []airquality.Area
 	for _, a := range areas {
 		if view.Contains(a.Lat, a.Lon) {
@@ -278,7 +279,7 @@ func airnowOverlays(areas []airquality.Area, view tty.MapView, anchor, at time.T
 		return f
 	}
 	var out []tuimaps.Overlay
-	times := map[string]tty.TimedOverlay{}
+	times := map[string]mapview.TimedOverlay{}
 	var now []tuimaps.Feature
 	for _, a := range in {
 		if a.Now != nil {
@@ -286,13 +287,13 @@ func airnowOverlays(areas []airquality.Area, view tty.MapView, anchor, at time.T
 		}
 	}
 	if len(now) > 0 {
-		o := tuimaps.Overlay{ID: tty.AirLayer + "/airnow", Valid: overlayStamp(at), Keeps: time.Hour, Credit: airquality.Attribution, Features: now}
-		out, times[o.ID] = append(out, o), tty.TimedOverlay{Happened: true} // so now: through the loop, and on Now alone in Forecast mode
+		o := tuimaps.Overlay{ID: mapview.AirLayer + "/airnow", Valid: overlayStamp(at), Keeps: time.Hour, Credit: airquality.Attribution, Features: now}
+		out, times[o.ID] = append(out, o), mapview.TimedOverlay{Happened: true} // so now: through the loop, and on Now alone in Forecast mode
 	}
 	if anchor.IsZero() {
 		return out, times
 	}
-	steps := tty.ForecastSteps(anchor)
+	steps := mapview.ForecastSteps(anchor)
 	for day := 0; day <= 1 && day+1 < len(steps); day++ {
 		var feats []tuimaps.Feature
 		for _, a := range in {
@@ -304,8 +305,8 @@ func airnowOverlays(areas []airquality.Area, view tty.MapView, anchor, at time.T
 			continue
 		}
 		span := steps[day+1].Span
-		o := tuimaps.Overlay{ID: tty.AirLayer + "/airnow/d" + strconv.Itoa(day), Valid: anchor, Keeps: 48 * time.Hour, Credit: airquality.Attribution, Features: feats}
-		out, times[o.ID] = append(out, o), tty.TimedOverlay{From: span.From, Until: span.Until} // AirNow's forecast, during its day's step
+		o := tuimaps.Overlay{ID: mapview.AirLayer + "/airnow/d" + strconv.Itoa(day), Valid: anchor, Keeps: 48 * time.Hour, Credit: airquality.Attribution, Features: feats}
+		out, times[o.ID] = append(out, o), mapview.TimedOverlay{From: span.From, Until: span.Until} // AirNow's forecast, during its day's step
 	}
 	return out, times
 }
@@ -387,7 +388,7 @@ func (c *uvCities) markers(ctx context.Context, view geo.Box, n int, anchor time
 	var out []tuimaps.Overlay
 	add := func(id string, valid time.Time, during tuimaps.Span, pick func([]uv.Reading) (float64, bool)) {
 		if feats := uvPoints(got, pick); len(feats) > 0 {
-			out = append(out, tuimaps.Overlay{ID: tty.UVLayer + "/epa/" + id, Valid: valid, Keeps: time.Hour, Credit: uv.Attribution, Features: feats, During: during})
+			out = append(out, tuimaps.Overlay{ID: mapview.UVLayer + "/epa/" + id, Valid: valid, Keeps: time.Hour, Credit: uv.Attribution, Features: feats, During: during})
 		}
 	}
 	if forecast {

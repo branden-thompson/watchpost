@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -129,7 +130,7 @@ func (d Dashboard) mapNoticeSlots() []noticeSlot {
 }
 
 // mapSlot is a slot for one of the map's notices.
-func mapSlot(n MapNotice) noticeSlot {
+func mapSlot(n mapview.MapNotice) noticeSlot {
 	return slotOf(settingsNotice{n.Label, n.Text, n.Tone}, n.Shown, n.Room)
 }
 
@@ -138,7 +139,7 @@ func mapSlot(n MapNotice) noticeSlot {
 func (d Dashboard) mapLayersNoticeSlots() []noticeSlot {
 	return []noticeSlot{
 		mapSlot(d.mapModel.LayersNotice()),
-		d.outcomeSlot("Map data", d.cfg.MapRetention, rowMapClear, ClearedNote(MapCleared{Files: 99999, Zones: 99999})),
+		d.outcomeSlot("Map data", d.cfg.MapRetention, rowMapClear, mapview.ClearedNote(mapview.MapCleared{Files: 99999, Zones: 99999})),
 	}
 }
 

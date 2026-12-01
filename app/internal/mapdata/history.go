@@ -34,6 +34,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
@@ -689,7 +690,7 @@ func replayUV(store *history.Store, box string, lat temperature.Lattice, anchor 
 		if !ok || rec.Shape != shape {
 			continue
 		}
-		o, ok := fieldGrid(tty.UVLayer+"/"+box+"/"+h.UTC().Format("2006-01-02T15"), lat, rec.Values["uv"], h, anchor, tuimaps.UVGrid)
+		o, ok := fieldGrid(mapview.UVLayer+"/"+box+"/"+h.UTC().Format("2006-01-02T15"), lat, rec.Values["uv"], h, anchor, tuimaps.UVGrid)
 		if !ok {
 			continue
 		}

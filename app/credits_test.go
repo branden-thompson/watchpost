@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 )
 
@@ -44,7 +45,7 @@ func TestEverySourceIsCreditedOnce(t *testing.T) {
 	}
 	for _, g := range creditGroups() {
 		for _, c := range g.Lines {
-			if !tty.ChipKnown(c.Badge) || c.What == "" {
+			if !mapview.ChipKnown(c.Badge) || c.What == "" {
 				t.Errorf("%q under %s has no chip of its own (D-235): every credit is a chip and a phrase", c.What, g.Name)
 			}
 			if strings.HasPrefix(g.Name, "OPEN-METEO") && (c.Badge != "O-METEO" || c.Host == "") {

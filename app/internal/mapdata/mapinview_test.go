@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -25,14 +25,14 @@ func TestAViewNamesTheAreasItTouches(t *testing.T) {
 	}
 	for _, c := range []struct {
 		name string
-		v    tty.MapView
+		v    mapview.MapView
 		want []string
 	}{
-		{"Southern California", tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, []string{"CA", "PZ"}},
-		{"the Texas coast", tty.MapView{W: -96.0, S: 28.3, E: -93.5, N: 30.4}, []string{"TX", "GM"}},
-		{"Anchorage", tty.MapView{W: -150.6, S: 60.9, E: -149.2, N: 61.5}, []string{"AK"}},
+		{"Southern California", mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}, []string{"CA", "PZ"}},
+		{"the Texas coast", mapview.MapView{W: -96.0, S: 28.3, E: -93.5, N: 30.4}, []string{"TX", "GM"}},
+		{"Anchorage", mapview.MapView{W: -150.6, S: 60.9, E: -149.2, N: 61.5}, []string{"AK"}},
 		// open water within forty miles of the coast reads as the coast's state
-		{"off Carlsbad", tty.MapView{W: -117.75, S: 33.0, E: -117.6, N: 33.1}, []string{"CA"}},
+		{"off Carlsbad", mapview.MapView{W: -117.75, S: 33.0, E: -117.6, N: 33.1}, []string{"CA"}},
 	} {
 		got := viewAreas(idx, c.v)
 		for _, w := range c.want {
@@ -41,7 +41,7 @@ func TestAViewNamesTheAreasItTouches(t *testing.T) {
 			}
 		}
 	}
-	if got := viewAreas(nil, tty.MapView{W: -118, S: 33, E: -117, N: 34}); len(got) != 1 || got[0] != "PZ" && got[0] != "CA" {
+	if got := viewAreas(nil, mapview.MapView{W: -118, S: 33, E: -117, N: 34}); len(got) != 1 || got[0] != "PZ" && got[0] != "CA" {
 		t.Logf("with no index the areas are %v (marine boxes alone)", got)
 	}
 }
@@ -74,7 +74,7 @@ func TestAlertsInViewAreAskedOnceAndKeptToTheView(t *testing.T) {
 	}}
 	fd.areaMemo.now = func() time.Time { return now }
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
-	ask := tty.MapAsk{Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
+	ask := mapview.MapAsk{Place: &here, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
 	if got := fd.mapInputs(ask); len(got.inView) != 0 || asked != 0 {
 		t.Fatalf("the estimate, with nothing remembered, fetched (%d) or drew %d", asked, len(got.inView))
 	}
@@ -120,7 +120,7 @@ func TestTheFeedDrawsTheViewsAlertsAndNamesThemOnce(t *testing.T) {
 	for _, o := range out.Overlays {
 		ids = append(ids, o.ID)
 	}
-	if len(ids) != 2 || !slices.Contains(ids, tty.AlertLayer+"/warnings/held") || !slices.Contains(ids, tty.AlertLayer+"/warnings/view") {
+	if len(ids) != 2 || !slices.Contains(ids, mapview.AlertLayer+"/warnings/held") || !slices.Contains(ids, mapview.AlertLayer+"/warnings/view") {
 		t.Errorf("the feed drew %v; want the held alert once and the view's", ids)
 	}
 	if len(out.InView) != 1 || out.InView[0].ID != "view" {
@@ -144,7 +144,7 @@ func TestTheMapAsksOnTheListenersLane(t *testing.T) {
 		return nil, nil
 	}}
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
-	fd.mapFeed(context.Background(), tty.MapAsk{Snap: &snapshot.Snapshot{}, Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}})
+	fd.mapFeed(context.Background(), mapview.MapAsk{Snap: &snapshot.Snapshot{}, Place: &here, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}})
 	if !asked || !interactive {
 		t.Errorf("the feed asked for the view's alerts (%v) on the interactive lane (%v)", asked, interactive)
 	}
@@ -164,9 +164,9 @@ func TestAPanBackAsksNothingAgain(t *testing.T) {
 		return viewTestAlerts(), nil
 	}}
 	here := snapshot.Location{Label: "Oceanside, CA", Lat: 33.2, Lon: -117.38}
-	coast := tty.MapAsk{Place: &here, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
-	inland := tty.MapAsk{Place: &here, View: tty.MapView{W: -112.5, S: 33.0, E: -111.5, N: 34.0}}
-	for _, ask := range []tty.MapAsk{coast, inland, coast, inland} {
+	coast := mapview.MapAsk{Place: &here, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1}}
+	inland := mapview.MapAsk{Place: &here, View: mapview.MapView{W: -112.5, S: 33.0, E: -111.5, N: 34.0}}
+	for _, ask := range []mapview.MapAsk{coast, inland, coast, inland} {
 		_ = fd.mapInputsFetching(context.Background(), ask)
 	}
 	if asked != 2 {

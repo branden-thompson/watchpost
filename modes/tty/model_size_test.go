@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/branden-thompson/watchpost/modes/tty/console"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // modelSizes are the models' sizes on a 64-bit platform, the three at 0.19.6
@@ -20,7 +21,7 @@ func TestTheModelsAreNoLarger(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) != 8 {
 		t.Skip("the sizes are a 64-bit platform's; the gates run on two")
 	}
-	for name, size := range map[string]uintptr{"Router": unsafe.Sizeof(Router{}), "Dashboard": unsafe.Sizeof(Dashboard{}), "Broadcaster": unsafe.Sizeof(console.Broadcaster{}), "mapModel": unsafe.Sizeof(MapModel{})} { // the models (P10-02)
+	for name, size := range map[string]uintptr{"Router": unsafe.Sizeof(Router{}), "Dashboard": unsafe.Sizeof(Dashboard{}), "Broadcaster": unsafe.Sizeof(console.Broadcaster{}), "mapModel": unsafe.Sizeof(mapview.MapModel{})} { // the models (P10-02)
 		was := modelSizes[name]
 		t.Logf("%s: %d bytes (at most %d)", name, size, was)
 		if size > was {

@@ -16,6 +16,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 
 	"github.com/branden-thompson/watchpost/platform/declset"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -224,7 +225,7 @@ func TestEveryWindowReplyIsRoutedBackToTheWindow(t *testing.T) {
 	_, cmd := dashKey(mapDash(t, Config{}), "g")
 	named := 0
 	for _, msg := range ttytest.MsgsOf(t, cmd) { // what the opened map sends (P10-02)
-		if MapAnswers(msg) {
+		if mapview.MapAnswers(msg) {
 			named++
 			if !observerScoped(msg) {
 				t.Errorf("%T is a reply the map names that the Router does not carry back to Observer", msg)

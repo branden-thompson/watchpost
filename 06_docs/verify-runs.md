@@ -374,3 +374,5 @@ says exactly what passed.
 | 2026-12-01T15:52:06Z | 11a716bf | d34db3410696 | verify | green | 4934 |
 | 2026-12-01T16:27:29Z | efd3307d | 447f8a41f8d8 | verify | green | 1952 |
 | 2026-12-01T16:38:36Z | b93e00b4 | eed1aa257c47 | verify-docs | green | 588 |
+| 2026-12-01T17:08:43Z | 0668354f | 70a4c04b4bdb | verify | FAILED (exit 2) | 1376 |
+| 2026-12-01T18:26:58Z | 0668354f | 1721f36d00d0 | verify | green | 4664 |

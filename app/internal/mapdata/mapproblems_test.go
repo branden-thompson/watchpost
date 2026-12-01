@@ -15,6 +15,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
@@ -36,11 +37,11 @@ func TestASourceThatDidNotAnswerGivesItsPath(t *testing.T) {
 	mrms := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous, geo.RegionHawaii}}
 	iem := &fakeRadar{name: "IEM", regions: []string{geo.RegionContiguous}}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: iem, mrms: mrms}}
-	lower48 := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -120, S: 32, E: -115, N: 36}})
+	lower48 := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -120, S: 32, E: -115, N: 36}})
 	if !strings.Contains(lower48.Note, "Settings → Maps → Radar") {
 		t.Errorf("the lower 48's radar not answering is said %q; want the Setting for the other source", lower48.Note)
 	}
-	hawaii := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionHawaii})
+	hawaii := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionHawaii})
 	if hawaii.Note != "" || len(hawaii.Problems) == 0 {
 		t.Errorf("Hawaii's radar not answering is said %q, told the diagnostics %v; no other source covers it", hawaii.Note, hawaii.Problems)
 	}
@@ -57,13 +58,13 @@ func (failGet) GetText(context.Context, string, ...httpx.Option) ([]byte, error)
 // and snow not answering are nothing the listener can act on.
 func TestWhatNoSettingFixesGoesToTheDiagnostics(t *testing.T) {
 	newest := time.Date(2026, 9, 27, 20, 40, 0, 0, time.UTC)
-	hrrr := joinForecast(tty.MapRadar{Note: ""}, fetchForecast(context.Background(), nil, radar.NewHRRR(failGet{}, ""), nil, newest, newest.Add(3*time.Hour)), newest)
-	model := withModelRain(context.Background(), tty.MapRadar{}, temperature.NewOpenMeteo(failGet{}, ""), geo.RegionHawaii, geo.Box{}, newest, newest.Add(3*time.Hour))
-	rain := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(failGet{}, ""), tempAsk(true), tempNow, nil)
+	hrrr := joinForecast(mapview.MapRadar{Note: ""}, fetchForecast(context.Background(), nil, radar.NewHRRR(failGet{}, ""), nil, newest, newest.Add(3*time.Hour)), newest)
+	model := withModelRain(context.Background(), mapview.MapRadar{}, temperature.NewOpenMeteo(failGet{}, ""), geo.RegionHawaii, geo.Box{}, newest, newest.Add(3*time.Hour))
+	rain := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(failGet{}, ""), tempAsk(true), tempNow, nil)
 	for name, c := range map[string]struct {
 		said     string
 		problems []string
-	}{"HRRR": {hrrr.Note, hrrr.Problems}, "Open-Meteo ahead": {model.Note, model.Problems}, "rain": {strings.Join(rain.Chips[tty.RainLayer], " "), rain.Problems}} {
+	}{"HRRR": {hrrr.Note, hrrr.Problems}, "Open-Meteo ahead": {model.Note, model.Problems}, "rain": {strings.Join(rain.Chips[mapview.RainLayer], " "), rain.Problems}} {
 		if c.said != "" || len(c.problems) == 0 {
 			t.Errorf("%s not answering is said %q, told the diagnostics %v", name, c.said, c.problems)
 		}

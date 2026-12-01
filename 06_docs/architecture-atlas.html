@@ -113,9 +113,10 @@ code{font-family:var(--mono);font-size:.92em}
 </pre></div></article></section><section class="level" id="0.19.6-re-architecting"><header class="lvl"><h2>The packages of modes/tty and app</h2></header><article class="dia" id="0.19.6-re-architecting-0"><div class="meta"><h3>The packages, and what imports what</h3><p class="file"><code>06_docs/02_features/0.19.6-re-architecting/03-architecture-design/as-built-packages.md</code></p><p class="lead">Each solid arrow is an import by non-test code; each dotted one, an import by tests alone. An internal package sits under the tree that owns it, so only that tree&#39;s packages can import it. <code>ttytest</code> and <code>apptest</code> are test support, which <code>make lint-imports</code> keeps to test files.</p></div><div class="canvas"><pre class="mermaid">flowchart TB
   CMD[&#34;cmd/watchpost — the binary&#34;] --&gt; APP
   APP[&#34;app — the composition root: the pipelines, the station, the diagnostics&#34;] --&gt; TTY
-  TTY[&#34;modes/tty — the Router and the Observer (Dashboard),&lt;br/&gt;with the console&#39;s card window and request window,&lt;br/&gt;and the map&#39;s model in place (MapModel, 0.19.6 B4, B8)&#34;] --&gt; CONSOLE
+  TTY[&#34;modes/tty — the Router and the Observer (Dashboard),&lt;br/&gt;with the console&#39;s card window and request window,&lt;br/&gt;and its side of the map&#39;s seam (observer_map.go)&#34;] --&gt; CONSOLE
   TTY --&gt; FRAME
   TTY --&gt; CONTROLS
+  TTY --&gt; MAPVIEW
   APP -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
   APP --&gt; RUN
   APP --&gt; DECK
@@ -125,15 +126,19 @@ code{font-family:var(--mono);font-size:.92em}
   DECK -- &#34;the console&#39;s messages&#34; --&gt; CONSOLE
   MAPDATA[&#34;app/internal/mapdata — the map data, whole: New(Config) and its eleven methods,&lt;br/&gt;the map&#39;s builders, layers and feeds, the history recorder,&lt;br/&gt;the frame recorder and the timing log (0.19.6 B7)&#34;] --&gt; RUN
   MAPDATA --&gt; TTY
+  MAPDATA --&gt; MAPVIEW
+  MAPVIEW[&#34;modes/tty/mapview — the map window: its model (MapModel), the Env it is lent&lt;br/&gt;and the Want it answers, its modes, layers, Settings rows and Overlays menu,&lt;br/&gt;its hooks (0.19.6 D-25; B4, B8)&#34;] --&gt; FRAME
+  MAPVIEW --&gt; CONTROLS
   RUN[&#34;app/internal/run — what one run shares: the user agent, the cache directories,&lt;br/&gt;the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)&#34;]
   CONSOLE[&#34;modes/tty/console — the Broadcaster console: New(Opening),&lt;br/&gt;the messages Scoped names, the Mirror, the getters (0.19.6 B3)&#34;] --&gt; FRAME
   FRAME[&#34;modes/tty/internal/frame — what both surfaces and the map draw the same way:&lt;br/&gt;the masthead, the location row, the cursor, the shimmer&#39;s tick,&lt;br/&gt;the memo counters, the text helpers (0.19.6 B2); the window&#39;s chrome,&lt;br/&gt;a source&#39;s chip, the selection, the surface on screen (B8)&#34;]
   CONTROLS[&#34;modes/tty/internal/controls — the D-147 controls Settings and the map&#39;s&lt;br/&gt;Overlays menu draw: the marks, the ←→ chips and their blink,&lt;br/&gt;the picker&#39;s wrap, a notice&#39;s tone (0.19.6 D-25, B8)&#34;] --&gt; FRAME
-  TTYT[&#34;modes/tty/internal/ttytest — test support: Main, the memo guards&#39; engine&lt;br/&gt;(PerturbEach, Field), the helpers and the fixtures the tree&#39;s tests share&lt;br/&gt;(0.19.6 B0, B2, B3)&#34;]
+  TTYT[&#34;modes/tty/internal/ttytest — test support: Main, the memo guards&#39; engine&lt;br/&gt;(PerturbEach, Field), the helpers and the fixtures the tree&#39;s tests share,&lt;br/&gt;the command runner (0.19.6 B0, B2, B3, B8)&#34;]
   APPT[&#34;app/internal/apptest — test support: Main and the run&#39;s own directories,&lt;br/&gt;the pure helpers and the race pair the tree&#39;s tests share (0.19.6 B0, B5)&#34;]
   TTYT -. &#34;imported by modes/tty&#39;s tests&#34; .-&gt; TTY
   TTYT -. &#34;and by frame&#39;s&#34; .-&gt; FRAME
   TTYT -. &#34;and by the console&#39;s&#34; .-&gt; CONSOLE
+  TTYT -. &#34;and by the map&#39;s&#34; .-&gt; MAPVIEW
   APPT -. &#34;imported by app&#39;s tests&#34; .-&gt; APP
   APPT -. &#34;and by the deck&#39;s&#34; .-&gt; DECK
   APPT -. &#34;and by the map data&#39;s&#34; .-&gt; MAPDATA
@@ -315,7 +320,7 @@ code{font-family:var(--mono);font-size:.92em}
     PD[&#34;propagation · Service (0.19.0 W4.1)\nthe one go-ionomaps object, made on the first update (FR-4.8)\neach ask&#39;s update its own, go-ionomaps running one at a time; its own 60 s deadline, a Deadline under go-ionomaps&#39; least 32 s refused, the least itself asking (D-298, D-301); the mode&#39;s context ends it, and the app&#39;s at its end, before the wait (R6T-1)\nGIRO&#39;s throttle state and the kept solar flux kept after each update and restored at start, each part on its own, a part refused named in the diagnostics (D-213, R3L-6); at the app&#39;s end an update in flight is waited for (Settle)\nits fetcher: https to go-ionomaps&#39; own hosts alone (FR-4.7); of each reply the status, the rate headers and the validators (FR-4.5); a status D-247, D-260 and D-272 do not name - a 404 and a 410 named - noted once by host (D-272)&#34;]
     WS[&#34;nws · Provider.ZonesFor\nthe place&#39;s own zone codes\nProvider.AlertsInAreas: /alerts/active?area= (D-66)&#34;]
   end
-  subgraph tty[&#34;modes/tty — the Observer&#34;]
+  subgraph tty[&#34;modes/tty/mapview — the map window (0.19.6 B8); modes/tty — the Observer&#34;]
     MW[&#34;map_pane.go · the map window\ng opens at the chosen scale, nearby as chosen\n1-6 snap to a region; at an edge a chip names the neighbour, the next press crosses (D-77, D-81)\nowns its keys while open (D-61)\ndraws in Update, View prints (D-41)\nunits follow the station&#39;s\na layer off: its overlays not set (key before the slash)\nthe view moved: the feed asked again once it settles (600 ms)\na radar answer swaps its loops all or none, the leaving ones first (U2-59)\nclosed: the app forgets the zone shapes (D-162); closed five minutes, the window lets its map go - the library&#39;s map and the pictures handed in - and the next open builds a new one, generations carried on (D-221)&#34;]
     MD[&#34;map_describe.go · the description follows the view (D-74, D-78)\nthe place - Currently: … only while the place is in view; else the view&#39;s name\n‹event› in effect for this area · for nearby ‹areas› · for ‹areas›, until ‹time›\nevery alert in view, most severe first; the box ends &#39;And N more in view.&#39;\nthen a sentence for each layer drawn at the place, in the Overlays menu&#39;s order, from the library&#39;s answers for the moment shown, and the radar&#39;s motion (0.19.0 D-363)&#34;]
     MK[&#34;map keymap scope\narrows pan · + − zoom · [ ] place · 1-6 region · PgUp/PgDn scroll\nA Description (closed on open, D-87; 0.19.0 D-365) · R Radar mode on/off (D-94), from the Propagation mode to Radar · P the Propagation mode on/off (0.19.0 D-153) · O Overlays · in the Propagation mode, L the layer, U refresh now, B the chart, F your frequency (D-155, D-156, D-176, D-178)\nspace play · shift+← shift+→ step · n now (D-86): the loop in Radar mode, the days in Forecast mode\n&lt; &gt; the days&#39; high or low (D-97)\nunder the map (D-103, D-105): the colour row, the notes, the picture&#39;s status and estimate,\nthe loop&#39;s row RADAR · FRAME · NEWEST · STOPPED (yellow) or PLAYING (green) over the timeline, the controls beside them,\na blank, MAPS: 1-6, a blank, the chips\nthe terminal cursor, steady, at the focus: the Overlays menu&#39;s row, a field&#39;s caret, else the Description&#39;s first line or the first line under the picture (0.19.0 D-362), its cell tinted with 15 % of its glyph&#39;s colour while the terminal is focused, a block in that colour while not (0.19.0 D-366, D-367)&#34;]

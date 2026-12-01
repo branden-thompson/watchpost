@@ -24,7 +24,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
 
@@ -63,18 +63,18 @@ func TestUVIsItsGridsInEachMode(t *testing.T) {
 	om := temperature.NewOpenMeteo(get, "")
 	ask := tempAsk(false)
 	ask.UV = true
-	if got := withUV(context.Background(), tty.MapTemperature{}, om, noBox, ask, tempNow, nil, nil); len(got.UV) != 0 || len(get.asked) != 0 || len(got.Chips[tty.UVLayer]) != 0 {
-		t.Fatalf("Open-Meteo asked for nothing else: %d UV grids, %d requests, chips %v; want none (D-191)", len(got.UV), len(get.asked), got.Chips[tty.UVLayer])
+	if got := withUV(context.Background(), mapview.MapTemperature{}, om, noBox, ask, tempNow, nil, nil); len(got.UV) != 0 || len(get.asked) != 0 || len(got.Chips[mapview.UVLayer]) != 0 {
+		t.Fatalf("Open-Meteo asked for nothing else: %d UV grids, %d requests, chips %v; want none (D-191)", len(got.UV), len(get.asked), got.Chips[mapview.UVLayer])
 	}
-	radar := withUV(context.Background(), tty.MapTemperature{}, om, everyBox, ask, tempNow, nil, nil)
+	radar := withUV(context.Background(), mapview.MapTemperature{}, om, everyBox, ask, tempNow, nil, nil)
 	if len(radar.UV) == 0 || radar.UV[0].Grid.Type.Preset != "uv" || radar.UV[0].Grid.Values[0] != 5 || len(radar.UVDays) != 0 {
 		t.Fatalf("Radar mode's UV is %d hours, %d days", len(radar.UV), len(radar.UVDays))
 	}
-	if got := radar.Chips[tty.UVLayer]; len(got) != 1 || got[0] != "O-METEO" {
+	if got := radar.Chips[mapview.UVLayer]; len(got) != 1 || got[0] != "O-METEO" {
 		t.Errorf("drawn, UV's chips are %v; want Open-Meteo's (D-183)", got)
 	}
 	ask = tempAsk(true)
-	fc := withUV(context.Background(), tty.MapTemperature{}, om, everyBox, ask, tempNow, nil, nil) // held while the map is open, whatever the row (0.18.0 D-99)
+	fc := withUV(context.Background(), mapview.MapTemperature{}, om, everyBox, ask, tempNow, nil, nil) // held while the map is open, whatever the row (0.18.0 D-99)
 	if len(fc.UV) != len(fieldBoxes(ask.Region, ask.View)) || len(fc.UVDays) == 0 || fc.UVDays[0].Grid.Values[0] != 8 {
 		t.Errorf("Forecast mode's UV is %d Now grids and %d days; want Now a box and each day's highest, 8", len(fc.UV), len(fc.UVDays))
 	}
@@ -97,13 +97,13 @@ func TestTheAirIsAirNowsContours(t *testing.T) {
 	get := &contoursFile{}
 	airnow := airquality.New(get, "")
 	ask := tempAsk(false)
-	ask.View = tty.MapView{W: -124.5, S: 32.5, E: -114, N: 42}
+	ask.View = mapview.MapView{W: -124.5, S: 32.5, E: -114, N: 42}
 	now := time.Date(2026, 10, 1, 4, 30, 0, 0, time.UTC)
-	if got := withAir(context.Background(), tty.MapTemperature{}, airnow, nil, ask, now); len(got.Air) != 0 || len(get.asked) != 0 {
+	if got := withAir(context.Background(), mapview.MapTemperature{}, airnow, nil, ask, now); len(got.Air) != 0 || len(get.asked) != 0 {
 		t.Fatalf("with the row off: %d grids, %d asks; want none", len(got.Air), len(get.asked))
 	}
 	ask.Air = true
-	got := withAir(context.Background(), tty.MapTemperature{}, airnow, nil, ask, now)
+	got := withAir(context.Background(), mapview.MapTemperature{}, airnow, nil, ask, now)
 	if len(got.Air) != len(fieldBoxes(ask.Region, geo.Box(ask.View))) || len(got.AirDays) != 0 {
 		t.Fatalf("the air is %d grids, %d days; want a grid a box, no days", len(got.Air), len(got.AirDays))
 	}
@@ -133,20 +133,20 @@ func TestTheAirIsAirNowsContours(t *testing.T) {
 			t.Errorf("asked %s: Open-Meteo's air is not asked (D-193)", u)
 		}
 	}
-	if notes := got.LayerNotes[tty.AirLayer]; len(notes) != 1 || !strings.Contains(notes[0], "current hour") {
+	if notes := got.LayerNotes[mapview.AirLayer]; len(notes) != 1 || !strings.Contains(notes[0], "current hour") {
 		t.Errorf("Radar mode's air note is %v; want one saying the fill is the current hour's (D-203)", notes)
 	}
 	fc := ask
 	fc.Forecast = true
-	steps := tty.ForecastSteps(askAnchor(fc, now))
-	fcGot := withAir(context.Background(), tty.MapTemperature{}, airnow, nil, fc, now)
+	steps := mapview.ForecastSteps(askAnchor(fc, now))
+	fcGot := withAir(context.Background(), mapview.MapTemperature{}, airnow, nil, fc, now)
 	for _, o := range fcGot.Air {
 		if o.During != steps[0].Span {
 			t.Errorf("Forecast mode's contours are drawn during %v; want Now's step alone", o.During)
 		}
 	}
 	// THE FORECAST DAYS SAY WHY THEY ARE NOT FILLED (0.18.0 U2-52, D-203).
-	note := strings.Join(fcGot.LayerNotes[tty.AirLayer], " ")
+	note := strings.Join(fcGot.LayerNotes[mapview.AirLayer], " ")
 	for _, want := range []string{"current hour", "Today and Tomorrow", "past Tomorrow"} {
 		if !strings.Contains(note, want) {
 			t.Errorf("Forecast mode's air note %q does not say %q", note, want)
@@ -174,27 +174,27 @@ func TestAirNowsMonitorsAreMarkersInTheirCategory(t *testing.T) {
 	get := &airnowFile{}
 	fd := &Feeds{mu: &sync.Mutex{}, airnow: airquality.New(get, "")}
 	anchor := time.Date(2026, 9, 28, 20, 0, 0, 0, time.UTC)
-	ask := tty.MapAsk{Region: "", View: tty.MapView{W: -150.5, S: 60.9, E: -149.3, N: 61.5}, Anchor: anchor} // Anchorage, at the fixture's hour
+	ask := mapview.MapAsk{Region: "", View: mapview.MapView{W: -150.5, S: 60.9, E: -149.3, N: 61.5}, Anchor: anchor} // Anchorage, at the fixture's hour
 	if areas := fd.airnowIn(context.Background(), ask); areas != nil || get.asked != 0 {
 		t.Fatalf("with the row off AirNow was asked %d times", get.asked)
 	}
 	ask.Air = true
 	areas := fd.airnowIn(context.Background(), ask)
 	overlays, times := airnowOverlays(areas, ask.View, anchor, time.Now())
-	if len(overlays) == 0 || overlays[0].ID != tty.AirLayer+"/airnow" || !times[overlays[0].ID].Happened {
+	if len(overlays) == 0 || overlays[0].ID != mapview.AirLayer+"/airnow" || !times[overlays[0].ID].Happened {
 		t.Fatalf("the monitors are %+v; want the measured, drawn now", overlays)
 	}
 	f := overlays[0].Features[0]
 	if f.Label != "Anchorage 11" || f.Role != tuimaps.AirQualityRole(11) || overlays[0].Credit == "" {
 		t.Errorf("Anchorage is %q in %v, credit %q; want \"Anchorage 11\" in Good's colour, credited", f.Label, f.Role, overlays[0].Credit)
 	}
-	california, caTimes := airnowOverlays(areas, tty.MapView{W: -125, S: 32, E: -114, N: 42}, anchor, time.Now())
+	california, caTimes := airnowOverlays(areas, mapview.MapView{W: -125, S: 32, E: -114, N: 42}, anchor, time.Now())
 	for _, f := range california[0].Features {
 		if f.Label != "" {
 			t.Fatalf("over all of California's areas, more than %d, %q is labelled; want markers alone", airLabelMost, f.Label)
 		}
 	}
-	steps := tty.ForecastSteps(anchor)
+	steps := mapview.ForecastSteps(anchor)
 	if len(california) != 3 {
 		t.Fatalf("California's monitors are %d overlays; want the measured, today's forecast and tomorrow's", len(california))
 	}
@@ -208,7 +208,7 @@ func TestAirNowsMonitorsAreMarkersInTheirCategory(t *testing.T) {
 // TestAirQualityCostsItsRequests is 0.18.0 D-139 with FR-9.2 and D-193: AirNow's two
 // files, its reporting areas and its contours, whatever the view.
 func TestAirQualityCostsItsRequests(t *testing.T) {
-	in := mapInputs{region: tempAsk(false).Region, view: tty.MapView{W: -125, S: 24, E: -66, N: 50}}
+	in := mapInputs{region: tempAsk(false).Region, view: mapview.MapView{W: -125, S: 24, E: -66, N: 50}}
 	b, r := airLayerCost(in)
 	if r != 2 || b < airnowBytes+contoursBytes {
 		t.Errorf("air quality costs %d bytes in %d requests; want AirNow's two files", b, r)
@@ -233,7 +233,7 @@ func TestUVIsRecordedAndReplayed(t *testing.T) {
 	ask := tempAsk(false)
 	ask.UV = true
 	box := fieldBoxes(ask.Region, ask.View)[0]
-	withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), everyBox, ask, tempNow, store, nil)
+	withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), everyBox, ask, tempNow, store, nil)
 	for back := 0; back <= pastHours; back++ {
 		rec, ok := store.Get(omUVHourly.Name, history.Key{Source: "openmeteo", Place: box.Name}, anchor.Add(-time.Duration(back)*time.Hour))
 		if !ok || rec.Values["uv"][0] != 5 {
@@ -243,7 +243,7 @@ func TestUVIsRecordedAndReplayed(t *testing.T) {
 	if _, ok := store.Get(omUVHourly.Name, history.Key{Source: "openmeteo", Place: box.Name}, anchor.Add(time.Hour)); ok {
 		t.Error("an hour ahead was recorded: only what was valid is kept")
 	}
-	got := withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), everyBox, ask, tempNow, store, nil)
+	got := withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), everyBox, ask, tempNow, store, nil)
 	hours := map[time.Time]bool{}
 	for _, o := range got.UV {
 		if strings.Contains(o.ID, "/"+box.Name+"/") {
@@ -255,10 +255,10 @@ func TestUVIsRecordedAndReplayed(t *testing.T) {
 			t.Errorf("the recorded UV %d hours before was not replayed: %v", back, hours)
 		}
 	}
-	if chips := got.Chips[tty.UVLayer]; !slices.Equal(chips, []string{"RECORDED"}) {
+	if chips := got.Chips[mapview.UVLayer]; !slices.Equal(chips, []string{"RECORDED"}) {
 		t.Errorf("UV replayed says %v; want RECORDED alone", chips)
 	}
-	if none := withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), everyBox, ask, tempNow, nil, nil); len(none.UV) != 0 || len(none.Chips[tty.UVLayer]) != 0 {
+	if none := withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), everyBox, ask, tempNow, nil, nil); len(none.UV) != 0 || len(none.Chips[mapview.UVLayer]) != 0 {
 		t.Error("with no history, a refused UV drew something")
 	}
 }
@@ -292,7 +292,7 @@ func TestUVIsEPAsForTheCitiesInViewFirst(t *testing.T) {
 		counts = append(counts, n)
 		return []geodata.City{{Name: "Vista", State: "CA", Country: "US", Lat: 33.2, Lon: -117.24, Population: 100000, TZ: "America/Los_Angeles"}}
 	}}
-	labels := func(got tty.MapTemperature) map[string]tuimaps.Span {
+	labels := func(got mapview.MapTemperature) map[string]tuimaps.Span {
 		out := map[string]tuimaps.Span{}
 		for _, o := range got.UV {
 			for _, f := range o.Features {
@@ -305,7 +305,7 @@ func TestUVIsEPAsForTheCitiesInViewFirst(t *testing.T) {
 		return out
 	}
 	om := &omGet{}
-	got := withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(om, ""), noBox, ask, now, nil, cities)
+	got := withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(om, ""), noBox, ask, now, nil, cities)
 	during := labels(got)
 	for label, from := range map[string]time.Time{"Vista 7": ask.Anchor, "Vista 5": ask.Anchor.Add(-time.Hour), "Vista 1": ask.Anchor.Add(-3 * time.Hour)} {
 		if sp := during[label]; !sp.From.Equal(from) || !sp.Until.Before(from.Add(time.Hour)) || sp.Until.Before(from.Add(time.Hour-time.Second)) {
@@ -315,32 +315,32 @@ func TestUVIsEPAsForTheCitiesInViewFirst(t *testing.T) {
 	if len(counts) == 0 || counts[0] != 48 {
 		t.Errorf("the cities were chosen for counts %v; want the listener's 48 (D-202)", counts)
 	}
-	if chips := got.Chips[tty.UVLayer]; !slices.Equal(chips, []string{"EPA"}) || len(om.asked) != 0 {
+	if chips := got.Chips[mapview.UVLayer]; !slices.Equal(chips, []string{"EPA"}) || len(om.asked) != 0 {
 		t.Errorf("the UV badge says %v, Open-Meteo asked %d times; want EPA alone, Open-Meteo not asked (D-191)", chips, len(om.asked))
 	}
-	if !slices.ContainsFunc(got.LayerNotes[tty.UVLayer], func(n string) bool { return strings.Contains(n, "EPA") }) {
+	if !slices.ContainsFunc(got.LayerNotes[mapview.UVLayer], func(n string) bool { return strings.Contains(n, "EPA") }) {
 		t.Errorf("no UV note says the UV is EPA's: %v", got.LayerNotes)
 	}
-	both := withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), everyBox, ask, now, nil, cities)
-	if chips := both.Chips[tty.UVLayer]; !slices.Equal(chips, []string{"EPA", "O-METEO"}) {
+	both := withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), everyBox, ask, now, nil, cities)
+	if chips := both.Chips[mapview.UVLayer]; !slices.Equal(chips, []string{"EPA", "O-METEO"}) {
 		t.Errorf("with Open-Meteo's forecast asked, the badge says %v; want EPA then O-METEO", chips)
 	}
 	fc := ask
 	fc.Forecast, fc.Anchor = true, ask.Anchor.Add(-2*time.Hour)
 	onStep := map[tuimaps.Span]string{}
-	for _, o := range withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), noBox, fc, now.Add(-2*time.Hour), nil, cities).UV {
+	for _, o := range withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), noBox, fc, now.Add(-2*time.Hour), nil, cities).UV {
 		for _, f := range o.Features {
 			onStep[o.During] = f.Label
 		}
 	}
-	fcSteps := tty.ForecastSteps(fc.Anchor)
+	fcSteps := mapview.ForecastSteps(fc.Anchor)
 	if onStep[fcSteps[0].Span] != "Vista 3" || onStep[fcSteps[1].Span] != "Vista 7" {
 		t.Errorf("Forecast mode at 10 AM draws %v; want Now's hour, 3, on Now and the day's peak, 7, on Today", onStep)
 	}
 	asked := get.asked
 	off := ask
 	off.UV = false
-	if withUV(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), noBox, off, now, nil, cities); get.asked != asked {
+	if withUV(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(&omGet{}, ""), noBox, off, now, nil, cities); get.asked != asked {
 		t.Error("with UV off, EPA was asked")
 	}
 }

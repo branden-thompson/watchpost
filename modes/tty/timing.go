@@ -10,7 +10,11 @@ package tty
 // is nil, and the frame is the same either way
 // (TestTheInstrumentChangesNothingItMeasures).
 
-import "time"
+import (
+	"time"
+
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
+)
 
 // keyClock is the Router's: when the last key arrived, until the frame it
 // produced is drawn - and the frames drawn, a hundred at a time, for the
@@ -39,12 +43,12 @@ func (r Router) frameDrawn() {
 		r.keyTime.hundred = now
 	}
 	if r.keyTime.frames++; r.keyTime.frames == 100 {
-		r.observer.cfg.FrameTimed(Timing{Trigger: "frame", Event: "frames100", After: max(now.Sub(r.keyTime.hundred), time.Nanosecond)})
+		r.observer.cfg.FrameTimed(mapview.Timing{Trigger: "frame", Event: "frames100", After: max(now.Sub(r.keyTime.hundred), time.Nanosecond)})
 		r.keyTime.frames = 0
 	}
 	if r.keyTime.at.IsZero() {
 		return
 	}
-	r.observer.cfg.FrameTimed(Timing{Trigger: "key", Event: "key", After: now.Sub(r.keyTime.at)})
+	r.observer.cfg.FrameTimed(mapview.Timing{Trigger: "key", Event: "key", After: now.Sub(r.keyTime.at)})
 	r.keyTime.at = time.Time{}
 }

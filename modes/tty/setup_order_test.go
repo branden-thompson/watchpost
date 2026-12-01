@@ -7,6 +7,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
 
@@ -45,7 +46,7 @@ func TestDownWalksAGroupAsItIsDrawn(t *testing.T) {
 // picker over (Data → History's Hourly detail and Trends).
 func TestAGroupsPickersLineUp(t *testing.T) {
 	d := setupGolden(t, 133, 400, false, rowMapsOn)
-	d.cfg.MapLayers = []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}, {Key: TemperatureLayer, Label: "Temperature"}}
+	d.cfg.MapLayers = []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}, {Key: mapview.TemperatureLayer, Label: "Temperature"}}
 	o := d.opts()
 	for _, g := range setupGroups() {
 		col := -1

@@ -23,6 +23,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/temperature"
 	"github.com/branden-thompson/watchpost/domains/uv"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/agememo"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
@@ -35,13 +36,13 @@ import (
 // draws at once. The wind rides the same requests, off by default too (0.18.0 D-110);
 // its cost is temperature's, so it registers none of its own.
 func init() {
-	registerMapLayer(mapLayer{key: tty.TemperatureLayer, label: "Temperature", on: false, cost: tempLayerCost})
-	registerMapLayer(mapLayer{key: tty.FeelsLayer, label: "Feels like", on: false}) // 0.18.0 D-119: in temperature's requests
-	registerMapLayer(mapLayer{key: tty.WindLayer, label: "Wind", on: false})        // in temperature's requests
+	registerMapLayer(mapLayer{key: mapview.TemperatureLayer, label: "Temperature", on: false, cost: tempLayerCost})
+	registerMapLayer(mapLayer{key: mapview.FeelsLayer, label: "Feels like", on: false}) // 0.18.0 D-119: in temperature's requests
+	registerMapLayer(mapLayer{key: mapview.WindLayer, label: "Wind", on: false})        // in temperature's requests
 	// UV and Air quality ride temperature's source (0.18.0 D-137, D-139): off by
 	// default, after wind in the Overlays menu.
-	registerMapLayer(mapLayer{key: tty.UVLayer, label: "UV", on: false})                                                          // its chip is the answer's, while it draws (0.18.0 D-183)
-	registerMapLayer(mapLayer{key: tty.AirLayer, label: "Air quality", on: false, cost: airLayerCost, chips: []string{"AIRNOW"}}) // AirNow's contours and monitors (0.18.0 D-193)
+	registerMapLayer(mapLayer{key: mapview.UVLayer, label: "UV", on: false})                                                          // its chip is the answer's, while it draws (0.18.0 D-183)
+	registerMapLayer(mapLayer{key: mapview.AirLayer, label: "Air quality", on: false, cost: airLayerCost, chips: []string{"AIRNOW"}}) // AirNow's contours and monitors (0.18.0 D-193)
 }
 
 // tempSources is the temperature the app holds: both sources over one
@@ -84,7 +85,7 @@ func tempSourcesAt(c temperature.Getter, omBase, ndfdBase, state string) *tempSo
 }
 
 // quotaSpent is Open-Meteo's spent quota as the map says it, or nil.
-func (ts *tempSources) quotaSpent() *tty.MapQuota {
+func (ts *tempSources) quotaSpent() *mapview.MapQuota {
 	if ts == nil || ts.gate == nil {
 		return nil
 	}
@@ -92,12 +93,12 @@ func (ts *tempSources) quotaSpent() *tty.MapQuota {
 	if !ok {
 		return nil
 	}
-	return &tty.MapQuota{Source: "Open-Meteo", Period: q.Period, Resets: q.Resets}
+	return &mapview.MapQuota{Source: "Open-Meteo", Period: q.Period, Resets: q.Resets}
 }
 
 // sourceFor is the listener's choice in both modes (0.18.0 D-190) where it covers
 // the region, Open-Meteo otherwise.
-func (ts *tempSources) sourceFor(ask tty.MapAsk) temperature.Source {
+func (ts *tempSources) sourceFor(ask mapview.MapAsk) temperature.Source {
 	if ask.TempNDFD && ts.ndfd.Covers(ask.Region) { // both modes, the listener's (0.18.0 D-190); keyless first (D-185)
 		return ts.ndfd
 	}
@@ -151,7 +152,7 @@ func tempChips(source string, filled bool) map[string][]string {
 	case filled:
 		chips = []string{"NDFD", "O-METEO"}
 	}
-	return map[string][]string{tty.TemperatureLayer: chips, tty.FeelsLayer: chips, tty.WindLayer: chips}
+	return map[string][]string{mapview.TemperatureLayer: chips, mapview.FeelsLayer: chips, mapview.WindLayer: chips}
 }
 
 // tempFrameNote is what Radar mode says of its temperature (0.18.0 D-96).
@@ -160,9 +161,9 @@ const tempFrameNote = "Temperature drawn per radar frame's hour"
 // mapTemperature is the window's temperature for the mode, every grid built
 // with its span. Where the chosen source has nothing for a day, Open-Meteo
 // fills it (0.18.0 D-100).
-func (fd *Feeds) mapTemperature(ctx context.Context, ask tty.MapAsk) tty.MapTemperature {
+func (fd *Feeds) mapTemperature(ctx context.Context, ask mapview.MapAsk) mapview.MapTemperature {
 	if fd.temp == nil || ask.Region == "" {
-		return tty.MapTemperature{}
+		return mapview.MapTemperature{}
 	}
 	fd.lastMapRegion.Store(ask.Region) // the history records the map's region too (0.18.0 D-172)
 	src := fd.temp.sourceFor(ask)
@@ -215,13 +216,13 @@ type tempKey struct {
 // read the exact view - with the boxes Open-Meteo answered for, and whether
 // every source answered every box.
 type tempCore struct {
-	t       tty.MapTemperature
+	t       mapview.MapTemperature
 	omBoxes map[string]bool
 	whole   bool
 }
 
 // tempKeyFor is an ask's key.
-func (fd *Feeds) tempKeyFor(ask tty.MapAsk, src temperature.Source, now time.Time) tempKey {
+func (fd *Feeds) tempKeyFor(ask mapview.MapAsk, src temperature.Source, now time.Time) tempKey {
 	var boxes []string
 	for _, b := range fieldBoxes(ask.Region, geo.Box(ask.View)) { // a region's boxes (P10-02)
 		boxes = append(boxes, b.Name)
@@ -233,7 +234,7 @@ func (fd *Feeds) tempKeyFor(ask tty.MapAsk, src temperature.Source, now time.Tim
 // tempCoreFor builds the grids: temperature, feels-like and wind; Forecast
 // mode's rain and snow; the waves - each held whether or not its row is on
 // (0.18.0 D-99).
-func (fd *Feeds) tempCoreFor(ctx context.Context, ask tty.MapAsk, src temperature.Source, fill temperature.Source, rescue *fallback, now time.Time) tempCore {
+func (fd *Feeds) tempCoreFor(ctx context.Context, ask mapview.MapAsk, src temperature.Source, fill temperature.Source, rescue *fallback, now time.Time) tempCore {
 	t, whole := buildTemperatureWhole(ctx, src, fill, ask, now, rescue)
 	if ask.Forecast && fd.temp.openMeteo() != nil { // Forecast mode's rain and snow (0.18.0 W12.3)
 		rescue := &rainRescue{store: fd.HistoryStore()} // recorded days, then NDFD's totals where it reaches (0.18.0 D-168)
@@ -271,9 +272,9 @@ func (fd *Feeds) tempCoreFor(ctx context.Context, ask tty.MapAsk, src temperatur
 // earlier frames too (0.18.0 D-166's cold start) - the chips say NDFD.
 // It also says whether every box was drawn by the source asked: false where
 // one was refused or filled by another.
-func buildTemperatureWhole(ctx context.Context, src, fill temperature.Source, ask tty.MapAsk, now time.Time, rescue *fallback) (tty.MapTemperature, bool) {
+func buildTemperatureWhole(ctx context.Context, src, fill temperature.Source, ask mapview.MapAsk, now time.Time, rescue *fallback) (mapview.MapTemperature, bool) {
 	t := tempBuild{ctx: ctx, src: src, fill: fill, rescue: rescue, ask: ask, now: now,
-		out: tty.MapTemperature{Source: src.Name()}, missing: map[string]bool{}, credit: src.Name() == "Open-Meteo"}
+		out: mapview.MapTemperature{Source: src.Name()}, missing: map[string]bool{}, credit: src.Name() == "Open-Meteo"}
 	boxes := fieldBoxes(ask.Region, ask.View)
 	if len(boxes) == 0 {
 		t.out.Notes = []string{"No temperature is drawn for " + ask.Region + "."}
@@ -307,10 +308,10 @@ type tempBuild struct {
 	ctx         context.Context
 	src, fill   temperature.Source
 	rescue      *fallback
-	ask         tty.MapAsk
+	ask         mapview.MapAsk
 	now, anchor time.Time
 	unit        tuimaps.Unit
-	out         tty.MapTemperature
+	out         mapview.MapTemperature
 	missing     map[string]bool // the notes, each said once
 	credit      bool            // Open-Meteo drew some of it
 	fellBack    int             // boxes the fill drew
@@ -425,8 +426,8 @@ func (t *tempBuild) radar(s temperature.Series, box string, keyless bool) {
 		s, past = withRecorded(s, t.rescue.past, box, t.anchor)
 		t.replayed += past
 	}
-	hours, feels, wind := hourGrids(tty.TemperatureLayer, box, s.Hours, len(s.Hourly), t.anchor, horizon, temp(s.Hourly)),
-		hourGrids(tty.FeelsLayer, box, s.Hours, len(s.Feels), t.anchor, horizon, temp(s.Feels)), windHourGrids(s, box, t.anchor, horizon, t.ask.Fahrenheit)
+	hours, feels, wind := hourGrids(mapview.TemperatureLayer, box, s.Hours, len(s.Hourly), t.anchor, horizon, temp(s.Hourly)),
+		hourGrids(mapview.FeelsLayer, box, s.Hours, len(s.Feels), t.anchor, horizon, temp(s.Feels)), windHourGrids(s, box, t.anchor, horizon, t.ask.Fahrenheit)
 	fillPast(hours, t.anchor)
 	fillPast(feels, t.anchor)
 	fillPast(wind, t.anchor)
@@ -454,7 +455,7 @@ func (t *tempBuild) forecast(s temperature.Series, b fieldBox) {
 // finish names the sources in the chips and says the notes: the fill's chip
 // where it drew every box; NDFD's where it drew where Open-Meteo did not
 // (0.18.0 W18.2), alone or beside Open-Meteo's.
-func (t *tempBuild) finish(boxes int) tty.MapTemperature {
+func (t *tempBuild) finish(boxes int) mapview.MapTemperature {
 	out, credit := t.out, t.credit
 	if t.fellBack == boxes {
 		out.Source = t.fill.Name()
@@ -465,8 +466,8 @@ func (t *tempBuild) finish(boxes int) tty.MapTemperature {
 	case t.rescued > 0:
 		out.Source, credit = t.rescue.src.Name(), true
 	}
-	out.Chips = tempChips(out.Source, credit)                                                                                                                                                                                                  // the credit is the badge's, in full the Status window's (0.18.0 D-131)
-	for key, drew := range map[string]int{tty.TemperatureLayer: len(out.Overlays) + len(out.High) + len(out.Low), tty.FeelsLayer: len(out.Feels) + len(out.FeelsHigh) + len(out.FeelsLow), tty.WindLayer: len(out.Wind) + len(out.WindDays)} { // three (P10-02)
+	out.Chips = tempChips(out.Source, credit)                                                                                                                                                                                                              // the credit is the badge's, in full the Status window's (0.18.0 D-131)
+	for key, drew := range map[string]int{mapview.TemperatureLayer: len(out.Overlays) + len(out.High) + len(out.Low), mapview.FeelsLayer: len(out.Feels) + len(out.FeelsHigh) + len(out.FeelsLow), mapview.WindLayer: len(out.Wind) + len(out.WindDays)} { // three (P10-02)
 		if drew == 0 {
 			delete(out.Chips, key) // a layer drawing nothing names no source (0.18.0 D-183)
 		} else if t.replayed > 0 {
@@ -486,7 +487,7 @@ func (t *tempBuild) finish(boxes int) tty.MapTemperature {
 // (0.18.0 D-100), asking it only when one is empty, and marks each day filled;
 // true when anything was. Open-Meteo is asked on its own lattice and its
 // values put on the series' points (0.18.0 D-201): NDFD's lattice is denser.
-func fillDays(ctx context.Context, s *temperature.Series, fill temperature.Source, lat temperature.Lattice, now time.Time, out *tty.MapTemperature) bool {
+func fillDays(ctx context.Context, s *temperature.Series, fill temperature.Source, lat temperature.Lattice, now time.Time, out *mapview.MapTemperature) bool {
 	var got *temperature.Series
 	filled := false
 	for k := range temperature.Days {
@@ -683,7 +684,7 @@ func regionBox(name string) geo.Box {
 
 // askAnchor is the hour an ask is drawn from: the listener's, or with none
 // given, the current hour.
-func askAnchor(ask tty.MapAsk, now time.Time) time.Time {
+func askAnchor(ask mapview.MapAsk, now time.Time) time.Time {
 	if ask.Anchor.IsZero() {
 		return now.Truncate(time.Hour)
 	}
@@ -733,8 +734,8 @@ func fillPast(grids []tuimaps.Overlay, anchor time.Time) {
 
 // forecastDays are Forecast mode's steps from an anchor: Now's, and each
 // day's as far as both the steps and the sources' days reach (0.18.0 D-94).
-func forecastDays(anchor time.Time) (now tty.ForecastStep, days []tty.ForecastStep) {
-	steps := tty.ForecastSteps(anchor)
+func forecastDays(anchor time.Time) (now mapview.ForecastStep, days []mapview.ForecastStep) {
+	steps := mapview.ForecastSteps(anchor)
 	return steps[0], steps[1:min(len(steps), 1+temperature.Days)]
 }
 
@@ -742,7 +743,7 @@ func forecastDays(anchor time.Time) (now tty.ForecastStep, days []tty.ForecastSt
 // hours ahead past the current one (0.18.0 D-113). Stopping at the current hour,
 // the fields would come and go as the loop plays into the forecast (UAT-2
 // 0.18.0 U2-32).
-func radarHorizon(ask tty.MapAsk, anchor time.Time) time.Time {
+func radarHorizon(ask mapview.MapAsk, anchor time.Time) time.Time {
 	return anchor.Add(time.Duration(ask.RadarAhead) * time.Hour)
 }
 
@@ -759,10 +760,10 @@ func stampOf(h, anchor time.Time) time.Time {
 // forecastGrids are Forecast mode's grids: Now, and each day's high and low,
 // each drawn during its step (0.18.0 D-94, D-97). A day no source has anything for
 // is said, not drawn empty.
-func forecastGrids(out *tty.MapTemperature, s temperature.Series, box string, anchor time.Time, unit tuimaps.Unit, missing map[string]bool) {
+func forecastGrids(out *mapview.MapTemperature, s temperature.Series, box string, anchor time.Time, unit tuimaps.Unit, missing map[string]bool) {
 	nowStep, days := forecastDays(anchor)
 	if vals, _, ok := s.HourAt(anchor); ok {
-		if o, ok := unitGrid(tty.TemperatureLayer+"/"+box+"/now", s.Lattice.InterpolateWide(vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
+		if o, ok := unitGrid(mapview.TemperatureLayer+"/"+box+"/now", s.Lattice.InterpolateWide(vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
 			o.During = nowStep.Span
 			out.Overlays = append(out.Overlays, o)
 		}
@@ -773,7 +774,7 @@ func forecastGrids(out *tty.MapTemperature, s temperature.Series, box string, an
 			vals []float64
 			into *[]tuimaps.Overlay
 		}{{"high", s.High[k], &out.High}, {"low", s.Low[k], &out.Low}} {
-			o, ok := unitGrid(tty.TemperatureLayer+"/"+box+"/d"+strconv.Itoa(k)+"/"+side.name, s.Lattice.InterpolateWide(side.vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid)
+			o, ok := unitGrid(mapview.TemperatureLayer+"/"+box+"/d"+strconv.Itoa(k)+"/"+side.name, s.Lattice.InterpolateWide(side.vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid)
 			if !ok {
 				missing["No "+side.name+" for "+step.Label+" from this source: it has passed, or is past the source's reach."] = true
 				continue
@@ -787,10 +788,10 @@ func forecastGrids(out *tty.MapTemperature, s temperature.Series, box string, an
 // feelsForecastGrids are Forecast mode's feels-like (0.18.0 D-119): Now, and each
 // day's high and low, each during its step, as temperature's are. A day
 // without is simply not drawn: temperature's grids say what is missing.
-func feelsForecastGrids(out *tty.MapTemperature, s temperature.Series, box string, anchor time.Time, unit tuimaps.Unit) {
+func feelsForecastGrids(out *mapview.MapTemperature, s temperature.Series, box string, anchor time.Time, unit tuimaps.Unit) {
 	nowStep, days := forecastDays(anchor)
 	if vals, ok := s.FeelsAt(anchor); ok {
-		if o, ok := unitGrid(tty.FeelsLayer+"/"+box+"/now", s.Lattice.InterpolateWide(vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
+		if o, ok := unitGrid(mapview.FeelsLayer+"/"+box+"/now", s.Lattice.InterpolateWide(vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
 			o.During = nowStep.Span
 			out.Feels = append(out.Feels, o)
 		}
@@ -801,7 +802,7 @@ func feelsForecastGrids(out *tty.MapTemperature, s temperature.Series, box strin
 			vals []float64
 			into *[]tuimaps.Overlay
 		}{{"high", s.FeelsHigh[k], &out.FeelsHigh}, {"low", s.FeelsLow[k], &out.FeelsLow}} {
-			if o, ok := unitGrid(tty.FeelsLayer+"/"+box+"/d"+strconv.Itoa(k)+"/"+side.name, s.Lattice.InterpolateWide(side.vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
+			if o, ok := unitGrid(mapview.FeelsLayer+"/"+box+"/d"+strconv.Itoa(k)+"/"+side.name, s.Lattice.InterpolateWide(side.vals), convertIf(unit == tuimaps.Fahrenheit, units.FahrenheitOf), unit, anchor, anchor, tuimaps.TemperatureGrid); ok {
 				o.During = step.Span
 				*side.into = append(*side.into, o)
 			}
@@ -812,7 +813,7 @@ func feelsForecastGrids(out *tty.MapTemperature, s temperature.Series, box strin
 // windHourGrids are Radar mode's wind grids: every hour up to the current
 // one, each drawn during its hour (0.18.0 D-108), as temperature's are.
 func windHourGrids(s temperature.Series, box string, anchor, horizon time.Time, mph bool) []tuimaps.Overlay {
-	return hourGrids(tty.WindLayer, box, s.Hours, len(s.WindSpeed), anchor, horizon, func(i int, id string, valid time.Time) (tuimaps.Overlay, bool) {
+	return hourGrids(mapview.WindLayer, box, s.Hours, len(s.WindSpeed), anchor, horizon, func(i int, id string, valid time.Time) (tuimaps.Overlay, bool) {
 		var gust []float64
 		if i < len(s.WindGust) {
 			gust = s.WindGust[i]
@@ -823,20 +824,20 @@ func windHourGrids(s temperature.Series, box string, anchor, horizon time.Time, 
 
 // windForecastGrids are Forecast mode's wind grids: Now's wind, and each
 // day's peak with its dominant direction, each during its step (0.18.0 D-108).
-func windForecastGrids(out *tty.MapTemperature, s temperature.Series, box string, anchor time.Time, mph bool) {
+func windForecastGrids(out *mapview.MapTemperature, s temperature.Series, box string, anchor time.Time, mph bool) {
 	nowStep, days := forecastDays(anchor)
 	if speed, from, _, ok := s.WindAt(anchor); ok {
 		gust, hasGust := s.GustAt(anchor)
 		if !hasGust {
 			gust = nil // the series carries no gusts this hour: the wind is drawn without them
 		}
-		if o, ok := windGrid(tty.WindLayer+"/"+box+"/now", s.Lattice, speed, from, gust, mph, anchor, anchor); ok {
+		if o, ok := windGrid(mapview.WindLayer+"/"+box+"/now", s.Lattice, speed, from, gust, mph, anchor, anchor); ok {
 			o.During = nowStep.Span
 			out.Wind = append(out.Wind, o)
 		}
 	}
 	for k, step := range days {
-		if o, ok := windGrid(tty.WindLayer+"/"+box+"/d"+strconv.Itoa(k), s.Lattice, s.PeakSpeed[k], s.PeakFrom[k], s.PeakGust[k], mph, anchor, anchor); ok {
+		if o, ok := windGrid(mapview.WindLayer+"/"+box+"/d"+strconv.Itoa(k), s.Lattice, s.PeakSpeed[k], s.PeakFrom[k], s.PeakGust[k], mph, anchor, anchor); ok {
 			o.During = step.Span
 			out.WindDays = append(out.WindDays, o)
 		}

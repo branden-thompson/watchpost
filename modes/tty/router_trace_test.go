@@ -16,6 +16,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // traceMessages is the alphabet the router trace draws from, each message
@@ -231,9 +232,9 @@ func traceCmd(t *testing.T, cmd tea.Cmd, run func(tea.Msg), depth int) string {
 // ticks answer at once through ttytest.HeldTicks, unrun.
 func traceDash(t *testing.T, at time.Time) Dashboard {
 	t.Helper()
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.StationsSnap(0, ionomaps.Fresh)}}
 	d := benchDashWith(t, 133, 44, Config{Version: "bench", PropagationAck: ackSeenAny, SetUI: func(UIPrefs) error { return nil },
-		Map: &Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed, PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}}).(Dashboard)
+		Map: &mapview.Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed, PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}}).(Dashboard)
 	d.now = func() time.Time { return at }
 	d.ticks = ttytest.HeldTicks
 	return d

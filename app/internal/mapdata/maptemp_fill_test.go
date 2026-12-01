@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/history"
 )
 
@@ -35,7 +35,7 @@ func TestABoxTheFillDrawsReplaysNothingRecorded(t *testing.T) {
 	if len(got.Overlays) == 0 {
 		t.Fatal("the fill drew nothing; this test measures nothing")
 	}
-	if chips := got.Chips[tty.TemperatureLayer]; slices.Contains(chips, recordedChip) {
+	if chips := got.Chips[mapview.TemperatureLayer]; slices.Contains(chips, recordedChip) {
 		t.Errorf("the chips are %v; a box Open-Meteo drew replays nothing recorded", chips)
 	}
 }

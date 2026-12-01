@@ -6,6 +6,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/third_party/go-studs/rendering"
 )
@@ -50,7 +51,7 @@ func TestACreditRowIsOneComponent(t *testing.T) {
 // EVERY SOURCE HAS ITS CHIP (D-235, D-134): the seven new ones among them.
 func TestTheNewSourcesHaveTheirChips(t *testing.T) {
 	for _, name := range []string{"NHC", "NWR", "FIRMS", "RELAYS", "GEONAMES", "OFM", "PIPER"} {
-		if !ChipKnown(name) {
+		if !mapview.ChipKnown(name) {
 			t.Errorf("%s has no chip of its own", name)
 		}
 	}

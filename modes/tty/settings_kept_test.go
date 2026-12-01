@@ -6,6 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -30,7 +31,7 @@ func keptPrefs() UIPrefs {
 		MapRainDetail: "full", MapUVCities: 48, MapRadarAhead: 1,
 		MapPropRadius: 200, MapPropNoise: "quiet-rural",
 		MapPropRefresh: "on-demand", MapPropNoReadings: "corrected", MapPropStations: "none", MapColourDepth: "256",
-		MapPlaybackMs: 1000, MapQuakeFeed: "2.5_day", MapLayers: map[string]bool{RadarLayer: false},
+		MapPlaybackMs: 1000, MapQuakeFeed: "2.5_day", MapLayers: map[string]bool{mapview.RadarLayer: false},
 		MapDetail: map[string]bool{"parks": true}, MapDetailLevel: "full"}
 }
 
@@ -60,7 +61,7 @@ func TestASettingIsSavedAsItIsWhateverSavesIt(t *testing.T) {
 		MapNearbyKm: want.MapNearbyKm, MapRadarSource: want.MapRadarSource, MapTempSource: want.MapTempSource,
 		MapRainDetail: want.MapRainDetail, MapUVCities: want.MapUVCities, MapRadarAhead: want.MapRadarAhead, MapPropRadius: want.MapPropRadius, MapPropNoise: want.MapPropNoise,
 		MapPropRefresh: want.MapPropRefresh, MapPropNoReadings: want.MapPropNoReadings, MapPropStations: want.MapPropStations, MapColourDepth: want.MapColourDepth,
-		MapPlaybackMs: want.MapPlaybackMs, MapQuakeFeed: want.MapQuakeFeed, MapLayers: []MapLayer{{Key: RadarLayer, Label: "Radar", On: true}},
+		MapPlaybackMs: want.MapPlaybackMs, MapQuakeFeed: want.MapQuakeFeed, MapLayers: []mapview.MapLayer{{Key: mapview.RadarLayer, Label: "Radar", On: true}},
 		MapLayerChoice: want.MapLayers, MapDetailChoice: want.MapDetail, MapDetailLevel: want.MapDetailLevel}
 	var saved *UIPrefs
 	cfg.SetUI = func(p UIPrefs) error { saved = &p; return nil }

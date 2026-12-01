@@ -7,7 +7,7 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // aheadLoop is one box's hours ahead: a frame each at the times given.
@@ -66,7 +66,7 @@ func TestTheHoursAheadStandWhileTheyAreFetchedAgain(t *testing.T) {
 func TestHoursAheadFromAnEarlierFetchStartAfterTheNewest(t *testing.T) {
 	newest := time.Date(2026, 10, 2, 12, 5, 0, 0, time.UTC)
 	fc := hoursAhead{name: "HRRR", loops: []tuimaps.Overlay{aheadLoop("radar/fc-us", newest.Add(-10*time.Minute), newest, newest.Add(15*time.Minute))}}
-	out := joinForecast(tty.MapRadar{}, fc, newest)
+	out := joinForecast(mapview.MapRadar{}, fc, newest)
 	if len(out.Overlays) != 1 {
 		t.Fatalf("joined %d loops; want the one", len(out.Overlays))
 	}

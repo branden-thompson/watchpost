@@ -20,7 +20,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/units"
@@ -30,7 +30,7 @@ import (
 // Forecast mode mirrors Radar mode - the rain in radar's colours, the
 // temperature and the rest the tints under it.
 func init() {
-	registerMapLayer(mapLayer{key: tty.RainLayer, label: "Rain & snow", on: true, cost: rainLayerCost})
+	registerMapLayer(mapLayer{key: mapview.RainLayer, label: "Rain & snow", on: true, cost: rainLayerCost})
 }
 
 // modelRainNote is what the loop says of hours ahead that are Open-Meteo's
@@ -42,7 +42,7 @@ const modelRainNote = "The hours ahead are Open-Meteo's model rain, not radar."
 // after the newest observed frame and up to the horizon, painted in radar's
 // scale. Each hour's value is the rain of the hour before it, so a frame on
 // the hour shows the hour it closes.
-func withModelRain(ctx context.Context, out tty.MapRadar, om *temperature.OpenMeteo, region string, view geo.Box, newest, until time.Time) tty.MapRadar {
+func withModelRain(ctx context.Context, out mapview.MapRadar, om *temperature.OpenMeteo, region string, view geo.Box, newest, until time.Time) mapview.MapRadar {
 	hours := int(math.Ceil(until.Sub(newest).Hours()))
 	var loops []tuimaps.Overlay
 	failed := false
@@ -63,7 +63,7 @@ func withModelRain(ctx context.Context, out tty.MapRadar, om *temperature.OpenMe
 		if len(frames) == 0 {
 			continue
 		}
-		o := tuimaps.RadarImage(tty.RadarLayer+"/fc-"+b.Name, tuimaps.Image{Frames: frames, Table: rateTable, Exact: true,
+		o := tuimaps.RadarImage(mapview.RadarLayer+"/fc-"+b.Name, tuimaps.Image{Frames: frames, Table: rateTable, Exact: true,
 			West: b.W, South: b.S, East: b.E, North: b.N, Projection: tuimaps.PlateCarree}, frames[0].Valid)
 		o.Keeps = until.Sub(frames[0].Valid) + time.Hour // current until the horizon has passed
 		o.During = tuimaps.Span{From: frames[0].Valid}
@@ -85,7 +85,7 @@ func withModelRain(ctx context.Context, out tty.MapRadar, om *temperature.OpenMe
 // observed drawn until their newest frame and the forecast from their first
 // (go-tuiMaps L-15.1), so no moment shows both; the forecast fitting what the
 // observed leave of the image budget, the farthest dropped first.
-func joinAhead(out tty.MapRadar, loops []tuimaps.Overlay, newest time.Time, source string) tty.MapRadar {
+func joinAhead(out mapview.MapRadar, loops []tuimaps.Overlay, newest time.Time, source string) mapview.MapRadar {
 	for i := range out.Overlays {
 		out.Overlays[i].During = tuimaps.Span{Until: newest}
 	}
@@ -142,7 +142,7 @@ func ratePNG(f temperature.Field) []byte {
 // answered is recorded; where it does not answer, its days draw as recorded
 // (0.18.0 D-168). The badge names what drew, a note says whose the totals are.
 // It also says whether Open-Meteo answered for every box.
-func withRainDaysWhole(ctx context.Context, t tty.MapTemperature, om *temperature.OpenMeteo, ask tty.MapAsk, now time.Time, rescue *rainRescue) (tty.MapTemperature, bool) {
+func withRainDaysWhole(ctx context.Context, t mapview.MapTemperature, om *temperature.OpenMeteo, ask mapview.MapAsk, now time.Time, rescue *rainRescue) (mapview.MapTemperature, bool) {
 	anchor := askAnchor(ask, now)
 	nowStep, days := forecastDays(anchor)
 	failed := false
@@ -162,7 +162,7 @@ func withRainDaysWhole(ctx context.Context, t tty.MapTemperature, om *temperatur
 		rescue.record(b.Name, lat, r, anchor, now)
 		for i, h := range r.Hours {
 			if h.Equal(anchor) {
-				if o, ok := rainGrid(tty.RainLayer+"/"+b.Name+"/now", lat, r.Hourly[i], nil, nil, ask.Fahrenheit, anchor); ok {
+				if o, ok := rainGrid(mapview.RainLayer+"/"+b.Name+"/now", lat, r.Hourly[i], nil, nil, ask.Fahrenheit, anchor); ok {
 					o.During = nowStep.Span
 					t.Rain = append(t.Rain, o)
 				}
@@ -172,7 +172,7 @@ func withRainDaysWhole(ctx context.Context, t tty.MapTemperature, om *temperatur
 			if drawn[k] {
 				continue // NDFD's (0.18.0 D-185)
 			}
-			if o, ok := rainGrid(tty.RainLayer+"/"+b.Name+"/d"+strconv.Itoa(k), lat, r.Peak[k], r.RainSum[k], r.SnowSum[k], ask.Fahrenheit, anchor); ok {
+			if o, ok := rainGrid(mapview.RainLayer+"/"+b.Name+"/d"+strconv.Itoa(k), lat, r.Peak[k], r.RainSum[k], r.SnowSum[k], ask.Fahrenheit, anchor); ok {
 				o.During = step.Span
 				t.Rain = append(t.Rain, o)
 			}
@@ -184,14 +184,14 @@ func withRainDaysWhole(ctx context.Context, t tty.MapTemperature, om *temperatur
 	}
 	if totals > 0 {
 		chips = append(chips, "NDFD")
-		t = withNote(t, tty.RainLayer, "Rain and snow: NDFD's totals for today and three days on - amounts, not the heaviest hour.")
+		t = withNote(t, mapview.RainLayer, "Rain and snow: NDFD's totals for today and three days on - amounts, not the heaviest hour.")
 	}
 	if replayed > 0 {
 		chips = append(chips, recordedChip)
 	}
 	switch {
 	case len(chips) > 0:
-		t.Chips = withChips(t.Chips, tty.RainLayer, chips...)
+		t.Chips = withChips(t.Chips, mapview.RainLayer, chips...)
 	case failed:
 		t.Problems = append(t.Problems, "Rain and snow: Open-Meteo did not answer") // 0.18.0 D-124
 	}
@@ -243,7 +243,7 @@ func (rr *rainRescue) record(box string, lat temperature.Lattice, r temperature.
 
 // ndfdDays are NDFD's totals for a box's days it reaches - today and three
 // days on - and which they are; none without NDFD (0.18.0 D-185).
-func (rr *rainRescue) ndfdDays(ctx context.Context, box string, lat temperature.Lattice, days []tty.ForecastStep, anchor, now time.Time, imperial bool) (map[int]bool, []tuimaps.Overlay) {
+func (rr *rainRescue) ndfdDays(ctx context.Context, box string, lat temperature.Lattice, days []mapview.ForecastStep, anchor, now time.Time, imperial bool) (map[int]bool, []tuimaps.Overlay) {
 	drawn := map[int]bool{}
 	if rr == nil || rr.ndfd == nil {
 		return drawn, nil
@@ -254,7 +254,7 @@ func (rr *rainRescue) ndfdDays(ctx context.Context, box string, lat temperature.
 	}
 	var out []tuimaps.Overlay
 	for k, step := range days { // a week (P10-02)
-		if o, ok := totalsGrid(tty.RainLayer+"/"+box+"/totals/d"+strconv.Itoa(k), lat, totals.QPF[k], totals.Snow[k], imperial, anchor); ok {
+		if o, ok := totalsGrid(mapview.RainLayer+"/"+box+"/totals/d"+strconv.Itoa(k), lat, totals.QPF[k], totals.Snow[k], imperial, anchor); ok {
 			o.During = step.Span
 			out, drawn[k] = append(out, o), true
 		}
@@ -264,7 +264,7 @@ func (rr *rainRescue) ndfdDays(ctx context.Context, box string, lat temperature.
 
 // recordedDays are a refused box's days NDFD did not draw, as the history
 // holds them - drawn as they were - and how many.
-func (rr *rainRescue) recordedDays(box string, lat temperature.Lattice, days []tty.ForecastStep, drawn map[int]bool, anchor time.Time, imperial bool) ([]tuimaps.Overlay, int) {
+func (rr *rainRescue) recordedDays(box string, lat temperature.Lattice, days []mapview.ForecastStep, drawn map[int]bool, anchor time.Time, imperial bool) ([]tuimaps.Overlay, int) {
 	if rr == nil || rr.store == nil {
 		return nil, 0
 	}
@@ -278,7 +278,7 @@ func (rr *rainRescue) recordedDays(box string, lat temperature.Lattice, days []t
 		if !ok || rec.Shape != shape {
 			continue
 		}
-		if o, ok := rainGrid(tty.RainLayer+"/"+box+"/d"+strconv.Itoa(k), lat, rec.Values["peak"], rec.Values["rain"], rec.Values["snow"], imperial, anchor); ok {
+		if o, ok := rainGrid(mapview.RainLayer+"/"+box+"/d"+strconv.Itoa(k), lat, rec.Values["peak"], rec.Values["rain"], rec.Values["snow"], imperial, anchor); ok {
 			o.During = step.Span
 			out = append(out, o)
 		}

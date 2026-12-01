@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
@@ -225,7 +226,7 @@ type helpGroup struct {
 	actions []term.Action
 	// rows lists the group a row an idea, where a window declares its own
 	// (window_keys.go): several actions that are one idea on one line.
-	rows func(keys term.KeyMap, ascii bool) []MapHelpRow
+	rows func(keys term.KeyMap, ascii bool) []mapview.MapHelpRow
 }
 
 // helpGroups is the one owner of the grouping; a binding's group is its

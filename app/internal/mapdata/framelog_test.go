@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // THE FRAME RECORDER IS OFF UNLESS ASKED, AND APPENDS A LINE A FRAME (0.18.0 D-198).
@@ -19,16 +19,16 @@ func TestTheFrameRecorderIsOffUnlessAsked(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "frames.log")
 	t.Setenv("WATCHPOST_DEBUG_MAPFRAMES", path)
 	hook := newFrameLog().hook()
-	hook(tty.MapFrame{LoopIndex: 3, RadarCells: 7, Places: []string{"Denver"}})
-	hook(tty.MapFrame{LoopIndex: 4})
+	hook(mapview.MapFrame{LoopIndex: 3, RadarCells: 7, Places: []string{"Denver"}})
+	hook(mapview.MapFrame{LoopIndex: 4})
 	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = f.Close() }()
-	var got []tty.MapFrame
+	var got []mapview.MapFrame
 	for sc := bufio.NewScanner(f); sc.Scan(); {
-		var fr tty.MapFrame
+		var fr mapview.MapFrame
 		if err := json.Unmarshal(sc.Bytes(), &fr); err != nil {
 			t.Fatal(err)
 		}

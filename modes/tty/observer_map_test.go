@@ -18,13 +18,14 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
 // configHooks gives cfg hooks of its own to change before NewDashboard: a
 // copy of the ones it carries, or new ones.
-func configHooks(cfg *Config) *Hooks {
-	var h Hooks
+func configHooks(cfg *Config) *mapview.Hooks {
+	var h mapview.Hooks
 	if cfg.Map != nil {
 		h = *cfg.Map
 	}
@@ -85,9 +86,9 @@ func settleDash(t testing.TB, d Dashboard, cmd tea.Cmd) Dashboard {
 
 // alertFeed is one Severe alert over a box around Oceanside's latitude, as
 // the map's own tests draw it.
-func alertFeed(context.Context, MapAsk) MapFeed {
+func alertFeed(context.Context, mapview.MapAsk) mapview.MapFeed {
 	ring := []tuimaps.LonLat{{Lon: -117.6, Lat: 33.0}, {Lon: -117.1, Lat: 33.0}, {Lon: -117.1, Lat: 33.4}, {Lon: -117.6, Lat: 33.4}, {Lon: -117.6, Lat: 33.0}}
-	return MapFeed{Overlays: []tuimaps.Overlay{{ID: "alert/w1", Valid: time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC), Keeps: 6 * time.Hour,
+	return mapview.MapFeed{Overlays: []tuimaps.Overlay{{ID: "alert/w1", Valid: time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC), Keeps: 6 * time.Hour,
 		Features: []tuimaps.Feature{{Kind: tuimaps.Polygon, Rings: [][]tuimaps.LonLat{ring}, Role: tuimaps.AlertSevere,
 			Label: "Wind Warning", Severity: tuimaps.SeveritySevere, Expires: time.Date(2026, 8, 24, 7, 0, 0, 0, time.UTC), ID: "w1"}}}}}
 }
@@ -96,7 +97,7 @@ func alertFeed(context.Context, MapAsk) MapFeed {
 // the map, every piece of work landed as Bubble Tea lands it.
 func mapBench(tb testing.TB) Dashboard {
 	tb.Helper()
-	d := benchDashWith(tb, 133, 44, Config{Version: "bench", Map: &Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed}}).(Dashboard)
+	d := benchDashWith(tb, 133, 44, Config{Version: "bench", Map: &mapview.Hooks{NewMap: ttytest.EmbeddedMap, MapFeed: alertFeed}}).(Dashboard)
 	d, cmd := dashKey(d, "g")
 	return settleDash(tb, d, cmd)
 }
@@ -125,16 +126,16 @@ func dashCode(d Dashboard, code rune, text string) Dashboard {
 type dashSeam struct {
 	mu     sync.Mutex
 	opts   []ionomaps.UpdateOptions
-	answer PropagationResult
+	answer mapview.PropagationResult
 }
 
 // update is the seam's hook.
-func (s *dashSeam) update(_ context.Context, opts ionomaps.UpdateOptions) <-chan PropagationResult {
+func (s *dashSeam) update(_ context.Context, opts ionomaps.UpdateOptions) <-chan mapview.PropagationResult {
 	s.mu.Lock()
 	s.opts = append(s.opts, opts)
 	answer := s.answer
 	s.mu.Unlock()
-	out := make(chan PropagationResult, 1)
+	out := make(chan mapview.PropagationResult, 1)
 	out <- answer
 	return out
 }
@@ -147,7 +148,7 @@ const ackSeenAny = 1 << 30
 // the acknowledgement seen and the map's ticks held.
 func dashProp(t testing.TB, s *dashSeam) Dashboard {
 	t.Helper()
-	d := openDashMap(t, Config{Map: &Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}, PropagationAck: ackSeenAny}, 133, 44)
+	d := openDashMap(t, Config{Map: &mapview.Hooks{PropagationUpdate: s.update, SavePropagationAck: func(int) error { return nil }}, PropagationAck: ackSeenAny}, 133, 44)
 	d.ticks = ttytest.HeldTicks
 	return d
 }
@@ -155,22 +156,22 @@ func dashProp(t testing.TB, s *dashSeam) Dashboard {
 // dashRadarFeed answers with a loop of twelve frames over southern
 // California from the source named, as the map's own tests' radar does;
 // asked records each ask.
-func dashRadarFeed(t testing.TB, source string, asked *[]string) func(context.Context, MapAsk) MapRadar {
+func dashRadarFeed(t testing.TB, source string, asked *[]string) func(context.Context, mapview.MapAsk) mapview.MapRadar {
 	t.Helper()
 	png, err := os.ReadFile("../../domains/radar/testdata/iem-frame.png")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return func(_ context.Context, ask MapAsk) MapRadar {
+	return func(_ context.Context, ask mapview.MapAsk) mapview.MapRadar {
 		*asked = append(*asked, "loop")
 		newest := time.Date(2026, 8, 24, 0, 55, 0, 0, time.UTC)
 		var frames []tuimaps.LoopFrame
 		for i := 11; i >= 0; i-- {
 			frames = append(frames, tuimaps.LoopFrame{Valid: newest.Add(-time.Duration(i) * 5 * time.Minute), PNG: png})
 		}
-		o := tuimaps.RadarImage(RadarLayer+"/us-a", tuimaps.Image{Frames: frames, Provider: tuimaps.ProviderIEM,
+		o := tuimaps.RadarImage(mapview.RadarLayer+"/us-a", tuimaps.Image{Frames: frames, Provider: tuimaps.ProviderIEM,
 			West: -126, South: 23, East: -65, North: 51, Projection: tuimaps.PlateCarree}, newest)
-		return MapRadar{Overlays: []tuimaps.Overlay{o}, Source: source}
+		return mapview.MapRadar{Overlays: []tuimaps.Overlay{o}, Source: source}
 	}
 }
 
@@ -178,8 +179,8 @@ func dashRadarFeed(t testing.TB, source string, asked *[]string) func(context.Co
 // clock held at the loop's hour, every answer landed as Bubble Tea lands it.
 func dashRadarMap(t testing.TB, source string, asked *[]string) Dashboard {
 	t.Helper()
-	d := mapDash(t, Config{Map: &Hooks{MapFeed: alertFeed, MapRadar: dashRadarFeed(t, source, asked)},
-		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+	d := mapDash(t, Config{Map: &mapview.Hooks{MapFeed: alertFeed, MapRadar: dashRadarFeed(t, source, asked)},
+		MapLayers: []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}}})
 	d.now = func() time.Time { return time.Date(2026, 8, 24, 1, 0, 0, 0, time.UTC) }
 	d, cmd := dashKey(d, "g")
 	return settleDash(t, d, cmd)
@@ -191,9 +192,9 @@ func dashRadarMap(t testing.TB, source string, asked *[]string) Dashboard {
 func propDashBench(tb testing.TB) Dashboard {
 	tb.Helper()
 	at := time.Date(2026, 10, 11, 12, 0, 0, 0, time.UTC)
-	s := &dashSeam{answer: PropagationResult{Snapshot: ttytest.PropShaped(at)}}
+	s := &dashSeam{answer: mapview.PropagationResult{Snapshot: ttytest.PropShaped(at)}}
 	var asked []string
-	d := openDashMap(tb, Config{Map: &Hooks{PropagationUpdate: s.update, MapRadar: dashRadarFeed(tb, "MRMS", &asked)}, PropagationAck: ackSeenAny}, 133, 44)
+	d := openDashMap(tb, Config{Map: &mapview.Hooks{PropagationUpdate: s.update, MapRadar: dashRadarFeed(tb, "MRMS", &asked)}, PropagationAck: ackSeenAny}, 133, 44)
 	d.now = func() time.Time { return at.Add(7 * time.Minute) }
 	d, cmd := dashKey(d, "P")
 	return settleDash(tb, d, cmd)
@@ -214,7 +215,7 @@ func layerShown(d Dashboard, key string) bool {
 }
 
 // dashAlertLayers is the alert areas, on, as the only layer registered.
-var dashAlertLayers = []MapLayer{{Key: "alert", Label: "Alert areas", On: true}}
+var dashAlertLayers = []mapview.MapLayer{{Key: "alert", Label: "Alert areas", On: true}}
 
 // dashStation is the Broadcaster's transmitter the root's map tests set.
 var dashStation = snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.28, Lon: -117.23}
@@ -223,7 +224,7 @@ var dashStation = snapshot.LocationRef{Label: "Bonsall, CA", Lat: 33.28, Lon: -1
 // map's own picker.
 func rainFull(d Dashboard, full bool) Dashboard {
 	if (d.mapModel.Saved().RainDetail == "full") != full {
-		d.mapModel, _, _ = d.mapModel.SettingArrow(true, MapRowRainDetail, 0, d.mapEnv())
+		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.MapRowRainDetail, 0, d.mapEnv())
 	}
 	return d
 }
@@ -232,7 +233,7 @@ func rainFull(d Dashboard, full bool) Dashboard {
 // the map's own picker.
 func tempNDFD(d Dashboard, ndfd bool) Dashboard {
 	if (d.mapModel.Saved().TempSource != "open-meteo") != ndfd {
-		d.mapModel, _, _ = d.mapModel.SettingArrow(true, MapRowTempSource, 0, d.mapEnv())
+		d.mapModel, _, _ = d.mapModel.SettingArrow(true, mapview.MapRowTempSource, 0, d.mapEnv())
 	}
 	return d
 }
@@ -245,7 +246,7 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 	theMaps := 0
 	for m := modalNone; m < numModals; m++ { // every window (P10-02)
 		w := mapModalOf(m)
-		if w == MapModalNone {
+		if w == mapview.MapModalNone {
 			continue
 		}
 		theMaps++
@@ -253,13 +254,13 @@ func TestTheMapsWindowsTranslateBothWays(t *testing.T) {
 			t.Errorf("the Dashboard's %s is the map's %d, which is the Dashboard's %s again", modalName(m), w, modalName(back))
 		}
 	}
-	for w := MapModalMap; w <= MapModalPropFreq; w++ { // the map's five (P10-02)
+	for w := mapview.MapModalMap; w <= mapview.MapModalPropFreq; w++ { // the map's five (P10-02)
 		if mapModalOf(modalOfMap(w)) != w {
 			t.Errorf("the map's window %d is the Dashboard's %s, which is the map's %d", w, modalName(modalOfMap(w)), mapModalOf(modalOfMap(w)))
 		}
 	}
-	if modalOfMap(MapModalNone) != modalNone {
-		t.Errorf("the map's none is the Dashboard's %s", modalName(modalOfMap(MapModalNone)))
+	if modalOfMap(mapview.MapModalNone) != modalNone {
+		t.Errorf("the map's none is the Dashboard's %s", modalName(modalOfMap(mapview.MapModalNone)))
 	}
 	if theMaps != 5 {
 		t.Fatalf("%d of the Dashboard's windows are the map's; the map has 5 (design MS-2): a window added on one side only", theMaps)

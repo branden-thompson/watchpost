@@ -9,12 +9,12 @@ import (
 
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 )
 
 // boxNames is the field boxes' names a view takes.
-func boxNames(ask tty.MapAsk) []string {
+func boxNames(ask mapview.MapAsk) []string {
 	var out []string
 	for _, b := range fieldBoxes(ask.Region, geo.Box(ask.View)) {
 		out = append(out, b.Name)
@@ -36,11 +36,11 @@ func TestTheTemperatureAnswerIsKeptForItsHour(t *testing.T) {
 		t.Fatalf("the first answer drew %d grids from %d asks; this test measures nothing", len(first.Overlays), len(get.asked))
 	}
 	moved := ask
-	moved.View = tty.MapView{W: ask.View.W + 0.5, S: ask.View.S + 0.3, E: ask.View.E + 0.5, N: ask.View.N + 0.3}
+	moved.View = mapview.MapView{W: ask.View.W + 0.5, S: ask.View.S + 0.3, E: ask.View.E + 0.5, N: ask.View.N + 0.3}
 	if !slices.Equal(boxNames(ask), boxNames(moved)) {
 		t.Fatalf("the pan changed the boxes %v -> %v; it must keep them", boxNames(ask), boxNames(moved))
 	}
-	for _, again := range []tty.MapAsk{ask, moved} {
+	for _, again := range []mapview.MapAsk{ask, moved} {
 		get.asked = map[string]bool{}
 		got := fd.mapTemperature(context.Background(), again)
 		if len(get.asked) != 0 {
@@ -120,10 +120,10 @@ func TestEachPartSaysWhetherItIsWhole(t *testing.T) {
 		t.Error("a temperature no source drew says it is whole")
 	}
 	keep := waveKeep{land: &landPoints{}}
-	if _, whole := withWavesWhole(context.Background(), tty.MapTemperature{}, fakeWaves{metres: 1, max: 2}, fakeWaves{metres: 1, max: 2}, ask, tempNow, keep); !whole {
+	if _, whole := withWavesWhole(context.Background(), mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2}, fakeWaves{metres: 1, max: 2}, ask, tempNow, keep); !whole {
 		t.Error("waves NDFD answered says it is partial")
 	}
-	if _, whole := withWavesWhole(context.Background(), tty.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{metres: 1, max: 2}, ask, tempNow, keep); whole {
+	if _, whole := withWavesWhole(context.Background(), mapview.MapTemperature{}, fakeWaves{failed: true}, fakeWaves{metres: 1, max: 2}, ask, tempNow, keep); whole {
 		t.Error("waves NDFD refused says it is whole")
 	}
 }
@@ -137,7 +137,7 @@ func TestAPanIntoNewBoxesAsksAgain(t *testing.T) {
 	ask.TempNDFD, ask.Anchor = true, get.now.Truncate(time.Hour)
 	fd.mapTemperature(context.Background(), ask)
 	east := ask
-	east.View = tty.MapView{W: -90, S: 32, E: -85, N: 36}
+	east.View = mapview.MapView{W: -90, S: 32, E: -85, N: 36}
 	if slices.Equal(boxNames(ask), boxNames(east)) {
 		t.Fatalf("the pan kept the boxes %v; it must change them", boxNames(ask))
 	}

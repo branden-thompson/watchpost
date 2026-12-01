@@ -10,6 +10,7 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty/console"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
@@ -101,7 +102,7 @@ func perturbations(t *testing.T, base Dashboard) []perturbed {
 	ttytest.PerturbEach(t, base, nestedExcuse, dashboardWriter, func(path string, next Dashboard) {
 		out = append(out, perturbed{field: path, model: next})
 	})
-	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next MapModel) {
+	ttytest.PerturbEach(t, base.mapModel, nil, nil, func(path string, next mapview.MapModel) {
 		d := base
 		d.mapModel = next
 		dashboardWriter(path, &d)

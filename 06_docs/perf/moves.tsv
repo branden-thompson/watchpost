@@ -10,3 +10,4 @@ app	app/internal/run
 app	app/internal/deck
 app	app/internal/mapdata
 modes/tty	modes/tty/internal/controls
+modes/tty	modes/tty/mapview

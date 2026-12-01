@@ -19,13 +19,14 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/agememo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
 
 // The radar, registered: on by default - the map shows what is real (0.18.0 D-76).
 func init() {
-	registerMapLayer(mapLayer{key: tty.RadarLayer, label: "Radar", on: true}) // the mode, not a chosen overlay: no part of the cost warning (0.18.0 D-149)
+	registerMapLayer(mapLayer{key: mapview.RadarLayer, label: "Radar", on: true}) // the mode, not a chosen overlay: no part of the cost warning (0.18.0 D-149)
 }
 
 // radarStep is the loop's step: five minutes (W8.3b's default), 24 frames
@@ -171,15 +172,15 @@ const (
 
 // mapRadar is the window's radar: the whole loop, which the window shows once
 // it is in (0.18.0 D-85).
-func (fd *Feeds) mapRadar(ctx context.Context, ask tty.MapAsk) tty.MapRadar {
+func (fd *Feeds) mapRadar(ctx context.Context, ask mapview.MapAsk) mapview.MapRadar {
 	if fd.radar == nil || ask.Region == "" {
-		return tty.MapRadar{}
+		return mapview.MapRadar{}
 	}
 	src := fd.radar.sourceFor(ask.Region, ask.RadarIEM)
 	if src == nil {
-		return tty.MapRadar{Note: noRadarNote + ask.Region + "."}
+		return mapview.MapRadar{Note: noRadarNote + ask.Region + "."}
 	}
-	out := tty.MapRadar{Source: src.Name()}
+	out := mapview.MapRadar{Source: src.Name()}
 	times, err := src.Times(ctx, ask.Region)
 	if err != nil || len(times) == 0 {
 		if other := fd.radar.other(src, ask.Region); other != nil { // a Setting draws another (0.18.0 D-124)
@@ -241,7 +242,7 @@ type hoursAhead struct {
 }
 
 // joinForecast joins the hours ahead to the observed loops, or says why not.
-func joinForecast(out tty.MapRadar, fc hoursAhead, newest time.Time) tty.MapRadar {
+func joinForecast(out mapview.MapRadar, fc hoursAhead, newest time.Time) mapview.MapRadar {
 	if fc.problem != "" {
 		out.Problems = append(out.Problems, fc.problem) // 0.18.0 D-124
 		return out
@@ -304,7 +305,7 @@ func fetchForecast(ctx context.Context, checks *frameChecks, h *radar.HRRR, boxe
 		if held == 0 {
 			continue
 		}
-		o := tuimaps.RadarImage(tty.RadarLayer+"/fc-"+b.Name, tuimaps.Image{Frames: frames, Provider: tuimaps.ProviderIEM,
+		o := tuimaps.RadarImage(mapview.RadarLayer+"/fc-"+b.Name, tuimaps.Image{Frames: frames, Provider: tuimaps.ProviderIEM,
 			West: b.W, South: b.S, East: b.E, North: b.N, Projection: tuimaps.PlateCarree}, run)
 		o.Keeps = until.Sub(run) + time.Hour // a run's frames are current until the horizon has passed
 		o.During = tuimaps.Span{From: frames[0].Valid}
@@ -555,7 +556,7 @@ func radarLoop(ctx context.Context, checks *frameChecks, src radar.Source, regio
 		provider = tuimaps.ProviderIEM
 	}
 	newest := slots[len(slots)-1].at
-	return tuimaps.RadarImage(tty.RadarLayer+"/"+b.Name, tuimaps.Image{Frames: frames, Provider: provider,
+	return tuimaps.RadarImage(mapview.RadarLayer+"/"+b.Name, tuimaps.Image{Frames: frames, Provider: provider,
 		West: b.W, South: b.S, East: b.E, North: b.N, Projection: tuimaps.PlateCarree}, newest), painted, true
 }
 

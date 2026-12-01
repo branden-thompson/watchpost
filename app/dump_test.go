@@ -15,6 +15,7 @@ import (
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
 	"github.com/branden-thompson/watchpost/app/internal/mapdata"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
@@ -329,7 +330,7 @@ func TestTheTimingsReachTheCounters(t *testing.T) {
 	var c tty.Config
 	lp.maps.FillConfig(&c, config.Default(), nil)
 	for i := range 3 {
-		c.FrameTimed(tty.Timing{Trigger: "open", Event: "settled", After: time.Duration(i) * time.Millisecond})
+		c.FrameTimed(mapview.Timing{Trigger: "open", Event: "settled", After: time.Duration(i) * time.Millisecond})
 	}
 	d := testDumper(t, t.TempDir(), time.Now())
 	src := d.sources

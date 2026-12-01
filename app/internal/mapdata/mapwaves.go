@@ -22,14 +22,14 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/units"
 )
 
 // Waves, registered: off by default (0.18.0 D-126).
 func init() {
-	registerMapLayer(mapLayer{key: tty.WaveLayer, label: "Waves", on: false, cost: waveLayerCost})
+	registerMapLayer(mapLayer{key: mapview.WaveLayer, label: "Waves", on: false, cost: waveLayerCost})
 }
 
 // waveSource is NDFD's wave height.
@@ -218,7 +218,7 @@ func later(a, b time.Time) time.Time {
 // mode's every hour up to now, Forecast mode's Now and each day's highest,
 // each during its step. What no source answered is the diagnostics' (0.18.0 D-124).
 // It also says whether NDFD answered every box and no day went unanswered.
-func withWavesWhole(ctx context.Context, t tty.MapTemperature, ndfd waveSource, om marineSource, ask tty.MapAsk, now time.Time, keep waveKeep) (tty.MapTemperature, bool) {
+func withWavesWhole(ctx context.Context, t mapview.MapTemperature, ndfd waveSource, om marineSource, ask mapview.MapAsk, now time.Time, keep waveKeep) (mapview.MapTemperature, bool) {
 	wb := waveBuild{ctx: ctx, ndfd: ndfd, om: om, ask: ask, now: now, keep: keep, anchor: askAnchor(ask, now), missing: map[string]bool{}}
 	wb.unit = tuimaps.Metres
 	if ask.Fahrenheit {
@@ -247,13 +247,13 @@ type waveBuild struct {
 	ctx      context.Context
 	ndfd     waveSource
 	om       marineSource
-	ask      tty.MapAsk
+	ask      mapview.MapAsk
 	now      time.Time
 	keep     waveKeep
 	anchor   time.Time
 	unit     tuimaps.WaveUnit
-	nowStep  tty.ForecastStep
-	days     []tty.ForecastStep
+	nowStep  mapview.ForecastStep
+	days     []mapview.ForecastStep
 	fromNDFD bool
 	fromOM   bool
 	replayed int
@@ -307,7 +307,7 @@ func (wb *waveBuild) grid(id string, lat temperature.Lattice, vals []float64, va
 // radar is a box's every hour up to now for Radar mode, each observed frame
 // drawn (0.18.0 U2-55 to U2-57).
 func (wb *waveBuild) radar(w temperature.Waves, lat temperature.Lattice, box string) []tuimaps.Overlay {
-	hours := hourGrids(tty.WaveLayer, box, w.Hours, len(w.Hourly), wb.anchor, radarHorizon(wb.ask, wb.anchor), func(i int, id string, valid time.Time) (tuimaps.Overlay, bool) {
+	hours := hourGrids(mapview.WaveLayer, box, w.Hours, len(w.Hourly), wb.anchor, radarHorizon(wb.ask, wb.anchor), func(i int, id string, valid time.Time) (tuimaps.Overlay, bool) {
 		return wb.grid(id, lat, w.Hourly[i], valid)
 	})
 	fillPast(hours, wb.anchor)
@@ -317,15 +317,15 @@ func (wb *waveBuild) radar(w temperature.Waves, lat temperature.Lattice, box str
 // forecast is a box's Now and each day's highest for Forecast mode, each
 // during its step; a day past NDFD's reach that Open-Meteo did not answer
 // for is a note (0.18.0 D-195).
-func (wb *waveBuild) forecast(t tty.MapTemperature, w temperature.Waves, lat temperature.Lattice, box string, emptyDay bool) tty.MapTemperature {
+func (wb *waveBuild) forecast(t mapview.MapTemperature, w temperature.Waves, lat temperature.Lattice, box string, emptyDay bool) mapview.MapTemperature {
 	if vals, ok := w.At(wb.anchor); ok {
-		if o, ok := wb.grid(tty.WaveLayer+"/"+box+"/now", lat, vals, wb.anchor); ok {
+		if o, ok := wb.grid(mapview.WaveLayer+"/"+box+"/now", lat, vals, wb.anchor); ok {
 			o.During = wb.nowStep.Span
 			t.Waves = append(t.Waves, o)
 		}
 	}
 	for k, step := range wb.days {
-		if o, ok := wb.grid(tty.WaveLayer+"/"+box+"/d"+strconv.Itoa(k), lat, w.Max[k], wb.anchor); ok {
+		if o, ok := wb.grid(mapview.WaveLayer+"/"+box+"/d"+strconv.Itoa(k), lat, w.Max[k], wb.anchor); ok {
 			o.During = step.Span
 			t.WaveDays = append(t.WaveDays, o)
 		} else if emptyDay && wb.fromNDFD {
@@ -337,7 +337,7 @@ func (wb *waveBuild) forecast(t tty.MapTemperature, w temperature.Waves, lat tem
 
 // finish names what drew in the chips, never what might have (0.18.0 D-183; the
 // credit in full is the Status window's, 0.18.0 D-133, D-173), and says the notes.
-func (wb *waveBuild) finish(t tty.MapTemperature) tty.MapTemperature {
+func (wb *waveBuild) finish(t mapview.MapTemperature) mapview.MapTemperature {
 	if len(t.Waves)+len(t.WaveDays) > 0 {
 		var chips []string
 		if wb.fromNDFD {
@@ -349,14 +349,14 @@ func (wb *waveBuild) finish(t tty.MapTemperature) tty.MapTemperature {
 		if wb.replayed > 0 {
 			chips = append(chips, recordedChip)
 		}
-		t.Chips = withChips(t.Chips, tty.WaveLayer, chips...)
+		t.Chips = withChips(t.Chips, mapview.WaveLayer, chips...)
 	}
 	var said []string
 	for note := range wb.missing {
 		said = append(said, note)
 	}
 	sort.Strings(said)
-	return withNote(t, tty.WaveLayer, said...)
+	return withNote(t, mapview.WaveLayer, said...)
 }
 
 // anEmptyDay reports whether NDFD gave a box's waves nothing for one of the

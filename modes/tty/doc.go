@@ -29,16 +29,14 @@
 //	`status*`, `help_about.go`,                Status, Help, About and its credits,
 //	`credit_row.go`, `debug.go`                and the ctrl+d diagnostics window
 //	`setup*`                                   Settings: the row table, the tabs, the layout, each group
-//	`map_*`                                    the map pane, its modes, layers, Settings rows, and the
-//	                                           Propagation mode (`map_prop_*`), on the map's model;
-//	                                           what the root calls it by (`map_api.go`, `map_model.go`,
-//	                                           `map_memo.go`), its Settings and its rows
-//	                                           (`map_choices.go`, `map_rows.go`)
 //	`observer_map.go`                          the Observer's side of the map's seam: what it lends the
 //	                                           map, what it does for it, the map windows' key adapters
 //	`request.go`                               the console's Line-Up Request window
 //	`card_window.go`                           the Observer's window for a console card: the card it
 //	                                           is handed to draw, and its move and drop prompts
+//
+// The map window is its own package, modes/tty/mapview (0.19.6 D-25): the
+// Dashboard holds its model and calls it through its entry points.
 //
 // What both surfaces and the map draw the same way is the kit's,
 // internal/frame: the masthead, the location row, the cursor, the shimmer's

@@ -15,7 +15,7 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 )
@@ -87,7 +87,7 @@ func TestAnHourRecordedOnTheOldLatticeIsReplayed(t *testing.T) {
 			replayed = true // a grid of its own, ending with its hour
 		}
 	}
-	if !replayed || !slices.Contains(got.Chips[tty.TemperatureLayer], "RECORDED") {
+	if !replayed || !slices.Contains(got.Chips[mapview.TemperatureLayer], "RECORDED") {
 		t.Errorf("the hour recorded on the old lattice was not replayed in its own hour (chips %v)", got.Chips)
 	}
 }
@@ -123,7 +123,7 @@ func TestAnOldRecordsWindDirectionIsNeverBlended(t *testing.T) {
 // Open-Meteo refusing, the next hour is drawn under all of the loop's past.
 func TestEveryObservedFrameDrawsTheWaves(t *testing.T) {
 	ask := tempAsk(false)
-	got := withWaves(context.Background(), tty.MapTemperature{}, fakeWaves{metres: 1, max: 2, fromNext: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{land: &landPoints{}})
+	got := withWaves(context.Background(), mapview.MapTemperature{}, fakeWaves{metres: 1, max: 2, fromNext: true}, fakeWaves{failed: true}, ask, tempNow, waveKeep{land: &landPoints{}})
 	if len(got.Waves) == 0 {
 		t.Fatal("no waves drawn")
 	}

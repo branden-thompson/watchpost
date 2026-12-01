@@ -35,11 +35,12 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // stampedTiming is one interval and when it was said.
 type stampedTiming struct {
-	Timing
+	mapview.Timing
 	at time.Time
 }
 
@@ -49,7 +50,7 @@ type timingTape struct {
 	got []stampedTiming
 }
 
-func (tp *timingTape) record(t Timing) {
+func (tp *timingTape) record(t mapview.Timing) {
 	tp.mu.Lock()
 	defer tp.mu.Unlock()
 	tp.got = append(tp.got, stampedTiming{t, time.Now()})
@@ -94,13 +95,13 @@ func TestMeasureM6InProcess(t *testing.T) {
 	var radarMu sync.Mutex
 	asked := new([]string)
 	radar := dashRadarFeed(t, "MRMS", asked)
-	d, err := NewDashboard(Config{Version: "0.18.0-measure", Map: &Hooks{NewMap: ttytest.EmbeddedMap, Timed: tape.record, MapFeed: alertFeed, MapRadar: func(ctx context.Context, ask MapAsk) MapRadar {
+	d, err := NewDashboard(Config{Version: "0.18.0-measure", Map: &mapview.Hooks{NewMap: ttytest.EmbeddedMap, Timed: tape.record, MapFeed: alertFeed, MapRadar: func(ctx context.Context, ask mapview.MapAsk) mapview.MapRadar {
 		radarMu.Lock() // dashRadarFeed's record of asks is not shared-safe; the window asks off its own goroutine
 		defer radarMu.Unlock()
 		return radar(ctx, ask)
 	}},
 
-		MapLayers: []MapLayer{{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}}})
+		MapLayers: []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}}})
 	if err != nil {
 		t.Fatal(err)
 	}

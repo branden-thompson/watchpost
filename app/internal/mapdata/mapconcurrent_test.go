@@ -15,7 +15,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -108,7 +108,7 @@ func TestTheFeedsInputsAreAskedTogether(t *testing.T) {
 		mapQuakes:  newMapQuakes(c, srv.URL+"/quakes/"),
 		airnow:     airquality.New(heldGet{o, "airnow"}, ""),
 	}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, View: tty.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1},
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, View: mapview.MapView{W: -118.6, S: 32.5, E: -116.4, N: 34.1},
 		Fire: true, Quakes: true, Buoys: true, Tides: true, Air: true}
 	_ = fd.mapInputsFetching(context.Background(), ask)
 	if got := o.most(); got < inputs {

@@ -9,13 +9,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // TestEveryFixedLayerNamesItsSources is 0.18.0 D-133: the layers whose sources never
 // change say them as they register - the true ones.
 func TestEveryFixedLayerNamesItsSources(t *testing.T) {
-	want := map[string]string{tty.AlertLayer: "NWS", tty.FireLayer: "NIFC/HMS", quakeLayerKey: "USGS", tty.BuoyLayer: "NDBC", tty.TideLayer: "CO-OPS"}
+	want := map[string]string{mapview.AlertLayer: "NWS", mapview.FireLayer: "NIFC/HMS", quakeLayerKey: "USGS", mapview.BuoyLayer: "NDBC", mapview.TideLayer: "CO-OPS"}
 	got := map[string]string{}
 	for _, l := range windowLayers() {
 		if len(l.Chips) > 0 {
@@ -27,7 +27,7 @@ func TestEveryFixedLayerNamesItsSources(t *testing.T) {
 			t.Errorf("%s names %q; want %q", k, got[k], w)
 		}
 	}
-	for _, k := range []string{tty.TemperatureLayer, tty.WaveLayer, tty.RainLayer, tty.RadarLayer} {
+	for _, k := range []string{mapview.TemperatureLayer, mapview.WaveLayer, mapview.RainLayer, mapview.RadarLayer} {
 		if got[k] != "" {
 			t.Errorf("%s names %q at registration; its sources vary, and its answer names them", k, got[k])
 		}
@@ -45,7 +45,7 @@ func TestTheTemperaturesChipsAreItsSources(t *testing.T) {
 		want   string
 	}{{"Open-Meteo", false, "O-METEO"}, {"Open-Meteo", true, "O-METEO"}, {"NDFD", true, "NDFD/O-METEO"}, {"NDFD", false, "NDFD"}} {
 		chips := tempChips(c.source, c.filled)
-		for _, k := range []string{tty.TemperatureLayer, tty.FeelsLayer, tty.WindLayer} {
+		for _, k := range []string{mapview.TemperatureLayer, mapview.FeelsLayer, mapview.WindLayer} {
 			if got := strings.Join(chips[k], "/"); got != c.want {
 				t.Errorf("%s, filled %v: %s names %q; want %q", c.source, c.filled, k, got, c.want)
 			}
@@ -91,7 +91,7 @@ func TestEverySourceNamedHasAChipOfItsOwn(t *testing.T) {
 		}
 	}
 	for n := range names {
-		if !tty.ChipKnown(n) {
+		if !mapview.ChipKnown(n) {
 			t.Errorf("%s has no chip of its own", n)
 		}
 	}

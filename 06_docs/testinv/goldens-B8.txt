@@ -1,0 +1,3 @@
+# 0.19.6 B8's re-recorded and added goldens under the two trees' testdata (A-33): each file B8 adds or re-records
+# the plan's B8 docs item (JN-3): the rows under the map in Radar mode, the legend first (TestTheLegendRowGolden)
+modes/tty/mapview/testdata/map-legend-radar.golden

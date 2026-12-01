@@ -11,7 +11,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // frameLog appends frames to its file.
@@ -37,7 +37,7 @@ func newFrameLog() *frameLog {
 }
 
 // hook is the dashboard's Config.MapFrame: nil without a recorder.
-func (l *frameLog) hook() func(tty.MapFrame) {
+func (l *frameLog) hook() func(mapview.MapFrame) {
 	if l == nil {
 		return nil
 	}
@@ -45,7 +45,7 @@ func (l *frameLog) hook() func(tty.MapFrame) {
 }
 
 // note appends one frame.
-func (l *frameLog) note(f tty.MapFrame) {
+func (l *frameLog) note(f mapview.MapFrame) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	_ = l.enc.Encode(f) // a debug file: a failed write is a missing line

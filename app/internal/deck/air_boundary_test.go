@@ -21,6 +21,7 @@ import (
 	"github.com/branden-thompson/watchpost/domains/radio/cast"
 	"github.com/branden-thompson/watchpost/domains/radio/synth"
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
@@ -230,9 +231,9 @@ func TestEverySurfaceSeamIsClassifiedForTheAir(t *testing.T) {
 		}
 	}
 
-	// And every FUNC field of tty.Hooks, the map's, which Config.Map carries
+	// And every FUNC field of mapview.Hooks, the map's, which Config.Map carries
 	// (0.19.6 D-77).
-	hooks := reflect.TypeOf(tty.Hooks{})
+	hooks := reflect.TypeOf(mapview.Hooks{})
 	for i := range hooks.NumField() {
 		f := hooks.Field(i)
 		if f.Type.Kind() != reflect.Func {
@@ -240,7 +241,7 @@ func TestEverySurfaceSeamIsClassifiedForTheAir(t *testing.T) {
 		}
 		seen[f.Name] = true
 		if _, ok := airBoundary[f.Name]; !ok {
-			t.Errorf("tty.Hooks.%s is a seam into this package and has no airBoundary row", f.Name)
+			t.Errorf("mapview.Hooks.%s is a seam into this package and has no airBoundary row", f.Name)
 		}
 	}
 

@@ -18,7 +18,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/severe"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -28,7 +28,7 @@ import (
 // locations' (0.18.0 D-66, D-76), as
 // overlays, with the selected place's own zones asked of the weather service
 // so a note can say whether the place lies in a missing zone (0.18.0 FR-4.1, FR-4.4).
-func (fd *Feeds) mapFeed(ctx context.Context, ask tty.MapAsk) tty.MapFeed {
+func (fd *Feeds) mapFeed(ctx context.Context, ask mapview.MapAsk) mapview.MapFeed {
 	ctx = httpx.WithInteractive(ctx) // the listener is waiting: never behind the station's launch burst (0.18.0 D-156)
 	start := time.Now()
 	defer fd.timings.stage("whole", start)
@@ -50,10 +50,10 @@ const zoneFetchLimit = 20 * time.Second
 // mapFeedWith is mapFeed with the place's zones given, for the tests. The
 // ask's part says what it builds (0.18.0 D-268): the alerts, the other layers, or
 // both.
-func (fd *Feeds) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(snapshot.Location) []string) tty.MapFeed {
-	var out tty.MapFeed
+func (fd *Feeds) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(snapshot.Location) []string) mapview.MapFeed {
+	var out mapview.MapFeed
 	defer fd.timings.stage("overlays", time.Now())
-	if in.part != tty.FeedLayers {
+	if in.part != mapview.FeedLayers {
 		snap := in.drawable()
 		if snap == nil {
 			return out
@@ -66,7 +66,7 @@ func (fd *Feeds) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(
 		addAlerts(&out, snap, areas, heldAlerts(in.snap), in.place, placeZones)
 		out.AlertsFailed = in.inViewFailed
 	}
-	if in.part == tty.FeedAlerts {
+	if in.part == mapview.FeedAlerts {
 		return out
 	}
 	now := time.Now()
@@ -89,9 +89,9 @@ func (fd *Feeds) mapFeedWith(ctx context.Context, in mapInputs, placeZones func(
 
 // addNow adds an overlay drawn as now: through the loop, and on Now alone in
 // Forecast mode.
-func addNow(out *tty.MapFeed, o tuimaps.Overlay) {
+func addNow(out *mapview.MapFeed, o tuimaps.Overlay) {
 	out.Overlays = append(out.Overlays, o)
-	out.Times = timed(out.Times, o.ID, tty.TimedOverlay{Happened: true})
+	out.Times = timed(out.Times, o.ID, mapview.TimedOverlay{Happened: true})
 }
 
 // heldAlerts is the IDs of the alerts the station holds; the window has the
@@ -113,7 +113,7 @@ func heldAlerts(snap *snapshot.Snapshot) map[string]bool {
 // meets it (0.18.0 D-98), named in full where the station does not hold it; and,
 // where an area is incomplete, words for the diagnostics on whether it covers
 // the place.
-func addAlerts(out *tty.MapFeed, snap *snapshot.Snapshot, areas map[string]geo.Area, held map[string]bool, place *snapshot.Location, placeZones func(snapshot.Location) []string) {
+func addAlerts(out *mapview.MapFeed, snap *snapshot.Snapshot, areas map[string]geo.Area, held map[string]bool, place *snapshot.Location, placeZones func(snapshot.Location) []string) {
 	seen := map[string]bool{}
 	var zonesOfPlace map[string]bool
 	for _, loc := range snap.Locations {
@@ -147,7 +147,7 @@ func addAlerts(out *tty.MapFeed, snap *snapshot.Snapshot, areas map[string]geo.A
 // addPartial adds an incomplete area's words for the diagnostics (0.18.0 D-124,
 // 0.18.0 D-240), and marks the alert as covering the place by a missing zone where
 // one of the place's zones is missing - which the description says.
-func addPartial(out *tty.MapFeed, a snapshot.Alert, area geo.Area, label string, zonesOfPlace map[string]bool) {
+func addPartial(out *mapview.MapFeed, a snapshot.Alert, area geo.Area, label string, zonesOfPlace map[string]bool) {
 	out.Undrawn = append(out.Undrawn, partialNote(a, area, label, zonesOfPlace))
 	for _, id := range area.Missing {
 		if zonesOfPlace[id] {
@@ -183,8 +183,8 @@ func seaStations(in mapInputs, now time.Time) []tuimaps.Overlay {
 // alertTimes is when an alert is (0.18.0 D-98): from its onset - or, with none
 // given, when it took effect - to when it ends, or with no end given, when
 // it expires.
-func alertTimes(a snapshot.Alert) tty.TimedOverlay {
-	t := tty.TimedOverlay{From: a.Effective, Until: a.Expires}
+func alertTimes(a snapshot.Alert) mapview.TimedOverlay {
+	t := mapview.TimedOverlay{From: a.Effective, Until: a.Expires}
 	if t.From.IsZero() {
 		t.From = a.Sent
 	}
@@ -198,9 +198,9 @@ func alertTimes(a snapshot.Alert) tty.TimedOverlay {
 }
 
 // timed adds one overlay's times.
-func timed(times map[string]tty.TimedOverlay, id string, t tty.TimedOverlay) map[string]tty.TimedOverlay {
+func timed(times map[string]mapview.TimedOverlay, id string, t mapview.TimedOverlay) map[string]mapview.TimedOverlay {
 	if times == nil {
-		times = map[string]tty.TimedOverlay{}
+		times = map[string]mapview.TimedOverlay{}
 	}
 	times[id] = t
 	return times
@@ -208,7 +208,7 @@ func timed(times map[string]tty.TimedOverlay, id string, t tty.TimedOverlay) map
 
 // alertLayerKey is the alert areas' key in the registry, and their overlays'
 // ids' first part (0.18.0 W1.13).
-const alertLayerKey = tty.AlertLayer
+const alertLayerKey = mapview.AlertLayer
 
 // zoneShapeBytes is one zone's outline on the wire, measured: a mean of 9.6
 // KB over 159 cached land and marine zones (2026-09-25; marine zones run to
@@ -235,7 +235,7 @@ func alertLayerCost(in mapInputs) (int64, int) {
 			if !a.Area.Empty() {
 				continue
 			}
-			if cat, ok := alertCategory(a); !ok || (in.switchedOn != nil && !in.switchedOn(tty.AlertCategorySwitch(cat))) {
+			if cat, ok := alertCategory(a); !ok || (in.switchedOn != nil && !in.switchedOn(mapview.AlertCategorySwitch(cat))) {
 				continue // never drawn (a forecast, or a product [w] does not show, 0.18.0 D-80) or its category unchecked (D-149): nothing of it is fetched
 			}
 			for _, z := range a.AffectedZones {
@@ -288,7 +288,7 @@ func alertCategory(a snapshot.Alert) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return tty.AlertCategoryKey(tab)
+	return mapview.AlertCategoryKey(tab)
 }
 
 // overlayStep is the step a point overlay's Valid is stamped to (W14, P-6).

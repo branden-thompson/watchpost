@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
@@ -32,7 +32,7 @@ func TestTheTimingLogKeepsTheNewestInOrder(t *testing.T) {
 	t.Setenv("WATCHPOST_DEBUG_TIMING", "1")
 	l := newTimingLog()
 	for i := range timingsKept + 3 {
-		l.hook()(tty.Timing{Trigger: "open", Event: "settled", After: time.Duration(i) * time.Millisecond})
+		l.hook()(mapview.Timing{Trigger: "open", Event: "settled", After: time.Duration(i) * time.Millisecond})
 	}
 	got := l.last()
 	if len(got) != timingsKept || got[0].Seq != 4 || got[len(got)-1].Seq != timingsKept+3 {
@@ -54,7 +54,7 @@ func TestTheFeedTimesItsStages(t *testing.T) {
 	t.Setenv("WATCHPOST_DEBUG_TIMING", "1")
 	loc, srv := m1Fixture(t, "01-covers-oak-ridge")
 	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL), timings: newTimingLog()}
-	fd.mapFeed(context.Background(), tty.MapAsk{Snap: &snapshot.Snapshot{Locations: []snapshot.Location{loc}}, Place: &loc})
+	fd.mapFeed(context.Background(), mapview.MapAsk{Snap: &snapshot.Snapshot{Locations: []snapshot.Location{loc}}, Place: &loc})
 	got := map[string]bool{}
 	for _, r := range fd.timings.last() {
 		if r.Trigger == "feed" {
@@ -67,7 +67,7 @@ func TestTheFeedTimesItsStages(t *testing.T) {
 		}
 	}
 	quiet := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)} // the instrument off: nothing kept, nothing asked of it
-	quiet.mapFeed(context.Background(), tty.MapAsk{Snap: &snapshot.Snapshot{Locations: []snapshot.Location{loc}}, Place: &loc})
+	quiet.mapFeed(context.Background(), mapview.MapAsk{Snap: &snapshot.Snapshot{Locations: []snapshot.Location{loc}}, Place: &loc})
 	if quiet.timings.last() != nil {
 		t.Error("with the instrument off the feed kept timings")
 	}

@@ -28,8 +28,9 @@ var modelFiles = []string{"modes/tty/dashboard.go", "modes/tty/dashboard_choices
 // areas are M3's reach figures (JN P2-3, MS-9, CK), keyed as 0.19.6 D-44 rules.
 // The map's hooks left Config for Hooks in B4.2 (0.19.6 D-77), so Hooks is
 // the map's carrier: a hook read is counted as it was when it was Config's.
+// The map's files are modes/tty/mapview's since B8's move, Hooks with them.
 var areas = []area{
-	{name: "map reach (symbols of the model's files)", readers: []string{"modes/tty/map_"}, model: modelFiles, carriers: []string{module + "/modes/tty.Hooks"}},
+	{name: "map reach (symbols of the model's files)", readers: []string{"modes/tty/mapview/map_"}, model: modelFiles, carriers: []string{module + "/modes/tty/mapview.Hooks"}},
 	{name: "Settings reach (symbols of the model's files)", readers: []string{"modes/tty/setup"}, model: modelFiles},
 	{name: "console reach (symbols of dashboard.go)", readers: []string{"modes/tty/console/broadcaster"}, model: []string{"modes/tty/dashboard.go"}},
 }
@@ -42,11 +43,11 @@ type byType struct {
 }
 
 // mapByType is the map's reach by type (MS-9).
-var mapByType = byType{readers: []string{"modes/tty/map_"}, types: []string{"Dashboard", "Config", "mapChoices", "uiChoices", "radioChoices", "setupState"}}
+var mapByType = byType{readers: []string{"modes/tty/mapview/map_"}, types: []string{"Dashboard", "Config", "mapChoices", "uiChoices", "radioChoices", "setupState"}}
 
 // reads says whether a file is one of an area's non-test readers. A prefix
-// names files in its own directory only: modes/tty/map_ is not
-// modes/tty/mapview/x.go.
+// names files in its own directory only: modes/tty/setup is not
+// modes/tty/setupx/x.go.
 func reads(readers []string, file string) bool {
 	if strings.HasSuffix(file, "_test.go") {
 		return false

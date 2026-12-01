@@ -25,6 +25,7 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -116,7 +117,7 @@ func m1Fixture(t *testing.T, name string) (snapshot.Location, *httptest.Server) 
 
 // feedFor is the map's feed for one scenario, with the place's own zones as
 // given.
-func feedFor(t *testing.T, name string, placeZones []string) (snapshot.Location, tty.MapFeed) {
+func feedFor(t *testing.T, name string, placeZones []string) (snapshot.Location, mapview.MapFeed) {
 	t.Helper()
 	loc, srv := m1Fixture(t, name)
 	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
@@ -375,7 +376,7 @@ func describedAlerts(t *testing.T, name string) (snapshot.Location, []describedA
 	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc}}
 	b := newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)
-	m, err := tty.NewDashboard(tty.Config{Version: "t", Map: &tty.Hooks{NewMap: b.build, MapFeed: func(ctx context.Context, _ tty.MapAsk) tty.MapFeed {
+	m, err := tty.NewDashboard(tty.Config{Version: "t", Map: &mapview.Hooks{NewMap: b.build, MapFeed: func(ctx context.Context, _ mapview.MapAsk) mapview.MapFeed {
 		return fd.mapFeedWith(ctx, mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZonesOf(name) })
 	}}, MapDescription: "instead",
 	})
@@ -535,7 +536,7 @@ func TestAnUncheckedCategoryIsGoneFromTheMap(t *testing.T) {
 		}
 	}
 	// Through the ask, as the dashboard sends it: the switches reach the inputs.
-	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), tty.MapAsk{AlertsOff: true, AlertCategoriesOff: off}, false); !in.alertsOff || len(in.alertCategoriesOff) != len(off) {
+	if in := (&Feeds{mu: &sync.Mutex{}}).inputsFor(context.Background(), mapview.MapAsk{AlertsOff: true, AlertCategoriesOff: off}, false); !in.alertsOff || len(in.alertCategoriesOff) != len(off) {
 		t.Errorf("the ask's switches did not reach the inputs: layer off %v, categories off %v", in.alertsOff, in.alertCategoriesOff)
 	}
 	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)} // control: all on, the same fixture draws - by its zones

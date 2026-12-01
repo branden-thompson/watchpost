@@ -15,6 +15,7 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty/console"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/modes/tty/internal/frame"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/invariant"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -70,11 +71,11 @@ type Config struct {
 	// key's time to the frame it produced, and the frame rate (W14, D-154).
 	// Nil, and nothing is measured; the app sets it only under
 	// WATCHPOST_DEBUG_TIMING=1, from the same value as the map's Hooks.Timed.
-	FrameTimed func(Timing)
+	FrameTimed func(mapview.Timing)
 	// Map is the map window's hooks, held once: NewDashboard takes the
 	// pointer and clears this field, so nothing reads it after (0.19.6 A-31,
 	// D-77). Nil is a map with no hooks at all.
-	Map          *Hooks
+	Map          *mapview.Hooks
 	KeyOverrides term.KeyMap // user [keys] table (validated at build)
 	// MapRadarSource is the file's word for the lower 48's radar: "iem", or
 	// MRMS, the default (D-83).
@@ -119,12 +120,12 @@ type Config struct {
 	MapPlaybackMs  int
 	Maps           string // the file's words for the map's two Settings (UIPrefs')
 	MapDescription string
-	MapSources     []MapSource     // 0.18.0 W1.12, D-75: what the map contacts and sends, for the Status window (FR-9.4)
-	MapRetention   string          // 0.18.0 W3.8: how long the map's data is kept, and the one stated total (FR-3.5, FR-3.9)
-	MapScale       string          // 0.18.0 W4.3: the file's word for the scale the map opens at
-	MapNearbyKm    int             // 0.18.0 W9.2: the file's nearby distance; 0 is the default
-	MapLayerChoice map[string]bool // 0.18.0 W1.11: the layers switched from their defaults, by key
-	MapLayers      []MapLayer      // 0.18.0 W1.13: the app's registry of layers, in its order
+	MapSources     []MapSource        // 0.18.0 W1.12, D-75: what the map contacts and sends, for the Status window (FR-9.4)
+	MapRetention   string             // 0.18.0 W3.8: how long the map's data is kept, and the one stated total (FR-3.5, FR-3.9)
+	MapScale       string             // 0.18.0 W4.3: the file's word for the scale the map opens at
+	MapNearbyKm    int                // 0.18.0 W9.2: the file's nearby distance; 0 is the default
+	MapLayerChoice map[string]bool    // 0.18.0 W1.11: the layers switched from their defaults, by key
+	MapLayers      []mapview.MapLayer // 0.18.0 W1.13: the app's registry of layers, in its order
 	// MapDetailChoice is the map's detail switched from Watchpost's defaults,
 	// by key (D-65).
 	MapDetailChoice map[string]bool
@@ -652,7 +653,7 @@ type Dashboard struct {
 	// closings, its keymaps and its hooks (map_model.go). A named field, so
 	// nothing of the map's is promoted onto the Dashboard (0.19.6 design MS-1,
 	// D-78, D-81).
-	mapModel MapModel
+	mapModel mapview.MapModel
 	// The UI's and the radio's Settings, each built from the Config by its own
 	// keyed literal (0.19.5 D-14, A-16); the map's are the map model's.
 	// Embedded, so d.reduceMotion and the rest read as they always have.
@@ -930,7 +931,7 @@ func NewDashboard(cfg Config) (Dashboard, error) {
 	if err != nil {
 		return Dashboard{}, fmt.Errorf("console key bindings invalid: %w", err)
 	}
-	mm, err := NewMapModel(cfg.Map, mapWordsOf(cfg), cfg.KeyOverrides)
+	mm, err := mapview.NewMapModel(cfg.Map, mapWordsOf(cfg), cfg.KeyOverrides)
 	if err != nil {
 		return Dashboard{}, err
 	}

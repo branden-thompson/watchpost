@@ -23,7 +23,7 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"github.com/branden-thompson/watchpost/platform/units"
@@ -87,8 +87,8 @@ func (f *fakeTemp) Fetch(_ context.Context, l temperature.Lattice, _ time.Time) 
 
 var tempNow = time.Date(2026, 8, 24, 20, 30, 0, 0, time.UTC)
 
-func tempAsk(forecast bool) tty.MapAsk {
-	return tty.MapAsk{Region: geo.RegionContiguous, View: geo.Box{W: -120, S: 32, E: -115, N: 36}, Forecast: forecast,
+func tempAsk(forecast bool) mapview.MapAsk {
+	return mapview.MapAsk{Region: geo.RegionContiguous, View: geo.Box{W: -120, S: 32, E: -115, N: 36}, Forecast: forecast,
 		Anchor: tempNow.Truncate(time.Hour), Fahrenheit: true}
 }
 
@@ -104,7 +104,7 @@ func TestRadarModeDrawsEachHourDuringItself(t *testing.T) {
 		if sp.From.After(tempNow) {
 			t.Errorf("%s is a forecast hour; no radar frame is in it", o.ID)
 		}
-		if sp.Until.Sub(sp.From) != time.Hour-time.Nanosecond || !strings.HasPrefix(o.ID, tty.TemperatureLayer+"/") {
+		if sp.Until.Sub(sp.From) != time.Hour-time.Nanosecond || !strings.HasPrefix(o.ID, mapview.TemperatureLayer+"/") {
 			t.Errorf("%s spans %v; want its own hour, under the layer's key", o.ID, sp)
 		}
 		hours[sp.From] = true
@@ -118,7 +118,7 @@ func TestRadarModeDrawsEachHourDuringItself(t *testing.T) {
 	if len(hours) != 4 {
 		t.Errorf("%d hours drawn; want the three past and the current one", len(hours))
 	}
-	if !slices.Contains(got.Chips[tty.TemperatureLayer], "O-METEO") {
+	if !slices.Contains(got.Chips[mapview.TemperatureLayer], "O-METEO") {
 		t.Errorf("Open-Meteo drawn without its chip: %v (D-133)", got.Chips)
 	}
 }
@@ -127,7 +127,7 @@ func TestForecastModeDrawsEachDayDuringItsStep(t *testing.T) {
 	src := &fakeTemp{name: "NDFD", now: tempNow}
 	ask := tempAsk(true)
 	got := buildTemperature(context.Background(), src, nil, ask, tempNow, nil)
-	steps := tty.ForecastSteps(ask.Anchor)
+	steps := mapview.ForecastSteps(ask.Anchor)
 	nows := 0
 	for _, o := range got.Overlays {
 		if o.During != steps[0].Span {
@@ -261,7 +261,7 @@ func TestADayTheSourceLacksIsFilledFromOpenMeteo(t *testing.T) {
 		t.Errorf("filled %v; want today's high alone", got.Filled)
 	}
 	notes := strings.Join(got.Notes, " ")
-	if !slices.Contains(got.Chips[tty.TemperatureLayer], "O-METEO") || strings.Contains(notes, "No high for Today") {
+	if !slices.Contains(got.Chips[mapview.TemperatureLayer], "O-METEO") || strings.Contains(notes, "No high for Today") {
 		t.Errorf("the notes are %q, the chips %v; want Open-Meteo's chip and no gap said", notes, got.Chips)
 	}
 	if om.asked == 0 {
@@ -291,7 +291,7 @@ func (n *noGap) Fetch(ctx context.Context, l temperature.Lattice, now time.Time)
 
 func TestTemperatureIsOffByDefault(t *testing.T) {
 	for _, l := range mapLayers {
-		if l.key == tty.TemperatureLayer && l.on {
+		if l.key == mapview.TemperatureLayer && l.on {
 			t.Error("temperature is on by default; D-99 has it off, loaded in the background")
 		}
 	}
@@ -314,7 +314,7 @@ func TestABoxNDFDRefusesFallsBackToOpenMeteo(t *testing.T) {
 		}
 	}
 	notes := strings.Join(got.Notes, " ")
-	if !strings.Contains(notes, "NDFD did not answer") || !strings.Contains(notes, "Open-Meteo") || !slices.Contains(got.Chips[tty.TemperatureLayer], "O-METEO") {
+	if !strings.Contains(notes, "NDFD did not answer") || !strings.Contains(notes, "Open-Meteo") || !slices.Contains(got.Chips[mapview.TemperatureLayer], "O-METEO") {
 		t.Errorf("the fallback was not said and credited: %q, chips %v", notes, got.Chips)
 	}
 }
@@ -345,13 +345,13 @@ func TestWindGridsFollowTheModes(t *testing.T) {
 		if o.Grid.From == nil || o.Grid.Type.Unit != "mph" || math.Abs(o.Grid.Values[0]-10) > 1e-6 || o.Grid.From[0] != 270 {
 			t.Errorf("%s: %v mph from %v (%q); want a vector grid of 10 mph from 270", o.ID, o.Grid.Values[0], o.Grid.From, o.Grid.Type.Unit)
 		}
-		if o.During.Until.Sub(o.During.From) != time.Hour-time.Nanosecond || !strings.HasPrefix(o.ID, tty.WindLayer+"/") {
+		if o.During.Until.Sub(o.During.From) != time.Hour-time.Nanosecond || !strings.HasPrefix(o.ID, mapview.WindLayer+"/") {
 			t.Errorf("%s spans %v", o.ID, o.During)
 		}
 	}
 	ask := tempAsk(true)
 	fc := buildTemperature(context.Background(), src, nil, ask, tempNow, nil)
-	steps := tty.ForecastSteps(ask.Anchor)
+	steps := mapview.ForecastSteps(ask.Anchor)
 	if len(fc.Wind) == 0 || fc.Wind[0].During != steps[0].Span {
 		t.Fatalf("Forecast mode's Now wind is %d grids", len(fc.Wind))
 	}
@@ -367,7 +367,7 @@ func TestWindGridsFollowTheModes(t *testing.T) {
 func TestWindIsOffByDefault(t *testing.T) {
 	found := false
 	for _, l := range mapLayers {
-		if l.key == tty.WindLayer {
+		if l.key == mapview.WindLayer {
 			found = true
 			if l.on {
 				t.Error("wind is on by default; D-110 has it off")
@@ -478,10 +478,10 @@ func TestAFilledDayKeepsItsGust(t *testing.T) {
 }
 
 // sameAnswer is whether two answers are the same as the window reads them:
-// every overlay the one it already holds (tty.SameOverlay - a missing value
+// every overlay the one it already holds (mapview.SameOverlay - a missing value
 // matching a missing one, 0.18.0 D-136), and all else equal.
-func sameAnswer(a, b tty.MapTemperature) bool {
-	lists := func(t *tty.MapTemperature) []*[]tuimaps.Overlay {
+func sameAnswer(a, b mapview.MapTemperature) bool {
+	lists := func(t *mapview.MapTemperature) []*[]tuimaps.Overlay {
 		return []*[]tuimaps.Overlay{&t.Overlays, &t.High, &t.Low, &t.Wind, &t.WindDays, &t.Rain, &t.Feels, &t.FeelsHigh, &t.FeelsLow, &t.Waves, &t.WaveDays}
 	}
 	la, lb := lists(&a), lists(&b)
@@ -490,7 +490,7 @@ func sameAnswer(a, b tty.MapTemperature) bool {
 			return false
 		}
 		for j := range *la[i] {
-			if !tty.SameOverlay((*la[i])[j], (*lb[i])[j]) {
+			if !mapview.SameOverlay((*la[i])[j], (*lb[i])[j]) {
 				return false
 			}
 		}
@@ -576,8 +576,8 @@ func TestNDFDDrawsWhereOpenMeteoRefused(t *testing.T) {
 		if len(got.Overlays) == 0 || len(got.Feels) == 0 || len(got.Wind) == 0 {
 			t.Fatalf("forecast %v: NDFD drew %d temperature, %d feels-like, %d wind grids", forecast, len(got.Overlays), len(got.Feels), len(got.Wind))
 		}
-		if got.Source != "NDFD" || !slices.Equal(got.Chips[tty.TemperatureLayer], []string{"NDFD"}) {
-			t.Errorf("forecast %v: drawn as %q, chips %v; want NDFD's", forecast, got.Source, got.Chips[tty.TemperatureLayer])
+		if got.Source != "NDFD" || !slices.Equal(got.Chips[mapview.TemperatureLayer], []string{"NDFD"}) {
+			t.Errorf("forecast %v: drawn as %q, chips %v; want NDFD's", forecast, got.Source, got.Chips[mapview.TemperatureLayer])
 		}
 		if forecast {
 			continue
@@ -640,7 +640,7 @@ func TestNDFDsDenserLatticeAndOpenMeteosFill(t *testing.T) {
 // THE TEMPERATURE IS COSTED AT NDFD'S ASKS (0.18.0 D-201): the default source's
 // denser lattice, a hundred points an ask, the days and the hour each.
 func TestTheTemperatureIsCostedAtNDFDsAsks(t *testing.T) {
-	in := mapInputs{region: geo.RegionContiguous, view: tty.MapView(regionBox(geo.RegionContiguous))}
+	in := mapInputs{region: geo.RegionContiguous, view: mapview.MapView(regionBox(geo.RegionContiguous))}
 	bytes, asks := tempLayerCost(in)
 	boxes := len(fieldBoxes(in.region, in.view))
 	l := temperature.NDFDLatticeFor("us", regionBox(geo.RegionContiguous))

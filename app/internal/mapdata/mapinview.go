@@ -20,7 +20,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/agememo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -48,7 +48,7 @@ const areaFetchLimit = 20 * time.Second
 // what was remembered is read, whatever its age (the estimate). A failed ask
 // is the error, and the diagnostics are told (0.18.0 D-124); the station's own
 // alerts still draw.
-func (fd *Feeds) viewAlerts(ctx context.Context, v tty.MapView, fetch bool) ([]snapshot.Alert, error) {
+func (fd *Feeds) viewAlerts(ctx context.Context, v mapview.MapView, fetch bool) ([]snapshot.Alert, error) {
 	areas := fd.areasOf.of(fd.idx, v)
 	key := strings.Join(areas, ",")
 	if !fetch {
@@ -89,7 +89,7 @@ func errKind(err error) string {
 // inViewOnly keeps the alerts the view shows: a polygon that meets the view,
 // and every alert that names zones (the areas asked for hold them; the map
 // clips what lies outside).
-func inViewOnly(alerts []snapshot.Alert, v tty.MapView) []snapshot.Alert {
+func inViewOnly(alerts []snapshot.Alert, v mapview.MapView) []snapshot.Alert {
 	var out []snapshot.Alert
 	for _, a := range alerts {
 		if a.Area.Empty() || shapeMeets(a, v) {
@@ -100,7 +100,7 @@ func inViewOnly(alerts []snapshot.Alert, v tty.MapView) []snapshot.Alert {
 }
 
 // shapeMeets reports whether an alert's polygon's box meets the view.
-func shapeMeets(a snapshot.Alert, v tty.MapView) bool {
+func shapeMeets(a snapshot.Alert, v mapview.MapView) bool {
 	w, s, e, n := 180.0, 90.0, -180.0, -90.0
 	for _, poly := range a.Area {
 		for _, ring := range poly {
@@ -120,14 +120,14 @@ const viewSamples = 5
 // feed's goroutines and the window's at once.
 type lastViewAreas struct {
 	mu    sync.Mutex
-	view  tty.MapView
+	view  mapview.MapView
 	areas []string
 	held  bool
 }
 
 // of is the view's area codes: the last answer when the view is the last
 // one asked, else worked out and kept. The slice is shared: read-only.
-func (l *lastViewAreas) of(idx *geodata.Index, v tty.MapView) []string {
+func (l *lastViewAreas) of(idx *geodata.Index, v mapview.MapView) []string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.held && l.view == v {
@@ -140,7 +140,7 @@ func (l *lastViewAreas) of(idx *geodata.Index, v tty.MapView) []string {
 // viewAreas is the NWS area codes a view touches, sorted: each sample point's
 // state, from the nearest town, or where there is none, the marine area it
 // lies in.
-func viewAreas(idx *geodata.Index, v tty.MapView) []string {
+func viewAreas(idx *geodata.Index, v mapview.MapView) []string {
 	seen := map[string]bool{}
 	for i := range viewSamples {
 		for j := range viewSamples {

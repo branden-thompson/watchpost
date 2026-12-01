@@ -8,6 +8,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
 // THE HISTORY'S RETENTION IS THE DATA TAB'S PRESETS, WRITTEN ON CLOSE (D-175):
@@ -46,7 +47,7 @@ func TestTheHistorysRetentionIsChosenOnTheDataTab(t *testing.T) {
 // the row says so.
 func TestClearingTheHistoryAsksFirst(t *testing.T) {
 	var problems []string
-	d := setupGoldenWith(t, 133, 44, false, rowHistoryClear, &Hooks{MapProblem: func(p string) { problems = append(problems, p) }})
+	d := setupGoldenWith(t, 133, 44, false, rowHistoryClear, &mapview.Hooks{MapProblem: func(p string) { problems = append(problems, p) }})
 	cleared := 0
 	d.cfg.ClearHistory = func() error { cleared++; return nil }
 	m, _, _ := d.setupRowKey(tea.KeyPressMsg{Code: ' ', Text: " "})

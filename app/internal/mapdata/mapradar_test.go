@@ -19,7 +19,7 @@ import (
 	tuimaps "github.com/branden-thompson/go-tuimaps"
 
 	"github.com/branden-thompson/watchpost/domains/radar"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 )
@@ -123,13 +123,13 @@ func TestTheSourceIsMRMSUnlessIEMIsChosenForTheLower48(t *testing.T) {
 	mrms := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous, geo.RegionHawaii}, times: times, png: png,
 		fail: map[time.Time]bool{times[len(times)-2]: true}}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: iem, mrms: mrms}}
-	socal := tty.MapView{W: -119.6, S: 32.1, E: -115.0, N: 34.2}
-	got := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: socal})
+	socal := mapview.MapView{W: -119.6, S: 32.1, E: -115.0, N: 34.2}
+	got := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionContiguous, View: socal})
 	if got.Source != "MRMS" || got.Note != "" || len(got.Overlays) == 0 { // its colours approximate: the Status window's and the chip's MRMS≈ (0.18.0 D-132)
 		t.Fatalf("the default is %+v", got)
 	}
 	for _, o := range got.Overlays {
-		if !strings.HasPrefix(o.ID, tty.RadarLayer+"/us-") || o.Image == nil || len(o.Image.Frames) != 24 {
+		if !strings.HasPrefix(o.ID, mapview.RadarLayer+"/us-") || o.Image == nil || len(o.Image.Frames) != 24 {
 			t.Fatalf("the loop is %s with %v", o.ID, o.Image)
 		}
 		if f := o.Image.Frames[22]; !f.Gap || f.PNG != nil {
@@ -139,17 +139,17 @@ func TestTheSourceIsMRMSUnlessIEMIsChosenForTheLower48(t *testing.T) {
 			t.Error("the newest frame is missing")
 		}
 	}
-	if got := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: socal, RadarIEM: true}); got.Source != "IEM" || got.Note != "" {
+	if got := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionContiguous, View: socal, RadarIEM: true}); got.Source != "IEM" || got.Note != "" {
 		t.Errorf("IEM chosen for the lower 48 gives %s (%q)", got.Source, got.Note)
 	}
-	if got := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionHawaii, View: socal, RadarIEM: true}); got.Source != "MRMS" {
+	if got := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionHawaii, View: socal, RadarIEM: true}); got.Source != "MRMS" {
 		t.Errorf("Hawaii with IEM chosen gives %q; IEM does not cover it", got.Source)
 	}
-	if got := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionSamoa, View: socal}); got.Source != "" || got.Note != "No radar covers American Samoa." || len(got.Overlays) != 0 {
+	if got := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionSamoa, View: socal}); got.Source != "" || got.Note != "No radar covers American Samoa." || len(got.Overlays) != 0 {
 		t.Errorf("American Samoa gives %+v", got)
 	}
 	was := iem.asks
-	whole := fd.mapRadar(context.Background(), tty.MapAsk{Region: geo.RegionContiguous, View: socal, RadarIEM: true})
+	whole := fd.mapRadar(context.Background(), mapview.MapAsk{Region: geo.RegionContiguous, View: socal, RadarIEM: true})
 	if iem.asks-was != 24*len(whole.Overlays) || len(whole.Overlays) == 0 || len(whole.Overlays[0].Image.Frames) != 24 {
 		t.Errorf("the whole loop fetched %d frames for %d boxes; want 24 a box (D-85)", iem.asks-was, len(whole.Overlays))
 	}
@@ -180,7 +180,7 @@ func TestALoopShowingNothingIsCheckedAgainstTheOtherSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	times := grid5(30, time.Date(2026, 9, 26, 13, 30, 0, 0, time.UTC))
-	socal := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -119.6, S: 32.1, E: -115.0, N: 34.2}, RadarIEM: true}
+	socal := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -119.6, S: 32.1, E: -115.0, N: 34.2}, RadarIEM: true}
 	iem := &fakeRadar{name: "IEM", regions: []string{geo.RegionContiguous}, times: times, png: clear}
 	mrms := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous}, times: times, png: echo}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: iem, mrms: mrms}}
@@ -227,7 +227,7 @@ func TestTheRadarAsksForAndKeepsWhatFits(t *testing.T) {
 	times := grid5(30, time.Date(2026, 9, 26, 13, 30, 0, 0, time.UTC))
 	src := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous}, times: times, png: big.Bytes()}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: &fakeRadar{name: "IEM"}, mrms: src}}
-	corners := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -97, S: 35, E: -94, N: 39}}
+	corners := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -97, S: 35, E: -94, N: 39}}
 	boxes := radar.BoxesFor(corners.Region, corners.View)
 	got := fd.mapRadar(context.Background(), corners)
 	if len(boxes) != 4 || len(got.Overlays) != 4 {
@@ -304,9 +304,9 @@ func TestTheLoopRunsOnPastNow(t *testing.T) {
 	h := radar.NewHRRR(get, "")
 	box := radar.Box{Name: "us", W: -126, S: 23, E: -65, N: 51, Cols: 600, Rows: 276}
 	newest := time.Date(2026, 9, 27, 19, 40, 0, 0, time.UTC)
-	observed := tuimaps.RadarImage(tty.RadarLayer+"/us", tuimaps.Image{Frames: []tuimaps.LoopFrame{{Valid: newest, Gap: true}}, Provider: tuimaps.ProviderIEM,
+	observed := tuimaps.RadarImage(mapview.RadarLayer+"/us", tuimaps.Image{Frames: []tuimaps.LoopFrame{{Valid: newest, Gap: true}}, Provider: tuimaps.ProviderIEM,
 		West: box.W, South: box.S, East: box.E, North: box.N, Projection: tuimaps.PlateCarree}, newest)
-	out := joinForecast(tty.MapRadar{Overlays: []tuimaps.Overlay{observed}, Source: "MRMS"}, fetchForecast(context.Background(), nil, h, []radar.Box{box}, newest, newest.Add(3*time.Hour)), newest)
+	out := joinForecast(mapview.MapRadar{Overlays: []tuimaps.Overlay{observed}, Source: "MRMS"}, fetchForecast(context.Background(), nil, h, []radar.Box{box}, newest, newest.Add(3*time.Hour)), newest)
 	if out.Ahead != "HRRR" || len(out.Overlays) != 2 {
 		t.Fatalf("ahead %q, %d loops; want HRRR and a forecast loop beside the observed", out.Ahead, len(out.Overlays))
 	}
@@ -314,7 +314,7 @@ func TestTheLoopRunsOnPastNow(t *testing.T) {
 		t.Errorf("the observed loop is drawn during %v; want until its newest frame", out.Overlays[0].During)
 	}
 	fc := out.Overlays[1]
-	if !strings.HasPrefix(fc.ID, tty.RadarLayer+"/fc-") || fc.During.From != fc.Image.Frames[0].Valid {
+	if !strings.HasPrefix(fc.ID, mapview.RadarLayer+"/fc-") || fc.During.From != fc.Image.Frames[0].Valid {
 		t.Errorf("the forecast loop %s is drawn during %v", fc.ID, fc.During)
 	}
 	if n := len(fc.Image.Frames); n != 12 || get.frames != 12 {
@@ -387,7 +387,7 @@ func TestTheObservedLoopIsNeverHeldForHRRR(t *testing.T) {
 		run: []byte(`{"model_init_utc": "` + now.Truncate(time.Hour).Add(-time.Hour).Format(time.RFC3339) + `"}`)}
 	src := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous}, times: times, png: png}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: &fakeRadar{name: "IEM"}, mrms: src, hrrr: radar.NewHRRR(get, "")}}
-	ask := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
+	ask := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
 	first := fd.mapRadar(context.Background(), ask) // HRRR's frames held back: the observed loop comes anyway
 	if len(first.Overlays) == 0 || first.Ahead != "" || first.AheadIn != aheadSoon {
 		t.Fatalf("the first answer: %d loops, ahead %q, again in %v; want the observed loop alone, asked again in %v", len(first.Overlays), first.Ahead, first.AheadIn, aheadSoon)
@@ -425,9 +425,9 @@ func TestAFailedHRRRIsAskedAgainSoon(t *testing.T) {
 	var mu sync.Mutex
 	rs.ahead.now = func() time.Time { mu.Lock(); defer mu.Unlock(); return clock }
 	fd := &Feeds{mu: &sync.Mutex{}, radar: rs}
-	ask := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
+	ask := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
 	fd.mapRadar(context.Background(), ask)
-	var out tty.MapRadar
+	var out mapview.MapRadar
 	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
 		if out = fd.mapRadar(context.Background(), ask); out.AheadIn > aheadSoon {
 			break
@@ -467,7 +467,7 @@ func TestTheHoursAheadAreFetchedAlongsideTheLoop(t *testing.T) {
 		run: []byte(`{"model_init_utc": "` + now.Truncate(time.Hour).Add(-time.Hour).Format(time.RFC3339) + `"}`)}
 	src := &fakeRadar{name: "MRMS", regions: []string{geo.RegionContiguous}, times: times, png: png, gate: get.asked}
 	fd := &Feeds{mu: &sync.Mutex{}, radar: &radarSources{iem: &fakeRadar{name: "IEM"}, mrms: src, hrrr: radar.NewHRRR(get, "")}}
-	ask := tty.MapAsk{Region: geo.RegionContiguous, View: tty.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
+	ask := mapview.MapAsk{Region: geo.RegionContiguous, View: mapview.MapView{W: -125, S: 24, E: -66, N: 50}, RadarAhead: 3}
 	out := fd.mapRadar(context.Background(), ask) // the observed frames waited for HRRR's first ask: they were asked together
 	for deadline := time.Now().Add(10 * time.Second); out.Ahead != "HRRR" && time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
 		out = fd.mapRadar(context.Background(), ask) // 0.18.0 D-204: the hours ahead join when they land

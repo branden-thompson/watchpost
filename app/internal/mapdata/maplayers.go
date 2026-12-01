@@ -21,7 +21,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -34,7 +34,7 @@ type mapInputs struct {
 	inView []snapshot.Alert   // the view's alerts, which the map draws whoever holds them
 	quakes []globalfeed.Event // the ticker's earthquakes in view (0.18.0 D-80), fetched by the ticker, never here
 	region string             // the region the view is bound to, and the view: the radar's estimate reads both (0.18.0 W8.15)
-	view   tty.MapView
+	view   mapview.MapView
 	ahead  int // the radar's hours ahead (0.18.0 D-114), which its estimate counts
 	// forecast is Forecast mode (0.18.0 D-94): its rain and snow cost a request a
 	// box, which Radar mode never makes (0.18.0 D-117).
@@ -60,7 +60,7 @@ type mapInputs struct {
 	alertCategoriesOff []string
 	// part is which part of the feed is wanted (0.18.0 D-268); inViewFailed says
 	// the view's alerts could not be asked (0.18.0 D-266).
-	part         tty.FeedPart
+	part         mapview.FeedPart
 	inViewFailed bool
 	// switchedOn is the window's switches, for an estimate that counts only
 	// what is on - an alert category among them (0.18.0 D-149); nil counts all.
@@ -70,20 +70,20 @@ type mapInputs struct {
 
 // mapInputs are the inputs for the estimate, on the UI goroutine: the view's
 // alerts as remembered, never fetched.
-func (fd *Feeds) mapInputs(ask tty.MapAsk) mapInputs {
+func (fd *Feeds) mapInputs(ask mapview.MapAsk) mapInputs {
 	return fd.inputsFor(context.Background(), ask, false)
 }
 
 // mapInputsFetching is mapInputs for the feed, off the UI goroutine: it may
 // ask the service for the view's areas (0.18.0 D-66).
-func (fd *Feeds) mapInputsFetching(ctx context.Context, ask tty.MapAsk) mapInputs {
+func (fd *Feeds) mapInputsFetching(ctx context.Context, ask mapview.MapAsk) mapInputs {
 	return fd.inputsFor(ctx, ask, true)
 }
 
 // inputsFor is the inputs for an ask, fetching the view's areas only when
 // fetch is on. THE MAP DRAWS WHAT IS REAL IN VIEW (0.18.0 D-76): there is no scope
 // to choose.
-func (fd *Feeds) inputsFor(ctx context.Context, ask tty.MapAsk, fetch bool) mapInputs {
+func (fd *Feeds) inputsFor(ctx context.Context, ask mapview.MapAsk, fetch bool) mapInputs {
 	in := mapInputs{snap: ask.Snap, place: ask.Place, region: ask.Region, view: ask.View, ahead: ask.RadarAhead, forecast: ask.Forecast,
 		quakeFeed: ask.QuakeFeed, clock: ask.Clock, imperial: ask.Fahrenheit, anchor: ask.Anchor, fireMode: ask.FireMode,
 		alertsOff: ask.AlertsOff, alertCategoriesOff: ask.AlertCategoriesOff, part: ask.Part}
@@ -111,7 +111,7 @@ const layerInputLimit = 10 * time.Second
 // Each goroutine writes its own field alone, and all are joined before the
 // feed reads any; each request still goes through its lane's pacing, so no
 // host is asked faster. Six at most, one an input - never one a thing.
-func (fd *Feeds) fetchInputs(ctx context.Context, ask tty.MapAsk, in *mapInputs) {
+func (fd *Feeds) fetchInputs(ctx context.Context, ask mapview.MapAsk, in *mapInputs) {
 	var wg sync.WaitGroup
 	run := func(name string, f func()) {
 		wg.Add(1)
@@ -121,13 +121,13 @@ func (fd *Feeds) fetchInputs(ctx context.Context, ask tty.MapAsk, in *mapInputs)
 			f()
 		}()
 	}
-	if ask.Part != tty.FeedLayers {
+	if ask.Part != mapview.FeedLayers {
 		run("alerts", func() {
 			alerts, err := fd.viewAlerts(ctx, ask.View, true)
 			in.inView, in.inViewFailed = inViewOnly(alerts, ask.View), err != nil
 		})
 	}
-	if ask.Part != tty.FeedAlerts {
+	if ask.Part != mapview.FeedAlerts {
 		// EACH OTHER LAYER HAS ITS OWN BOUND (0.18.0 D-268): a hung host delays its
 		// layer alone, never the alerts, which are asked apart.
 		lctx, cancel := context.WithTimeout(ctx, layerInputLimit)
@@ -161,7 +161,7 @@ func (in mapInputs) withInView() *snapshot.Snapshot {
 }
 
 // mapCost is the window's estimate: the registry's, over the ask's inputs.
-func (fd *Feeds) mapCost(ask tty.MapAsk, on func(key string) bool) tty.MapCost {
+func (fd *Feeds) mapCost(ask mapview.MapAsk, on func(key string) bool) mapview.MapCost {
 	return refreshCost(fd.mapInputs(ask), on)
 }
 
@@ -203,10 +203,10 @@ func registerMapLayer(l mapLayer) {
 func registerMapSource(s mapSource) { mapSources = append(mapSources, s) }
 
 // windowLayers are the registered layers as the window's Settings shows them.
-func windowLayers() []tty.MapLayer {
-	out := make([]tty.MapLayer, 0, len(mapLayers))
+func windowLayers() []mapview.MapLayer {
+	out := make([]mapview.MapLayer, 0, len(mapLayers))
 	for _, l := range mapLayers {
-		out = append(out, tty.MapLayer{Key: l.key, Label: l.label, On: l.on, Chips: l.chips})
+		out = append(out, mapview.MapLayer{Key: l.key, Label: l.label, On: l.on, Chips: l.chips})
 	}
 	return out
 }
@@ -215,8 +215,8 @@ func windowLayers() []tty.MapLayer {
 // layers switched on, as if nothing were held (0.18.0 FR-9.2): each layer's own
 // requests. The basemap is not a refresh's - it is fetched once per view and
 // kept for its retention.
-func refreshCost(in mapInputs, on func(key string) bool) tty.MapCost {
-	var out tty.MapCost
+func refreshCost(in mapInputs, on func(key string) bool) mapview.MapCost {
+	var out mapview.MapCost
 	in.switchedOn = on // the alerts' categories, each its own switch (0.18.0 D-149)
 	for _, l := range mapLayers {
 		if l.cost == nil || !on(l.key) {

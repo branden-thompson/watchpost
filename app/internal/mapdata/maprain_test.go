@@ -21,7 +21,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/radar"
 	"github.com/branden-thompson/watchpost/domains/temperature"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/history"
 	"github.com/branden-thompson/watchpost/platform/httpx"
@@ -81,9 +81,9 @@ func TestTheHoursAheadOutsideTheLower48AreModelRain(t *testing.T) {
 	newest := time.Date(2026, 9, 27, 20, 40, 0, 0, time.UTC)
 	get := &omRain{start: time.Date(2026, 9, 27, 20, 0, 0, 0, time.UTC), hours: 5, rate: 5}
 	om := temperature.NewOpenMeteo(get, "")
-	observed := tuimaps.RadarImage(tty.RadarLayer+"/hi", tuimaps.Image{Frames: []tuimaps.LoopFrame{{Valid: newest, Gap: true}},
+	observed := tuimaps.RadarImage(mapview.RadarLayer+"/hi", tuimaps.Image{Frames: []tuimaps.LoopFrame{{Valid: newest, Gap: true}},
 		Provider: tuimaps.ProviderMRMS, West: -164, South: 15, East: -151, North: 26, Projection: tuimaps.PlateCarree}, newest)
-	out := withModelRain(context.Background(), tty.MapRadar{Overlays: []tuimaps.Overlay{observed}, Source: "MRMS"}, om,
+	out := withModelRain(context.Background(), mapview.MapRadar{Overlays: []tuimaps.Overlay{observed}, Source: "MRMS"}, om,
 		geo.RegionHawaii, geo.Box{}, newest, newest.Add(3*time.Hour))
 	if out.Ahead != "Open-Meteo" || len(out.Overlays) != 2 {
 		t.Fatalf("ahead %q, %d loops; want Open-Meteo and a forecast loop beside the observed", out.Ahead, len(out.Overlays))
@@ -96,7 +96,7 @@ func TestTheHoursAheadOutsideTheLower48AreModelRain(t *testing.T) {
 	}
 	fc := out.Overlays[1]
 	img := fc.Image
-	if !strings.HasPrefix(fc.ID, tty.RadarLayer+"/fc-") || len(img.Table) == 0 || !img.Exact || fc.During.From != img.Frames[0].Valid {
+	if !strings.HasPrefix(fc.ID, mapview.RadarLayer+"/fc-") || len(img.Table) == 0 || !img.Exact || fc.During.From != img.Frames[0].Valid {
 		t.Fatalf("the forecast loop %s: table of %d, exact %v, during %v", fc.ID, len(img.Table), img.Exact, fc.During)
 	}
 	var times []string
@@ -110,7 +110,7 @@ func TestTheHoursAheadOutsideTheLower48AreModelRain(t *testing.T) {
 		t.Errorf("the frames are at %v; want each hour after the newest observed, to the horizon", times)
 	}
 	onTheHour := time.Date(2026, 9, 27, 21, 0, 0, 0, time.UTC) // a newest frame on the hour: that hour is observed, never forecast too
-	again := withModelRain(context.Background(), tty.MapRadar{Overlays: []tuimaps.Overlay{observed}}, om, geo.RegionHawaii, geo.Box{}, onTheHour, onTheHour.Add(2*time.Hour))
+	again := withModelRain(context.Background(), mapview.MapRadar{Overlays: []tuimaps.Overlay{observed}}, om, geo.RegionHawaii, geo.Box{}, onTheHour, onTheHour.Add(2*time.Hour))
 	if first := again.Overlays[len(again.Overlays)-1].Image.Frames[0].Valid; !first.After(onTheHour) {
 		t.Errorf("with the newest observed frame at 21:00 the hours ahead begin at %v; want after it", first.Format("15:04"))
 	}
@@ -180,12 +180,12 @@ func rainDaysGet() *omRain {
 func TestForecastModeDrawsEachDaysRainWithItsTotals(t *testing.T) {
 	ask := tempAsk(true)
 	ask.Fahrenheit = true
-	out := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, nil)
+	out := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, nil)
 	boxes := len(fieldBoxes(ask.Region, ask.View))
 	if len(out.Rain) != boxes*(1+temperature.Days) {
 		t.Fatalf("%d rain grids for %d boxes; want Now and seven days each", len(out.Rain), boxes)
 	}
-	steps := tty.ForecastSteps(ask.Anchor)
+	steps := mapview.ForecastSteps(ask.Anchor)
 	marks := map[string]bool{}
 	for _, o := range out.Rain {
 		g := o.Grid
@@ -211,7 +211,7 @@ func TestForecastModeDrawsEachDaysRainWithItsTotals(t *testing.T) {
 	if !marks["d0 1.0in"] || !marks["d1 *2.0in"] {
 		t.Errorf("the totals marked are %v; want an inch of rain on day 1 and two of snow, marked apart, on day 2", marks)
 	}
-	if got := strings.Join(out.Chips[tty.RainLayer], "/"); got != "O-METEO" {
+	if got := strings.Join(out.Chips[mapview.RainLayer], "/"); got != "O-METEO" {
 		t.Errorf("the rain's badge names %q; want Open-Meteo (D-133)", got)
 	}
 }
@@ -301,13 +301,13 @@ func (n *ndfdTotalsGet) GetText(_ context.Context, rawURL string, _ ...httpx.Opt
 func TestNDFDsTotalsDrawTheRainWhenOpenMeteoRefuses(t *testing.T) {
 	ask := tempAsk(true)
 	nd := &ndfdTotalsGet{}
-	out := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow,
+	out := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow,
 		&rainRescue{ndfd: temperature.NewNDFD(nd, "")})
 	boxes := len(fieldBoxes(ask.Region, ask.View))
 	if len(out.Rain) != boxes*4 || nd.asks != boxes {
 		t.Fatalf("%d grids from %d asks for %d boxes; want today and three days each, NDFD asked once a box", len(out.Rain), nd.asks, boxes)
 	}
-	steps := tty.ForecastSteps(ask.Anchor)
+	steps := mapview.ForecastSteps(ask.Anchor)
 	snow := false
 	for _, o := range out.Rain {
 		if o.Grid.Type.Preset != "qpf" || o.Grid.Type.Unit != "mm" {
@@ -325,10 +325,10 @@ func TestNDFDsTotalsDrawTheRainWhenOpenMeteoRefuses(t *testing.T) {
 	if !snow {
 		t.Error("day 2's two inches of snow are not marked apart")
 	}
-	if got := strings.Join(out.Chips[tty.RainLayer], "/"); got != "NDFD" {
+	if got := strings.Join(out.Chips[mapview.RainLayer], "/"); got != "NDFD" {
 		t.Errorf("the rain's badge names %q; want NDFD", got)
 	}
-	if !slices.ContainsFunc(out.LayerNotes[tty.RainLayer], func(n string) bool { return strings.Contains(n, "NDFD") }) {
+	if !slices.ContainsFunc(out.LayerNotes[mapview.RainLayer], func(n string) bool { return strings.Contains(n, "NDFD") }) {
 		t.Errorf("no rain note says the totals are NDFD's: %v", out.LayerNotes)
 	}
 }
@@ -341,11 +341,11 @@ func TestNDFDsTotalsDrawTheRainWhenOpenMeteoRefuses(t *testing.T) {
 func TestOpenMeteosRainDaysAreRecordedAndReplayed(t *testing.T) {
 	ask := tempAsk(true)
 	store := history.Open(t.TempDir(), func() time.Time { return tempNow }, omRainDays)
-	withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{store: store})
+	withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{store: store})
 	boxes := len(fieldBoxes(ask.Region, ask.View))
-	alone := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, &rainRescue{store: store})
-	if len(alone.Rain) != boxes*temperature.Days || strings.Join(alone.Chips[tty.RainLayer], "/") != "RECORDED" {
-		t.Fatalf("without NDFD, %d grids, chips %v; want the seven recorded days each, RECORDED", len(alone.Rain), alone.Chips[tty.RainLayer])
+	alone := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, &rainRescue{store: store})
+	if len(alone.Rain) != boxes*temperature.Days || strings.Join(alone.Chips[mapview.RainLayer], "/") != "RECORDED" {
+		t.Fatalf("without NDFD, %d grids, chips %v; want the seven recorded days each, RECORDED", len(alone.Rain), alone.Chips[mapview.RainLayer])
 	}
 	marks := map[string]bool{}
 	for _, o := range alone.Rain {
@@ -362,7 +362,7 @@ func TestOpenMeteosRainDaysAreRecordedAndReplayed(t *testing.T) {
 		t.Errorf("the recorded totals marked are %v; want day 1's inch of rain and day 2's two of snow", marks)
 	}
 	nd := &ndfdTotalsGet{}
-	both := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow,
+	both := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow,
 		&rainRescue{ndfd: temperature.NewNDFD(nd, ""), store: store})
 	qpf, radar := 0, 0
 	for _, o := range both.Rain {
@@ -373,10 +373,10 @@ func TestOpenMeteosRainDaysAreRecordedAndReplayed(t *testing.T) {
 			radar++
 		}
 	}
-	if qpf != boxes*4 || radar != boxes*(temperature.Days-4) || strings.Join(both.Chips[tty.RainLayer], "/") != "NDFD/RECORDED" {
-		t.Errorf("with NDFD: %d of its days, %d recorded, chips %v; want four and three a box, NDFD then RECORDED", qpf, radar, both.Chips[tty.RainLayer])
+	if qpf != boxes*4 || radar != boxes*(temperature.Days-4) || strings.Join(both.Chips[mapview.RainLayer], "/") != "NDFD/RECORDED" {
+		t.Errorf("with NDFD: %d of its days, %d recorded, chips %v; want four and three a box, NDFD then RECORDED", qpf, radar, both.Chips[mapview.RainLayer])
 	}
-	cold := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, nil)
+	cold := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(refusingGet{}, ""), ask, tempNow, nil)
 	if len(cold.Rain) != 0 || len(cold.Problems) == 0 {
 		t.Error("with nothing to fall back on, a refused rain drew something, or said nothing")
 	}
@@ -393,7 +393,7 @@ func TestNDFDsTotalsAreTheRainsFirstDays(t *testing.T) {
 	for _, full := range []bool{false, true} {
 		ask.RainFull = full
 		om := rainDaysGet()
-		got := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(om, ""), ask, tempNow, &rainRescue{ndfd: temperature.NewNDFD(&ndfdTotalsGet{}, "")})
+		got := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(om, ""), ask, tempNow, &rainRescue{ndfd: temperature.NewNDFD(&ndfdTotalsGet{}, "")})
 		qpf, radar := 0, 0
 		for _, o := range got.Rain {
 			switch o.Grid.Type.Preset {
@@ -406,7 +406,7 @@ func TestNDFDsTotalsAreTheRainsFirstDays(t *testing.T) {
 		if qpf != boxes*4 || radar != boxes*(1+temperature.Days-4) {
 			t.Errorf("full %v: %d of NDFD's days and %d of Open-Meteo's grids; want four, and Now with three days, a box", full, qpf, radar)
 		}
-		if chips := strings.Join(got.Chips[tty.RainLayer], "/"); chips != "O-METEO/NDFD" {
+		if chips := strings.Join(got.Chips[mapview.RainLayer], "/"); chips != "O-METEO/NDFD" {
 			t.Errorf("full %v: the badge names %q; want both", full, chips)
 		}
 		most := 0
@@ -422,8 +422,8 @@ func TestNDFDsTotalsAreTheRainsFirstDays(t *testing.T) {
 		}
 	}
 	ask.RainFull = false
-	down := withRainDays(context.Background(), tty.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{ndfd: temperature.NewNDFD(refusingGet{}, "")})
-	if len(down.Rain) != boxes*(1+temperature.Days) || strings.Join(down.Chips[tty.RainLayer], "/") != "O-METEO" {
-		t.Errorf("NDFD refusing: %d grids, chips %v; want Open-Meteo's Now and seven days a box, O-METEO alone", len(down.Rain), down.Chips[tty.RainLayer])
+	down := withRainDays(context.Background(), mapview.MapTemperature{}, temperature.NewOpenMeteo(rainDaysGet(), ""), ask, tempNow, &rainRescue{ndfd: temperature.NewNDFD(refusingGet{}, "")})
+	if len(down.Rain) != boxes*(1+temperature.Days) || strings.Join(down.Chips[mapview.RainLayer], "/") != "O-METEO" {
+		t.Errorf("NDFD refusing: %d grids, chips %v; want Open-Meteo's Now and seven days a box, O-METEO alone", len(down.Rain), down.Chips[mapview.RainLayer])
 	}
 }

@@ -17,7 +17,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/domains/marine/coops"
 	"github.com/branden-thompson/watchpost/domains/marine/ndbc"
-	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/geo"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/render"
@@ -25,7 +25,7 @@ import (
 )
 
 // marineView is off Southern California.
-var marineView = tty.MapView{W: -121, S: 32, E: -117, N: 34.5}
+var marineView = mapview.MapView{W: -121, S: 32, E: -117, N: 34.5}
 
 // TestBuoysAreDrawnWithTheirReadings is 0.18.0 D-127: each station that read in the
 // last two hours and is in view, a marker in the buoy's role labelled with its
@@ -43,7 +43,7 @@ func TestBuoysAreDrawnWithTheirReadings(t *testing.T) {
 	labels := func(imperial bool) map[string]string {
 		out := map[string]string{}
 		o, _ := buoyOverlay(obs, marineView, now, imperial)
-		if !strings.HasPrefix(o.ID, tty.BuoyLayer+"/") {
+		if !strings.HasPrefix(o.ID, mapview.BuoyLayer+"/") {
 			t.Errorf("the buoys are in overlay %q; want the Buoys row's", o.ID)
 		}
 		for _, f := range o.Features {
@@ -117,7 +117,7 @@ func TestTheSeasStationsAreAskedOnlyWhileOn(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView}
 	if in := fd.mapInputsFetching(context.Background(), ask); len(paths) != 0 || len(in.buoys) != 0 || len(in.tides) != 0 {
 		t.Fatalf("with both rows off the map asked %v", paths)
 	}
@@ -135,14 +135,14 @@ func TestTheSeasStationsAreAskedOnlyWhileOn(t *testing.T) {
 			t.Errorf("%s is not timed as a thing so now", o.ID)
 		}
 	}
-	if !kinds[tty.BuoyLayer] || !kinds[tty.TideLayer] {
+	if !kinds[mapview.BuoyLayer] || !kinds[mapview.TideLayer] {
 		t.Errorf("the feed carries %v; want buoys and tides", kinds)
 	}
 }
 
 // TestTheSeasStationsAreCostedAndNamed is 0.18.0 D-23 and FR-9.4 for D-127, D-128.
 func TestTheSeasStationsAreCostedAndNamed(t *testing.T) {
-	for _, key := range []string{tty.BuoyLayer, tty.TideLayer} {
+	for _, key := range []string{mapview.BuoyLayer, mapview.TideLayer} {
 		found := false
 		for _, l := range mapLayers {
 			if l.key == key {
@@ -203,9 +203,9 @@ func TestTheTidesEstimateCountsTheStationsInView(t *testing.T) {
 	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{tides}}
 	// A view that holds some of the fixture's stations and not others, so a
 	// count of every station held cannot pass for the count in view.
-	view := tty.MapView{W: -117.5, S: 32, E: -117, N: 34.5}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: view, Tides: true}
-	tidesOnly := func(k string) bool { return k == tty.TideLayer }
+	view := mapview.MapView{W: -117.5, S: 32, E: -117, N: 34.5}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: view, Tides: true}
+	tidesOnly := func(k string) bool { return k == mapview.TideLayer }
 	if got := fd.mapCost(ask, tidesOnly); got.Requests != 0 || asked != 0 {
 		t.Fatalf("with no stations held the estimate is %+v and asked %d times", got, asked)
 	}
@@ -245,7 +245,7 @@ func TestTheSeasStationsThatDidNotAnswerGoToTheDiagnostics(t *testing.T) {
 	defer srv.Close()
 	c, _ := httpx.New(httpx.Config{UserAgent: "t (t@example.com)", RatePerSec: 1000, MaxRetries: 0})
 	fd := &Feeds{mu: &sync.Mutex{}, marine: []snapshot.Provider{ndbc.New(c, srv.URL), coops.New(c, srv.URL)}}
-	ask := tty.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView, Buoys: true, Tides: true}
+	ask := mapview.MapAsk{Snap: &snapshot.Snapshot{}, Region: geo.RegionContiguous, View: marineView, Buoys: true, Tides: true}
 	if in := fd.mapInputsFetching(context.Background(), ask); len(in.buoys) != 0 || len(in.tides) != 0 {
 		t.Fatalf("sources that did not answer drew %d buoys, %d tide stations", len(in.buoys), len(in.tides))
 	}

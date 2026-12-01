@@ -8,6 +8,7 @@ package tty
 import (
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/term"
 )
 
@@ -16,8 +17,8 @@ import (
 const actMap term.Action = "map.toggle"
 
 // mapEnv is what the map reads of the Dashboard, for one call.
-func (d Dashboard) mapEnv() MapEnv {
-	return MapEnv{
+func (d Dashboard) mapEnv() mapview.MapEnv {
+	return mapview.MapEnv{
 		Window:       mapModalOf(d.modal),
 		Shown:        d.mapShown(),
 		Width:        d.width,
@@ -27,7 +28,7 @@ func (d Dashboard) mapEnv() MapEnv {
 		NoColor:      d.cfg.NoColor,
 		Surface:      d.surface,
 		Pick:         d.pick(),
-		Station:      MapStation{Transmitter: d.cfg.Transmitter, RadiusMi: d.cfg.ServiceRadiusMi},
+		Station:      mapview.MapStation{Transmitter: d.cfg.Transmitter, RadiusMi: d.cfg.ServiceRadiusMi},
 		Layers:       d.cfg.MapLayers,
 		Keys:         d.keys,
 		Scroll:       d.modalScroll,
@@ -39,29 +40,29 @@ func (d Dashboard) mapEnv() MapEnv {
 // mapWindows is the map's windows as the Dashboard holds them, by the map's
 // own: the one table both translations read (0.19.6 design MS-2).
 var mapWindows = [...]modal{
-	MapModalNone:      modalNone,
-	MapModalMap:       modalMap,
-	MapModalPropAck:   modalPropAck,
-	MapModalPropChart: modalPropChart,
-	MapModalPropFind:  modalPropFind,
-	MapModalPropFreq:  modalPropFreq,
+	mapview.MapModalNone:      modalNone,
+	mapview.MapModalMap:       modalMap,
+	mapview.MapModalPropAck:   modalPropAck,
+	mapview.MapModalPropChart: modalPropChart,
+	mapview.MapModalPropFind:  modalPropFind,
+	mapview.MapModalPropFreq:  modalPropFreq,
 }
 
 // mapModalOf is the Dashboard's window as the map sees it: one of its own,
 // or none.
-func mapModalOf(m modal) MapModal {
-	for w := MapModalMap; int(w) < len(mapWindows); w++ { // the map's five (P10-02)
+func mapModalOf(m modal) mapview.MapModal {
+	for w := mapview.MapModalMap; int(w) < len(mapWindows); w++ { // the map's five (P10-02)
 		if mapWindows[w] == m {
 			return w
 		}
 	}
-	return MapModalNone
+	return mapview.MapModalNone
 }
 
 // modalOfMap is the map's window as the Dashboard holds it, mapModalOf's
 // inverse. It is the Dashboard's, beside mapModalOf, not a method of the
 // map's type (0.19.6 A-82).
-func modalOfMap(w MapModal) modal {
+func modalOfMap(w mapview.MapModal) modal {
 	if int(w) < len(mapWindows) {
 		return mapWindows[w]
 	}
@@ -69,8 +70,8 @@ func modalOfMap(w MapModal) modal {
 }
 
 // mapSettings is what the map's Settings rows read of the Settings window.
-func (d Dashboard) mapSettings() MapSettingsView {
-	return MapSettingsView{
+func (d Dashboard) mapSettings() mapview.MapSettingsView {
+	return mapview.MapSettingsView{
 		Focus: setupRowOf(d.setup.focus).mapRow, LayerAt: d.setup.layerAt, Flash: d.pickerFlashFor(d.setup.focus),
 		MapsOnShown: d.rowVisible(rowMapsOn), LayersShown: d.rowVisible(rowMapLayers), DetailLevelShown: d.rowVisible(rowMapDetailLevel),
 	}
@@ -79,9 +80,9 @@ func (d Dashboard) mapSettings() MapSettingsView {
 // applyMapWant does what the map asked, and then the map's own step and what
 // that step asks (0.19.6 design MS-1's split sites): cmd is the call's
 // command, which the save joins first or last.
-func (d Dashboard) applyMapWant(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
+func (d Dashboard) applyMapWant(w mapview.MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 	d, cmd = d.applyMapAsks(w, cmd)
-	if w.Then == MapStepNone {
+	if w.Then == mapview.MapStepNone {
 		return d, cmd
 	}
 	mm, then, more := d.mapModel.Continue(w.Then, d.mapEnv())
@@ -93,7 +94,7 @@ func (d Dashboard) applyMapWant(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 // applyMapAsks does what the map asked, in the order the map's code asked
 // it: the Settings window's state, the window stack, the selection, the
 // scroll, the touch, and the save.
-func (d Dashboard) applyMapAsks(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
+func (d Dashboard) applyMapAsks(w mapview.MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 	s := w.Settings
 	if s.Dirty {
 		d.setup.uiDirty = true
@@ -107,7 +108,7 @@ func (d Dashboard) applyMapAsks(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 	if w.Close {
 		d = d.close()
 	}
-	if w.Open != MapModalNone {
+	if w.Open != mapview.MapModalNone {
 		d = d.open(modalOfMap(w.Open))
 	}
 	if w.Nav != "" {
@@ -139,7 +140,7 @@ func (d Dashboard) applyMapAsks(w MapWant, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 
 // mapKey is a key in one of the map's windows, put to the map and its
 // asks applied: the window table's adapters below, each naming its window.
-func (d Dashboard) mapKey(w MapModal, key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
+func (d Dashboard) mapKey(w mapview.MapModal, key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
 	mm, cmd, want, ok := d.mapModel.Press(w, key, d.mapEnv())
 	d.mapModel = mm
 	d, cmd = d.applyMapWant(want, cmd)
@@ -149,30 +150,30 @@ func (d Dashboard) mapKey(w MapModal, key tea.KeyPressMsg) (Dashboard, tea.Cmd, 
 // handleMapKey is the open map window's keys, as the window table names
 // them (window_keys.go).
 func (d Dashboard) handleMapKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
-	return d.mapKey(MapModalMap, key)
+	return d.mapKey(mapview.MapModalMap, key)
 }
 
 // handlePropAckKey is the Propagation acknowledgement's keys.
 func (d Dashboard) handlePropAckKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
-	d, cmd, _ := d.mapKey(MapModalPropAck, key)
+	d, cmd, _ := d.mapKey(mapview.MapModalPropAck, key)
 	return d, cmd
 }
 
 // handlePropChartKey is the Bands chart's keys.
 func (d Dashboard) handlePropChartKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
-	d, cmd, _ := d.mapKey(MapModalPropChart, key)
+	d, cmd, _ := d.mapKey(mapview.MapModalPropChart, key)
 	return d, cmd
 }
 
 // handlePropFindKey is the Propagation finder's keys.
 func (d Dashboard) handlePropFindKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
-	d, cmd, _ := d.mapKey(MapModalPropFind, key)
+	d, cmd, _ := d.mapKey(mapview.MapModalPropFind, key)
 	return d, cmd
 }
 
 // handlePropFreqKey is the frequency entry's keys.
 func (d Dashboard) handlePropFreqKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd) {
-	d, cmd, _ := d.mapKey(MapModalPropFreq, key)
+	d, cmd, _ := d.mapKey(mapview.MapModalPropFreq, key)
 	return d, cmd
 }
 
@@ -195,7 +196,7 @@ func (d Dashboard) toggleMap() Dashboard {
 // withMap is the Dashboard with the map's answer to a Settings row: its
 // model, and what it asked of the Settings window. A row's answer carries no
 // command, no save and no step: those are the map window's keys'.
-func (d Dashboard) withMap(mm MapModel, w MapWant) Dashboard {
+func (d Dashboard) withMap(mm mapview.MapModel, w mapview.MapWant) Dashboard {
 	d.mapModel = mm
 	d, _ = d.applyMapAsks(w, nil)
 	return d

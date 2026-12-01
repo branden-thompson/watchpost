@@ -4,7 +4,7 @@ date: 2026-11-22
 phase: BUILD
 sev: SEV-0
 authority: HUM LEAD
-status: "LIVE — B0–B8, B8 at its prep. Each batch's build log entry says what it moved."
+status: "LIVE — B0–B8, B8 at its move. Each batch's build log entry says what it moved."
 ---
 
 # As built: the packages of modes/tty and app
@@ -24,9 +24,10 @@ internal package sits under the tree that owns it, so only that tree's packages 
 flowchart TB
   CMD["cmd/watchpost — the binary"] --> APP
   APP["app — the composition root: the pipelines, the station, the diagnostics"] --> TTY
-  TTY["modes/tty — the Router and the Observer (Dashboard),<br/>with the console's card window and request window,<br/>and the map's model in place (MapModel, 0.19.6 B4, B8)"] --> CONSOLE
+  TTY["modes/tty — the Router and the Observer (Dashboard),<br/>with the console's card window and request window,<br/>and its side of the map's seam (observer_map.go)"] --> CONSOLE
   TTY --> FRAME
   TTY --> CONTROLS
+  TTY --> MAPVIEW
   APP -- "the console's messages" --> CONSOLE
   APP --> RUN
   APP --> DECK
@@ -36,15 +37,19 @@ flowchart TB
   DECK -- "the console's messages" --> CONSOLE
   MAPDATA["app/internal/mapdata — the map data, whole: New(Config) and its eleven methods,<br/>the map's builders, layers and feeds, the history recorder,<br/>the frame recorder and the timing log (0.19.6 B7)"] --> RUN
   MAPDATA --> TTY
+  MAPDATA --> MAPVIEW
+  MAPVIEW["modes/tty/mapview — the map window: its model (MapModel), the Env it is lent<br/>and the Want it answers, its modes, layers, Settings rows and Overlays menu,<br/>its hooks (0.19.6 D-25; B4, B8)"] --> FRAME
+  MAPVIEW --> CONTROLS
   RUN["app/internal/run — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
   CONSOLE["modes/tty/console — the Broadcaster console: New(Opening),<br/>the messages Scoped names, the Mirror, the getters (0.19.6 B3)"] --> FRAME
   FRAME["modes/tty/internal/frame — what both surfaces and the map draw the same way:<br/>the masthead, the location row, the cursor, the shimmer's tick,<br/>the memo counters, the text helpers (0.19.6 B2); the window's chrome,<br/>a source's chip, the selection, the surface on screen (B8)"]
   CONTROLS["modes/tty/internal/controls — the D-147 controls Settings and the map's<br/>Overlays menu draw: the marks, the ←→ chips and their blink,<br/>the picker's wrap, a notice's tone (0.19.6 D-25, B8)"] --> FRAME
-  TTYT["modes/tty/internal/ttytest — test support: Main, the memo guards' engine<br/>(PerturbEach, Field), the helpers and the fixtures the tree's tests share<br/>(0.19.6 B0, B2, B3)"]
+  TTYT["modes/tty/internal/ttytest — test support: Main, the memo guards' engine<br/>(PerturbEach, Field), the helpers and the fixtures the tree's tests share,<br/>the command runner (0.19.6 B0, B2, B3, B8)"]
   APPT["app/internal/apptest — test support: Main and the run's own directories,<br/>the pure helpers and the race pair the tree's tests share (0.19.6 B0, B5)"]
   TTYT -. "imported by modes/tty's tests" .-> TTY
   TTYT -. "and by frame's" .-> FRAME
   TTYT -. "and by the console's" .-> CONSOLE
+  TTYT -. "and by the map's" .-> MAPVIEW
   APPT -. "imported by app's tests" .-> APP
   APPT -. "and by the deck's" .-> DECK
   APPT -. "and by the map data's" .-> MAPDATA
@@ -58,14 +63,16 @@ flowchart TB
   `WithRecent` and its getters; `modes/tty` imports it, so the compiler refuses the other direction.
   The Observer's window for a console card stays in the root, `card_window.go`, drawing what the
   console hands it.
-- **The map's model reads the Observer only through its Env.** `Dashboard.mapEnv` builds a `MapEnv`
+- **The map reads the Observer only through its Env.** `Dashboard.mapEnv` builds a `mapview.MapEnv`
   for each call, plain values and the clock, and the model answers with a `MapWant` that
   `Dashboard.applyMapWant` applies; the root's adapters (`observer_map.go`) are the one place the two
-  meet. The model holds the map's hooks once, as `Config.Map` handed them in. Since B8's prep the
-  root reaches the map only through its exported entry points (`map_api.go`, `map_model.go`,
-  `map_memo.go`) and the map names nothing of the root's, its Settings rows its own (`MapRow`, the
-  row table's `mapRow` column, 0.19.6 D-25); it is still in `modes/tty`, so the compiler holds the
-  direction only once 2b moves it out (B8).
+  meet. The model holds the map's hooks once, as `Config.Map` handed them in. The root reaches the
+  map only through its exported entry points (`map_api.go`, `map_model.go`, `map_memo.go`), its
+  Settings rows the map's own (`MapRow`, the row table's `mapRow` column, 0.19.6 D-25); `modes/tty`
+  imports `mapview`, so the compiler refuses the other direction. The map's tests run it on a test
+  host of their own (`map_host_test.go`, 0.19.6 D-109), and the root's tests drive a `Dashboard`
+  through the map's entry points; `app`'s map data and its tests name the map's types through
+  `mapview`.
 - **The controls read nothing of either surface.** `controls` draws from its parameters and
   `platform/render`, and reads a model's clock through the kit; the root and the map import it.
 - **The kit reads no surface's model.** `frame` takes what it draws as parameters, from the

@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
@@ -28,7 +29,7 @@ func goldenDash(t *testing.T, ascii bool) Dashboard {
 }
 
 // goldenDashWith is goldenDash with the map's hooks it is built with.
-func goldenDashWith(t *testing.T, ascii bool, hooks *Hooks) Dashboard {
+func goldenDashWith(t *testing.T, ascii bool, hooks *mapview.Hooks) Dashboard {
 	t.Helper()
 	d := benchDashWith(t, 133, 44, Config{Version: "bench", Map: hooks}).(Dashboard)
 	rendering.SetColorEnabledForTest(false)
@@ -100,7 +101,7 @@ func setupGolden(t *testing.T, w, h int, ascii bool, at setupRowID) Dashboard {
 
 // setupGoldenWith is setupGolden with the map's hooks the Dashboard is built
 // with.
-func setupGoldenWith(t *testing.T, w, h int, ascii bool, at setupRowID, hooks *Hooks) Dashboard {
+func setupGoldenWith(t *testing.T, w, h int, ascii bool, at setupRowID, hooks *mapview.Hooks) Dashboard {
 	t.Helper()
 	rendering.SetColorEnabledForTest(false)
 	d := benchDashWith(t, w, h, Config{Version: "bench", Map: hooks}).(Dashboard)
@@ -123,11 +124,11 @@ func setupGoldenWith(t *testing.T, w, h int, ascii bool, at setupRowID, hooks *H
 
 // settingsLayers are the app's layers as Settings lists them, the default
 // ones on (app/internal/mapdata/maplayers.go).
-var settingsLayers = []MapLayer{
-	{Key: AlertLayer, Label: "Alert areas", On: true}, {Key: RadarLayer, Label: "Radar", On: true}, {Key: RainLayer, Label: "Rain & snow", On: true},
-	{Key: TemperatureLayer, Label: "Temperature"}, {Key: FeelsLayer, Label: "Feels like"}, {Key: WindLayer, Label: "Wind"},
-	{Key: UVLayer, Label: "UV"}, {Key: AirLayer, Label: "Air quality"}, {Key: FireLayer, Label: "Fire"}, {Key: QuakeLayer, Label: "Quakes", On: true},
-	{Key: BuoyLayer, Label: "Buoys"}, {Key: TideLayer, Label: "Tides"}, {Key: WaveLayer, Label: "Waves"},
+var settingsLayers = []mapview.MapLayer{
+	{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}, {Key: mapview.RainLayer, Label: "Rain & snow", On: true},
+	{Key: mapview.TemperatureLayer, Label: "Temperature"}, {Key: mapview.FeelsLayer, Label: "Feels like"}, {Key: mapview.WindLayer, Label: "Wind"},
+	{Key: mapview.UVLayer, Label: "UV"}, {Key: mapview.AirLayer, Label: "Air quality"}, {Key: mapview.FireLayer, Label: "Fire"}, {Key: mapview.QuakeLayer, Label: "Quakes", On: true},
+	{Key: mapview.BuoyLayer, Label: "Buoys"}, {Key: mapview.TideLayer, Label: "Tides"}, {Key: mapview.WaveLayer, Label: "Waves"},
 }
 
 // The two-column layout, with a correspondent picker focused: the state a
