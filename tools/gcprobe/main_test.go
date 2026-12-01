@@ -410,6 +410,31 @@ func TestAThirdPackageNamesAMovedNameByItsNewPackage(t *testing.T) {
 	}
 }
 
+// TestAMovedNameInAShapeReadsUnderItsNewPath: a generic's shape writes a
+// type argument under its package's import path, so a moved name the
+// baseline wrote under from's path reads under to's, wherever the key is, and
+// a name that did not move keeps from's path (0.19.6 A-83). Seen failing with
+// repathed left out of movedKey.
+func TestAMovedNameInAShapeReadsUnderItsNewPath(t *testing.T) {
+	_, _, moves := movedFixture(t)
+	from, to := module+"a.", module+"a/b."
+	base := counts{
+		"c\tMemo.Forget\tagememo.(*Memo[go.shape.struct { " + module + "c.t " + from + "Slot }]).drop":                       1,
+		"a\tstd/slices/slices.go\tslices.IndexFunc[go.shape.[]" + from + "Slot,go.shape.struct { " + from + "keys string }]": 1,
+		"a\tDashboard.cycle\tcontrols.Itself[" + from + "Mark]":                                                              1,
+		"a\tSlot.Get\tcontrols.Itself[" + from + "Slot]":                                                                     1,
+	}
+	want := counts{
+		"c\tMemo.Forget\tagememo.(*Memo[go.shape.struct { " + module + "c.t " + to + "Slot }]).drop":                       1,
+		"a\tstd/slices/slices.go\tslices.IndexFunc[go.shape.[]" + to + "Slot,go.shape.struct { " + from + "keys string }]": 1,
+		"a\tDashboard.cycle\tcontrols.Itself[" + to + "Mark]":                                                              1,
+		"a/b\tSlot.Get\tcontrols.Itself[" + to + "Slot]":                                                                   1,
+	}
+	if got := moved(base, moves, true); !maps.Equal(got, want) {
+		t.Errorf("the baseline moved\n%v\nwant\n%v", got, want)
+	}
+}
+
 // TestAPackageScopeEscapeIsCountedAcrossTheMove: a package-level variable's
 // initializer is a key no function owns, so which of from's package-scope
 // escapes a move takes no name says; they are counted across both packages,

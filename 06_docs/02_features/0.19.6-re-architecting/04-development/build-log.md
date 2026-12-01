@@ -2854,3 +2854,24 @@ surface. A row's mutants "after" were each applied with the row's test run.
 | `window_stack_test.go` | `TestDetailsFromTheMapReturnsToTheMap` | setup | none | none |
 | `window_stack_test.go` | `TestTheWindowReturnedToResumes` | assertion | none | none |
 | the files they left | `cmdName` (map_uat1_test.go), `embeddedMap` (map_window_test.go), `heldTicks` (map_prop_update_test.go), `isBraille` (cursor_test.go), `isTimer` (map_uat1_test.go), `msgsOf` (map_uat1_test.go), `placedSnap` (map_window_test.go), `propShaped` (map_prop_alloc_test.go), `propSnapAt` (map_prop_draw_test.go), `snap` (dashboard_test.go), `stationsSnap` (map_prop_stations_test.go) | helper, gone to `ttytest` | none | none |
+
+## Before B8's move: gcprobe carries a moved name's import path (D-111; A-83)
+
+**The finding, on B8's move.** Run on the moved tree, gcprobe called 15 inlined calls lost that the
+compiler still makes. Each key held a moved type inside a generic's shape, which the compiler writes
+under its full import path: app's agememo over the map's temperature, `slices.IndexFunc` over the
+map's help rows, `controls.Itself` over three of the map's choices. The probe's qualifier steps read
+`tty.MapTemperature` as text, so the baseline's key read `.../modes/mapview.MapTemperature` where the
+compiler writes `.../modes/tty/mapview.MapTemperature`. B7's move named no moved type in a shape.
+
+**The fix.** `repathed` carries a moved name under the old package's import path to the new one's, on
+a baseline's keys, before the qualifier steps; a name that did not move keeps its path. Its planted
+test holds a third package's shape, the old package's own and a moved function's key, and was seen
+failing with the step left out. On this tree the probe reads as before. The row's density is D-111's.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `tools/gcprobe/main.go` | `repathed`, called by `movedKey` on a baseline's keys | instrument | none | none recorded |
+| `tools/gcprobe/main_test.go` | `TestAMovedNameInAShapeReadsUnderItsNewPath` | new | one test | none recorded |
+
+The gate: `make verify` green, 1,952 s.

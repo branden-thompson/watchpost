@@ -1111,6 +1111,9 @@ func moved(c counts, moves []move, baseline bool) counts {
 // movedKey is one key's fields under one move.
 func movedKey(fields []string, m move, baseline bool) []string {
 	q := m.pkg
+	if baseline {
+		fields[1], fields[2] = repathed(fields[1], m), repathed(fields[2], m)
+	}
 	switch {
 	case unowned(fields[1]) && fields[0] == m.to:
 		fields[0] = m.from
@@ -1183,6 +1186,27 @@ func requalified(s string, m move, q string) string {
 			}
 			if end := nameEnd(s, at); end > at && m.names[s[at:end]] {
 				b.WriteString(q + "." + s[i+len(lead):end])
+				i = end
+				continue
+			}
+		}
+		b.WriteByte(s[i])
+		i++
+	}
+	return b.String()
+}
+
+// repathed is s with each moved name written under from's import path, as a
+// generic's shape writes a type argument, written under to's instead, as the
+// compiler writes it once the name has moved (0.19.6 A-83).
+func repathed(s string, m move) string {
+	lead := module + m.from + "."
+	var b strings.Builder
+	for i := 0; i < len(s); { // advances by at least one byte a pass (P10-02)
+		if strings.HasPrefix(s[i:], lead) {
+			at := i + len(lead)
+			if end := nameEnd(s, at); end > at && m.names[s[at:end]] {
+				b.WriteString(module + m.to + "." + s[at:end])
 				i = end
 				continue
 			}
