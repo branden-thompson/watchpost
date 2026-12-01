@@ -435,6 +435,25 @@ func TestAMovedNameInAShapeReadsUnderItsNewPath(t *testing.T) {
 	}
 }
 
+// TestAFieldNamedAsAMovedTypeStaysAField: a struct shape writes each field's
+// name before its type, and a field may be spelled as a moved name is; the
+// field keeps its name, and the moved name as a type, embedded or not, is
+// qualified (0.19.6 A-85).
+func TestAFieldNamedAsAMovedTypeStaysAField(t *testing.T) {
+	_, _, moves := movedFixture(t)
+	base := counts{
+		"a\tbucketSevere\tbucket.ByIndex[go.shape.struct { Slot string; Tab Slot }]": 1,
+		"a\tbucketMarks\tbucket.ByIndex[go.shape.struct { Slot; Mark string }]":      1,
+	}
+	want := counts{
+		"a\tbucketSevere\tbucket.ByIndex[go.shape.struct { Slot string; Tab b.Slot }]": 1,
+		"a\tbucketMarks\tbucket.ByIndex[go.shape.struct { b.Slot; Mark string }]":      1,
+	}
+	if got := moved(base, moves, true); !maps.Equal(got, want) {
+		t.Errorf("the baseline moved\n%v\nwant\n%v", got, want)
+	}
+}
+
 // TestAPackageScopeEscapeIsCountedAcrossTheMove: a package-level variable's
 // initializer is a key no function owns, so which of from's package-scope
 // escapes a move takes no name says; they are counted across both packages,

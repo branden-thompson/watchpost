@@ -1144,7 +1144,9 @@ func leadingName(fn string) string {
 
 // qualified is s with each moved name that stands alone, after no dot,
 // qualified as the compiler writes a name from another package: q.Name,
-// *q.Name, and q.(*Name) for a method on its pointer.
+// *q.Name, and q.(*Name) for a method on its pointer. A struct shape's field
+// name, "{ Name Type" or "; Name Type", is not a type, however it is spelled;
+// an embedded field, "{ Name;", is its type (0.19.6 A-85).
 func qualified(s string, names map[string]bool, q string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); { // advances by at least one byte a pass (P10-02)
@@ -1155,7 +1157,8 @@ func qualified(s string, names map[string]bool, q string) string {
 		}
 		end := nameEnd(s, at)
 		free := i == 0 || (!identByte(s[i-1]) && s[i-1] != '.')
-		if end > at && free && names[s[at:end]] {
+		field := (strings.HasSuffix(s[:i], "{ ") || strings.HasSuffix(s[:i], "; ")) && strings.HasPrefix(s[end:], " ") && !strings.HasPrefix(s[end:], " }")
+		if end > at && free && !field && names[s[at:end]] {
 			b.WriteString(q + "." + s[i:end])
 			i = end
 			continue

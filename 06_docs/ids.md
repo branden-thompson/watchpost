@@ -2500,6 +2500,7 @@ each one's best mention (0.19.6 D-50).
 | A-83 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | G1's hourly-setting run (batch 58; W10.2; A-79 (5), D-141): (1) its workload is 06_docs/perf/workload-v1/conf… |
 | A-84 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's move, as built (design MS-1 to MS-3, MS-7; A-33, A-81, A-82, A-83; D-24, D-105, D-111 to D-114). (1) git… |
 | A-84 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 1 remediation's choices in watchpost (batch 59; D-245 to D-262): (1) the hour ahead… |
+| A-85 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | gcprobe reads a struct shape's field name as a field, a finding before D-105's rename (design RR-12; A-52, A-… |
 | A-85 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | P10-05 rows under D-238's standing rule for tools/ (batch 59): (1) tools/finaltag, 0.00 across 3 functions: a… |
 | A-86 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 60's choices: (1) GIRO's outcome is said by itself whatever the snapshot's reason, and inside the GIROP… |
 | A-87 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-264's floors, as built (batch 61): (1) each density row a2dh reports on 2026-10-24 states FLOOR x.xx over n… |

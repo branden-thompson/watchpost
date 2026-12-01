@@ -2969,3 +2969,26 @@ D-105's interim names keep their prefix through the move; their rename is the ne
 **The first gate failed** in `race` after 1,376 s: A-84 named `doc.go` and `memo_positions_test.go` without
 a line or a symbol (`TestEveryRulingNamingCodeCitesItsLine`). The row names the package comments as
 such and the memo test by its symbol. The second gate, on that fix: `make verify` green, 4,664 s.
+
+## Before D-105's rename: gcprobe reads a struct shape's field name as a field (A-85)
+
+**The finding, on the rename.** D-105 makes the map's `MapKey` its `Key`. Run on the renamed tree,
+gcprobe called two inlined calls lost that the compiler still makes: the severe tab's bucket shape,
+`struct { Key string; Tab ...}`, in the baseline's keys of the root, read with `Key` qualified as
+`mapview.Key`. The qualifier step takes each moved name that stands alone as the moved type, and a
+field's name in a shape stands alone. The same fault was already excused: B8's prep wrote two rows
+for go-tuimaps' `Feature` field `Label` read as `controls.Label`.
+
+**The fix.** A name after `{ ` or `; ` and before a space and its type is a field's, and is left as
+written; an embedded field, `{ Name;`, is its type and is qualified. The planted test holds both and
+was seen failing with the condition left out. The two `controls.Label` rows go. The condition is
+written in `qualified` itself, so gcprobe's density row is D-111's, unchanged. The probe reads OK on
+this tree, 363 keys excused, and on the renamed one.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `tools/gcprobe/main.go` | `qualified` leaves a struct shape's field name as written | instrument | none | none recorded |
+| `tools/gcprobe/main_test.go` | `TestAFieldNamedAsAMovedTypeStaysAField` | new | one test | none recorded |
+| `06_docs/perf/excused-B4.tsv` | the two `controls.Label` rows, matching nothing | instrument | none | none |
+
+The gate: `make verify` green, 2,499 s.
