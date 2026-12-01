@@ -2465,3 +2465,5 @@ refuses. The row cites `modes/tty/observer_map.go:Dashboard.applyMapWant`.
 **The third gate failed** in `mutant-check` after 5,453 s: four mutants, m155, m196, m206 and
 m392, wrote `mapWant{}` into their replacement, a name the prep made `MapWant`; their anchors
 matched, so the tree failed to compile only once each was applied. The four write `MapWant{}`.
+
+The fourth gate, on that fix: `make verify` green, 6,216 s.

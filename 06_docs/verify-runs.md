@@ -369,3 +369,4 @@ says exactly what passed.
 | 2026-12-01T05:35:51Z | d72e0723 | 71848221e7a0 | verify | FAILED (exit 2) | 1398 |
 | 2026-12-01T07:08:03Z | d72e0723 | c5cd662a0cc9 | verify | FAILED (exit 2) | 5453 |
 | 2026-12-01T08:54:36Z | d72e0723 | 67ddd1bde5c9 | verify | green | 6216 |
+| 2026-12-01T09:07:25Z | 55ef8c0b | 75eaebad85ec | verify-docs | green | 689 |
