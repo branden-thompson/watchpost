@@ -2504,6 +2504,7 @@ each one's best mention (0.19.6 D-50).
 | A-85 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | P10-05 rows under D-238's standing rule for tools/ (batch 59): (1) tools/finaltag, 0.00 across 3 functions: a… |
 | A-86 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-105's rename, as built: the map's interim names to design MS-6's in mapview (design MS-6, MS-7; D-79, D-105… |
 | A-86 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 60's choices: (1) GIRO's outcome is said by itself whatever the snapshot's reason, and inside the GIROP… |
+| A-87 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's close and its sweep's inputs; mutantmap reads the function map as gcprobe does (A-44, A-49, A-55, A-68, … |
 | A-87 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-264's floors, as built (batch 61): (1) each density row a2dh reports on 2026-10-24 states FLOOR x.xx over n… |
 | A-88 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 62's choices: (1) RP-6, the centre's name from a band of latitude: the world's rows indexed by latitude… |
 | A-89 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | RC-5, as built (batch 63): (1) one key for the snapshot an answer is worked from, propMade - its moment, whic… |

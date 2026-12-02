@@ -82,14 +82,23 @@ func sameDefs(a, b []testDef) bool {
 	return true
 }
 
-// maps is a batch's re-home and move maps: a function's new name (Recv.Name or
-// Name) and a path's new place, a file or a directory and everything under it.
+// maps is a batch's re-home and move maps: a function's renames (Recv.Name or
+// Name), in the file's order, and a path's new place, a file or a directory and
+// everything under it.
 type maps struct {
-	funcs, paths map[string]string
-	// scope is the package directory a function's rename is for, when its
-	// line names one (0.19.6 A-49): B2's `tick` is modes/tty's alone.
-	scope map[string]string
+	funcs []rename
+	paths map[string]string
 }
+
+// rename is one line of the function map: from's whole name made to, in the
+// package directory pkg alone when the line names one (0.19.6 A-49): B2's
+// `tick` is modes/tty's alone.
+type rename struct{ from, to, pkg string }
+
+// identChars are the bytes of a Go identifier written in ASCII, which every
+// name in the map is: a name touched by one on either side does not stand
+// whole, as gcprobe reads it.
+const identChars = "_0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 // path is a path's place after the batch, by its longest mapped prefix.
 func (m maps) path(p string) string {
@@ -105,10 +114,32 @@ func (m maps) path(p string) string {
 	return m.paths[best] + strings.TrimPrefix(p, best)
 }
 
-// fn is the name after the batch of a function in the package at dir.
+// fn is the name after the batch of a function in the package at dir: every
+// line applied in order where its name stands whole, as gcprobe applies the
+// same file to its keys, so a type's rename carries its methods and a later
+// line renames what an earlier one made (0.19.6 A-87).
 func (m maps) fn(f, dir string) string {
-	if to, ok := m.funcs[f]; ok && (m.scope[f] == "" || m.scope[f] == dir) {
-		return to
+	for _, r := range m.funcs { // bounded by the map (P10-02)
+		if r.pkg != "" && r.pkg != dir {
+			continue
+		}
+		var b strings.Builder
+		for i := 0; i < len(f); { // advances by at least one byte a pass (P10-02)
+			j := strings.Index(f[i:], r.from)
+			if j < 0 {
+				b.WriteString(f[i:])
+				break
+			}
+			at, end := i+j, i+j+len(r.from)
+			b.WriteString(f[i:at])
+			if (at == 0 || strings.IndexByte(identChars, f[at-1]) < 0) && (end == len(f) || strings.IndexByte(identChars, f[end]) < 0) {
+				b.WriteString(r.to)
+			} else {
+				b.WriteString(r.from)
+			}
+			i = end
+		}
+		f = b.String()
 	}
 	return f
 }
@@ -332,45 +363,48 @@ func setup(rec string) (string, map[string]verdict, error) {
 
 // readMaps reads the two optional maps.
 func readMaps(pathsFile, funcsFile string) (maps, error) {
-	p, err := readMap(pathsFile)
+	lines, err := readLines(pathsFile)
 	if err != nil {
 		return maps{}, err
 	}
-	f, err := readMap(funcsFile)
-	if err != nil {
+	p := map[string]string{}
+	for _, l := range lines { // bounded by the map (P10-02)
+		p[l[0]] = l[1]
+	}
+	if lines, err = readLines(funcsFile); err != nil {
 		return maps{}, err
 	}
-	scope := map[string]string{}
-	for from, to := range f { // bounded by the map (P10-02)
-		if name, pkg, ok := strings.Cut(to, "\t"); ok {
-			f[from], scope[from] = name, pkg
-		}
+	var f []rename
+	for _, l := range lines { // bounded by the map (P10-02)
+		name, pkg, _ := strings.Cut(l[1], "\t")
+		f = append(f, rename{from: l[0], to: name, pkg: pkg})
 	}
-	return maps{paths: p, funcs: f, scope: scope}, nil
+	return maps{paths: p, funcs: f}, nil
 }
 
-// readMap reads old<TAB>new lines, a blank line or one starting with # read
-// as nothing, so one file can be both this map and gcprobe's; no file is an
-// empty map. A third field, the package a rename is for, stays in the new
-// name's text, which readMaps splits off for the function map.
-func readMap(file string) (map[string]string, error) {
-	out := map[string]string{}
+// readLines reads old<TAB>new lines in order, a blank line or one starting
+// with # read as nothing, so one file can be both this map and gcprobe's; no
+// file is no lines. A third field, the package a rename is for, stays in the
+// new name's text, which readMaps splits off for the function map. An empty
+// old name is refused: it stands nowhere whole.
+func readLines(file string) ([][2]string, error) {
 	if file == "" {
-		return out, nil
+		return nil, nil
 	}
 	b, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
 	}
+	var out [][2]string
 	for i, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		from, to, ok := strings.Cut(line, "\t")
-		if !ok {
+		if !ok || from == "" {
 			return nil, fmt.Errorf("%s:%d: not old<TAB>new", file, i+1)
 		}
-		out[from] = to
+		out = append(out, [2]string{from, to})
 	}
 	return out, nil
 }

@@ -3022,3 +3022,55 @@ OK, none new, none lost, 363 keys excused. P10's density rows are all at or over
 The gate's first start was stopped in its first minute, in `vet`: a stray copy of `map_prop.go`,
 left by the check that m156 is still killed, was staged as `.keep`. It is removed, and the gate
 started again; the stopped start wrote no row. The gate: `make verify` green, 5,107 s.
+
+## B8's close: the inventory, the platforms, the plan's tests held, the sweep's inputs (A-87)
+
+**The inventory (D-36).** `make test-inventory INVENTORY_ACCEPT=06_docs/testinv/accept-B8.tsv` on
+`5ef4006c` with this close's tool change, 1,570 s: in each mode every baseline test and subtest kept
+with its outcome (2,006 plain, 2,006 property, 2,005 race), 78 new, none removed.
+
+**The platforms (D-24).** `make test-platforms`, 272 s: `app`, `app/internal/deck` and
+`app/internal/mapdata` green as linux and as darwin.
+
+**The plan's tests held (A-37).** B8 joins `landedBatches`; its section names no test. Its doc items
+landed with the move (A-84): the map's package comment, Walkthrough 6, `TestTheLegendRowGolden`.
+
+**The sweep's inputs (A-87).** `BATCH_BASE=d72e0723`, B7's closed commit; `derive` lists 375
+mutants, 368 in the record and mMS1 to mMS7, B8's own, which must be CAUGHT. `SCOPED_PATHS` is
+`06_docs/mutants/scoped-paths-B8.tsv`, the 109 files the move took whole that stood at that base;
+`SCOPED_FUNCS` is `06_docs/perf/renames.tsv`.
+
+**A finding, on the dry compare.** The first dry compare named 249 reports. 228 were anchors in the
+methods of `mapModel`, `mapEnv` and `mapWant`: the map carries the type's rename, `mapModel` to
+`Model`, as one line, which gcprobe applies wherever the name stands whole, and mutantmap looked a
+function up by its exact name. The two read one file two ways. mutantmap now reads it as gcprobe
+does, every line in order where its name stands whole, so a type's line renames its methods and a
+later line renames what an earlier one made; `TestATypesRenameCarriesItsMethods` was seen failing
+with the exact-name reading. Its identifier test is written in `fn`, not a function of its own, so
+mutantmap stays over P10's density without a row.
+
+**21 reports are expected**, each a move out of a root file that stays, which no file map carries:
+12 anchors (four re-pointed to the map's entry points by A-81, three functions moved to the map's
+files, five to the kit) and 9 killers D-110 moved into the map's tests. A dry compare of the record's
+verdicts through the two maps names exactly these, and the seven new mutants as not judged.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `tools/mutantmap/judge.go` | `fn` applies the map in order where a name stands whole; `readLines` reads both maps in order | instrument | none | none recorded |
+| `tools/mutantmap/main_test.go:171` | the map built as the ordered lines it now is, `F` to `H` | setup | none | none recorded |
+| `tools/mutantmap/main_test.go:206-211` | `TestTheMapsReadAsGcprobesDo` reads through `readLines`; the one line read is `F` to `H`, as before | setup and assertion, the same claim | none | none recorded |
+| `tools/mutantmap/main_test.go` | `TestATypesRenameCarriesItsMethods` | new | one test | none recorded |
+| `06_docs/mutants/scoped-paths-B8.tsv` | the sweep's file map | instrument | none | none |
+| `cmd/watchpost/plan_tests_test.go` | B8 in `landedBatches` | setup | none | none |
+
+**B8 in commits.** 10, the plan's 3: the prep's record one (A-81), gcprobe's two findings one each,
+the first with a commit for its mirror (D-111, A-85), D-105's rename one after the move, as ruled, and the close
+one of its own (A-68); the batch map says so. B8 closes on this commit's `make verify-full`, the
+scoped sweep and B7 and B8's paired wall time (D-28).
+
+**The first gate failed** in `race` after 1,744 s: it was started without the module cache's go1.27.4
+toolchain first on the path, and gcprobe refused the other go's standard library, as it is written to
+(`TestTheProbeHoldsEscapesAndInlining`, `TestTheTreesKeepWhatTheCompilerDecided`). The launch, not the
+tree; the gate started again with that toolchain first.
+
+The close's gate: `make verify-full` green, the whole corpus judged, 6,564 s.

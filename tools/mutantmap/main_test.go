@@ -168,7 +168,7 @@ func TestCompareFollowsTheBatchsMaps(t *testing.T) {
 	if !strings.Contains(got, "mF.py: its anchor sat in F, now in H") || !strings.Contains(got, "mF.py: its killer TestF was in x, now in y") {
 		t.Errorf("with no maps the comparator says %q; want the anchor and the killer reported", got)
 	}
-	m := maps{funcs: map[string]string{"F": "H"}, paths: map[string]string{"x/x_test.go": "y/y_test.go"}}
+	m := maps{funcs: []rename{{from: "F", to: "H"}}, paths: map[string]string{"x/x_test.go": "y/y_test.go"}}
 	probs, err = compare(dir, base, "HEAD", parseLog(record), log, list, m)
 	if err != nil || len(probs) != 0 {
 		t.Errorf("with the maps the comparator says %v (%v); want nothing", probs, err)
@@ -203,12 +203,12 @@ func TestAnAnchorMovedToAnotherFileSaysWhichFiles(t *testing.T) {
 func TestTheMapsReadAsGcprobesDo(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "renames.tsv")
 	write(t, filepath.Dir(file), filepath.Base(file), "# a header\n\nF\tH\n")
-	m, err := readMap(file)
-	if err != nil || len(m) != 1 || m["F"] != "H" {
+	m, err := readLines(file)
+	if err != nil || len(m) != 1 || m[0] != [2]string{"F", "H"} {
 		t.Errorf("a commented map read as %v (%v); want F to H alone", m, err)
 	}
 	write(t, filepath.Dir(file), filepath.Base(file), "# a header\nF H\n")
-	if _, err := readMap(file); err == nil {
+	if _, err := readLines(file); err == nil {
 		t.Error("a line with no tab was read; want it refused")
 	}
 }
@@ -232,5 +232,24 @@ func TestARenameScopedToAPackageMapsThatPackageAlone(t *testing.T) {
 	}
 	if got := m.fn("F", "app"); got != "H" {
 		t.Errorf("an unscoped rename maps app's F to %q; want H", got)
+	}
+}
+
+// TestATypesRenameCarriesItsMethods holds 0.19.6 A-87: the function map is read
+// as gcprobe reads it, every line in order where its name stands whole, so B8's
+// `mapModel` made `Model` renames the methods its anchors sit in, a later line
+// renames what an earlier one made, and a longer name is left alone. Seen
+// failing with the map read by exact name.
+func TestATypesRenameCarriesItsMethods(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "renames.tsv")
+	write(t, filepath.Dir(file), filepath.Base(file), "mapModel\tModel\tmodes/tty\nModel.opened\tModel.Opened\tmodes/tty\n")
+	m, err := readMaps("", file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for was, want := range map[string]string{"mapModel.layerOn": "Model.layerOn", "mapModel.opened": "Model.Opened", "mapModelRow.draw": "mapModelRow.draw"} {
+		if got := m.fn(was, "modes/tty"); got != want {
+			t.Errorf("modes/tty's %s maps to %q; want %q", was, got, want)
+		}
 	}
 }

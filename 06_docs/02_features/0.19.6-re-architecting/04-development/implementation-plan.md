@@ -121,7 +121,7 @@ listed re-recordings is a regression, never a ruling candidate (A-29).
 | B5 | `app`: the kit (`internal/run`) and the test helpers (`internal/apptest`) | 5, 4 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's did (A-68), and the sweep's report and its red baseline one each (D-94, A-73)) | the deck's and the map data's prerequisite |
 | B6 | `app`: the deck (`internal/deck`), whole, with RM's slice 2 | 4, 3 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's and B5's did (A-68), and the sweep's report one (D-100)) | the shared deck moves as one unit (K-3) |
 | B7 | `app`: the map data (`internal/mapdata`) | 5, 4 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's to B6's did (A-68), the shared lock's finding on B6 one (A-78), and D-104's rename one, so the move changed no declaration) | after the deck, so the shared lock's seams are proved once |
-| B8 | `modes/tty`: the map's 2b and the controls (`mapview`, `internal/controls`) | 3, 3 | last: its net is the most rewritten (RR F12) |
+| B8 | `modes/tty`: the map's 2b and the controls (`mapview`, `internal/controls`) | 10, 7 and the closing `verify-full` (planned 3, 3: the prep's record took a commit of its own (A-81), gcprobe's two findings one each, the first with a commit for its mirror (D-111, A-85), D-105's rename one after the move, as ruled, and the close one of its own, as B4's to B7's did (A-68)) | last: its net is the most rewritten (RR F12) |
 | B9 | the closing sweep, the figures, the REVIEW inputs | 1, 1 | the release's verdict against A-3 |
 
 24 full gates, plus a scoped sweep in each code batch and the closing sweep. RM's slice 4 is done:
