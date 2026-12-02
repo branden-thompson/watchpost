@@ -53,7 +53,8 @@
 //
 // The baselines name the platform and Go they were recorded under; the
 // compiler's decisions are both's, so on another the comparison is refused,
-// with the reason, and exits 0 on another platform and 1 under another Go.
+// with the reason, and exits 1: each platform is compared against its own
+// baselines, recorded for it (0.19.6 D-116).
 // A go whose standard library is outside the module cache's toolchain is
 // refused too, recording or comparing, and exits 1: its keys name the library
 // by base name, not std/ (0.19.6 D-75).
@@ -649,7 +650,12 @@ func record(dir, tree, escapes, inlining string, stdout, stderr *out) int {
 		}
 		tree = head
 	}
-	h := header{platform: platform(), goVer: runtime.Version(), tree: strings.TrimSpace(tree)}
+	plat, err := platform(dir)
+	if err != nil {
+		stderr.say("gcprobe: %v", err)
+		return 1
+	}
+	h := header{platform: plat, goVer: runtime.Version(), tree: strings.TrimSpace(tree)}
 	if err := writeCounts(escapes, "every escape to the heap, by package, function and type", h, p.escapes); err != nil {
 		stderr.say("gcprobe: %v", err)
 		return 1
@@ -684,8 +690,18 @@ func keyedRoot(root string) error {
 	return nil
 }
 
-// platform is the system the probe runs on.
-func platform() string { return runtime.GOOS + "/" + runtime.GOARCH }
+// platform is the system the compiler builds for in dir, GOOS/GOARCH as go env
+// reads them: the one whose decisions the probe records and compares, so a
+// baseline for another system is recorded here by setting GOOS and GOARCH
+// (0.19.6 D-116).
+func platform(dir string) (string, error) {
+	got, err := goCmd(dir, "env", "GOOS", "GOARCH")
+	f := strings.Fields(got)
+	if err != nil || len(f) != 2 {
+		return "", fmt.Errorf("go env GOOS GOARCH: %v: %s", err, got)
+	}
+	return f[0] + "/" + f[1], nil
+}
 
 // ---- the comparison -----------------------------------------------------------
 
@@ -701,9 +717,14 @@ func compare(dir, escapes, inlining, mapFile, movesFile, excusedFile string, std
 		stderr.say("gcprobe: %v", err)
 		return 2
 	}
-	if he.platform != platform() {
-		stdout.say("gcprobe: the baselines are %s's; the compiler decides by system, so nothing is compared on %s", he.platform, platform())
-		return 0
+	plat, err := platform(dir)
+	if err != nil {
+		stderr.say("gcprobe: %v", err)
+		return 2
+	}
+	if he.platform != plat {
+		stdout.say("gcprobe: FAIL the baselines are %s's and the compiler builds for %s, which decides by system: compare against %s's baselines, or record them (0.19.6 D-116)", he.platform, plat, plat)
+		return 1
 	}
 	if he.goVer != runtime.Version() {
 		stdout.say("gcprobe: FAIL the baselines were recorded under %s and this is %s: record them again on the commit that moves the toolchain", he.goVer, runtime.Version())
@@ -719,7 +740,7 @@ func compare(dir, escapes, inlining, mapFile, movesFile, excusedFile string, std
 		stderr.say("gcprobe: %v", err)
 		return 2
 	}
-	excused, err := readExcused(excusedFile)
+	excused, err := readExcused(excusedFile, plat)
 	if err != nil {
 		stderr.say("gcprobe: %v", err)
 		return 2
@@ -822,10 +843,13 @@ type excuse struct {
 // field reads or asks the Dashboard applies.
 var excuseClasses = map[string]bool{"moved": true, "seam": true}
 
-// readExcused reads the reviewed list: "escape|inlining<TAB>pkg<TAB>function
-// <TAB>type-or-callee<TAB>count<TAB>class<TAB>why" or "type<TAB>type<TAB>count
-// <TAB>class<TAB>why"; "" is no file and no excuse.
-func readExcused(path string) ([]excuse, error) {
+// readExcused reads the reviewed list's lines that hold on plat: "escape|inlining
+// <TAB>pkg<TAB>function<TAB>type-or-callee<TAB>count<TAB>class<TAB>why" or
+// "type<TAB>type<TAB>count<TAB>class<TAB>why", each with an optional last field
+// naming the platforms it holds on, comma-separated, where the compiler decided
+// differently at the baseline (0.19.6 D-116); a line without one holds on every
+// platform. "" is no file and no excuse.
+func readExcused(path, plat string) ([]excuse, error) {
 	if path == "" {
 		return nil, nil
 	}
@@ -842,24 +866,38 @@ func readExcused(path string) ([]excuse, error) {
 		f := strings.Split(line, "\t")
 		var e excuse
 		var count string
+		why := 6
 		switch {
-		case len(f) == 7 && (f[0] == "escape" || f[0] == "inlining"):
+		case (len(f) == 7 || len(f) == 8) && (f[0] == "escape" || f[0] == "inlining"):
 			e.kind, e.key, count, e.class = f[0], strings.Join(f[1:4], "\t"), f[4], f[5]
-		case len(f) == 5 && f[0] == "type":
-			e.kind, e.key, count, e.class = f[0], f[1], f[2], f[3]
+		case (len(f) == 5 || len(f) == 6) && f[0] == "type":
+			e.kind, e.key, count, e.class, why = f[0], f[1], f[2], f[3], 4
 		default:
 			return nil, fmt.Errorf("%s: %q is not an excuse line", path, line)
 		}
 		n, err := strconv.Atoi(count)
-		if err != nil || !excuseClasses[e.class] || strings.TrimSpace(f[len(f)-1]) == "" {
+		if err != nil || !excuseClasses[e.class] || strings.TrimSpace(f[why]) == "" {
 			return nil, fmt.Errorf("%s: %q needs a count, a class (moved or seam) and why", path, line)
+		}
+		var platforms []string
+		if len(f) > why+1 {
+			platforms = strings.Split(f[why+1], ",")
+		}
+		holds := platforms == nil
+		for _, p := range platforms { // bounded by the line (P10-02)
+			if !strings.Contains(p, "/") {
+				return nil, fmt.Errorf("%s: %q names a platform that is not os/arch: %q", path, line, p)
+			}
+			holds = holds || p == plat
 		}
 		if err := invariant.Check(!seen[e.kind+"\t"+e.key], path+": "+line+" excuses a key a line above it excuses: the later count would replace the earlier unseen"); err != nil {
 			return nil, err
 		}
 		seen[e.kind+"\t"+e.key] = true
 		e.count = n
-		out = append(out, e)
+		if holds {
+			out = append(out, e)
+		}
 	}
 	return out, nil
 }

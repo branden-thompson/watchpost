@@ -3,6 +3,8 @@
 # escape or inlined call in a function carved from the old one, or under its model's renamed type; "seam": a
 # call the map's seam made a field read, or an ask the Dashboard applies once. A key outside the list, or past
 # its count, still fails, and so does a line no key needs (tools/gcprobe, TestAnExcuseCoversItsKeyAlone).
+# A line may end with the platforms it holds on, comma-separated, where the compiler decided differently at the
+# baseline: the three modalKeyFor lines, since on amd64 the baseline's modalKeyFor never inlined those calls (0.19.6 D-116).
 # kind	pkg	function	type-or-callee	count	class	why    (a type line: type	type	count	class	why)
 escape	modes/tty	Dashboard.applyMapAsks	tea.Cmd	4	moved	the save's batch S8-S10 built in menuApplied, switchMode and radioChangesMode (8 at baseline there), now the Dashboard's that runs the save
 escape	modes/tty	Dashboard.applyMapWant	tea.Cmd	2	moved	the batch a split site's step joins, which the map's handlers built in one call
@@ -339,9 +341,9 @@ inlining	modes/tty	Dashboard.mapNoticeSlots	mapview.propRefreshNote	0	moved	carv
 inlining	modes/tty	Dashboard.mapNoticeSlots	mapview.stationsNote	0	moved	carved into Notices, which inlines it
 inlining	modes/tty	Dashboard.mapNoticeSlots	strconv.Itoa	0	moved	carved into Notices, which inlines it
 inlining	modes/tty	Dashboard.mapNoticeSlots	mapview.uvCitiesNote	0	moved	carved into Notices, which inlines it
-inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.mapRole	0	moved	carved into MemoKey, which inlines it
-inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.propRadiusKm	0	moved	carved into MemoKey, which inlines it
-inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.serviceKm	0	moved	carved into MemoKey, which inlines it
+inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.mapRole	0	moved	carved into MemoKey, which inlines it	darwin/arm64,linux/arm64
+inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.propRadiusKm	0	moved	carved into MemoKey, which inlines it	darwin/arm64,linux/arm64
+inlining	modes/tty	Dashboard.modalKeyFor	mapview.Model.serviceKm	0	moved	carved into MemoKey, which inlines it	darwin/arm64,linux/arm64
 inlining	modes/tty	Dashboard.resume	tea.Batch	0	moved	carved into Resumed, which inlines it
 inlining	modes/tty	Dashboard.resume	tea.compactCmds[go.shape.[]charm.land/bubbletea/v2.Cmd]	0	moved	carved into Resumed, which inlines it
 inlining	modes/tty	Dashboard.route	mapview.Model.requestFeed	0	moved	carved into SnapshotLanded and Resized, which inline it

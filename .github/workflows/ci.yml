@@ -1,5 +1,7 @@
 # CI: the same gates as a local `make verify`, on every push and pull
-# request, on Linux and macOS — a tag must never be the first time they run.
+# request, on every platform the release publishes (Makefile PLATFORMS) — a
+# tag must never be the first time they run, and a platform the release ships
+# is one CI verifies (0.19.6 D-116).
 name: ci
 on:
   push:
@@ -31,20 +33,43 @@ jobs:
   verify:
     needs: policy
     strategy:
-      fail-fast: false # a red gate on one OS must not hide the other OS's result
-      matrix:
-        os: [ubuntu-24.04, macos-latest]
+      fail-fast: false # a red gate on one platform must not hide another's result
+      matrix: # the five platforms the release publishes, each on its own runner (0.19.6 D-116)
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash # the gates are make and bash; Windows runs them in Git's bash
     steps:
+      # Windows checks text out with CRLF by default, and every golden and
+      # trace is compared byte for byte as recorded, with LF.
+      - name: checkout-lf
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false && git config --global core.eol lf
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 } # lint-authoring judges new citations against the merge-base with main (0.19.5 D-11, AP-CITE-01)
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with: { go-version: "1.27.4" } # the toolchain the gates are proven on; setup-go pins GOTOOLCHAIN=local, so go.mod's go directive alone would run an older stdlib (quality pass Q1)
+      # THE MODULE CACHE'S TOOLCHAIN FIRST, as on the machine the baselines were
+      # recorded on: gcprobe keys the standard library std/ only under it, and
+      # refuses any other go (0.19.6 D-75, D-116). The same go1.27.4, fetched as
+      # the toolchain module for this platform; GOROOT follows it.
+      - name: toolchain
+        run: |
+          t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
+          go mod download "$t"
+          root="$(go env GOMODCACHE)/$t"
+          echo "$root/bin" >> "$GITHUB_PATH"
+          echo "GOROOT=$root" >> "$GITHUB_ENV"
+      - run: go version && go env GOROOT GOOS GOARCH
       # The gate oracle needs GNU Make >= 3.82 and refuses older by name; Apple's
       # /usr/bin/make is 3.81, so the macOS runner installs make and puts gnubin first.
       - name: gnu-make
         if: runner.os == 'macOS'
         run: brew install make && echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: gnu-make
+        if: runner.os == 'Windows'
+        run: choco install make --no-progress -y && make --version | head -1
       # One step per gate so a red run names its gate from the API (quality pass PH-3).
       - run: make fmt
       - run: make vet
@@ -84,19 +109,19 @@ jobs:
       # UNMEASURED rule, which is the one failure a corpus must not have quietly.
       - run: make mutant-anchors
       - run: make release-matrix
-      - run: make install-test
-        if: runner.os == 'Linux'
+      - run: make install-test # the one-line installer, on each platform it installs (README "Get it running")
+        if: runner.os != 'Windows'
       # THE MUTANT CORPUS, on whichever schedule MUTANT_POLICY names. All three
       # conditions are written out so switching between them is a word in the
       # Makefile and not a change here — and so that no mode's path has to be
       # rebuilt after being deleted to make room for another.
       #
-      # LINUX ONLY: the corpus patches the tree and runs the suite per mutant,
-      # and running it twice per push buys a second opinion on the same Go code
-      # at twice the slowest gate's cost.
+      # ONE LEG: the corpus patches the tree and runs the suite per mutant, and
+      # running it on every platform buys a second opinion on the same Go code
+      # at five times the slowest gate's cost; Linux amd64 runs it.
       - name: mutant-check
         if: >-
-          runner.os == 'Linux' && (
+          matrix.os == 'ubuntu-24.04' && (
             needs.policy.outputs.mutants == 'push'
             || (needs.policy.outputs.mutants == 'nightly' && github.event_name == 'schedule')
             || (needs.policy.outputs.mutants == 'label' && contains(github.event.pull_request.labels.*.name, 'run-mutants'))

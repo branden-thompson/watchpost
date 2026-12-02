@@ -6,7 +6,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
+
+	"github.com/branden-thompson/watchpost/tools/internal/filelock"
 )
 
 // An invocation is `key#n`: the n-th time this run invoked the key. Keys are
@@ -57,10 +58,10 @@ func recordInvocation(logPath, key string) (string, error) {
 		return "", err
 	}
 	defer func() { _ = lock.Close() }() // closing the lock file cannot change what was recorded
-	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX); err != nil {
+	if err := filelock.Lock(lock); err != nil {
 		return "", err
 	}
-	defer func() { _ = syscall.Flock(int(lock.Fd()), syscall.LOCK_UN) }()
+	defer func() { _ = filelock.Unlock(lock) }()
 	raw, err := os.ReadFile(logPath)
 	if err != nil {
 		return "", err

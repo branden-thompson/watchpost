@@ -28,6 +28,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/branden-thompson/watchpost/tools/internal/filelock"
 )
 
 // lockPath is under dist/ because dist/ is already the build-artefact directory
@@ -97,12 +99,9 @@ func acquire(name string) (*os.File, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+	if ok, err := filelock.TryLock(f); !ok {
 		who := read(f)
-		_ = f.Close() // the flock is released with the descriptor; a close error changes nothing
-		if errors.Is(err, syscall.EWOULDBLOCK) {
-			return nil, who, nil
-		}
+		_ = f.Close() // the lock is released with the file; a close error changes nothing
 		return nil, who, err
 	}
 	if err := f.Truncate(0); err != nil {
@@ -127,10 +126,10 @@ func holder() (string, bool) {
 		return "", false // no file at all is a tree nobody has locked
 	}
 	defer func() { _ = f.Close() }() // releasing the flock is the point; the close error is not actionable
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+	if ok, err := filelock.TryLock(f); !ok || err != nil {
 		return read(f), true
 	}
-	_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+	_ = filelock.Unlock(f) // dropped as soon as taken; the close releases it anyway
 	return "", false
 }
 

@@ -262,6 +262,12 @@ type traceReach struct{ mapped, propagation, settings, console, tones, station i
 // hashed with that name taken out: a toolchain update would otherwise change
 // every frame About is open in, and the trace holds the router, not Go.
 func TestRouterUpdateIsTheSameUnderRandomMessages(t *testing.T) {
+	// The map draws at the depth the terminal says (its Colour depth, Automatic),
+	// so the terminal the golden was recorded on is set here: without it a
+	// runner's environment draws another depth (0.19.6 A-89).
+	t.Setenv("NO_COLOR", "")
+	t.Setenv("COLORTERM", "truecolor")
+	t.Setenv("TERM", "xterm-256color")
 	at := time.Date(2026, 8, 24, 1, 2, 0, 0, time.UTC)
 	built := "GO " + strings.TrimPrefix(runtime.Version(), "go")
 	var trace strings.Builder

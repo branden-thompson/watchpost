@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -225,6 +226,32 @@ func TestAnExcuseCoversItsKeyAlone(t *testing.T) {
 	}
 }
 
+// TestAnExcuseHoldsOnItsPlatformsAlone holds 0.19.6 D-116: a line that ends
+// with platforms is read on those alone, so an excuse the compiler needs on
+// arm64 is not stale on amd64; a line without them holds everywhere, and a
+// platform not written os/arch is refused. Seen failing with the field read
+// as no excuse line at all.
+func TestAnExcuseHoldsOnItsPlatformsAlone(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "excused.tsv")
+	lines := "inlining\tmodes/tty\tkeyFor\tserviceKm\t0\tmoved\tcarved\tdarwin/arm64,linux/arm64\n" +
+		"escape\tmodes/tty\tcarved\ttea.Cmd\t2\tmoved\tcut\n"
+	if err := os.WriteFile(file, []byte(lines), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for plat, want := range map[string]int{"linux/arm64": 2, "darwin/arm64": 2, "linux/amd64": 1, "windows/amd64": 1} {
+		ex, err := readExcused(file, plat)
+		if err != nil || len(ex) != want {
+			t.Errorf("on %s the list read %d lines (%v); want %d", plat, len(ex), err, want)
+		}
+	}
+	if err := os.WriteFile(file, []byte("type\ttea.Cmd\t2\tmoved\tcut\tarm64\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readExcused(file, "linux/arm64"); err == nil {
+		t.Error("a platform not written os/arch was read; want it refused")
+	}
+}
+
 // TestRenamesMergeKeys holds 0.19.6 A-26's union: two old functions mapped to one
 // new name are counted together.
 func TestRenamesMergeKeys(t *testing.T) {
@@ -236,20 +263,30 @@ func TestRenamesMergeKeys(t *testing.T) {
 }
 
 // TestTheTreesKeepWhatTheCompilerDecided holds the repository to the
-// baselines recorded on e57afeaf: no new escape, no lost inlining (0.19.6
-// B0.7, PB-2, PB-3), through the release's renames, 06_docs/perf/renames.tsv
-// (0.19.6 A-44), its package moves, moves.tsv (A-52), and the reviewed list
-// of keys no rename carries, excused-B4.tsv (D-82). On another platform the comparison says so and passes,
-// and under another Go it fails until the baselines are recorded again.
+// baselines recorded on e57afeaf for the platform the compiler builds for: no
+// new escape, no lost inlining (0.19.6 B0.7, PB-2, PB-3), through the release's
+// renames, 06_docs/perf/renames.tsv (0.19.6 A-44), its package moves, moves.tsv
+// (A-52), and the reviewed list of keys no rename carries, excused-B4.tsv
+// (D-82). Each released platform has its own baselines and is compared against
+// them; a platform with none fails, since its decisions would go unverified
+// (0.19.6 D-116). Under another Go it fails until they are recorded again.
 func TestTheTreesKeepWhatTheCompilerDecided(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds both trees")
 	}
+	plat, err := platform("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := "../../06_docs/perf/%s-e57afeaf-" + strings.ReplaceAll(plat, "/", "-") + ".tsv"
+	if _, err := os.Stat(fmt.Sprintf(base, "escapes")); err != nil {
+		t.Fatalf("%s has no baselines on e57afeaf, so its compiler's decisions cannot be verified: record them (0.19.6 D-116): %v", plat, err)
+	}
 	var out, errs bytes.Buffer
-	code := run([]string{"compare", "-dir", "../..", "-escapes", "../../06_docs/perf/escapes-e57afeaf.tsv", "-inlining", "../../06_docs/perf/inlining-e57afeaf.tsv", "-map", "../../06_docs/perf/renames.tsv", "-moves", "../../06_docs/perf/moves.tsv", "-excused", "../../06_docs/perf/excused-B4.tsv"}, &out, &errs)
+	code := run([]string{"compare", "-dir", "../..", "-escapes", fmt.Sprintf(base, "escapes"), "-inlining", fmt.Sprintf(base, "inlining"), "-map", "../../06_docs/perf/renames.tsv", "-moves", "../../06_docs/perf/moves.tsv", "-excused", "../../06_docs/perf/excused-B4.tsv"}, &out, &errs)
 	t.Log(strings.TrimSpace(out.String()))
 	if code != 0 {
-		t.Errorf("the trees left the compiler's baselines (exit %d):\n%s%s", code, out.String(), errs.String())
+		t.Errorf("the trees left %s's baselines (exit %d):\n%s%s", plat, code, out.String(), errs.String())
 	}
 }
 

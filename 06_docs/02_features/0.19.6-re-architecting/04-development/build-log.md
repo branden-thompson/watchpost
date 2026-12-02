@@ -3107,3 +3107,52 @@ B8's seam costs it.
 green, the whole corpus judged, 6,564 s; `make test-platforms` green as linux and as darwin (D-24).
 `make p10` on `93d78d73`: 0 live, 0 unmatched, 0 unratified. B8 in commits: 10, the plan's 3, as the
 batch map says. B9 next.
+
+## Before B9: hosted CI red since B0, and every released platform in CI (D-116; A-89, A-90)
+
+**The miss.** CI on this branch has been red since `8fee8f28`, B0.6's commit on 2026-11-17. Every
+batch closed on the local gates, and nobody read the hosted runs: plan item 9 and M7 say to, and
+0.15.0's F-63 recorded the same gap, an exit that never reads the branch's CI. `make race` failed on
+both legs, so the gates after it, among them lint, the allocation pins, the graph, the property runs
+and the mutant check, have not run on a runner since. Pushes were also made while a run was in
+progress, which item 9 forbids; one run was cancelled so. Found at B9, by reading the runs.
+
+**Two causes.** The router trace hashes every frame, and the map draws at the depth the terminal
+says: its golden was recorded under COLORTERM=truecolor, and a runner draws frame 1.134 at another
+depth (A-89; reproduced here with a bare environment, CI's hash exactly). And gcprobe's tree tests:
+A-63 refuses a go outside the module cache, which setup-go's is, and beneath that the baselines are
+darwin/arm64's, which no other platform's compiler matches.
+
+**D-116.** Every platform the release publishes is verified in CI, and 0.19.6 does not ship until all
+five are green. As built (A-90):
+- gcprobe records and compares for the compiler's target. `e57afeaf`'s baselines are recorded for
+  the four other platforms by cross-compiling here; darwin/arm64's, re-recorded the same way, are
+  byte-identical to B0.7's. On this tree each platform reads OK against its own: none new, none lost.
+  Three of B4's excuse lines hold on arm64 alone and now say so.
+- Windows builds production and tests; two tools used Unix's flock, and now share
+  `tools/internal/filelock`, flock on Unix and LockFileEx on Windows.
+- CI has five legs, each on the module cache's go1.27.4. The three new ones have never run the
+  suite; what they find is this batch's to fix.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `modes/tty/router_trace_test.go` | `TestRouterUpdateIsTheSameUnderRandomMessages` sets NO_COLOR, COLORTERM and TERM as its golden was recorded | setup | none | none |
+| `tools/gcprobe/main.go` | `platform` is the compiler's target; another platform's baselines fail; `readExcused` reads an excuse's platforms | instrument | none | none recorded |
+| `tools/gcprobe/main_test.go` | `TestTheTreesKeepWhatTheCompilerDecided` compares against its platform's baselines and fails without them | assertion, the same claim per platform | none | none recorded |
+| `tools/gcprobe/main_test.go` | `TestAnExcuseHoldsOnItsPlatformsAlone` | new | one test | none recorded |
+| `06_docs/perf/escapes-e57afeaf-*.tsv`, `inlining-e57afeaf-*.tsv` | darwin/arm64's renamed; four platforms recorded | instrument | none | none |
+| `06_docs/perf/excused-B4.tsv` | three lines name arm64 | instrument | none | none |
+| `tools/internal/filelock` | the tools' lock, Unix and Windows; `TestASecondOpenWaitsForTheFirst` | new | one test | none recorded |
+| `tools/treelock/main.go`, `tools/gateoracle/record.go` | take `filelock` | instrument | none | none |
+| `.github/workflows/ci.yml` | five legs; the module cache's toolchain; Windows' checkout, make and shell | instrument | none | none |
+| `go.mod` | `golang.org/x/sys` direct | instrument | none | none |
+
+**P10 (D-117, A-91).** The lock package's three rows are ratified, two on the dump trigger's Unix and
+Windows precedent and its density at a floor of 0.00 over 9, each function one OS call; treelock's
+row, which predates floors, takes FLOOR 1.00 over its 2 changed functions. `make p10`: 0 live,
+0 unmatched, 0 unratified; the mirror carries the four rows.
+
+**The first gate failed** in `race` after 1,836 s: D-117 named the dump trigger's two files without a
+line or a symbol (`TestEveryRulingNamingCodeCitesItsLine`). The row names `startDumpTrigger` in each.
+
+**The second gate**, on that fix: `make verify` green, 6,642 s.
