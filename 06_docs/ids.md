@@ -2516,6 +2516,7 @@ each one's best mention (0.19.6 D-50).
 | A-90 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-246's Broadcaster arm, as built (batch 64): (1) workload.sh g1b, two arms side by side, each swapped to the… |
 | A-91 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | tools/treelock's floor (D-116, D-117; 0.19.0's D-277). D-116's Windows work changed tools/treelock/main.go:ac… |
 | A-91 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 2 remediation's choices in watchpost (D-270 to D-282; batch 66): (1) F-220's target… |
+| A-92 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The first five-leg run: two findings, neither the code's (D-116, A-90). Run 46828237196 on be19bf4b. (1) The … |
 | A-92 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 3 remediation's choices in watchpost (D-285 to D-289; batch 67): (1) the statuses n… |
 | A-93 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 4 remediation's choices in watchpost (D-291 to D-293): (1) a 410 is named beside th… |
 | A-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 5 remediation's choices in watchpost (D-295 to D-299): (1) the cut-short words are … |

@@ -57,7 +57,9 @@ if { [ "$graph_rc" -ne 0 ] && [ "$graph_rc" -ne 1 ]; } || [ ! -s "$graph_json" ]
   exit 1
 fi
 
-# file<TAB>linter/code — the code is staticcheck's when it names one.
+# file<TAB>linter/code — the code is staticcheck's when it names one. The file
+# is written with forward slashes, as the baseline is, whatever the system's
+# separator: Windows reports app\internal\..., the same file (0.19.6 A-92).
 python3 - "$tmp" "$graph_json" >"$tmp.now" <<'PY'
 import json, re, sys
 issues = []
@@ -66,7 +68,7 @@ for arg, prefix in ((sys.argv[1], ""), (sys.argv[2], "tools/graph/")):
         issues += [(prefix, i) for i in json.load(f).get("Issues") or []]
 seen = {}
 for prefix, i in issues:
-    path = prefix + i.get("Pos", {}).get("Filename", "?")
+    path = (prefix + i.get("Pos", {}).get("Filename", "?")).replace("\\", "/")
     rule = i.get("FromLinter", "?")
     m = re.match(r"([A-Z]{2}\d{4}):", i.get("Text", ""))
     if m:

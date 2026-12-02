@@ -3156,3 +3156,17 @@ row, which predates floors, takes FLOOR 1.00 over its 2 changed functions. `make
 line or a symbol (`TestEveryRulingNamingCodeCitesItsLine`). The row names `startDumpTrigger` in each.
 
 **The second gate**, on that fix: `make verify` green, 6,642 s.
+
+**The first five-leg run** (run 46828237196, `be19bf4b`) failed on every verify leg, on two findings
+in CI's setup, not the code (A-92). The four Unix legs could not run `vet`: a downloaded toolchain
+module has no execute bits, which the go command sets only when it switches toolchains itself; the
+toolchain step now sets them, as reproduced here. Windows reached `lint`, which read the baseline's
+six findings as new because golangci-lint names files with backslashes there; the lint script
+writes them with forward slashes, as the baseline is.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `.github/workflows/ci.yml` | the toolchain step sets the module's execute bits | instrument | none | none |
+| `scripts/lint.sh` | a finding's file is written with forward slashes | instrument | none | none |
+
+The gate on these two: `make verify` green, 2,389 s.

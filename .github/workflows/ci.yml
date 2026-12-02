@@ -53,12 +53,16 @@ jobs:
       # THE MODULE CACHE'S TOOLCHAIN FIRST, as on the machine the baselines were
       # recorded on: gcprobe keys the standard library std/ only under it, and
       # refuses any other go (0.19.6 D-75, D-116). The same go1.27.4, fetched as
-      # the toolchain module for this platform; GOROOT follows it.
+      # the toolchain module for this platform; GOROOT follows it. A download
+      # leaves bin and pkg/tool without execute bits, which the go command sets
+      # only when it switches toolchains itself, so they are set here as that
+      # switch does; without them PATH skips the module's go (0.19.6 A-92).
       - name: toolchain
         run: |
           t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
           go mod download "$t"
           root="$(go env GOMODCACHE)/$t"
+          chmod -R a+x "$root/bin" "$root/pkg/tool"
           echo "$root/bin" >> "$GITHUB_PATH"
           echo "GOROOT=$root" >> "$GITHUB_ENV"
       - run: go version && go env GOROOT GOOS GOARCH
