@@ -380,3 +380,4 @@ says exactly what passed.
 | 2026-12-01T20:56:33Z | b17fc956 | 996f7d0ecdf8 | verify | green | 5107 |
 | 2026-12-01T22:12:11Z | 5ef4006c | 967b17a97313 | verify-full | FAILED (exit 2) | 1744 |
 | 2026-12-02T00:02:45Z | 5ef4006c | c0fe9776999a | verify-full | green | 6564 |
+| 2026-12-02T02:22:19Z | 93d78d73 | 2a47043c98df | verify-docs | green | 657 |

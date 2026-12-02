@@ -3074,3 +3074,36 @@ toolchain first on the path, and gcprobe refused the other go's standard library
 tree; the gate started again with that toolchain first.
 
 The close's gate: `make verify-full` green, the whole corpus judged, 6,564 s.
+
+## B8 closed: the sweep 375 of 375 CAUGHT, its 27 reports read (A-88)
+
+**The sweep.** `make mutant-scoped BATCH_BASE=d72e0723 SCOPED_PATHS=06_docs/mutants/scoped-paths-B8.tsv
+SCOPED_FUNCS=06_docs/perf/renames.tsv` on `93d78d73`, 5,262 s: its baseline green; 375 of 375
+CAUGHT, none SURVIVED, none NO EVIDENCE; B8's own seven, mMS1 to mMS7, each caught. 27 reports:
+- **A-87's 21**, each a move out of a root file that stays.
+- **mAA3**, "was SURVIVED, now CAUGHT", D-85's row, as at B4's close; A-87 should have named it.
+- **Five killers changed**, which the dry compare could not show, since it reads the record's own
+  verdicts. m262, m639 and m729 sit in root files, and their recorded killers moved into the map's
+  package, which cannot reach the root; each is caught by A-82's re-point. m127 and m251 sit in the
+  map, and D-110 split their recorded killer, `TestPropagationFrameAllocBudget`: the root kept the
+  budget and the map the check that a frame asks no library. In a scratch worktree the root's half
+  passes under each, and each fails a map test on that test's own assertion: m127
+  `TestEachModeDrawsOnlyItsLayers`, as A-82's table records; m251 `TestAPropagationFrameAsksNoLibrary`,
+  the half the check went to, which A-82's table lists with no mutant.
+
+**B7 and B8's paired wall time (D-28).** `make bench-pair` on `93d78d73` against `e57afeaf`, D-86's
+form (`nice -n 19` alone, GOMAXPROCS=4), 2,070 s: OK, 28 benchmarks paired twice, none significantly
+slower by 2 % in both pairs. The map's `BenchmarkPropRenderMap` moved into `modes/tty/mapview` and found
+its pair by name: 3.32 % and 2.63 % faster. The geomean of the 28 is 0.80 % and 1.58 % faster, against
+1.75 % and 1.94 % on B5 and B6's run. **Under the gate's line, the root's frames read slower in both
+pairs:** `Frame_133x70` 1.61 % and 3.15 %, `OverlayOnly` 3.05 % and 1.96 %, `Frame_200x60` 1.48 % and
+1.87 %, `Frame_133x44_Help` 2.48 % and 1.34 %, `Setup_133x44` 1.24 % and 1.33 %, `Frame_133x44_Miss`
+1.05 % and 1.03 %, the kit's `KitDisplayWidth_styledRow` 1.83 % and 1.23 %; their allocations unchanged.
+No single one crosses D-28's line in both pairs, and together they lean one way, which D-1 does not
+allow to stand unread: B9's M-figures measure the root's frame against `e57afeaf` and say whether
+B8's seam costs it.
+
+**B8 closed, 2026-12-02.** `make verify-full` on the closing tree, committed as `93d78d73`: every gate
+green, the whole corpus judged, 6,564 s; `make test-platforms` green as linux and as darwin (D-24).
+`make p10` on `93d78d73`: 0 live, 0 unmatched, 0 unratified. B8 in commits: 10, the plan's 3, as the
+batch map says. B9 next.

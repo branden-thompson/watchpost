@@ -2506,6 +2506,7 @@ each one's best mention (0.19.6 D-50).
 | A-86 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 60's choices: (1) GIRO's outcome is said by itself whatever the snapshot's reason, and inside the GIROP… |
 | A-87 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's close and its sweep's inputs; mutantmap reads the function map as gcprobe does (A-44, A-49, A-55, A-68, … |
 | A-87 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-264's floors, as built (batch 61): (1) each density row a2dh reports on 2026-10-24 states FLOOR x.xx over n… |
+| A-88 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's sweep: 27 reports, each read against the record (A-82, A-87; D-85, D-110). make mutant-scoped BATCH_BASE… |
 | A-88 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Batch 62's choices: (1) RP-6, the centre's name from a band of latitude: the world's rows indexed by latitude… |
 | A-89 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | RC-5, as built (batch 63): (1) one key for the snapshot an answer is worked from, propMade - its moment, whic… |
 | A-90 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-246's Broadcaster arm, as built (batch 64): (1) workload.sh g1b, two arms side by side, each swapped to the… |
