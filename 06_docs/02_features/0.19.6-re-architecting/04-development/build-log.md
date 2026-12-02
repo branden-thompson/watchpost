@@ -3205,3 +3205,27 @@ showed it every time; the test now waits for the armed retry, as the file's othe
 **The second gate failed** in `lint-authoring` after 1,612 s: `tools/cistate/main.go` cited D-116 without its release. It names 0.19.6, as the Makefile's comment now does.
 
 **The third gate**: `make verify` green, 2,017 s.
+
+**P10 after the commit** (`33614297`): 2 live, both D-118's new files under the density floor,
+`tools/cistate/main.go` at 0.00 over 3 and `tools/internal/hostedci/hostedci.go` at 1.83 over 6;
+`make p10` was run after the gate, not before it. Neither takes a ledger row. cistate's checks printed
+and returned an exit code, which the meter does not read as a guard; `run` and `selfTest` now return
+an error that `main` prints, as the other tools do, and the self-test's three verdicts are judged one
+by one. `hostedci.Repo` refuses a module path with no owner or no name, which it took as `/r`.
+
+**A finding, from the gate itself (A-95).** The first `ci-state` on `33614297` said no run, and 20
+minutes on gh's branch and commit filters still had none, where its plain list had run 46929684740 in
+progress from the push. The exit gate fails closed on a missed run, but the hook would let a push
+through on one, the very push D-118 refuses. `hostedci` now reads the newest 100 runs unfiltered and
+picks the commit and the branch itself; the gate then named run 46929684740, in progress. A gate on
+the P10 fix was running and was stopped for this change, before it wrote a row.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `tools/cistate/main.go` | `run` and `selfTest` return an error; the self-test's verdicts judged one by one | instrument | none | none recorded |
+| `tools/internal/hostedci/hostedci.go` | the newest runs read unfiltered, picked by commit and branch; `Repo` refuses an empty owner or name | instrument | none | none recorded |
+| `tools/internal/hostedci/hostedci_test.go:19` | `TestTheRepositoryIsTheModulesPath`: two paths with an empty owner or name refused; seen failing without the check | assertion, new claim | none | none recorded |
+| `tools/internal/hostedci/hostedci_test.go:67` | `TestTheRunsAreReadFromGh`'s list holds another branch's run in progress and an older run on the asked commit | setup | none | none recorded |
+| `tools/internal/hostedci/hostedci_test.go:94-89` | the lists are asked unfiltered; the newest run on the commit is picked; no run on the commit is refused; Busy keeps its branch's run alone; seen failing with each pick broken | assertion, new claim | none | none recorded |
+
+The gate on A-95 and the P10 fix: `make verify` green, 2,016 s.

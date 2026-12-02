@@ -8,7 +8,7 @@ import (
 
 // TestTheRepositoryIsTheModulesPath: the owner and name come from go.mod's
 // module path, whatever the clone's remote calls its host; a module elsewhere,
-// or none, is refused.
+// one with no owner or no name, or none, is refused.
 func TestTheRepositoryIsTheModulesPath(t *testing.T) {
 	if r, err := Repo([]byte("// c\nmodule github.com/o/r\n\ngo 1.27\n")); err != nil || r != "o/r" {
 		t.Errorf("a GitHub module: %q, %v; o/r", r, err)
@@ -16,7 +16,7 @@ func TestTheRepositoryIsTheModulesPath(t *testing.T) {
 	if r, err := Repo([]byte("module github.com/o/r/v2\n")); err != nil || r != "o/r" {
 		t.Errorf("a major version's path: %q, %v; o/r", r, err)
 	}
-	for _, m := range []string{"module example.invalid/o/r\n", "module github.com/o\n", "go 1.27\n"} {
+	for _, m := range []string{"module example.invalid/o/r\n", "module github.com/o\n", "module github.com//r\n", "module github.com/o//v2\n", "go 1.27\n"} {
 		if r, err := Repo([]byte(m)); err == nil {
 			t.Errorf("%q: %q; refused", m, r)
 		}
@@ -58,11 +58,13 @@ func TestARunIsGreenWhenEveryLegIs(t *testing.T) {
 
 // TestTheRunsAreReadFromGh: Latest asks for the workflow's newest run on the
 // commit and then its jobs; Busy keeps a branch's runs that have not
-// completed; no run, gh's refusal, or what is not JSON is an error.
+// completed. Both read gh's newest runs unfiltered and pick by commit and
+// branch themselves, since the API's filters miss a new run (0.19.6 A-95). No
+// run, gh's refusal, or what is not JSON is an error.
 func TestTheRunsAreReadFromGh(t *testing.T) {
 	var asked []string
 	answers := map[string]string{
-		"run list":  `[{"databaseId":9,"status":"completed","conclusion":"success","headSha":"abc","headBranch":"b"},{"databaseId":8,"status":"queued","headSha":"abd","headBranch":"b"}]`,
+		"run list":  `[{"databaseId":10,"status":"in_progress","headSha":"abf","headBranch":"other"},{"databaseId":9,"status":"completed","conclusion":"success","headSha":"abc","headBranch":"b"},{"databaseId":8,"status":"queued","headSha":"abd","headBranch":"b"},{"databaseId":7,"status":"completed","conclusion":"failure","headSha":"abc","headBranch":"b"}]`,
 		"run view":  `{"jobs":[{"name":"verify (ubuntu-24.04)","conclusion":"success"}]}`,
 		"run empty": `[]`,
 	}
@@ -79,15 +81,18 @@ func TestTheRunsAreReadFromGh(t *testing.T) {
 	if err != nil || r.ID != 9 || len(r.Jobs) != 1 || r.Jobs[0].Name != "verify (ubuntu-24.04)" {
 		t.Errorf("Latest: %+v, %v", r, err)
 	}
-	if !strings.Contains(asked[0], "-R o/r") || !strings.Contains(asked[0], "--workflow ci.yml --commit abc --limit 1") || !strings.Contains(asked[1], "run view 9 -R o/r --json jobs") {
+	if !strings.Contains(asked[0], "-R o/r") || !strings.Contains(asked[0], "--limit 100") || !strings.Contains(asked[0], "--workflow ci.yml") || strings.Contains(asked[0], "--commit") || !strings.Contains(asked[1], "run view 9 -R o/r --json jobs") {
 		t.Errorf("Latest asked %q", asked)
 	}
 	busy, err := Busy("o/r", "b")
 	if err != nil || len(busy) != 1 || busy[0].ID != 8 {
-		t.Errorf("Busy: %+v, %v; run 8 alone", busy, err)
+		t.Errorf("Busy: %+v, %v; run 8 alone, not another branch's run 10", busy, err)
 	}
-	if !strings.Contains(asked[2], "--branch b") {
+	if strings.Contains(asked[2], "--branch") || !strings.Contains(asked[2], "--limit 100") {
 		t.Errorf("Busy asked %q", asked[2])
+	}
+	if _, err := Latest("o/r", "abe"); err == nil || !strings.Contains(err.Error(), "no ci.yml run on abe among the newest 100") {
+		t.Errorf("no run on the commit among the newest: %v; refused", err)
 	}
 	key = "run empty"
 	if _, err := Latest("o/r", "abc"); err == nil || !strings.Contains(err.Error(), "no ci.yml run on abc") {

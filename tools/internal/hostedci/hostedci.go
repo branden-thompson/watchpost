@@ -52,15 +52,25 @@ func Repo(gomod []byte) (string, error) {
 			if len(p) < 3 || p[0] != "github.com" {
 				return "", fmt.Errorf("the module %s is not on github.com", f[1])
 			}
+			if p[1] == "" || p[2] == "" {
+				return "", fmt.Errorf("the module %s names no owner or no repository", f[1])
+			}
 			return p[1] + "/" + p[2], nil
 		}
 	}
 	return "", errors.New("go.mod names no module")
 }
 
-// runs reads gh's run list for the arguments given after the repository.
+// newest is how many runs the lists read: the newest, whatever their
+// branch or commit, which an exit or a push is looking for.
+const newest = "100"
+
+// runs reads gh's newest runs. It never asks gh to filter by branch or commit:
+// the API's branch and commit filters miss a new run for twenty minutes and
+// more, where its plain list has it at once (run 46929684740, 0.19.6 A-95), and
+// a push let through on a missed run is the one this reading exists to stop.
 func runs(repo string, args ...string) ([]Run, error) {
-	out, err := gh(append([]string{"run", "list", "-R", repo, "--json", "databaseId,status,conclusion,headSha,headBranch"}, args...)...)
+	out, err := gh(append([]string{"run", "list", "-R", repo, "--limit", newest, "--json", "databaseId,status,conclusion,headSha,headBranch"}, args...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -73,14 +83,22 @@ func runs(repo string, args ...string) ([]Run, error) {
 
 // Latest is the newest run of Workflow on a commit, with its jobs.
 func Latest(repo, sha string) (Run, error) {
-	rs, err := runs(repo, "--workflow", Workflow, "--commit", sha, "--limit", "1")
+	rs, err := runs(repo, "--workflow", Workflow)
 	if err != nil {
 		return Run{}, err
 	}
-	if len(rs) == 0 {
-		return Run{}, fmt.Errorf("no %s run on %s: push it, and read the run when it completes", Workflow, short(sha))
+	at := -1
+	for k, r := range rs {
+		if r.HeadSha == sha {
+			at = k
+			break
+		}
 	}
-	out, err := gh("run", "view", fmt.Sprint(rs[0].ID), "-R", repo, "--json", "jobs")
+	if at < 0 {
+		return Run{}, fmt.Errorf("no %s run on %s among the newest %s: push it, and read the run when it completes", Workflow, short(sha), newest)
+	}
+	r := rs[at]
+	out, err := gh("run", "view", fmt.Sprint(r.ID), "-R", repo, "--json", "jobs")
 	if err != nil {
 		return Run{}, err
 	}
@@ -88,19 +106,19 @@ func Latest(repo, sha string) (Run, error) {
 	if err := json.Unmarshal(out, &v); err != nil {
 		return Run{}, fmt.Errorf("gh run view printed no jobs: %w", err)
 	}
-	rs[0].Jobs = v.Jobs
-	return rs[0], nil
+	r.Jobs = v.Jobs
+	return r, nil
 }
 
 // Busy are the runs on a branch that have not completed, of any workflow.
 func Busy(repo, branch string) ([]Run, error) {
-	rs, err := runs(repo, "--branch", branch, "--limit", "20")
+	rs, err := runs(repo)
 	if err != nil {
 		return nil, err
 	}
 	var busy []Run
 	for _, r := range rs {
-		if r.Status != "completed" {
+		if r.Branch == branch && r.Status != "completed" {
 			busy = append(busy, r)
 		}
 	}

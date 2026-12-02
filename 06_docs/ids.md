@@ -2523,6 +2523,7 @@ each one's best mention (0.19.6 D-50).
 | A-93 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 4 remediation's choices in watchpost (D-291 to D-293): (1) a 410 is named beside th… |
 | A-94 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A scheduler test advanced the clock before the retry was armed (D-116). Run 46901418281: linux/amd64, linux/a… |
 | A-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 5 remediation's choices in watchpost (D-295 to D-299): (1) the cut-short words are … |
+| A-95 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The hosted runs are read unfiltered (D-118, A-93). The first ci-state on 33614297 said no run: gh run list --… |
 | A-95 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 6 remediation's choices in watchpost (D-301 to D-307, R6T-1): (1) the Propagation u… |
 | A-96 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 7 remediation's choices in watchpost (D-309 to D-312): (1) the app's-end test drive… |
 | A-97 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 8 remediation's choices in watchpost (D-314): (1) no watchpost code changes: the wo… |

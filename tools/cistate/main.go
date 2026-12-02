@@ -7,6 +7,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -16,65 +17,71 @@ import (
 )
 
 func main() {
+	run := run
 	if len(os.Args) > 1 && os.Args[1] == "--self-test" {
-		os.Exit(selfTest())
+		run = selfTest
 	}
-	os.Exit(run())
+	ok, err := run()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "cistate: FAIL", err)
+		os.Exit(1)
+	}
+	fmt.Println(ok)
 }
 
 // selfTest is the gate's control, offline: this tree's go.mod names its
 // repository, a run with a red leg and a run in progress are refused, and a
-// run with every leg green passes. 0 when the judge can still fail.
-func selfTest() int {
+// run with every leg green passes. It says nothing wrong when the judge can
+// still fail.
+func selfTest() (string, error) {
 	gomod, err := os.ReadFile("go.mod")
-	if err == nil {
-		_, err = hostedci.Repo(gomod)
-	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cistate self-test: FAIL this tree's repository:", err)
-		return 1
+		return "", fmt.Errorf("self-test: this tree's go.mod: %w", err)
+	}
+	if _, err := hostedci.Repo(gomod); err != nil {
+		return "", fmt.Errorf("self-test: this tree's repository: %w", err)
 	}
 	green := hostedci.Run{ID: 1, Status: "completed", Conclusion: "success", HeadSha: "0", Jobs: []hostedci.Job{{Name: "verify", Conclusion: "success"}}}
 	red, busy := green, green
 	red.Jobs = []hostedci.Job{{Name: "verify", Conclusion: "success"}, {Name: "verify (windows-latest)", Conclusion: "failure"}}
 	busy.Status = "in_progress"
-	if hostedci.Green(green) != nil || hostedci.Green(red) == nil || hostedci.Green(busy) == nil {
-		fmt.Fprintln(os.Stderr, "cistate self-test: FAIL the judge passes a red leg or a run in progress, or refuses a green one")
-		return 1
+	g, r, b := hostedci.Green(green), hostedci.Green(red), hostedci.Green(busy)
+	if g != nil {
+		return "", fmt.Errorf("self-test: a run with every leg green was refused: %w", g)
 	}
-	fmt.Println("cistate self-test: OK a red leg and a run in progress refused, every leg green passed")
-	return 0
+	if r == nil {
+		return "", errors.New("self-test: a run with a red leg passed")
+	}
+	if b == nil {
+		return "", errors.New("self-test: a run in progress passed")
+	}
+	return "cistate self-test: OK a red leg and a run in progress refused, every leg green passed", nil
 }
 
-// run judges HEAD's run: 0 green, 1 not.
-func run() int {
+// run judges HEAD's run, and names it and each leg when it is green.
+func run() (string, error) {
 	gomod, err := os.ReadFile("go.mod")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cistate: run it from the repository's root:", err)
-		return 1
+		return "", fmt.Errorf("run it from the repository's root: %w", err)
 	}
 	repo, err := hostedci.Repo(gomod)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cistate:", err)
-		return 1
+		return "", err
 	}
 	head, err := exec.Command("git", "rev-parse", "HEAD").Output()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cistate: the checked-out commit could not be read:", err)
-		return 1
+		return "", fmt.Errorf("the checked-out commit could not be read: %w", err)
 	}
 	r, err := hostedci.Latest(repo, strings.TrimSpace(string(head)))
-	if err == nil {
-		err = hostedci.Green(r)
-	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "cistate: FAIL", err)
-		return 1
+		return "", err
+	}
+	if err := hostedci.Green(r); err != nil {
+		return "", err
 	}
 	legs := make([]string, 0, len(r.Jobs))
 	for _, j := range r.Jobs {
 		legs = append(legs, j.Name+" "+j.Conclusion)
 	}
-	fmt.Printf("cistate: OK run %d on %.8s, %s\n", r.ID, r.HeadSha, strings.Join(legs, "; "))
-	return 0
+	return fmt.Sprintf("cistate: OK run %d on %.8s, %s", r.ID, r.HeadSha, strings.Join(legs, "; ")), nil
 }
