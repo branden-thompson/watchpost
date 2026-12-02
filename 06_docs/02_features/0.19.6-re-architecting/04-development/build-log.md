@@ -3170,3 +3170,38 @@ writes them with forward slashes, as the baseline is.
 | `scripts/lint.sh` | a finding's file is written with forward slashes | instrument | none | none |
 
 The gate on these two: `make verify` green, 2,389 s.
+
+## F-63 closed: an exit reads the hosted run (D-118, A-93)
+
+**D-118.** No exit read the branch's hosted CI, so this branch sat red from B0 to B9 with every local
+gate green (D-116), as 0.15.0's F-63 recorded and left open. `make ci-state` now runs under `make
+quality` at BUILD and REVIEW exit and at each batch's close: it fails unless the newest ci.yml run on
+HEAD completed with every leg green, and names the run and each leg. The pre-push hook refuses a push
+to a branch with a run in progress, the plan's item 9, and lets a push through with a note when
+GitHub cannot be asked.
+
+**Windows' lint, a second time.** Run 46901418281 read the baseline's six findings as new again, the
+paths now the same: Python on Windows ends a printed line with CRLF. The lint script writes LF.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `tools/internal/hostedci` | reads a commit's run and a branch's runs in progress through gh; `TestTheRepositoryIsTheModulesPath`, `TestARunIsGreenWhenEveryLegIs`, `TestTheRunsAreReadFromGh` | new | three tests | none recorded |
+| `tools/cistate/main.go` | the exit gate and its offline self-test | new | none | none recorded |
+| `tools/prepush/main.go` | refuses a push while a run is in progress | instrument | none | none recorded |
+| `tools/prepush/main_test.go` | `TestAPushWaitsForTheRunInProgress` | new | one test | none recorded |
+| `Makefile` | `ci-state`, under `quality`; its self-test under `gate-controls` | instrument | none | none |
+| `06_docs/required-gates.txt` | ci-state, PHASE-EXIT | instrument | none | none |
+| `cmd/watchpost/gates_test.go` | `phaseExit` says why ci-state is not in verify or CI | setup | none | none |
+| `scripts/lint.sh` | its Python writes LF | instrument | none | none |
+| `platform/sched/sched_test.go:341` | `TestFailedLocationsRetryBeforeCadence` waits for the retry to be armed before it advances the clock (A-94) | setup | none | none recorded |
+
+**darwin/amd64's race** (A-94). The same run: linux/amd64, linux/arm64 and darwin/arm64 green on every
+gate, the first legs green since B0, linux/amd64 with the whole mutant corpus; darwin/amd64 failed one scheduler test under race, which advanced its fake
+clock before the retry it waits for was armed. A pause put in before the retry, and taken out,
+showed it every time; the test now waits for the armed retry, as the file's other tests do.
+
+**The first gate failed** in `fmt` at once: `phaseExit`'s new row left the map unaligned. gofmt aligned it.
+
+**The second gate failed** in `lint-authoring` after 1,612 s: `tools/cistate/main.go` cited D-116 without its release. It names 0.19.6, as the Makefile's comment now does.
+
+**The third gate**: `make verify` green, 2,017 s.

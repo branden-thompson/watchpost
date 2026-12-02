@@ -1,5 +1,5 @@
 # watchpost — build & quality gates (architecture.md §7/§10; C-4: binaries to ./dist)
-.PHONY: verify-full hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph property quality-bench bench-pair p10 hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
+.PHONY: verify-full hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph property quality-bench bench-pair p10 ci-state hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
 
 BINARY := watchpost
 DIST   := dist
@@ -162,6 +162,7 @@ gate-controls:
 	@./scripts/quality/lint-ledger.sh --self-test
 	@go run ./tools/dupes -self-test
 	@go run ./tools/p10floor --self-test
+	@go run ./tools/cistate --self-test
 	@./scripts/quality/mutant-anchors.sh --self-test
 
 # THE CHEAP HALF OF `mutant-check`, RUNNABLE BEFORE A COMMIT. It asks only
@@ -353,8 +354,18 @@ verify-docs-gates:
 # CI. p10 lives here because its checker and its ledger are outside the public
 # tree: it fails loud without `a2dh`, which is right for a gate and wrong for a
 # release runner, which is a clean clone (REVIEW red team, 2026-09-17).
-quality: p10
+# ci-state lives here because it asks GitHub: CI cannot read its own run's
+# conclusion before the run has one, and a clean clone has no credentials.
+quality: p10 ci-state
 	@echo "quality: PHASE-EXIT GATES GREEN"
+
+# THE HOSTED RUN ON THIS COMMIT, READ (0.19.6 D-118, 0.15.0 F-63). Every other
+# exit gate runs on this machine, so a platform it is not can be red unread:
+# this branch's was from B0 to B9 (0.19.6 D-116). It fails unless the newest ci.yml
+# run on HEAD completed with every leg green, and names the run and each leg.
+# A batch's close reads it as a phase's exit does.
+ci-state:
+	@go run ./tools/cistate
 
 # The lock is a gate like any other: a lock that never locks passes every
 # optimistic test while two sweeps edit one tree. The self-test takes a lock of

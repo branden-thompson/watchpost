@@ -62,6 +62,7 @@ fi
 # separator: Windows reports app\internal\..., the same file (0.19.6 A-92).
 python3 - "$tmp" "$graph_json" >"$tmp.now" <<'PY'
 import json, re, sys
+sys.stdout.reconfigure(newline="\n")  # Windows' Python ends a printed line with \r\n; the baseline's end with \n
 issues = []
 for arg, prefix in ((sys.argv[1], ""), (sys.argv[2], "tools/graph/")):
     with open(arg) as f:

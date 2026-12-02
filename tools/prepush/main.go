@@ -11,7 +11,10 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"github.com/branden-thompson/watchpost/tools/internal/hostedci"
 )
 
 // runs are the record's tests, by package.
@@ -63,6 +66,47 @@ func treeIsPushed(changed, head, pushed string) (note string, err error) {
 	return "", nil
 }
 
+// noneBusy refuses a push to a branch with a hosted run in progress (0.19.6
+// D-118, the plan's item 9): a push mid-run starts a second run and leaves the
+// first unread. It takes git's pre-push lines; a deletion is let through. Where
+// GitHub cannot be asked, it says so and lets the push through: the exit gate,
+// cistate, reads the run that matters.
+func noneBusy(pushed string, busy func(branch string) ([]hostedci.Run, error)) (note string, err error) {
+	for _, line := range strings.Split(strings.TrimSpace(pushed), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 4 || f[1] == zeroSHA || !strings.HasPrefix(f[2], "refs/heads/") {
+			continue
+		}
+		branch := strings.TrimPrefix(f[2], "refs/heads/")
+		rs, err := busy(branch)
+		if err != nil {
+			return "GitHub could not be asked whether a run is in progress on " + branch + " (" + err.Error() + "); read it before the next push", nil
+		}
+		if len(rs) > 0 {
+			return "", fmt.Errorf("run %d on %s is %s: push when it completes, and read it", rs[0].ID, branch, rs[0].Status)
+		}
+	}
+	return "", nil
+}
+
+// hostedRunsRead asks GitHub, for the repository go.mod names, whether a run
+// is in progress on a branch being pushed.
+func hostedRunsRead(root, pushed string) error {
+	gomod, err := os.ReadFile(filepath.Join(root, "go.mod"))
+	if err != nil {
+		return fmt.Errorf("go.mod could not be read: %w", err)
+	}
+	repo, err := hostedci.Repo(gomod)
+	if err != nil {
+		return err
+	}
+	note, err := noneBusy(pushed, func(branch string) ([]hostedci.Run, error) { return hostedci.Busy(repo, branch) })
+	if note != "" {
+		fmt.Fprintln(os.Stderr, "prepush:", note)
+	}
+	return err
+}
+
 // run runs each package's record tests from the working tree's root, and
 // says which failed.
 func run() error {
@@ -89,6 +133,9 @@ func run() error {
 		if note != "" {
 			fmt.Fprintln(os.Stderr, "prepush:", note)
 		}
+		return err
+	}
+	if err := hostedRunsRead(strings.TrimSpace(string(root)), string(pushed)); err != nil {
 		return err
 	}
 	for _, r := range runs {

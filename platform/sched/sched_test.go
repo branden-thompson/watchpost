@@ -335,6 +335,10 @@ func TestFailedLocationsRetryBeforeCadence(t *testing.T) {
 	s.Start(ctx)
 	defer s.Stop()
 	waitFor(t, func() bool { return len(p.snapshotCalls()) == 1 }, "initial fetch")
+	// The fetch is recorded before the tier arms its retry wait: advancing
+	// before it is armed moves time under a timer set after it, which then
+	// never fires (0.19.6 A-94).
+	clk.awaitWaiters(1)
 	clk.Advance(retryBase)
 	waitFor(t, func() bool { return len(p.snapshotCalls()) == 2 }, "retry after the backoff")
 	calls := p.snapshotCalls()

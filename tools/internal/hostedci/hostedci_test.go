@@ -1,0 +1,104 @@
+package hostedci
+
+import (
+	"errors"
+	"strings"
+	"testing"
+)
+
+// TestTheRepositoryIsTheModulesPath: the owner and name come from go.mod's
+// module path, whatever the clone's remote calls its host; a module elsewhere,
+// or none, is refused.
+func TestTheRepositoryIsTheModulesPath(t *testing.T) {
+	if r, err := Repo([]byte("// c\nmodule github.com/o/r\n\ngo 1.27\n")); err != nil || r != "o/r" {
+		t.Errorf("a GitHub module: %q, %v; o/r", r, err)
+	}
+	if r, err := Repo([]byte("module github.com/o/r/v2\n")); err != nil || r != "o/r" {
+		t.Errorf("a major version's path: %q, %v; o/r", r, err)
+	}
+	for _, m := range []string{"module example.invalid/o/r\n", "module github.com/o\n", "go 1.27\n"} {
+		if r, err := Repo([]byte(m)); err == nil {
+			t.Errorf("%q: %q; refused", m, r)
+		}
+	}
+}
+
+// TestARunIsGreenWhenEveryLegIs: a completed run is green when every job
+// succeeded, a job skipped by its own condition aside; a run in progress, a
+// red or cancelled leg, no jobs, or every job skipped is not, and what it says
+// names the run, the commit and each red leg.
+func TestARunIsGreenWhenEveryLegIs(t *testing.T) {
+	sha := "e6100852f6d090e8079771163aadd507f36ac20d"
+	ok, skip := Job{"verify (ubuntu-24.04)", "success"}, Job{"release", "skipped"}
+	if err := Green(Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha, Jobs: []Job{ok, skip}}); err != nil {
+		t.Errorf("every leg green: %v", err)
+	}
+	for _, c := range []struct {
+		r    Run
+		want []string
+	}{
+		{Run{ID: 7, Status: "in_progress", HeadSha: sha, Jobs: []Job{ok}}, []string{"run 7", "e6100852", "in_progress"}},
+		{Run{ID: 7, Status: "completed", Conclusion: "failure", HeadSha: sha, Jobs: []Job{ok, {"verify (windows-latest)", "failure"}, {"verify (macos-latest)", "cancelled"}}},
+			[]string{"verify (windows-latest): failure", "verify (macos-latest): cancelled"}},
+		{Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha}, []string{"no jobs"}},
+		{Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha, Jobs: []Job{skip}}, []string{"skipped every job"}},
+	} {
+		err := Green(c.r)
+		if err == nil {
+			t.Errorf("%+v: green; not", c.r)
+			continue
+		}
+		for _, w := range c.want {
+			if !strings.Contains(err.Error(), w) {
+				t.Errorf("%+v: %q does not name %q", c.r, err, w)
+			}
+		}
+	}
+}
+
+// TestTheRunsAreReadFromGh: Latest asks for the workflow's newest run on the
+// commit and then its jobs; Busy keeps a branch's runs that have not
+// completed; no run, gh's refusal, or what is not JSON is an error.
+func TestTheRunsAreReadFromGh(t *testing.T) {
+	var asked []string
+	answers := map[string]string{
+		"run list":  `[{"databaseId":9,"status":"completed","conclusion":"success","headSha":"abc","headBranch":"b"},{"databaseId":8,"status":"queued","headSha":"abd","headBranch":"b"}]`,
+		"run view":  `{"jobs":[{"name":"verify (ubuntu-24.04)","conclusion":"success"}]}`,
+		"run empty": `[]`,
+	}
+	key := "run list"
+	defer func(g func(...string) ([]byte, error)) { gh = g }(gh)
+	gh = func(args ...string) ([]byte, error) {
+		asked = append(asked, strings.Join(args, " "))
+		if args[1] == "view" {
+			return []byte(answers["run view"]), nil
+		}
+		return []byte(answers[key]), nil
+	}
+	r, err := Latest("o/r", "abc")
+	if err != nil || r.ID != 9 || len(r.Jobs) != 1 || r.Jobs[0].Name != "verify (ubuntu-24.04)" {
+		t.Errorf("Latest: %+v, %v", r, err)
+	}
+	if !strings.Contains(asked[0], "-R o/r") || !strings.Contains(asked[0], "--workflow ci.yml --commit abc --limit 1") || !strings.Contains(asked[1], "run view 9 -R o/r --json jobs") {
+		t.Errorf("Latest asked %q", asked)
+	}
+	busy, err := Busy("o/r", "b")
+	if err != nil || len(busy) != 1 || busy[0].ID != 8 {
+		t.Errorf("Busy: %+v, %v; run 8 alone", busy, err)
+	}
+	if !strings.Contains(asked[2], "--branch b") {
+		t.Errorf("Busy asked %q", asked[2])
+	}
+	key = "run empty"
+	if _, err := Latest("o/r", "abc"); err == nil || !strings.Contains(err.Error(), "no ci.yml run on abc") {
+		t.Errorf("no run: %v", err)
+	}
+	answers[key] = "not json"
+	if _, err := Busy("o/r", "b"); err == nil {
+		t.Error("not JSON: read")
+	}
+	gh = func(...string) ([]byte, error) { return nil, errors.New("gh run: HTTP 401") }
+	if _, err := Busy("o/r", "b"); err == nil || !strings.Contains(err.Error(), "401") {
+		t.Errorf("gh refused: %v", err)
+	}
+}

@@ -56,7 +56,8 @@ var ciOnly = exempt(&exemptionTable{
 var phaseExit = exempt(&exemptionTable{
 	name: "phaseExit", satisfied: "race",
 	rows: map[string]string{
-		"p10": "the P10 harness CLI and its exemptions ledger live OUTSIDE the public tree, so CI and the release runner have no `a2dh`; it fails loud rather than skips, which is right for a gate and wrong for a release runner, so it runs under `make quality` at phase exit and its 0/0/0 is recorded in the roster",
+		"p10":      "the P10 harness CLI and its exemptions ledger live OUTSIDE the public tree, so CI and the release runner have no `a2dh`; it fails loud rather than skips, which is right for a gate and wrong for a release runner, so it runs under `make quality` at phase exit and its 0/0/0 is recorded in the roster",
+		"ci-state": "it reads the hosted run on the exit's commit, which CI cannot do from inside that run before it concludes, and which needs GitHub credentials a clean clone does not have; it runs under `make quality` at phase exit and at a batch's close (0.19.6 D-118)",
 	},
 	exists: func(t *testing.T, g string) bool {
 		return contains(loadBuildModel(t).required, g) && loadBuildModel(t).hasTarget(g)

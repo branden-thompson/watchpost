@@ -1759,6 +1759,7 @@ each one's best mention (0.19.6 D-50).
 | D-117 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-116's control. In Forecast mode (R off) the radar is off, so each day's rain and snow needs its own. Asked:… |
 | D-117 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 9 (B-F6, D-F3, L-F14): go-tuiMaps v0.3.0's M1 (field read, primary) has no N, protocol or … |
 | D-118 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4-build-log.md:33` | Mentioned: P4 — operator intent Split in two, five weeks apart. The pure half (the events, the mutator, the P… |
+| D-118 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | 0.15.0's F-63, open since: no exit reads the branch's hosted CI, which is how this branch sat red from B0 to … |
 | D-118 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-116's source. The Forecast source Setting (D-93) is NDFD by default. Probed live: NDFD gives rain only as 6… |
 | D-118 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 10 (B-F5, L-F10): only D-75's floors state a consequence; M1/M4's "+5 points" cannot be me… |
 | D-119 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4-build-log.md:54` | Mentioned: the move's arithmetic modes/tty/router.go D-119. The typed number is a SLOT; Reorder takes a LINE-… |
@@ -2518,7 +2519,9 @@ each one's best mention (0.19.6 D-50).
 | A-91 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 2 remediation's choices in watchpost (D-270 to D-282; batch 66): (1) F-220's target… |
 | A-92 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The first five-leg run: two findings, neither the code's (D-116, A-90). Run 46828237196 on be19bf4b. (1) The … |
 | A-92 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 3 remediation's choices in watchpost (D-285 to D-289; batch 67): (1) the statuses n… |
+| A-93 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-118 as built, and Windows' lint again (D-116, A-92). (1) tools/internal/hostedci reads runs through gh and … |
 | A-93 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 4 remediation's choices in watchpost (D-291 to D-293): (1) a 410 is named beside th… |
+| A-94 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A scheduler test advanced the clock before the retry was armed (D-116). Run 46901418281: linux/amd64, linux/a… |
 | A-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 5 remediation's choices in watchpost (D-295 to D-299): (1) the cut-short words are … |
 | A-95 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 6 remediation's choices in watchpost (D-301 to D-307, R6T-1): (1) the Propagation u… |
 | A-96 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 7 remediation's choices in watchpost (D-309 to D-312): (1) the app's-end test drive… |
@@ -2634,7 +2637,8 @@ each one's best mention (0.19.6 D-50).
 | F-61 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/validate-report.md` | The fire read has no age bound, so an hour-old incident list is spoken in the present tense. Every report hea… |
 | F-62 |  | `follow-ups.md` | The radius field renders "Within [0] mi" while 0 MEANS "All locations". setupAlertLines (modes/tty/setup_form… |
 | F-62 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/validate-report.md` | The radius field renders "Within [0] mi" while 0 means All locations. Errs toward MORE alerts, never fewer |
-| F-63 |  | `follow-ups.md` | Nothing in the phase-exit sequence reads the branch's CI state, so a RED run sat unexamined across two review… |
+| F-63 |  | `follow-ups-closed.md` | Nothing in the phase-exit sequence reads the branch's CI state, so a RED run sat unexamined across two review… |
+| F-63 | 0.19.6 | `0.19.6-re-architecting/04-development/build-log.md` | closed: an exit reads the hosted run (D-118, A-93) |
 | F-64 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/debrief.md:107` | Mentioned: where 0 means All · F-63 no exit reads CI state · F-64 the corpus has no runtime budget. |
 | F-66 |  | `follow-ups-closed.md` | CLOSED 2026-09-09 (D-10) — ruled and applied before the branch ever reached origin, which was the point of fi… |
 | F-67 |  | `follow-ups.md` | Three program-scoped Bubble Tea messages reach both surfaces and no surface handles them: SuspendMsg, ResumeM… |
@@ -3094,11 +3098,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:195` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:195` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:195` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

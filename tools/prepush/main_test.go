@@ -1,8 +1,11 @@
 package main
 
 import (
+	"errors"
 	"strings"
 	"testing"
+
+	"github.com/branden-thompson/watchpost/tools/internal/hostedci"
 )
 
 // TestThePushedTreeIsTheTested is the BUILD red team's H-9: the hook reads
@@ -42,5 +45,36 @@ func TestHooksAreNeverSilenced(t *testing.T) {
 		if err := mayInstall(cur, ours, nil); err != nil {
 			t.Errorf("core.hooksPath %q: %v; installed", cur, err)
 		}
+	}
+}
+
+// TestAPushWaitsForTheRunInProgress is 0.19.6 D-118, the plan's item 9: a push
+// to a branch with a hosted run in progress is refused, naming the run; a
+// branch with none, or a deletion, passes; where GitHub cannot be asked the
+// push passes with a note saying so.
+func TestAPushWaitsForTheRunInProgress(t *testing.T) {
+	line := "refs/heads/f 1111111111111111111111111111111111111111 refs/heads/f 2222222222222222222222222222222222222222"
+	var asked []string
+	running := func(b string) ([]hostedci.Run, error) {
+		asked = append(asked, b)
+		return []hostedci.Run{{ID: 46901418281, Status: "in_progress"}}, nil
+	}
+	if note, err := noneBusy(line, running); err == nil || !strings.Contains(err.Error(), "run 46901418281 on f is in_progress") || note != "" {
+		t.Errorf("a run in progress: note %q, %v; refused", note, err)
+	}
+	if len(asked) != 1 || asked[0] != "f" {
+		t.Errorf("asked about %q; f", asked)
+	}
+	idle := func(string) ([]hostedci.Run, error) { return nil, nil }
+	if note, err := noneBusy(line, idle); err != nil || note != "" {
+		t.Errorf("no run in progress: note %q, %v; passed", note, err)
+	}
+	asked = nil
+	if note, err := noneBusy("(delete) "+zeroSHA+" refs/heads/old 3333333333333333333333333333333333333333", running); err != nil || note != "" || len(asked) != 0 {
+		t.Errorf("a deletion: note %q, %v, asked %q; passed unasked", note, err, asked)
+	}
+	offline := func(string) ([]hostedci.Run, error) { return nil, errors.New("gh run: dial tcp: no route") }
+	if note, err := noneBusy(line, offline); err != nil || !strings.Contains(note, "could not be asked") || !strings.Contains(note, "no route") {
+		t.Errorf("GitHub unreachable: note %q, %v; passed with a note", note, err)
 	}
 }

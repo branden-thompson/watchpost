@@ -1,0 +1,146 @@
+// Package hostedci reads the repository's hosted CI runs through the GitHub
+// CLI, for the exit gate that a commit's run is green and the pre-push hook
+// that refuses a push while a run is in progress (0.19.6 D-118, 0.15.0 F-63).
+// It reads; it never starts, re-runs or cancels a run.
+package hostedci
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os/exec"
+	"strings"
+)
+
+// Workflow is the CI workflow whose runs an exit reads.
+const Workflow = "ci.yml"
+
+// Run is one hosted run, as gh names its fields.
+type Run struct {
+	ID         int64  `json:"databaseId"`
+	Status     string `json:"status"`
+	Conclusion string `json:"conclusion"`
+	HeadSha    string `json:"headSha"`
+	Branch     string `json:"headBranch"`
+	Jobs       []Job  `json:"jobs"`
+}
+
+// Job is one job of a run; a matrix leg is a job of its own.
+type Job struct {
+	Name       string `json:"name"`
+	Conclusion string `json:"conclusion"`
+}
+
+// gh runs the GitHub CLI and returns what it printed.
+var gh = func(args ...string) ([]byte, error) {
+	out, err := exec.Command("gh", args...).Output()
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return nil, fmt.Errorf("gh %s: %s", args[0], strings.TrimSpace(string(ee.Stderr)))
+	}
+	return out, err
+}
+
+// Repo is the GitHub owner/name a go.mod's module path names. The clone's
+// remote may name its host by an SSH alias gh cannot resolve; the module path
+// is the repository's one public name.
+func Repo(gomod []byte) (string, error) {
+	for _, line := range strings.Split(string(gomod), "\n") {
+		f := strings.Fields(line)
+		if len(f) == 2 && f[0] == "module" {
+			p := strings.Split(f[1], "/")
+			if len(p) < 3 || p[0] != "github.com" {
+				return "", fmt.Errorf("the module %s is not on github.com", f[1])
+			}
+			return p[1] + "/" + p[2], nil
+		}
+	}
+	return "", errors.New("go.mod names no module")
+}
+
+// runs reads gh's run list for the arguments given after the repository.
+func runs(repo string, args ...string) ([]Run, error) {
+	out, err := gh(append([]string{"run", "list", "-R", repo, "--json", "databaseId,status,conclusion,headSha,headBranch"}, args...)...)
+	if err != nil {
+		return nil, err
+	}
+	var rs []Run
+	if err := json.Unmarshal(out, &rs); err != nil {
+		return nil, fmt.Errorf("gh run list printed what is not a run list: %w", err)
+	}
+	return rs, nil
+}
+
+// Latest is the newest run of Workflow on a commit, with its jobs.
+func Latest(repo, sha string) (Run, error) {
+	rs, err := runs(repo, "--workflow", Workflow, "--commit", sha, "--limit", "1")
+	if err != nil {
+		return Run{}, err
+	}
+	if len(rs) == 0 {
+		return Run{}, fmt.Errorf("no %s run on %s: push it, and read the run when it completes", Workflow, short(sha))
+	}
+	out, err := gh("run", "view", fmt.Sprint(rs[0].ID), "-R", repo, "--json", "jobs")
+	if err != nil {
+		return Run{}, err
+	}
+	var v struct{ Jobs []Job }
+	if err := json.Unmarshal(out, &v); err != nil {
+		return Run{}, fmt.Errorf("gh run view printed no jobs: %w", err)
+	}
+	rs[0].Jobs = v.Jobs
+	return rs[0], nil
+}
+
+// Busy are the runs on a branch that have not completed, of any workflow.
+func Busy(repo, branch string) ([]Run, error) {
+	rs, err := runs(repo, "--branch", branch, "--limit", "20")
+	if err != nil {
+		return nil, err
+	}
+	var busy []Run
+	for _, r := range rs {
+		if r.Status != "completed" {
+			busy = append(busy, r)
+		}
+	}
+	return busy, nil
+}
+
+// Green says why a run is not green, or nothing: it has completed, it has at
+// least one job, and every job succeeded, a job skipped by its own condition
+// aside. Each leg is named in what it says.
+func Green(r Run) error {
+	if r.Status != "completed" {
+		return fmt.Errorf("run %d on %s is %s: read it when it completes", r.ID, short(r.HeadSha), r.Status)
+	}
+	if len(r.Jobs) == 0 {
+		return fmt.Errorf("run %d on %s has no jobs", r.ID, short(r.HeadSha))
+	}
+	var red []string
+	passed := 0
+	for _, j := range r.Jobs {
+		switch j.Conclusion {
+		case "success":
+			passed++
+		case "skipped":
+		default:
+			red = append(red, j.Name+": "+j.Conclusion)
+		}
+	}
+	if len(red) > 0 {
+		return fmt.Errorf("run %d on %s concluded %s: %s", r.ID, short(r.HeadSha), r.Conclusion, strings.Join(red, "; "))
+	}
+	if passed == 0 {
+		return fmt.Errorf("run %d on %s skipped every job", r.ID, short(r.HeadSha))
+	}
+	return nil
+}
+
+// short is a commit's first eight characters, as the record cites one.
+func short(sha string) string {
+	if len(sha) > 8 {
+		return sha[:8]
+	}
+	return sha
+}

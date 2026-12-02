@@ -30,6 +30,9 @@ treelock-selftest
 # tree, and a gate that fails loud without them would break the release runner,
 # which is a clean clone (REVIEW red team, HUM LEAD ruling, 2026-09-17).
 p10
+# PHASE-EXIT too: ci-state reads the hosted run on the exit's commit, every leg
+# green, at BUILD and REVIEW exit and at each batch's close (0.19.6 D-118).
+ci-state
 gate-controls
 alloc-budget
 pins-selftest

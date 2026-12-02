@@ -384,3 +384,6 @@ says exactly what passed.
 | 2026-12-02T05:01:12Z | d15e0191 | 2425b120e5a3 | verify | FAILED (exit 2) | 1836 |
 | 2026-12-02T06:52:41Z | d15e0191 | be6c9be15113 | verify | green | 6642 |
 | 2026-12-02T07:39:26Z | be19bf4b | 5f2edb84b2a2 | verify | green | 2389 |
+| 2026-12-02T15:50:56Z | e6100852 | 5bbc444ff11e | verify | FAILED (exit 2) | 0 |
+| 2026-12-02T16:18:11Z | e6100852 | 03747fb2e0df | verify | FAILED (exit 2) | 1612 |
+| 2026-12-02T16:52:54Z | e6100852 | f117c89bbac5 | verify | green | 2017 |
