@@ -2548,6 +2548,7 @@ each one's best mention (0.19.6 D-50).
 | A-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-330, the agent's choices, batched for the HUM LEAD's veto: (1) the words: "agrees with WSPR: L… |
 | A-103 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-96's tie rule in the two tests it missed. Run 47138720597 (7ad27793): Windows failed make race on platform/… |
 | A-103 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-332 and D-334 in watchpost (batch 79), batched for the HUM LEAD's veto: (1) STALE follows the … |
+| A-104 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The deck's trace injects after the clock moves. Run 47155984489 (7de1e994): linux/amd64, linux/arm64, darwin/… |
 | A-104 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-336 and batch 80's journey, batched for the HUM LEAD's veto: (1) "first run" is the app's own … |
 | A-105 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The VALIDATE red team's Minors, built in batch 81, batched for the HUM LEAD's veto: (1) the first-run chip sa… |
 | A-106 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The README's screenshots, the agent's choices, batched for the HUM LEAD's veto: (1) the radar as a loop: the … |

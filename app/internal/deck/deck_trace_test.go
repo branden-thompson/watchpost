@@ -89,6 +89,10 @@ type deckTrace struct {
 	x     *executors
 	now   time.Time
 
+	// injectedAt is the wall clock, in nanoseconds, after the last fabricated
+	// alert: the next waits until the clock reads past it (injectAfterTick).
+	injectedAt int64
+
 	mu        sync.Mutex
 	pending   []lineup.Event    // what the producers told the Director, not yet stepped
 	reading   map[string]bool   // main-track cards the reader has started
@@ -379,7 +383,7 @@ func (dt *deckTrace) pick(r *rand.Rand) traceAct {
 	case 11, 12:
 		sc := debugScenarios()
 		k := sc[r.IntN(len(sc))].Key
-		return traceAct{"alert:" + k, func() { h.InjectAlert(k) }}
+		return traceAct{"alert:" + k, func() { dt.injectAfterTick(func() { h.InjectAlert(k) }) }}
 	case 13:
 		return traceAct{"lapse", func() { dt.now = dt.now.Add(10 * time.Minute); dt.release(); dt.queue(lineup.Tick{Now: dt.now}) }}
 	case 14:
@@ -708,6 +712,19 @@ func traceMsg(t *testing.T, m tea.Msg) string {
 	}
 	t.Fatalf("a message the record cannot name: %T", m)
 	return ""
+}
+
+// injectAfterTick fabricates an alert once the wall clock reads past the last
+// one's. A fabricated id carries the wall clock (`inject.go:injectHook`), and
+// Windows' clock can give two injections a step apart one reading, which two
+// presses of ctrl+d never get; on Unix the clock has always moved (0.19.6
+// A-104).
+func (dt *deckTrace) injectAfterTick(inject func()) {
+	for i := 0; i < 1000 && time.Now().UnixNano() <= dt.injectedAt; i++ { // bounded: a second at most (P10-02)
+		time.Sleep(time.Millisecond)
+	}
+	inject()
+	dt.injectedAt = time.Now().UnixNano()
 }
 
 // injectedID is a fabricated event's id, which carries the wall clock; the

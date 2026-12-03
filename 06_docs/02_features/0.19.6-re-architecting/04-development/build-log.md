@@ -3379,3 +3379,21 @@ does of its 502.
 | `.github/workflows/ci.yml` | D-123's diagnostic and its upload removed | instrument | none | none |
 
 **The gate on this:** `make verify` green, 3941 s; the commit's mutant tier, 493 of 1071 from 11 files.
+
+## The deck's trace injects after the clock moves (A-104)
+
+**Run 47155984489** (`7de1e994`): linux/amd64, linux/arm64, darwin/arm64 and darwin/amd64 green, the
+Intel leg a second run running. Windows failed `make race` on the deck's record under random acts: seed
+7, step 99, a Tornado Watch numbered #19 where the golden has #20. A fabricated id carries the wall
+clock in nanoseconds, the record numbers injections by that stamp, and Windows' clock gave step 98's
+burst and step 99's watch one reading. Their ids still differed by scenario, so the product told them
+apart. The trace now waits for the clock to move before it injects, as two presses of ctrl+d always
+have; on Unix it never waits, and the golden is unchanged.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `app/internal/deck/deck_trace_test.go:92-95` | `deckTrace.injectedAt`, the clock after the last injection | setup | none | none |
+| `app/internal/deck/deck_trace_test.go:386` | the alert act injects through `injectAfterTick` | setup | none | none |
+| `app/internal/deck/deck_trace_test.go:717-729` | `injectAfterTick`, a second at most | setup | none | none |
+
+**The gate on this:** `make verify` green, 2858 s; the commit's mutant tier, 153 of 1071 from 4 files.
