@@ -3295,3 +3295,21 @@ breaks, so the ratchet no longer depends on which it keeps.
 | `app/internal/deck/emergency_order_test.go:46` | `TestAnEvacuationOrderLeadsTheReadAndIsSpokenAloud`: `evac := category.Forecasts`, the same type inferred | setup | none | none |
 | `scripts/lint-baseline.txt` | the declaration's ST1023 row out | instrument | none | none |
 | `.golangci.yml` | `issues.uniq-by-line: false` | instrument | none | none |
+
+## Windows past lint: three tests' assumptions (A-102)
+
+**Run 47021526895** (`adcdf99f`): linux/amd64, linux/arm64 and darwin/arm64 green. Windows passed
+`lint` and every race package but two: the M1 description scenarios left a map open on a folder
+Windows would not remove, and the bare-`watchpost` test drew the dashboard on the runner's console and
+waited there for the race run's 30 minutes. darwin/amd64 failed the journey's pan, a step it passed the
+run before; the likeliest reading is a reference screen caught half drawn, not reproduced. Each is a
+test's assumption, not the product's behaviour, and each now holds on every platform.
+
+**The gate on this:** `make verify` green, 2177 s; the commit's mutant tier, 48 of 1071 from 8 files.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `app/internal/mapdata/mapfeed_test.go:379-397` | `describedAlerts` closes the maps it builds before their folder is removed | setup | none | none |
+| `cmd/watchpost/console_windows_test.go`, `console_unix_test.go` | `headless`: Windows leaves its console for the test; Unix does nothing | setup | none | none |
+| `cmd/watchpost/main_test.go:20,23` | `TestRunWithoutArgsStartsTheDashboard` runs headless; LocalAppData a temporary folder | setup | none | none |
+| `cmd/watchpost/journey_test.go:442-446,456,465,469-472` | `step` returns a screen read the same twice, and says when one never holds still | setup | none | none |

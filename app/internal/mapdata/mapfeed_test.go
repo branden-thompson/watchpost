@@ -376,7 +376,25 @@ func describedAlerts(t *testing.T, name string) (snapshot.Location, []describedA
 	fd := &Feeds{mu: &sync.Mutex{}, zoneShapes: zoneStore(t, srv.URL)}
 	snap := &snapshot.Snapshot{Locations: []snapshot.Location{loc}}
 	b := newMapBuilder("t", t.TempDir(), &recorded{offline: true}, nil)
-	m, err := tty.NewDashboard(tty.Config{Version: "t", Map: &mapview.Hooks{NewMap: b.build, MapFeed: func(ctx context.Context, _ mapview.MapAsk) mapview.MapFeed {
+	var builtMu sync.Mutex
+	var built []*tuimaps.Map
+	build := func(size tuimaps.Size) (*tuimaps.Map, error) {
+		m, err := b.build(size)
+		if m != nil {
+			builtMu.Lock()
+			built = append(built, m)
+			builtMu.Unlock()
+		}
+		return m, err
+	}
+	t.Cleanup(func() { // each map closed before its cache folder is removed: Windows keeps an open folder (0.19.6 A-102)
+		builtMu.Lock()
+		defer builtMu.Unlock()
+		for _, m := range built {
+			m.Close()
+		}
+	})
+	m, err := tty.NewDashboard(tty.Config{Version: "t", Map: &mapview.Hooks{NewMap: build, MapFeed: func(ctx context.Context, _ mapview.MapAsk) mapview.MapFeed {
 		return fd.mapFeedWith(ctx, mapInputs{snap: snap, place: &loc}, func(snapshot.Location) []string { return placeZonesOf(name) })
 	}}, MapDescription: "instead",
 	})

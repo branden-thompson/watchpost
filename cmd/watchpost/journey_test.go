@@ -439,6 +439,11 @@ func matches(expr string) check {
 // step sends keys, then waits until every check holds on the screen, and
 // returns that screen. A step that never settles fails the test with the last
 // screen and the reasons.
+//
+// THE SCREEN RETURNED IS A SETTLED ONE: the same on two reads a poll apart. A
+// frame reaches the terminal in pieces, and a later step compares against
+// this one, so a frame caught half drawn would stand as the picture the next
+// step's pan is judged by (0.19.6 A-102).
 func (j *journey) step(name, keys string, checks ...check) string {
 	j.t.Helper()
 	j.stepNum++
@@ -448,6 +453,7 @@ func (j *journey) step(name, keys string, checks ...check) string {
 		}
 	}
 	deadline := time.Now().Add(stepBound)
+	last := ""
 	for {
 		scr := j.term.snapshot()
 		var why []string
@@ -456,9 +462,13 @@ func (j *journey) step(name, keys string, checks ...check) string {
 				why = append(why, w)
 			}
 		}
-		if len(why) == 0 {
+		if len(why) == 0 && scr == last {
 			j.t.Logf("step %d passed: %s", j.stepNum, name)
 			return scr
+		}
+		last = scr
+		if len(why) == 0 {
+			why = append(why, "the screen changed between two reads a poll apart")
 		}
 		select {
 		case err := <-j.done:
