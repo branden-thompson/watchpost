@@ -2539,6 +2539,7 @@ each one's best mention (0.19.6 D-50).
 | A-99 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Watchpost's side of D-316 to D-319, the agent's wording and placement, batched for the HUM LEAD's veto: (1) t… |
 | A-100 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Two map tests read the terminal's depth (A-89, D-119). modes/tty/mapview/map_radar_test.go:TestTheFrameRecord… |
 | A-100 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Round 10's Minors in watchpost (D-320, D-321): (1) the notice's edges tested - exactly half reporting says no… |
+| A-101 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The lint ratchet reads every rule a line breaks. Run 47004285612 (1d01f26b): four legs green, Windows red in … |
 | A-101 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-324, the agent's choices, batched for the HUM LEAD's veto: (1) the share is half of each lane … |
 | A-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-330, the agent's choices, batched for the HUM LEAD's veto: (1) the words: "agrees with WSPR: L… |
 | A-103 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-332 and D-334 in watchpost (batch 79), batched for the HUM LEAD's veto: (1) STALE follows the … |

@@ -5,3 +5,9 @@ linters:
   exclusions:
     paths:
       - third_party/
+# EVERY RULE A LINE BREAKS IS REPORTED. By default the linter keeps one finding
+# a line, and which of two rules it keeps is not fixed: staticcheck's ST1023
+# and QF1011 on one declaration read as either, and the ratchet in
+# scripts/lint.sh keys on the rule (0.19.6 A-101).
+issues:
+  uniq-by-line: false

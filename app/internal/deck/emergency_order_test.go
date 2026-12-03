@@ -43,7 +43,7 @@ func TestAnEvacuationOrderLeadsTheReadAndIsSpokenAloud(t *testing.T) {
 	if len(arr) != 2 {
 		t.Fatalf("the fixture lost an arrival: %d", len(arr))
 	}
-	var evac category.Category = category.Forecasts
+	evac := category.Forecasts
 	for _, a := range arr {
 		if a.ID == "evac" {
 			evac = a.Category

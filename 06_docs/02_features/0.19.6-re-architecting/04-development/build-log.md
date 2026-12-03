@@ -3279,3 +3279,19 @@ mutants from 55 changed files, 2991 s of it.
 | `cmd/watchpost/testdata/union-decls.txt` | re-captured: `endpointRow.count`, `seenStore.save`, `writeRadioDebug`, `frameLog`, `newFrameLog` edited | instrument | none | none |
 | `Makefile` | `RACE_PKGS`, `RACE_GRAPH` | instrument | none | none |
 | `.github/workflows/ci.yml` | fourteen harness steps skip Windows | instrument | none | none |
+
+## Windows' lint, a rule picked at random (A-101)
+
+**Run 47004285612** (`1d01f26b`): linux/amd64, linux/arm64, darwin/arm64 and darwin/amd64 green on
+every gate. Windows stopped at `make lint`, which it had passed the run before on the same line: one
+declaration breaks two staticcheck rules, and the linter keeps one finding a line, not always the same
+one. The declaration is written without its redundant type, and the linter reports every rule a line
+breaks, so the ratchet no longer depends on which it keeps.
+
+**The gate on this:** `make verify` green, 2870 s; the commit's mutant tier, 153 of 1071 from 6 files.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `app/internal/deck/emergency_order_test.go:46` | `TestAnEvacuationOrderLeadsTheReadAndIsSpokenAloud`: `evac := category.Forecasts`, the same type inferred | setup | none | none |
+| `scripts/lint-baseline.txt` | the declaration's ST1023 row out | instrument | none | none |
+| `.golangci.yml` | `issues.uniq-by-line: false` | instrument | none | none |
