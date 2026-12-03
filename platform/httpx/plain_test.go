@@ -159,7 +159,10 @@ func TestThePropagationClientCountsItsRequests(t *testing.T) {
 	if h.Attempts != 3 || h.Net != 1 || h.NotModified != 1 || h.BytesNet != 4 || h.LastOK.IsZero() {
 		t.Errorf("three asks counted as %+v", h)
 	}
-	if !h.LastFail.After(h.LastOK) {
+	// A failure in the answer's clock tick is the latest word too, as the
+	// Status window reads it: Windows' clock gives the two one time (0.19.6
+	// A-96, A-103).
+	if h.LastFail.Before(h.LastOK) {
 		t.Error("a 429 after the answers is not the host's latest word")
 	}
 	silent := plainFor(t, 1024)

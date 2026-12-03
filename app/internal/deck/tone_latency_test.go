@@ -172,7 +172,14 @@ func TestTimeToToneAllocBudget(t *testing.T) {
 	// the wall clock (I-8), and they fell from 21,726 to 21,680 over ten runs
 	// in ten minutes, past the 0.1 % the comparator allows. 0.19.6 A-17 holds
 	// the count.
-	const allocs = 185 * 1.05
+	//
+	// Windows measured 195 (0.19.6 D-125): a release reads WATCHPOST_DEBUG_RADIO
+	// (`radio.go:radioDebugOn`, `radioDebugPath`), and Windows' os.Getenv
+	// allocates its UTF-16 copies where Unix's allocates nothing.
+	allocs := 185 * 1.05
+	if runtime.GOOS == "windows" {
+		allocs = 195 * 1.05
+	}
 	if float64(c.Allocs) > allocs {
 		t.Errorf("a takeover to its tone costs %d allocations; its budget is %.0f", c.Allocs, allocs)
 	}

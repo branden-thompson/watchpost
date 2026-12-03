@@ -228,6 +228,11 @@ second is the miss — two tables joining forty rows — measured at 9,195 and p
 fixture is a loaded console (D-120): a console with no pool and no snapshot joins no weather, and a
 figure taken there guards only the cheap path.
 
+**On Windows the hit is 323** (`bcFrameAllocsWindows`, 0.19.6 D-125): 311 measured on windows/amd64,
+pinned at the same x1.04. Each go-studs table row reads TERM and COLORTERM, and Windows' os.Getenv
+allocates its UTF-16 copies where Unix's allocates nothing; e57afeaf on Windows measured the same 311.
+F-242 is the read once per process that would fold the two figures back into one.
+
 **The blind spot, stated with the number** (the test's own words): the pin guards the path the fixture
 walks; a cache that helps one path and not another shows up as the difference between the two pins,
 and a regression smaller than the pin's slack (12 allocations at 309) is invisible to it.

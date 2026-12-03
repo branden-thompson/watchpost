@@ -3343,3 +3343,39 @@ waiting from not waiting with wide margins.
 | `.github/workflows/ci.yml` | `make speed-budget`; `alloc-diagnostic` and its upload on Windows, temporary | instrument | none | none |
 
 **The gate on this:** `make verify` green, 4312 s; the commit's mutant tier, 627 of 1071 from 11 files.
+
+## Windows' pins at Windows' cost; A-96's tie rule in two more tests (D-125, A-103)
+
+**Run 47138720597** (`7ad27793`): linux/amd64, linux/arm64, darwin/arm64 and darwin/amd64 green, the
+Intel leg for the first time in four runs: D-124's guards and A-102's settled step held there. Windows
+failed `make race` on one test that passed the run before (A-103), and D-123's diagnostic ran after it
+and uploaded its profiles; the race failure skipped `alloc-budget`.
+
+**D-123's reading.** Diffed against darwin's profiles of the same tests, every allocation Windows adds
+is `syscall.Getenv`'s UTF-16 copies: Unix's os.Getenv allocates nothing. The console's frame and beat
+pay 20 through `third_party/go-studs/rendering/formatter.go:DetectTerminalCapabilities`, which reads
+TERM and COLORTERM for every go-studs table row built; a takeover's tone pays 12 through
+`app/internal/deck/radio.go:radioDebugOn` and `radioDebugPath`. e57afeaf on Windows measures 397 and
+311, the same as this commit: not a regression. The budgets are darwin's measurement at x1.04 or x1.05,
+and the extra spends that margin and one or two more. The diagnostic is out of CI.
+
+**D-125.** Windows holds its own three budgets, each from its own measurement at the margin the pin
+already uses, each naming the cause; every other pin holds one budget everywhere. `docs/accepted-costs.md`
+carries Windows' console figure. F-242 is the read once per process that folds them back, for 0.19.7.
+
+**A-103.** `TestThePropagationClientCountsItsRequests` asked for a 429 strictly after the answers; on
+Windows the two fell in one clock tick. The Status window already reads a failure in the answer's tick
+as the latest word (A-96), and the test now asks that, as `TestAHostSaysWhenItLastAnsweredAndFailed`
+does of its 502.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `modes/tty/console/broadcaster_alloc_test.go:61-68` | `bcFrameAllocsWindows` 323 | assertion, Windows' budget | none on Unix; Windows' hit holds at 323 | none |
+| `modes/tty/console/broadcaster_alloc_test.go:89-97` | the hit's budget chosen by `runtime.GOOS` | assertion | none | none |
+| `modes/tty/beat_alloc_test.go:84-91, 104-106` | `beatBudgetWindows`, the console beat at 397 x1.05 on Windows | assertion, Windows' budget | none on Unix | none |
+| `app/internal/deck/tone_latency_test.go:175-182` | the tone's budget 195 x1.05 on Windows | assertion, Windows' budget | none on Unix | none |
+| `platform/httpx/plain_test.go:162-165` | the 429 not before the answer | assertion, the product's tie rule | a tie now passes, as the product reads it | none |
+| `platform/httpx/stats_test.go:183-185` | the 502 not before the answer | assertion, the product's tie rule | a tie now passes, as the product reads it | none |
+| `.github/workflows/ci.yml` | D-123's diagnostic and its upload removed | instrument | none | none |
+
+**The gate on this:** `make verify` green, 3941 s; the commit's mutant tier, 493 of 1071 from 11 files.

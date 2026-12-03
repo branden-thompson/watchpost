@@ -1788,6 +1788,7 @@ each one's best mention (0.19.6 D-50).
 | D-124 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-29: with quakes on, the map filled with "An alert could not be drawn: tuimaps: bad-currency ..." - a… |
 | D-124 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 16 (H-5.1): the evidence behind about ten rulings lived only in a temp directory (now copi… |
 | D-125 | 0.16.0 | `0.16.0-broadcaster-ui/07-readiness/architecture-conformance-audit.md` | a live defect, found here, fixed |
+| D-125 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Windows exceeds three allocation pins by one or two: run 47036987161's make alloc-budget, the console frame 3… |
 | D-125 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, wave height. Probed live: Open-Meteo's marine API gives every ocean hourly and each day… |
 | D-125 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 17 (P-10): go-ionomaps offers 1° beside the 2° default (R-1.1), unbounded and unused; in t… |
 | D-126 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-125's look and control. Temperature stops at the shore (D-32); at national zoom the sea is much of the map.… |
@@ -2545,6 +2546,7 @@ each one's best mention (0.19.6 D-50).
 | A-101 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-324, the agent's choices, batched for the HUM LEAD's veto: (1) the share is half of each lane … |
 | A-102 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Three tests' assumptions, seen on run 47021526895 (adcdf99f). Linux on both architectures and darwin/arm64 gr… |
 | A-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-330, the agent's choices, batched for the HUM LEAD's veto: (1) the words: "agrees with WSPR: L… |
+| A-103 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-96's tie rule in the two tests it missed. Run 47138720597 (7ad27793): Windows failed make race on platform/… |
 | A-103 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-332 and D-334 in watchpost (batch 79), batched for the HUM LEAD's veto: (1) STALE follows the … |
 | A-104 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-336 and batch 80's journey, batched for the HUM LEAD's veto: (1) "first run" is the app's own … |
 | A-105 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The VALIDATE red team's Minors, built in batch 81, batched for the HUM LEAD's veto: (1) the first-run chip sa… |
@@ -2821,6 +2823,7 @@ each one's best mention (0.19.6 D-50).
 | F-239 |  | `follow-ups.md` | The allocation pins have no Linux baseline. tools/pins holds the pins to a darwin/arm64 baseline under go1.27… |
 | F-240 |  | `follow-ups.md` | No leg reads the Windows compiler's decisions. gcprobe holds each platform's escapes and inlinings to baselin… |
 | F-241 |  | `follow-ups.md` | The map's frame recorder counts radar cells in truecolor alone. modes/tty/mapview/map_framelog.go:presetCells… |
+| F-242 |  | `follow-ups.md` | Windows pays for reading the environment on every frame. third_party/go-studs/rendering/formatter.go:DetectTe… |
 
 ## S
 
@@ -3114,11 +3117,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:202` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:202` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:202` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

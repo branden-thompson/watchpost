@@ -1,6 +1,7 @@
 package tty
 
 import (
+	"runtime"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
@@ -80,6 +81,14 @@ var beatBudget = map[string]struct{ allocs, bytes float64 }{
 	"idle Observer 133x44 with Settings open": {2_642 * 1.05, 870_677 * 1.05},
 }
 
+// beatBudgetWindows is a beat's pin where Windows' differs (0.19.6 D-125). The
+// console's table rows read the environment, which allocates on Windows alone
+// (console's bcFrameAllocsWindows): 397 allocations and 124,135 bytes measured
+// on windows/amd64, e57afeaf's the same, pinned at x1.05.
+var beatBudgetWindows = map[string]struct{ allocs, bytes float64 }{
+	"console 160x74": {397 * 1.05, 124_135 * 1.05},
+}
+
 // TestBeatAllocBudget is 0.19.5 Q2.12 (PF-6): what a beat costs, the message
 // through the Router and the frame after it, for the three beats M2 measures.
 // The frame pins above count only View, and only allocations.
@@ -91,6 +100,9 @@ func TestBeatAllocBudget(t *testing.T) {
 		budget, ok := beatBudget[b.name]
 		if !ok {
 			t.Fatalf("beat %q has no budget", b.name)
+		}
+		if w, own := beatBudgetWindows[b.name]; own && runtime.GOOS == "windows" {
+			budget = w
 		}
 		allocs, bytes := beatCost(t, b)
 		t.Logf("%s: %d allocs (budget %.0f), %d bytes (budget %.0f)", b.name, allocs, budget.allocs, bytes, budget.bytes)

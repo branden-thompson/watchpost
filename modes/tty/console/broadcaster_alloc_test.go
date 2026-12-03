@@ -1,6 +1,7 @@
 package console
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/branden-thompson/watchpost/internal/allocpin"
@@ -57,6 +58,14 @@ const (
 	// goldens are re-recorded. A budget nobody re-pins is a budget nobody reads.
 	bcFrameAllocs     = 309
 	bcFrameMissAllocs = 9655
+
+	// bcFrameAllocsWindows is the hit's budget on Windows (0.19.6 D-125): 311
+	// measured on windows/amd64, e57afeaf's the same, pinned at x1.04 as the
+	// hit's. Every go-studs table row reads TERM and COLORTERM
+	// (`rendering.DetectTerminalCapabilities`), and Windows' os.Getenv
+	// allocates its UTF-16 copies where Unix's allocates nothing. The miss holds
+	// its budget on Windows as it is.
+	bcFrameAllocsWindows = 323
 )
 
 func TestConsoleFrameAllocBudget(t *testing.T) {
@@ -77,11 +86,15 @@ func TestConsoleFrameAllocBudget(t *testing.T) {
 	}
 	_ = b.View().Content
 	got := allocpin.Pin(t, "console frame 150x74 hit", 50, func() { _ = b.View().Content })
+	hit := bcFrameAllocs
+	if runtime.GOOS == "windows" {
+		hit = bcFrameAllocsWindows
+	}
 	t.Logf("console frame 150x74, %d-location pool: %.0f allocs (budget %d)",
-		ttytest.LoadedPoolSize, got, bcFrameAllocs)
-	if got > bcFrameAllocs {
+		ttytest.LoadedPoolSize, got, hit)
+	if got > float64(hit) {
 		t.Errorf("the console frame allocates %.0f per View(), budget %d — re-pin DELIBERATELY "+
-			"with the reason in the commit, or this is a regression", got, bcFrameAllocs)
+			"with the reason in the commit, or this is a regression", got, hit)
 	}
 
 	// THE MISS IS MEASURED IN THE SAME TEST so the two cannot drift apart. The

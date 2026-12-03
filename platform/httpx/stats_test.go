@@ -180,7 +180,9 @@ func TestAHostSaysWhenItLastAnsweredAndFailed(t *testing.T) {
 	fail.Store(true)
 	_, _ = c.GetJSON(context.Background(), srv.URL+"/down", nil)
 	down := hostStats(t, c.RequestStats(), "127.0.0.1")
-	if down.LastFail.IsZero() || !down.LastFail.After(down.LastOK) || !down.LastOK.Equal(ok.LastOK) {
+	// A failure in the answer's clock tick is "failing now": Windows' clock
+	// gives the two one time (0.19.6 A-96, A-103).
+	if down.LastFail.IsZero() || down.LastFail.Before(down.LastOK) || !down.LastOK.Equal(ok.LastOK) {
 		t.Fatalf("after a failure: %+v; want it failing now, its last answer kept", down)
 	}
 	merged := MergeRequestStats(RequestStats{Hosts: []HostStats{{Host: "h", LastOK: ok.LastOK}}}, RequestStats{Hosts: []HostStats{{Host: "h", LastFail: down.LastFail}}})
