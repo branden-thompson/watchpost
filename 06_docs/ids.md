@@ -1763,16 +1763,20 @@ each one's best mention (0.19.6 D-50).
 | D-118 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-116's source. The Forecast source Setting (D-93) is NDFD by default. Probed live: NDFD gives rain only as 6… |
 | D-118 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 10 (B-F5, L-F10): only D-75's floors state a consequence; M1/M4's "+5 points" cannot be me… |
 | D-119 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4-build-log.md:54` | Mentioned: the move's arithmetic modes/tty/router.go D-119. The typed number is a SLOT; Reorder takes a LINE-… |
+| D-119 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What the Windows leg runs. Run 46929684740 on 33614297 was the first full Windows make race: about 30 tests f… |
 | D-119 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage opens with feels-like temperature. The location report's is the NWS observation at the p… |
 | D-119 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 11 (C-10, P-7): the wall-clock targets (go-tuiMaps M5, G-G1) planned as CI gates would nee… |
 | D-120 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4-build-log.md:37` | Mentioned: P7 — instruments Ran throughout, as planned, and closed with D-120/D-122/D-123 and make mutant-anc… |
+| D-120 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | NFR-13's private file on Windows. Five product tests assert mode 0600, which Windows has not: Go's chmod ther… |
 | D-120 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | HUM LEAD direction, the badge's design, while feels-like (D-119) wanted a step wider than the three-row badge… |
 | D-120 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 12 (B-F9, A-2): A-26's refresh Setting is UI and behaviour, which D-13 keeps for the HUM L… |
 | D-121 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | [P]+digit+enter did not redraw the line-up |
+| D-121 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-120's two P10 findings: private_windows.go, P10-00-BUILD-COVERAGE, and private_unix.go, P10-08-DIRECTIVE-DI… |
 | D-121 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, fire. Watchpost already fetches, nationally, NOAA HMS satellite hotspots (keyless), WFI… |
 | D-121 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 13 (A-3): a blind Broadcaster operator has no in-app words path; "Instead of the map" and … |
 | D-122 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the fence bypass, and the direction of a wrong fix |
 | D-122 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A zone-only alert bypassed the fence |
+| D-122 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | modes/tty's density floor, 0.27 over 177 (D-113), reads 0.26 over 178: A-96's fix made modes/tty/status_sourc… |
 | D-122 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-28, quakes. The map drew the ticker's USGS "significant this week" feed (D-80): one quake worldwide … |
 | D-122 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 14 (L-F10; reopens D-4's order): O2, the accessibility carry-over, has no dependency on th… |
 | D-123 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the console memoises its two tables |
@@ -2525,10 +2529,15 @@ each one's best mention (0.19.6 D-50).
 | A-94 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 5 remediation's choices in watchpost (D-295 to D-299): (1) the cut-short words are … |
 | A-95 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The hosted runs are read unfiltered (D-118, A-93). The first ci-state on 33614297 said no run: gh run list --… |
 | A-95 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 6 remediation's choices in watchpost (D-301 to D-307, R6T-1): (1) the Propagation u… |
+| A-96 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A failure in the same clock tick as an answer reads FAIL (D-116, D-119). On Windows app/internal/mapdata/mapt… |
 | A-96 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 7 remediation's choices in watchpost (D-309 to D-312): (1) the app's-end test drive… |
+| A-97 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The product's tests that assumed Unix, and two held files (D-119). Each a setup change, the claim unchanged: … |
 | A-97 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The REVIEW red team round 8 remediation's choices in watchpost (D-314): (1) no watchpost code changes: the wo… |
+| A-98 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-119 as built. (1) make race runs $(RACE_PKGS), ./... but on Windows every package outside tools/, and the g… |
 | A-98 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The hosted gate's find after batch 72: under the race detector on the Ubuntu runner, TestTheAppsEndStopsAnUpd… |
+| A-99 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-120 and D-121 as built. platform/private/private_windows.go:OwnerOnly protects a file's DACL, so it inherit… |
 | A-99 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Watchpost's side of D-316 to D-319, the agent's wording and placement, batched for the HUM LEAD's veto: (1) t… |
+| A-100 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Two map tests read the terminal's depth (A-89, D-119). modes/tty/mapview/map_radar_test.go:TestTheFrameRecord… |
 | A-100 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Round 10's Minors in watchpost (D-320, D-321): (1) the notice's edges tested - exactly half reporting says no… |
 | A-101 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-324, the agent's choices, batched for the HUM LEAD's veto: (1) the share is half of each lane … |
 | A-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-330, the agent's choices, batched for the HUM LEAD's veto: (1) the words: "agrees with WSPR: L… |
@@ -2806,6 +2815,8 @@ each one's best mention (0.19.6 D-50).
 | F-237 |  | `follow-ups.md` | A lock of their own for the deck and the map data. 0.19.6 keeps one mutex, livePipelines.mu, held by the deck… |
 | F-238 |  | `follow-ups.md` | Commit 1f9a34e7 is still served by its hash. D-8 rewrote the branch to remove a leaked scratch path that name… |
 | F-239 |  | `follow-ups.md` | The allocation pins have no Linux baseline. tools/pins holds the pins to a darwin/arm64 baseline under go1.27… |
+| F-240 |  | `follow-ups.md` | No leg reads the Windows compiler's decisions. gcprobe holds each platform's escapes and inlinings to baselin… |
+| F-241 |  | `follow-ups.md` | The map's frame recorder counts radar cells in truecolor alone. modes/tty/mapview/map_framelog.go:presetCells… |
 
 ## S
 
@@ -3099,11 +3110,11 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:200` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:200` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:196` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:200` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

@@ -1,3 +1,8 @@
+//go:build !windows
+
+// A check of the repository, not of the binary: the four Unix legs run it,
+// and Windows runs the product's tests (0.19.6 D-119).
+
 package main
 
 // identity_test.go — the published tree names no person and no machine.

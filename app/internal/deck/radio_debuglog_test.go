@@ -33,8 +33,8 @@ func TestRadioDebugLogCarriesStatusesAndSegments(t *testing.T) {
 			t.Fatalf("every line is timestamped: %q", l)
 		}
 	}
-	if fi, _ := os.Stat(path); fi.Mode().Perm() != 0o600 {
-		t.Fatalf("the log is private: %v", fi.Mode())
+	if err := ownerOnlyHolds(path); err != nil {
+		t.Fatalf("the log is not private: %v", err)
 	}
 	if err := os.Unsetenv("WATCHPOST_DEBUG_RADIO"); err != nil {
 		t.Fatal(err)
@@ -127,14 +127,10 @@ func TestTheRadioDiagnosticRotatesPastItsCeiling(t *testing.T) {
 	if _, err := os.Stat(path + ".1"); err != nil {
 		t.Errorf("the previous log was not kept: %v", err)
 	}
-	// AND 0600: it carries station names, mount URLs and the listener's own
+	// And private: it carries station names, mount URLs and the listener's own
 	// locations.
-	fi, err := os.Stat(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if fi.Mode().Perm() != 0o600 {
-		t.Errorf("the log is %v, want 0600", fi.Mode().Perm())
+	if err := ownerOnlyHolds(path); err != nil {
+		t.Errorf("the log is not private: %v", err)
 	}
 }
 

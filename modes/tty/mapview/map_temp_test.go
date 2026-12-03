@@ -182,6 +182,12 @@ func TestRSwitchesBetweenRadarAndForecastModes(t *testing.T) {
 }
 
 func TestEveryGridIsHandedInUpFrontWithItsSpan(t *testing.T) {
+	// Now and Tomorrow are told apart by their drawn frames, and at 16
+	// colours 61 F and 80 F are one shade: the terminal is set as the router
+	// trace's is (0.19.6 A-89, A-100).
+	t.Setenv("NO_COLOR", "")
+	t.Setenv("COLORTERM", "truecolor")
+	t.Setenv("TERM", "xterm-256color")
 	var asks []MapAsk
 	d := openTempMap(t, true, &asks)
 	if n := len(d.mapModel.mapPane.tempGiven); n != 2 {

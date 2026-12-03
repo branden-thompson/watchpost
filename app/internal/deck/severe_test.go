@@ -148,12 +148,8 @@ func TestSeenStoreIsPrivateAndBounded(t *testing.T) {
 	s := loadSeen(dir, time.Hour)
 	s.mark([]globalfeed.Event{{ID: "a"}}, time.Now())
 	s.save()
-	fi, err := os.Stat(s.path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if fi.Mode().Perm() != 0o600 {
-		t.Fatalf("seen.json mode %o, want 0600", fi.Mode().Perm())
+	if err := ownerOnlyHolds(s.path); err != nil {
+		t.Fatalf("seen.json is not private: %v", err)
 	}
 	big := make(map[string]time.Time, maxSeenIDs+10)
 	for i := 0; i < maxSeenIDs+10; i++ {
@@ -276,8 +272,8 @@ func TestSeenStoreUpgradeTightensAnOldMode(t *testing.T) {
 	}
 	s.mark([]globalfeed.Event{{ID: "a"}}, time.Now())
 	s.save()
-	if fi, _ := os.Stat(s.path); fi.Mode().Perm() != 0o600 {
-		t.Fatalf("seen.json mode after save %o, NFR-13 wants 0600", fi.Mode().Perm())
+	if err := ownerOnlyHolds(s.path); err != nil {
+		t.Fatalf("seen.json after save is not private, as NFR-13 wants: %v", err)
 	}
 }
 

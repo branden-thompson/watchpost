@@ -18,7 +18,11 @@ func TestTheFrameRecorderIsOffUnlessAsked(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "frames.log")
 	t.Setenv("WATCHPOST_DEBUG_MAPFRAMES", path)
-	hook := newFrameLog().hook()
+	l := newFrameLog()
+	// The recorder holds its file for the process's life, and Windows removes
+	// no folder holding an open file: the test closes it (0.19.6 A-97).
+	t.Cleanup(func() { _ = l.f.Close() })
+	hook := l.hook()
 	hook(mapview.MapFrame{LoopIndex: 3, RadarCells: 7, Places: []string{"Denver"}})
 	hook(mapview.MapFrame{LoopIndex: 4})
 	f, err := os.Open(path)

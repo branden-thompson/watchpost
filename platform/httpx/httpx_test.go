@@ -100,8 +100,10 @@ func TestSecretsRedactedFromErrors(t *testing.T) {
 		t.Fatalf("redaction marker missing: %v", err)
 	}
 	// B0 red-team F1: the transport CAUSE must survive (through redactErr),
-	// not a fake "HTTP 0" — this exercises the *url.Error rewrite path.
-	if !strings.Contains(err.Error(), "connection refused") {
+	// not a fake "HTTP 0" — this exercises the *url.Error rewrite path. The
+	// system says the refusal: Unix "connection refused", Windows "actively
+	// refused it" (0.19.6 A-97).
+	if e := err.Error(); !strings.Contains(e, "dial tcp 127.0.0.1:1") || !strings.Contains(e, "connection refused") && !strings.Contains(e, "actively refused") {
 		t.Fatalf("transport cause missing from error: %v", err)
 	}
 	if !strings.Contains(err.Error(), "cannot reach") {

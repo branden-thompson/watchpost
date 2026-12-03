@@ -28,6 +28,7 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/httpx"
 	"github.com/branden-thompson/watchpost/platform/lineup"
+	"github.com/branden-thompson/watchpost/platform/private"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/report"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
@@ -1253,8 +1254,9 @@ func radioDebugPath() string {
 // dropped: a diagnostic is read while the thing it describes is still fresh,
 // and keeping more is disk nobody asked for on a process that runs all day.
 //
-// 0600 ON BOTH THE FILE AND THE DIRECTORY. It carries station names, mount
-// URLs and the listener's own locations.
+// 0600 ON BOTH THE FILE AND THE DIRECTORY, and on Windows, which has no mode
+// bits, a DACL granting the user alone (0.19.6 D-120). It carries station
+// names, mount URLs and the listener's own locations.
 func writeRadioDebug(path, line string) {
 	// NO LINE CARRIES A POSITION (0.16.0 FR-9.4). Card IDs, tune refs and the
 	// Director's trace are keyed by the coordinate pair, and the transmitter is
@@ -1273,6 +1275,7 @@ func writeRadioDebug(path, line string) {
 		return
 	}
 	defer func() { _ = f.Close() }()
+	_ = private.OwnerOnly(path) // Windows has no mode bits: its DACL is the user's alone (0.19.6 D-120)
 	_, _ = fmt.Fprintf(f, "%s %s\n", time.Now().UTC().Format(time.RFC3339Nano), line)
 }
 

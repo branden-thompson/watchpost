@@ -28,8 +28,8 @@ func TestTheSeenStoreWritesOnlyWhatChanged(t *testing.T) {
 	}
 	reloaded := loadSeen(dir, time.Hour)
 	reloaded.save()
-	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("the first save of a session did not write the store at 0600: %v %v", info, err)
+	if err := ownerOnlyHolds(path); err != nil {
+		t.Fatalf("the first save of a session did not leave the store private: %v", err)
 	}
 	if err := os.Remove(path); err != nil {
 		t.Fatal(err)

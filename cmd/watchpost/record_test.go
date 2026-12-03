@@ -1,3 +1,8 @@
+//go:build !windows
+
+// A check of the repository, not of the binary: the four Unix legs run it,
+// and Windows runs the product's tests (0.19.6 D-119).
+
 package main
 
 // 0.19.0 W0.4 (A-29, FR-10.4): checks that read the release's record. The

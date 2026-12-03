@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
+	"github.com/branden-thompson/watchpost/platform/private"
 )
 
 // tickerSeenWindow is how long a seen event id is remembered across restarts so
@@ -145,5 +146,6 @@ func (s *seenStore) save() {
 		// a store left at 0644/0755 is tightened here (R3-D-01).
 		_ = os.Chmod(s.path, 0o600)
 		_ = os.Chmod(filepath.Dir(s.path), 0o700)
+		_ = private.OwnerOnly(s.path) // Windows has no mode bits: its DACL is the user's alone (0.19.6 D-120)
 	}
 }

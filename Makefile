@@ -31,6 +31,16 @@ build:
 test:
 	go test ./...
 
+# THE HARNESS IS UNIX'S (0.19.6 D-119). tools/ checks the repository, not the
+# binary, and assumes Unix (a shell, make, / paths, mode bits); the four Unix
+# legs run it, and on Windows the race run is every package outside it.
+RACE_PKGS := ./...
+RACE_GRAPH := go -C tools/graph test -race -count=1 ./...
+ifeq ($(OS),Windows_NT)
+RACE_PKGS := $(shell go list ./... | grep -v /tools/)
+RACE_GRAPH := echo "race: tools/graph is the harness's, not run on Windows (0.19.6 D-119)"
+endif
+
 race:
 # -timeout, measured, as mutant-check's below: under -race, modes/tty, the
 # slowest package, ran 226 s on the developer's machine and 290 to 489 s on
@@ -43,8 +53,8 @@ race:
 # THE GRAPH TOOL IS A MODULE OF ITS OWN (0.19.6 D-30), so ./... never reaches
 # it: it is named in this recipe, in vet, tidy, vuln and lint, and in the
 # licence script, by its directory.
-	go test -race -count=1 -timeout 30m ./...
-	go -C tools/graph test -race -count=1 ./...
+	go test -race -count=1 -timeout 30m $(RACE_PKGS)
+	$(RACE_GRAPH)
 
 fmt:
 # GOFMT'S OWN STATUS IS READ. `test -z "$$(gofmt -l …)"` is true when gofmt prints

@@ -9,6 +9,7 @@ import (
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -793,7 +794,11 @@ func installFakePiperVoice(t *testing.T, dir string, spec synth.VoiceSpec) {
 			t.Fatal(err)
 		}
 	}
-	must(filepath.Join(dir, "piper", "piper"))
+	bin := filepath.Join(dir, "piper", "piper")
+	if runtime.GOOS == "windows" {
+		bin += ".exe" // the binary is named as the host names it (synth's piperBinary; 0.19.6 A-97)
+	}
+	must(bin)
 	must(filepath.Join(dir, "voices", spec.Key+".onnx"))
 	must(filepath.Join(dir, "voices", spec.Key+".onnx.json"))
 }

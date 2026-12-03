@@ -114,7 +114,7 @@ func TestClearingForgetsTheLand(t *testing.T) {
 
 // THE LAND FILE SITS BESIDE THE QUOTA'S STATE, and nowhere without one.
 func TestTheLandFileSitsBesideTheQuotasState(t *testing.T) {
-	if got := landStatePath("/state/watchpost/quota.json"); got != "/state/watchpost/marine-land.json" {
+	if got, want := landStatePath(filepath.Join("state", "watchpost", "quota.json")), filepath.Join("state", "watchpost", "marine-land.json"); got != want {
 		t.Errorf("the land file is at %q", got)
 	}
 	if landStatePath("") != "" {

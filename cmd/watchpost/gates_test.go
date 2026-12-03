@@ -1,3 +1,8 @@
+//go:build !windows
+
+// A check of the repository, not of the binary: the four Unix legs run it,
+// and Windows runs the product's tests (0.19.6 D-119).
+
 package main
 
 // gates_test.go — FR-8: `make verify` and CI run the same gates, every required
@@ -117,9 +122,23 @@ var cacheableGate = exempt(&exemptionTable{
 var conditionalStep = exempt(&exemptionTable{
 	name: "conditionalStep", satisfied: "race",
 	rows: map[string]string{
-		"install-test": "the matrix runs three operating systems and this installs what release-matrix built; doing it once, on Linux, is the test",
-		"test-say":     "it drives the real macOS `say`, so on Linux the test can only skip and the step would be green with nothing run; on macOS a missing `say` fails it",
-		"mutant-check": "MUTANT_POLICY decides its schedule (push / nightly / label) and all three conditions are written out, so switching between them is a word in the Makefile rather than an edit here",
+		"install-test":      "it installs what release-matrix built with the one-line installer, a shell script for the four Unix platforms it installs on; Windows has no such installer (0.19.6 D-116)",
+		"test-say":          "it drives the real macOS `say`, so on Linux the test can only skip and the step would be green with nothing run; on macOS a missing `say` fails it",
+		"mutant-check":      "MUTANT_POLICY decides its schedule (push / nightly / label) and all three conditions are written out, so switching between them is a word in the Makefile rather than an edit here",
+		"lint-imports":      "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"lint-watermark":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"lint-plan-code":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"lint-authoring":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"lint-identity":     "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"treelock-selftest": "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"gate-controls":     "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"pins-selftest":     "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"graph":             "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"dupes":             "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"wires":             "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"dupes-selftest":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"wires-selftest":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
+		"mutant-anchors":    "the harness's, a check of the repository and not of the binary, which assumes Unix; the four Unix legs run it and Windows runs the product's gates (0.19.6 D-119)",
 	},
 	exists: func(t *testing.T, g string) bool {
 		m := loadBuildModel(t)

@@ -1792,7 +1792,7 @@ func (dumper).note 8777c0b238fa
 func (dumper).record 5b1614d199ee
 func (dumper).setNote 12a0a066c517
 func (dumper).write 2a079cb6aa8b
-func (endpointRow).count ce5ebbfdf954
+func (endpointRow).count 0531ced50182
 func (endpointRow).counters b74bf2450d24
 func (endpointRow).use 2b1c3d80a36d
 func (eventReader).Cancel aa08016a7a8a
@@ -2099,7 +2099,7 @@ func (seenStore).capOldest c62f0b0f758f
 func (seenStore).empty b58ce2d94dff
 func (seenStore).has 68850821662f
 func (seenStore).mark 1d391df46cb9
-func (seenStore).save 5055c27468d2
+func (seenStore).save 94056e0f24de
 func (seenStore).set dbd1136bae1f
 func (setupState).alertRadiusChoice 91f71fee3928
 func (setupState).classMuted dc6be8f4e0bd
@@ -2646,7 +2646,7 @@ func newDataClient 75db169b0008
 func newDumper 9375337909f1
 func newEventReader 55fe6e78e854
 func newExecutors 080de267073a
-func newFrameLog 36f71456252e
+func newFrameLog b384b5c6ac1a
 func newHostFacts 0e0cef5b37dd
 func newLivePipelines 8839c606415f
 func newMapBuilder 0ee66015e2a0
@@ -3058,7 +3058,7 @@ func wrapPrefixed bb2a9353cc39
 func wrappedIndex 2adf0efe15be
 func writeArmed 95ad317bbefb
 func writeProfile c63e329ec108
-func writeRadioDebug f34654f9e737
+func writeRadioDebug 9f2e5d9ac497
 type AlertCategory 174819d8bca4
 type ArrowChips 00b758d1a6b8
 type BedMsg c509a8e872cf
@@ -3208,7 +3208,7 @@ type forecastTickMsg 14ef523ef12d
 type frameChecks cc1251366b48
 type frameKey 75377249d56f
 type frameLayout 31ed60c4210d
-type frameLog 8c430f12bb26
+type frameLog 2b9baec9d539
 type helpBlock 16acc292e385
 type helpGroup 4097041870ea
 type hfBand f4dec886a006

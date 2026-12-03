@@ -182,7 +182,11 @@ func (r *endpointRow) count(h httpx.HostStats, counted bool, now time.Time) {
 	case r.mapped && counted && h.Attempts+h.Cache+h.Neg > 0:
 		r.claimed, r.fetchedAt = true, h.LastOK
 		r.state, r.status = "OK", snapshot.ProviderOK
-		if h.LastFail.After(h.LastOK) {
+		// A failure the clock cannot put after the last answer, in its tick,
+		// is the latest word too: a clock as coarse as Windows' gives the two
+		// one time, and a failure hidden costs more than a recovery said a tick
+		// late (0.19.6 A-96).
+		if !h.LastFail.IsZero() && !h.LastFail.Before(h.LastOK) {
 			r.state, r.status = "FAIL", snapshot.ProviderDegraded
 		}
 	case r.mapped:

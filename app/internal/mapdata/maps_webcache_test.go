@@ -60,6 +60,7 @@ func TestTheTemperatureClientKeepsItsAnswersOnDisk(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(home, ".cache"))
+	t.Setenv("LocalAppData", filepath.Join(home, "AppData", "Local")) // Windows' cache home (0.19.6 A-97)
 	if !strings.HasPrefix(mapHTTPDir(), home) {
 		t.Fatalf("the directory %q is not under the test's home", mapHTTPDir())
 	}

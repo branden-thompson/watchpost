@@ -14,12 +14,13 @@ import (
 // and without the same guard, launching from an untrusted directory would read
 // that directory's config.
 func TestARelativeConfigHomeIsRefused(t *testing.T) {
-	t.Setenv("XDG_CONFIG_HOME", "/tmp/abs-base")
+	base := t.TempDir() // absolute on every platform; /tmp is not on Windows (0.19.6 A-97)
+	t.Setenv("XDG_CONFIG_HOME", base)
 	abs, err := Path()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if abs != filepath.Join("/tmp/abs-base", "watchpost", "config.toml") {
+	if abs != filepath.Join(base, "watchpost", "config.toml") {
 		t.Fatalf("an absolute base must be honoured, got %q", abs)
 	}
 	for _, rel := range []string{"watchpost-conf", "./conf", "../conf"} {

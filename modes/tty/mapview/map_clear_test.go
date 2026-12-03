@@ -37,6 +37,9 @@ func diskMapDash(t *testing.T, cfg hostConfig, dir string) host {
 	h.NewMap = func(size tuimaps.Size) (*tuimaps.Map, error) {
 		m, err := ttytest.EmbeddedMap(size)
 		if err == nil {
+			// The map holds its cache's root open until it closes, and Windows
+			// removes no folder held open: it closes before dir goes (0.19.6 A-97).
+			t.Cleanup(func() { m.Close() })
 			err = disk(m)
 		}
 		return m, err

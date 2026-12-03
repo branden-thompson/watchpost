@@ -23,18 +23,21 @@ import (
 
 // TestMapStatusSaysWhetherTheMapWorks is D-150 and D-151: MAP STATUS is a
 // row a host - its layers, OK while its last answer is its latest word, FAIL
-// while a failure is, IDLE before it is asked, its counters - under it the
-// notes about the data (D-132) and one line of what the map sends.
+// while a failure is, or one in the same clock tick (0.19.6 A-96), IDLE before
+// it is asked, its counters - under it the notes about the data (D-132) and
+// one line of what the map sends.
 func TestMapStatusSaysWhetherTheMapWorks(t *testing.T) {
 	now := time.Now()
 	stats := Stats{MapRequests: httpx.RequestStats{Hosts: []httpx.HostStats{
 		{Host: "tiles.openfreemap.org", Attempts: 212, Net: 180, BytesNet: 24 << 20, LastOK: now.Add(-12 * time.Second)},
-		{Host: "mesonet.agron.iastate.edu", Attempts: 12, Net: 2, LastOK: now.Add(-10 * time.Minute), LastFail: now.Add(-6 * time.Minute)}}}}
+		{Host: "mesonet.agron.iastate.edu", Attempts: 12, Net: 2, LastOK: now.Add(-10 * time.Minute), LastFail: now.Add(-6 * time.Minute)},
+		{Host: "tile.coarse.example", Attempts: 2, Net: 1, LastOK: now.Add(-30 * time.Second), LastFail: now.Add(-30 * time.Second)}}}}
 	d := mapDash(t, Config{Stats: func() Stats { return stats }, MapSources: []MapSource{
 		{Name: "OpenFreeMap", Host: "tiles.openfreemap.org", Layers: "basemap", Badge: "OFM", Sent: "tiles"},
 		{Name: "IEM", Host: "mesonet.agron.iastate.edu", Layers: "radar", Badge: "IEM"},
 		{Name: "IEM again", Host: "mesonet.agron.iastate.edu", Layers: "radar ahead", Badge: "IEM"},
 		{Name: "AirNow", Host: "files.airnowtech.org", Layers: "air", Badge: "AIRNOW"},
+		{Name: "Coarse", Host: "tile.coarse.example", Layers: "basemap", Badge: "TIE"},
 		{Name: "MRMS", Host: "mrms.ncep.noaa.gov", Layers: "radar", Badge: "MRMS", Notes: []string{"MRMS colors approximate; scale read from legend"}}}})
 	d.width = 140
 	block := ttytest.StripANSI(strings.Join(d.statusBlocks(0).sources, "\n"))
@@ -52,6 +55,9 @@ func TestMapStatusSaysWhetherTheMapWorks(t *testing.T) {
 	}
 	if r := row("mesonet.agron.iastate.edu"); !strings.Contains(r, "FAIL") || strings.Count(r, "IEM") != 1 {
 		t.Errorf("a host failing since its last answer: %q; want FAIL, its badge once", r)
+	}
+	if r := row("tile.coarse.example"); !strings.Contains(r, "FAIL") {
+		t.Errorf("a host that answered and failed in one clock tick: %q; want FAIL", r)
 	}
 	if r := row("files.airnowtech.org"); !strings.Contains(r, "IDLE") {
 		t.Errorf("a host not asked: %q; want IDLE", r)

@@ -3229,3 +3229,53 @@ the P10 fix was running and was stopped for this change, before it wrote a row.
 | `tools/internal/hostedci/hostedci_test.go:94-89` | the lists are asked unfiltered; the newest run on the commit is picked; no run on the commit is refused; Busy keeps its branch's run alone; seen failing with each pick broken | assertion, new claim | none | none recorded |
 
 The gate on A-95 and the P10 fix: `make verify` green, 2,016 s.
+
+## Windows' first race run: the product's failures fixed, the harness Unix's (D-119 to D-122; A-96 to A-100)
+
+**Run 46929684740** (`33614297`): linux/amd64, linux/arm64, darwin/arm64 and darwin/amd64 green on every
+gate. Windows passed every gate to `race`, the first time it ran there, and about 30 tests failed.
+
+**The harness (D-119).** About half were the developer harness's, which checks the repository and
+assumes Unix. Windows now runs the product's gates: the race run is every package outside `tools/`,
+`cmd/watchpost`'s repository checks are built for Unix, and the fourteen harness steps skip Windows,
+each declared. The four Unix legs run all of it. One consequence: no leg now reads the Windows
+compiler's decisions against its baseline (A-98), and a follow-up is proposed.
+
+**The product.** One defect: a host that answered and failed within one clock tick, which Windows'
+coarse clock gives one time, read OK in the Status window; a tie now reads FAIL (A-96), which cost
+`modes/tty` a hundredth of its density floor (D-122). The private files: on Windows the seen store and
+the radio diagnostic get a DACL the user's alone, in `platform/private` (D-120, D-121, A-99). The
+rest were tests assuming Unix, or leaving a file open that Windows will not delete (A-97), and two
+map tests that read the terminal's depth, as the router trace did: Windows' shell names a TERM, and
+the map drew at 256 colours (A-100). Two follow-ups: no leg reads the Windows compiler's decisions
+(F-240), and the frame recorder counts radar cells in truecolor alone (F-241).
+
+**A gate stopped.** The first gate on this was stopped in `race` before it wrote a row: A-100's two
+test edits were made in the tree while it ran, which the gate's rule forbids, so it judged a tree
+that moved under it.
+
+**The gate on this:** `make verify` green, 5028 s; the mutant tier was the commit's, 717 of 1071
+mutants from 55 changed files, 2991 s of it.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `modes/tty/status_sources.go` | a failure in the answer's clock tick reads FAIL | behaviour, A-96 | none | none recorded |
+| `modes/tty/observer_map_settings_test.go:26-28,33-34,40,59-61` | `TestMapStatusSaysWhetherTheMapWorks`: a host with the two times equal reads FAIL; seen failing on the old rule | assertion, new claim | none | none recorded |
+| `app/internal/mapdata/maptiles_test.go:54-56` | `TestTheTilesAreCounted`: the failure not before the answer | assertion, the same claim on a coarse clock | none | none recorded |
+| `platform/private` | `OwnerOnly`, Windows' DACL and Unix's nothing; `TestAFileIsLeftItsUsersAlone` | new | one test | none recorded |
+| `app/internal/deck/seen_store.go`, `radio.go` | call `private.OwnerOnly` after each write | behaviour, D-120 | none | none recorded |
+| `app/internal/deck/private_unix_test.go`, `private_windows_test.go` | `ownerOnlyHolds`, the mode on Unix and the DACL on Windows | setup | none | none |
+| `app/internal/deck/severe_test.go:151-152,275-276`, `seen_dirty_test.go:31-32`, `radio_debuglog_test.go:36-37,130-134` | the five private-file tests read privacy through `ownerOnlyHolds` | assertion, the same claim per platform | none | none recorded |
+| `app/internal/deck/cast_test.go:12,797-801` | the fake Piper binary named as the host names it | setup | none | none |
+| `app/internal/mapdata/mapwaves_land_test.go:117` | paths joined, not written with `/` | setup | none | none |
+| `app/internal/mapdata/maps_webcache_test.go:63` | LocalAppData set with HOME | setup | none | none |
+| `app/internal/mapdata/framelog.go`, `framelog_test.go:21-25` | the recorder keeps its file; the test closes it | setup | none | none |
+| `modes/tty/mapview/map_clear_test.go:40-42` | the fixture closes its map | setup | none | none |
+| `modes/tty/mapview/map_radar_test.go:608-615`, `map_temp_test.go` (`TestEveryGridIsHandedInUpFrontWithItsSpan`'s first six lines) | NO_COLOR, COLORTERM and TERM set as the router trace's (A-100) | setup | none | none |
+| `platform/config/path_test.go:17-18,23` | an absolute base that is absolute on every platform | setup | none | none |
+| `platform/httpx/httpx_test.go:103-106` | the refusal in Unix's words or Windows' | assertion, the same claim per platform | none | none |
+| `cmd/watchpost/*_test.go`, 21 files | `//go:build !windows`: the repository's checks | setup | none | none |
+| `cmd/watchpost/gates_test.go` | fourteen `conditionalStep` rows; install-test's reason | setup | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: `endpointRow.count`, `seenStore.save`, `writeRadioDebug`, `frameLog`, `newFrameLog` edited | instrument | none | none |
+| `Makefile` | `RACE_PKGS`, `RACE_GRAPH` | instrument | none | none |
+| `.github/workflows/ci.yml` | fourteen harness steps skip Windows | instrument | none | none |

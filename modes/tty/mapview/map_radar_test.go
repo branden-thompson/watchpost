@@ -606,6 +606,13 @@ func TestARegionLeftCancelsItsLoop(t *testing.T) {
 // frame is told - the loop's place, the radar's cells, the place names - so a
 // live run can show U2-47's radar missing at rest; without it, nothing.
 func TestTheFrameRecorderTellsEachFrame(t *testing.T) {
+	// The recorder counts radar cells by their truecolor codes, and the map
+	// draws at the depth the terminal says: the terminal is set as the
+	// router trace's is, or Windows' TERM draws 16 colours and counts none
+	// (0.19.6 A-89, A-100).
+	t.Setenv("NO_COLOR", "")
+	t.Setenv("COLORTERM", "truecolor")
+	t.Setenv("TERM", "xterm-256color")
 	var asked []string
 	var frames []MapFrame
 	d := mapHost(t, hostConfig{Map: &Hooks{MapFeed: boxFeed(-117.6, -117.1, false), MapRadar: radarFeed(t, "MRMS", &asked), MapFrame: func(f MapFrame) { frames = append(frames, f) }},

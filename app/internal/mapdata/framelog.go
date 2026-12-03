@@ -14,9 +14,11 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
-// frameLog appends frames to its file.
+// frameLog appends frames to its file, which it holds open for the process's
+// life: a debug switch, and one open where a frame a second would be many.
 type frameLog struct {
 	mu  sync.Mutex
+	f   *os.File
 	enc *json.Encoder
 }
 
@@ -33,7 +35,7 @@ func newFrameLog() *frameLog {
 		_, _ = os.Stderr.WriteString("WATCHPOST_DEBUG_MAPFRAMES: " + err.Error() + "\n") // a debug switch: stderr is all there is
 		return nil
 	}
-	return &frameLog{enc: json.NewEncoder(f)}
+	return &frameLog{f: f, enc: json.NewEncoder(f)}
 }
 
 // hook is the dashboard's Config.MapFrame: nil without a recorder.

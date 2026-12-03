@@ -51,7 +51,9 @@ func TestTheTilesAreCounted(t *testing.T) {
 		t.Fatalf("%d hosts counted; want the one", len(st.Hosts))
 	}
 	h := st.Hosts[0]
-	if h.Host != "127.0.0.1" || h.Attempts != 2 || h.Net != 1 || h.BytesNet != 10 || h.LastOK.IsZero() || !h.LastFail.After(h.LastOK) {
+	// Not before, rather than after: a clock as coarse as Windows' gives the
+	// answer and the failure one time (0.19.6 A-96).
+	if h.Host != "127.0.0.1" || h.Attempts != 2 || h.Net != 1 || h.BytesNet != 10 || h.LastOK.IsZero() || h.LastFail.Before(h.LastOK) {
 		t.Errorf("the tiles' counters are %+v; want two tries, one answer of 10 bytes, failing since", h)
 	}
 	var none *tileCounter
