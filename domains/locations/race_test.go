@@ -2,7 +2,7 @@
 
 package locations
 
-// raceEnabled: the race detector slows pure CPU work 5–10×, so timing
-// budgets measured for the product allow for it (CI's `make verify` runs
-// `go test -race` on shared runners).
+// raceEnabled: the race detector slows pure CPU work 5–10×, and more on a
+// loaded runner, so a wall-clock budget skips under it and `make speed-budget`
+// measures it without (0.19.6 D-124).
 const raceEnabled = true

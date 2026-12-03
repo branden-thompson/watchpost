@@ -82,7 +82,9 @@ func runProp(t testing.TB, d host, cmd tea.Cmd) host {
 // tick the model armed answers at once as a ttytest.HeldTick and is left unrun, so
 // "an answer came" and "a tick was armed" are told apart by type, never by a
 // clock (0.19.5 Q2.11, RN-9). A command that blocks anyway is named, not
-// waited on silently.
+// waited on silently: after 60 s, a hang's bound and not a speed's, as a
+// command that takes 0.4 s here took over 10 s on CI's loaded Intel Mac
+// (0.19.6 D-124).
 func propMsgs(cmd tea.Cmd) []tea.Msg {
 	if cmd == nil {
 		return nil
@@ -92,8 +94,8 @@ func propMsgs(cmd tea.Cmd) []tea.Msg {
 	var msg tea.Msg
 	select {
 	case msg = <-done:
-	case <-time.After(10 * time.Second):
-		panic("propMsgs: a command blocked for 10 s; route its tick through host.after")
+	case <-time.After(60 * time.Second):
+		panic("propMsgs: a command blocked for 60 s; route its tick through host.after")
 	}
 	switch v := msg.(type) {
 	case tea.BatchMsg:

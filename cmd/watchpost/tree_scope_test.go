@@ -81,8 +81,9 @@ func TestNoStructuralRuleScansOnlyItsOwnDirectory(t *testing.T) {
 	}
 }
 
-// propertyRun is one of `make property`'s invocations: the test it names and
-// the tree it searches.
+// propertyRun is one invocation of a gate that names its tests, `make
+// property`'s or `make speed-budget`'s: the test it names and the tree it
+// searches.
 var propertyRun = regexp.MustCompile(`-run '\^(Test[A-Za-z0-9_]+)\$\$' \./(\S+)/\.\.\.`)
 
 // TestThePropertyGatesTestsExist is 0.19.6 TG-2: `make property` names its
@@ -91,19 +92,32 @@ var propertyRun = regexp.MustCompile(`-run '\^(Test[A-Za-z0-9_]+)\$\$' \./(\S+)/
 // tree would leave the gate green and empty; this fails instead, naming it.
 // The recipe itself stays a plain `go test`, so the gate oracle can judge it.
 func TestThePropertyGatesTestsExist(t *testing.T) {
+	namedTestsExist(t, "property", 2) // the property gate's two tests at 0.19.6 B0
+}
+
+// TestTheSpeedBudgetGatesTestsExist is the same for `make speed-budget`, whose
+// budgets skip under the race detector and run nowhere else (0.19.6 D-124).
+func TestTheSpeedBudgetGatesTestsExist(t *testing.T) {
+	namedTestsExist(t, "speed-budget", 1) // TypeAhead's, at 0.19.6 D-124
+}
+
+// namedTestsExist holds a gate that names its tests by tree: it names at least
+// want of them, and each is declared under the tree it is run over.
+func namedTestsExist(t *testing.T, target string, want int) {
+	t.Helper()
 	root := filepath.Join("..", "..")
 	mk, err := os.ReadFile(filepath.Join(root, "Makefile"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, recipe, ok := strings.Cut(string(mk), "\nproperty:\n")
+	_, recipe, ok := strings.Cut(string(mk), "\n"+target+":\n")
 	if !ok {
-		t.Fatal("the Makefile has no property target")
+		t.Fatalf("the Makefile has no %s target", target)
 	}
 	recipe, _, _ = strings.Cut(recipe, "\n\n")
 	runs := propertyRun.FindAllStringSubmatch(recipe, -1)
-	if len(runs) < 2 { // the property gate's two tests at 0.19.6 B0
-		t.Fatalf("make property names %d test(s) by tree; want the 2 it was fixed on", len(runs))
+	if len(runs) < want {
+		t.Fatalf("make %s names %d test(s) by tree; want the %d it was fixed on", target, len(runs), want)
 	}
 	for _, r := range runs {
 		name, tree := r[1], r[2]
@@ -123,7 +137,7 @@ func TestThePropertyGatesTestsExist(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Errorf("make property runs %s over ./%s/..., where no test file declares it: the gate would pass empty", name, tree)
+			t.Errorf("make %s runs %s over ./%s/..., where no test file declares it: the gate would pass empty", target, name, tree)
 		}
 	}
 }

@@ -3313,3 +3313,33 @@ test's assumption, not the product's behaviour, and each now holds on every plat
 | `cmd/watchpost/console_windows_test.go`, `console_unix_test.go` | `headless`: Windows leaves its console for the test; Unix does nothing | setup | none | none |
 | `cmd/watchpost/main_test.go:20,23` | `TestRunWithoutArgsStartsTheDashboard` runs headless; LocalAppData a temporary folder | setup | none | none |
 | `cmd/watchpost/journey_test.go:442-446,456,465,469-472` | `step` returns a screen read the same twice, and says when one never holds still | setup | none | none |
+
+## Windows past race; Windows' pins diagnosed; timing guards told from speed (D-123, D-124)
+
+**Run 47036987161** (`d83c646c`): linux/amd64, linux/arm64 and darwin/arm64 green. Windows passed
+`make race`, the first time, and stopped at `alloc-budget`: three pins a fixed 10 or 20 allocations
+over darwin's, the others the same to the allocation (D-123). darwin/amd64 failed `race` on two timing
+guards, the third run on which a guard that holds everywhere else tripped there (D-124).
+
+**D-123.** A temporary pair of Windows steps runs the three pins at this commit and at e57afeaf with
+allocation profiles and uploads them; nothing is decided until they are read, and the steps come out
+after. Run here the same way, darwin's are 291, 377 and 183 at this commit, and 291 and 377 at
+e57afeaf.
+
+**D-124.** `propMsgs`' hang guard waits 60 s. TypeAhead's wall-clock budget skips under race and is
+measured in `make speed-budget`, a new gate in `verify`, on every leg and in the required list, with
+`TestTheSpeedBudgetGatesTestsExist` holding its named test to its tree as `property`'s are. Its race
+budget of 60 ms was the only race-scaled speed budget; the tree's other wall-clock checks tell
+waiting from not waiting with wide margins.
+
+| File | What changed | Kind | Inventory | Mutants |
+|---|---|---|---|---|
+| `domains/locations/resolver_test.go:135-142` | `TestTypeAheadSingleCallBudget` skips under race; 10 ms, a constant | assertion, the same claim outside race | none | none |
+| `domains/locations/race_test.go:5-7` | the flag's comment: budgets skip under it | setup | none | none |
+| `modes/tty/mapview/map_prop_update_test.go:85-98` | `propMsgs` waits 60 s for a blocked command | setup | none | none |
+| `cmd/watchpost/tree_scope_test.go` | `namedTestsExist`; `TestThePropertyGatesTestsExist` through it; `TestTheSpeedBudgetGatesTestsExist` new | instrument, new claim | none | none |
+| `Makefile` | `speed-budget`, in `.PHONY` and `verify-gates` | instrument | none | none |
+| `06_docs/required-gates.txt` | `speed-budget` | instrument | none | none |
+| `.github/workflows/ci.yml` | `make speed-budget`; `alloc-diagnostic` and its upload on Windows, temporary | instrument | none | none |
+
+**The gate on this:** `make verify` green, 4312 s; the commit's mutant tier, 627 of 1071 from 11 files.

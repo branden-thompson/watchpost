@@ -38,6 +38,7 @@ alloc-budget
 pins-selftest
 graph
 property
+speed-budget
 dupes
 dupes-selftest
 wires

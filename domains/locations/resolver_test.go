@@ -132,11 +132,14 @@ func TestTypeAheadSingleCallBudget(t *testing.T) {
 	// B2 red-team #3: the old budget test averaged warm PrefixSearch and never
 	// exercised TypeAhead's zip-adornment path. Enforce the <10ms budget on
 	// single cold-ish TypeAhead calls including qualifier filtering.
-	r := testResolver(t, nil)
-	budget := 10 * time.Millisecond
+	// A WALL-CLOCK BUDGET IS MEASURED WITHOUT THE RACE DETECTOR, in `make
+	// speed-budget` on every leg: under it, on a loaded runner, the clock
+	// read the runner, 150 ms on CI's Intel Mac against 0.3 ms here (0.19.6 D-124).
 	if raceEnabled {
-		budget = 60 * time.Millisecond // the detector alone is a 5–10× slowdown; shared CI runners add jitter (release job, 2026-08-25: 13.9 ms)
+		t.Skip("a wall-clock budget is measured without the race detector (make speed-budget)")
 	}
+	r := testResolver(t, nil)
+	const budget = 10 * time.Millisecond
 	for _, q := range []string{"New", "San", "Spring", "Portland, ME", "a"} {
 		start := time.Now()
 		_ = r.TypeAhead(q, 5)
