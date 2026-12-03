@@ -3397,3 +3397,21 @@ have; on Unix it never waits, and the golden is unchanged.
 | `app/internal/deck/deck_trace_test.go:717-729` | `injectAfterTick`, a second at most | setup | none | none |
 
 **The gate on this:** `make verify` green, 2858 s; the commit's mutant tier, 153 of 1071 from 4 files.
+
+## Windows green; D-124's rule for the budget it missed (A-105)
+
+**Run 47185184476** (`035bd2a3`): **windows/amd64 green on every step**, the first time: race, the
+three pins at D-125's budgets, property, speed-budget, release-matrix and install-test. linux/amd64,
+linux/arm64 and darwin/arm64 green. darwin/amd64 failed `make race` on geodata's prefix-search budget,
+11.0 ms a lookup against 10 ms: a wall-clock budget under the race detector, the class D-124 ruled on,
+missed when TypeAhead's moved. It moves to `make speed-budget` the same way. A sweep of every test
+that reads the clock found no other absolute budget under race (A-105 names the two relative ones).
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `domains/locations/geodata/index_test.go:60-65` | `TestPrefixSearchLatencyBudget` skips under race | assertion, the same claim outside race | none | none |
+| `domains/locations/geodata/race_test.go`, `norace_test.go` | `raceEnabled`, new | setup | none | none |
+| `cmd/watchpost/tree_scope_test.go:101` | the speed-budget gate wants two tests | instrument | none | none |
+| `Makefile` | `speed-budget` runs the prefix search's budget | instrument | none | none |
+
+**The gate on this:** `make verify` green, 2749 s, after one FAILED run (1845 s) on this row's two file names without their lines; the commit's mutant tier, 178 of 1071 from 9 files.

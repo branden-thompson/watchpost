@@ -98,7 +98,7 @@ func TestThePropertyGatesTestsExist(t *testing.T) {
 // TestTheSpeedBudgetGatesTestsExist is the same for `make speed-budget`, whose
 // budgets skip under the race detector and run nowhere else (0.19.6 D-124).
 func TestTheSpeedBudgetGatesTestsExist(t *testing.T) {
-	namedTestsExist(t, "speed-budget", 1) // TypeAhead's, at 0.19.6 D-124
+	namedTestsExist(t, "speed-budget", 2) // TypeAhead's (0.19.6 D-124) and the prefix search's (A-105)
 }
 
 // namedTestsExist holds a gate that names its tests by tree: it names at least

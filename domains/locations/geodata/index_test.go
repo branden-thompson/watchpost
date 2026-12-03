@@ -57,6 +57,12 @@ func TestPrefixSearchRanksByPopulation(t *testing.T) {
 }
 
 func TestPrefixSearchLatencyBudget(t *testing.T) {
+	// A WALL-CLOCK BUDGET IS MEASURED WITHOUT THE RACE DETECTOR, in `make
+	// speed-budget` on every leg: under it, CI's Intel Mac read 11 ms a lookup
+	// against the 10 ms budget (0.19.6 D-124, A-105).
+	if raceEnabled {
+		t.Skip("a wall-clock budget is measured without the race detector (make speed-budget)")
+	}
 	i := idx(t)
 	start := time.Now()
 	const n = 200

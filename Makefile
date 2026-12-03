@@ -677,6 +677,7 @@ property:
 # (cmd/watchpost) fails when one is declared nowhere under its tree.
 speed-budget:
 	go test -count=1 -run '^TestTypeAheadSingleCallBudget$$' ./domains/locations/...
+	go test -count=1 -run '^TestPrefixSearchLatencyBudget$$' ./domains/locations/geodata/...
 
 # Wall-clock benchmarks (quality pass §0.1). Local, HUM LEAD. Every benchmark in
 # the two trees 0.19.6 splits is in it (0.19.6 D-28), and benchstat is pinned:
