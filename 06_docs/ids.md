@@ -1752,6 +1752,7 @@ each one's best mention (0.19.6 D-50).
 | D-115 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-113 outside the lower 48, where HRRR is not. D-111: every region has data. Asked: Open-Meteo's hourly preci… |
 | D-115 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 7 (I-5): the UAT record would publish the HUM LEAD's place, the tower and third parties' c… |
 | D-116 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Hosted CI and the compiler's decisions. CI on feature/re-architecting has been red since 8fee8f28 (2026-11-17… |
+| D-116 | 0.19.6 | `0.19.6-re-architecting/04-development/build-log.md` | met; B9 opens with D-39's workflow (A-106) |
 | D-116 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-113's Forecast-mode days. Temperature's bands are faint (D-102). Asked: the day's heaviest hourly rate in r… |
 | D-116 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 8 (L-F2, D-F15): the aggregates hide the Pacific (test days, hybrid MUF 5.15 against clima… |
 | D-117 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p5-p6-build-log.md` | the bed resolves its own relays, and is refused when none stream |
@@ -2552,6 +2553,7 @@ each one's best mention (0.19.6 D-50).
 | A-104 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The build of D-336 and batch 80's journey, batched for the HUM LEAD's veto: (1) "first run" is the app's own … |
 | A-105 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-124's rule for the budget it missed. Run 47185184476 (035bd2a3): Windows green on every step, the first tim… |
 | A-105 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The VALIDATE red team's Minors, built in batch 81, batched for the HUM LEAD's veto: (1) the first-run chip sa… |
+| A-106 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-39's workflow, as built. .github/workflows/mutant-sweep.yml: eight ubuntu-24.04 shards, shard k judging eve… |
 | A-106 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The README's screenshots, the agent's choices, batched for the HUM LEAD's veto: (1) the radar as a loop: the … |
 | A-107 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.3 (O2), the agent's choices carrying out FR-7 and D-360 to D-365, batched for the HUM LEAD's veto: (1) t… |
 

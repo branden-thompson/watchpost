@@ -486,6 +486,10 @@ promote-verdicts:
 # under most pressure. A sweep ended by a signal (an exit of 128 or more) is
 # not a failure but an interrupted run: the recipe stops there, promoting
 # nothing.
+# THE SAME SWEEP RUNS ON GITHUB (0.19.6 D-39): `.github/workflows/mutant-sweep.yml`,
+# dispatched, judges the corpus in eight Linux shards and on macOS what Linux
+# did not settle, and its `mutant-sweep` artifact is a log this target's
+# `promote-verdicts` reads as its own.
 # ITS KILLERS COME FROM THE RELEASE'S RECORD, OR THE NEWEST ONE BEFORE IT
 # (0.19.6 A-2). After a tag the release's own record does not exist until its
 # first full sweep; `tools/mutantmap killers` then names the newest record by

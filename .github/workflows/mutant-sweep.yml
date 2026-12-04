@@ -1,0 +1,104 @@
+# THE FULL MUTANT SWEEP ON GITHUB (0.19.6 D-39): the whole corpus judged by
+# `scripts/quality/mutant-verdicts.sh` in eight Linux shards, each over every
+# eighth mutant of the corpus in order, with the release's record as their
+# killers. A few killers skip off macOS, where the record was judged, so every
+# mutant Linux did not settle (not caught, or caught by a test that is not the
+# record's killer) is judged again on macOS. `tools/mutantmap merge` then
+# writes one record in the script's own format, the artifact `mutant-sweep`.
+#
+# The agent dispatches it and reads it locally: the record becomes
+# dist/mutant-verdicts.log, `make promote-verdicts` files it, and `go run
+# ./tools/mutantmap close` holds it to the record the release began from.
+#
+# A PUSH THAT CHANGES THIS FILE RUNS IT WITH EVERY JOB SKIPPED. GitHub
+# dispatches a workflow it has seen, and sees one on a branch only when it has
+# run there; the push run registers it and judges nothing (0.19.6 A-106).
+name: mutant-sweep
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/mutant-sweep.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: mutant-sweep-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  shard:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false # one shard's failure must not stop the others' verdicts
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 } # the release's record is named by the last tag
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with: { go-version: "1.27.4" }
+      - name: toolchain # the module cache's toolchain, as ci.yml's verify job sets it (0.19.6 D-75, A-92)
+        run: |
+          t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
+          go mod download "$t"
+          root="$(go env GOMODCACHE)/$t"
+          chmod -R a+x "$root/bin" "$root/pkg/tool"
+          echo "$root/bin" >> "$GITHUB_PATH"
+          echo "GOROOT=$root" >> "$GITHUB_ENV"
+      # The sweep exits 1 when a mutant survives, and seven kept equivalents
+      # survive by ruling: the record, not the exit, is the verdict, and the
+      # merge refuses a log that did not finish.
+      - name: sweep
+        run: |
+          mkdir -p dist
+          git ls-tree --name-only HEAD 06_docs/mutants/ | grep '/m[^/]*\.py$' | sort | awk -v k=${{ matrix.shard }} '(NR - 1) % 8 == k' > dist/shard.list
+          record="06_docs/mutants/verdicts/since-v$(git describe --tags --match 'v*' --abbrev=0 | sed 's/^v//').log"
+          killers=$(go run ./tools/mutantmap killers "$record")
+          MUTANT_JOBS=4 MUTANT_KILLERS="$killers" MUTANT_LIST=dist/shard.list ./scripts/quality/mutant-verdicts.sh "dist/shard-${{ matrix.shard }}.log" || echo "the sweep exited $?: the merge reads its log"
+          tail -n 3 "dist/shard-${{ matrix.shard }}.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with: { name: "shard-${{ matrix.shard }}", path: "dist/shard-${{ matrix.shard }}.log" }
+
+  merge:
+    needs: shard
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    runs-on: macos-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with: { go-version: "1.27.4" }
+      - name: toolchain
+        run: |
+          t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
+          go mod download "$t"
+          root="$(go env GOMODCACHE)/$t"
+          chmod -R a+x "$root/bin" "$root/pkg/tool"
+          echo "$root/bin" >> "$GITHUB_PATH"
+          echo "GOROOT=$root" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: "shard-*", path: dist/shards, merge-multiple: true }
+      - name: rejudge
+        run: |
+          record="06_docs/mutants/verdicts/since-v$(git describe --tags --match 'v*' --abbrev=0 | sed 's/^v//').log"
+          go run ./tools/mutantmap rejudge -record "HEAD:$record" dist/shards/shard-*.log > dist/rejudge.list
+          echo "$(wc -l < dist/rejudge.list | tr -d ' ') mutant(s) to judge again on macOS"
+          if [ -s dist/rejudge.list ]; then
+            killers=$(go run ./tools/mutantmap killers "$record")
+            MUTANT_JOBS=3 MUTANT_KILLERS="$killers" MUTANT_LIST=dist/rejudge.list ./scripts/quality/mutant-verdicts.sh dist/macos.log || echo "the re-judge exited $?: the merge reads its log"
+          fi
+      - name: merge
+        run: |
+          go run ./tools/mutantmap merge -out dist/mutant-verdicts.log -macos dist/macos.log -macos-list dist/rejudge.list dist/shards/shard-*.log
+          tail -n 2 dist/mutant-verdicts.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: mutant-sweep
+          path: |
+            dist/mutant-verdicts.log
+            dist/rejudge.list
+            dist/macos.log
+            dist/shards/

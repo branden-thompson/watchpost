@@ -3415,3 +3415,39 @@ that reads the clock found no other absolute budget under race (A-105 names the 
 | `Makefile` | `speed-budget` runs the prefix search's budget | instrument | none | none |
 
 **The gate on this:** `make verify` green, 2749 s, after one FAILED run (1845 s) on this row's two file names without their lines; the commit's mutant tier, 178 of 1071 from 9 files.
+
+## D-116 met; B9 opens with D-39's workflow (A-106)
+
+**Run 47219379186** (`033e5843`): **all five released platforms green**, linux/amd64, linux/arm64,
+darwin/arm64, darwin/amd64 and windows/amd64, every gate on each. D-116, "We cannot ship or provide
+releases where platform functionality is broken or cannot be verified", is met: from run 47004285612,
+the first with Windows in CI, it took A-101 to A-105 and D-123 to D-125.
+
+**B9.** The plan's first item is the full sweep judged against A-3's record, which D-39 puts on
+GitHub. Its workflow was owed "before B9 needs it" (B0.14) and was not written; it is now.
+
+**What.** `.github/workflows/mutant-sweep.yml`, eight Linux shards and a macOS job, and three
+`tools/mutantmap` commands in `sweep.go`: `rejudge`, the mutants macOS judges again; `merge`, the one
+record; `close`, that record against the one the release began from. A-106 says each rule.
+
+**Seen failing first.** Each rule broken in turn, each failing its test: a re-judge that ignores
+another killer (`TestTheRejudgeListIsWhatLinuxDidNotSettle`, "another killer"), a merge that lets two
+shards judge one mutant and one that drops the macOS verdict (`TestTheMergeIsOneRecordOfTheCorpus`), a
+red baseline read as a finished sweep (`TestOnlyAFinishedSweepIsRead`), and a close that forgets a
+recorded mutant (`TestTheCloseHoldsTheWholeCorpusToTheRecord`). P10 read the package at 1.98 over 43
+functions against 2.0; what it found missing was real: a record that parses to nothing would have let
+`rejudge` settle every catch with no killer read. Both `rejudge` and `close` now refuse one, each guard
+seen failing first in its test. On real data, `close` of A-3's record
+against itself keeps 1,058, and `rejudge` names the seven kept equivalents.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/mutantmap/sweep_test.go` | four tests, new | new claim | none | none |
+| `tools/mutantmap/sweep.go` | `readSweep`, `rejudge`, `merge`, `render`, `closing` and their commands, new | instrument | none | none |
+| `tools/mutantmap/main.go` | the three commands dispatched; the package comment | instrument | none | none |
+| `.github/workflows/mutant-sweep.yml` | the full sweep on GitHub, new | instrument | none | none |
+| `Makefile` | `mutant-verdicts`' comment names the workflow | instrument | none | none |
+
+**The gates first run** FAILED (2,009 s) on a bare citation, `A-3` with no release, in `sweep.go`'s comment; it reads `0.19.6 A-3`.
+
+**The gate on this:** `make verify` green, 2366 s, after one FAILED run (2009 s); the commit's mutant tier, 0 of 1071 from 9 files.

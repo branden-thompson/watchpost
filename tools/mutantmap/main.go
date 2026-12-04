@@ -1,5 +1,7 @@
 // mutantmap says where each mutant edits, which mutants a batch must re-vet,
-// and whether a scoped sweep kept every verdict (0.19.6 A-2, 0.19.6 A-11, 0.19.6 A-30, D-30).
+// and whether a scoped sweep kept every verdict (0.19.6 A-2, 0.19.6 A-11, 0.19.6 A-30, D-30);
+// it merges the full sweep GitHub runs in shards into one record, and holds that
+// record to the one the release began from (0.19.6 D-39, B9).
 //
 // WHY IT EXISTS. 0.19.6 moves code that 692 mutants anchor in. A sweep's own
 // verdicts say a mutant was caught; they do not say it still mutates the code
@@ -18,6 +20,9 @@
 //	go run ./tools/mutantmap derive -base <rev> -record <rev:path>
 //	go run ./tools/mutantmap compare -base <rev> -record <rev:path> -log <file> -list <file> [-paths <file>] [-funcs <file>]
 //	go run ./tools/mutantmap sites <rev>
+//	go run ./tools/mutantmap rejudge -record <rev:path> <shard log>...
+//	go run ./tools/mutantmap merge -out <file> [-macos <log> -macos-list <file>] <shard log>...
+//	go run ./tools/mutantmap close -record <rev:path> -log <file>
 package main
 
 import (
@@ -32,7 +37,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "mutantmap: say killers, derive or compare")
+		fmt.Fprintln(os.Stderr, "mutantmap: say killers, derive, compare, sites, rejudge, merge or close")
 		os.Exit(2)
 	}
 	var err error
@@ -45,6 +50,12 @@ func main() {
 		err = runCompare(os.Args[2:])
 	case "sites":
 		err = runSites(os.Args[2:])
+	case "rejudge":
+		err = runRejudge(os.Args[2:])
+	case "merge":
+		err = runMerge(os.Args[2:])
+	case "close":
+		err = runClose(os.Args[2:])
 	default:
 		err = fmt.Errorf("unknown command %q", os.Args[1])
 	}
