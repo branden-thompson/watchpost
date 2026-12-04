@@ -112,7 +112,7 @@ func TestACountedBodyClosesTheBodyItCounts(t *testing.T) {
 	}
 }
 
-// TestAnAbandonedTileIsNotAFailure is 0.19.1 D-354: a tile whose request was
+// TestAnAbandonedTileIsNotAFailure is 0.19.0 D-354, ruled for 0.19.1: a tile whose request was
 // cancelled - the map moved on, or closed - is a try and nothing more; one
 // that ran out of time is the host not answering, a failure.
 func TestAnAbandonedTileIsNotAFailure(t *testing.T) {

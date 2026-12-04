@@ -204,7 +204,7 @@ func neverAnswers(t *testing.T) (*httptest.Server, chan struct{}) {
 	return srv, asked
 }
 
-// TestAnAbandonedAskIsNotAFailure is 0.19.1 D-354: an ask its caller
+// TestAnAbandonedAskIsNotAFailure is 0.19.0 D-354, ruled for 0.19.1: an ask its caller
 // cancelled - a newer ask, a region left, the map closed - is a try and not
 // the host failing, so the Status window's row keeps its word; an ask past
 // its deadline is the host not answering, a failure.

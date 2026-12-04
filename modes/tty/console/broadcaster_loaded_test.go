@@ -56,7 +56,7 @@ func TestTheLoadedFixtureActuallyJoins(t *testing.T) {
 		t.Errorf("%d of %d pool rows join their weather", hit, len(b.area.Pool))
 	}
 	// AND THE RUNNING ORDER JOINS TOO
-	// (0.16.0 D-116).
+	// (ruled in 0.16.0).
 	rows := b.lineupRows(b.MainTrack(), b.locIndex())
 	joined := 0
 	for _, r := range rows { // bounded by the table (P10-02)

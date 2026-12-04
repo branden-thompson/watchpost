@@ -47,7 +47,7 @@ type HostStats struct {
 
 // Abandoned reports whether an ask's context was cancelled: its caller gave
 // it up - a newer ask, a view moved on, a window closed - so its error is
-// neither the host's answer nor its failure (0.19.1 D-354). A deadline is
+// neither the host's answer nor its failure (0.19.0 D-354, ruled for 0.19.1). A deadline is
 // the host not answering in time, and stays a failure.
 func Abandoned(ctx context.Context) bool {
 	if ctx == nil {

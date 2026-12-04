@@ -3519,3 +3519,48 @@ and an index rule for either is a ruling.
 | `06_docs/ids.md` | regenerated: the multi-voice and map-ready geometry rows carry 0.14.0 and 0.17.0 | generated | none | none |
 
 **The gate on this:** `make verify` green, 5811 s; the commit's mutant tier, 703 of 1071 from 23 files.
+
+## Every release-qualified citation resolves (D-126)
+
+**D-126, "A: index + guard (Recommended)".** `TestEveryReleaseQualifiedCitationResolves` reads every Go
+comment's "<release> <ID>" and fails one with no row of that release in `06_docs/ids.md`. Seen failing
+first: 38 citations, 17 distinct, beside D-126's own, once the multi-voice release had its rows (A-109).
+
+**What `tools/ids` reads now,** each rule a test of its own, each seen failing with the rule broken:
+- a bold list item that opens with an ID, alone or with its title, in a requirements, objectives,
+  discover-report or plan document (`TestABoldItemDefinesWhereTheRecordDefines`; a build log's is a
+  mention, and a ruling, a decision or a follow-up is never defined this way);
+- a first cell with a note in words after the ID, in the same documents (`TestARequirementsNoteStillDefines`;
+  0.19.0's "FR-6.5 *(first in BUILD)*");
+- a range in 0.16.0's record, "D-109..D-114", as a mention of each ruling in it, the narrowest first, at
+  most 64 (`TestARangeNamesEachRulingItHolds`);
+- a folder's release from its objectives' feature line, "**Target:** `0.13.0`"
+  (`TestAFoldersReleaseIsTheOneItsRecordStates`).
+
+The index gains 133 rows: 67 of 0.16.0's requirements, 46 of 0.15.0's discover report, 8 of 0.15.0's
+plan, 11 range mentions, and 0.19.0's FR-6.5. Every one read: each a requirement, a finding or a
+question defined where it stands, or a ruling named in a range. The severe-alerts window's rows, about
+200, carry their release, 0.13.0, from its objectives' feature line.
+
+**Re-cited,** where the record holds the ID under another name or not at all: `0.16.0 FR-2.1a` is
+0.15.0's (the rule 0.16.0's survey applies); `0.13.0 A-08` is `R4-A-08`, its round's name; `0.15.0
+FR-7.1` is FR-7's first item; `0.18.0 FR-14`, never defined, is the credit rule's UAT finding, `U1-26`;
+`0.18.0 PF-5` and `0.19.6 RR-12` name their report; `0.19.1 D-354` is 0.19.0's table's, ruled for 0.19.1;
+`idset`'s example of a lettered ID is `0.14.0 F-21b`. `0.16.0 D-116`, `D-144` and `D-160` are in no
+document: each comment keeps its rule and its release and drops the ID, as A-47 did for S-F3 and S-F4.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/ids/ids_test.go` | `TestEveryReleaseQualifiedCitationResolves`, `TestABoldItemDefinesWhereTheRecordDefines`, `TestARequirementsNoteStillDefines`, `TestARangeNamesEachRulingItHolds`, new; `TestAFoldersReleaseIsTheOneItsRecordStates` a feature line's case | new claims | none | none |
+| `tools/ids/main.go` | `definingItem`, `definingDoc`, `tabledFamily`, `notedCell`, `defines`, `rangeRows`, `statedRelease`'s feature line | instrument | none | none |
+| `app/internal/mapdata/whole_test.go:86`, `maptiles_test.go`, `platform/httpx/stats_test.go` | comments re-cited | comments | none | none |
+| the product's comments | the re-cites above, in `app/internal/deck`, `modes/tty/console`, `modes/tty/mapview`, `app/internal/mapdata`, `platform/config`, `platform/httpx`, `tools/gcprobe`, `tools/ids/idset` | comments | none | none |
+
+
+**The gate's first run** FAILED (1,819 s): D-126's row named `tools/ids/main.go` without a symbol; it names `rowsOf`.
+
+**Its second run** FAILED (1,580 s) in `lint`: staticcheck's QF1001 read two negated conditions, in `rowsOf` and in the guard; `rowsOf`'s is the helper `defines`, the guard's a named `resolved`.
+
+**Its third run** FAILED (1,514 s) in `lint-authoring`: eleven citations in `tools/ids`' new comments had no release (AP-CITE-01). Each names its release now, or says the form without an ID.
+
+**The gate on this:** `make verify` green, 5526 s, after three FAILED runs; the commit's mutant tier, 808 of 1071 from 25 files.

@@ -14,7 +14,7 @@ package deck
 // Director arbitrates both rotations, and MasterControl gates the deck from the
 // air. What this file holds is that EVERY one of the deck's entry points asks.
 //
-// SIZED BY THE SURVEY (0.16.0 FR-2.1a, 02-analysis/air-reachability-survey.md).
+// SIZED BY THE SURVEY (0.15.0 FR-2.1a; 0.16.0's 02-analysis/air-reachability-survey.md).
 // Nineteen functions in this package can change what is audible; seven need a
 // decision and twelve owe nothing. The mechanism is aimed at those seven, not at
 // "everything that can reach the air".

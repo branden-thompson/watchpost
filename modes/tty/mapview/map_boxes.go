@@ -151,7 +151,7 @@ func spliceAt(lines []string, size tuimaps.Size, place func(tuimaps.Size) ([]str
 
 // controlsPlace is the controls box and where it lies, while it shows. ABOVE
 // THE LAST ROW: the library writes the scale and the credit there, and the
-// credit is the attribution, which is never covered (0.18.0 FR-14, UAT-1 U1-26).
+// credit is the attribution, which is never covered (0.18.0 U1-26).
 func (mm Model) controlsPlace(size tuimaps.Size, e Env) (box []string, row, col int, ok bool) {
 	if mm.radarTimelineOn() || size.Rows < 14 || size.Cols < 60 {
 		return nil, 0, 0, false
@@ -203,7 +203,7 @@ func (mm Model) edgeWords() string {
 
 // withEdgeChip lays the chip at the edge it names while it shows: east and
 // west at the middle of that side, north at the top's middle, south above the
-// credit row (0.18.0 FR-14, never covered).
+// credit row (0.18.0 U1-26, never covered).
 func (mm Model) withEdgeChip(lines []string, size tuimaps.Size) []string {
 	return spliceAt(lines, size, mm.edgeChipPlace)
 }

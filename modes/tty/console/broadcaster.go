@@ -1170,7 +1170,7 @@ func (b Broadcaster) stationTone() (fg, bg string) {
 // real frame: the full sentence renders from 120 columns up, the middle form at
 // 100, and 99 is below the console's floor — where the frame is a refusal rather
 // than a console. So every DRAWABLE width states the boundary, on a line of its
-// own (0.16.0 D-160).
+// own (ruled in 0.16.0).
 //
 // EVERY RUNG NEGATES THE SAME INFERENCE. The danger is an operator reading a
 // confident ON AIR and concluding their antenna is radiating, so the half that

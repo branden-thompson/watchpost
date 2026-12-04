@@ -263,7 +263,7 @@ func (dk *Deck) StartVoice(ctx context.Context) {
 // lets the player report a down relay directory through warn, the priority
 // assembler's (nil without a priority pipeline).
 func (dk *Deck) StartDirector(ctx context.Context, warn func(snapshot.Warning)) {
-	dk.reader = newEventReader(ctx, dk.arbiter, dk.scripts, dk.severe.Row, dk.program.Send) // a read ends with the app (0.13.0 A-08)
+	dk.reader = newEventReader(ctx, dk.arbiter, dk.scripts, dk.severe.Row, dk.program.Send) // a read ends with the app (0.13.0 R4-A-08)
 	if dk.player != nil {
 		dk.reader.status, dk.reader.restore = dk.player.overlay, dk.player.pushStatus
 	}
@@ -360,7 +360,7 @@ func (dk *Deck) StopProducer() {
 		ticker.stop()
 	}
 	if dk.reader != nil {
-		dk.reader.End() // a [space] read in progress ends with the app, its goroutine waited for (0.13.0 A-08)
+		dk.reader.End() // a [space] read in progress ends with the app, its goroutine waited for (0.13.0 R4-A-08)
 	}
 }
 

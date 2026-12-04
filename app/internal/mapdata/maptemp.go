@@ -337,7 +337,7 @@ type boxAnswer struct {
 	err  error
 }
 
-// fetchAll is every box's fetch, asked together (REVIEW 0.18.0 PF-5): a view across
+// fetchAll is every box's fetch, asked together (0.18.0 REVIEW's PF-5, observer-maps/08-reports/review-report.md): a view across
 // the lower 48's seam takes several boxes, and one after another the map
 // waited out their sum. Each request still goes through its client's pacing,
 // so no host is asked faster; the answers keep the boxes' order.

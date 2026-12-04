@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -143,7 +144,54 @@ func untabledRows(rows []row, files map[string]string) []row {
 			defined[r.num] = true
 		}
 	}
-	return mentionRows(files, "D", "", dCite, dBold, defined)
+	out := mentionRows(files, "D", "", dCite, dBold, defined)
+	for _, r := range out { // bounded by the rows (P10-02)
+		defined[r.num] = true
+	}
+	return append(out, rangeRows(files, defined)...)
+}
+
+// dRange is a run of rulings the untabled release names by its two ends,
+// joined by "..", its two numbers the groups.
+var dRange = regexp.MustCompile(`\bD-(\d+)\.\.D-(\d+)\b`)
+
+// rangeMax is the longest run read as naming each ruling in it.
+const rangeMax = 64
+
+// rangeRows is a row for each ruling the untabled release names only inside a
+// range: its narrowest range is its mention, the first in path order among
+// equals, since a run of six says more about each of its rulings than a run
+// of twenty does (0.19.6 D-126). A ruling defined or mentioned on its own is
+// left to that row.
+func rangeRows(files map[string]string, defined map[string]bool) []row {
+	paths := make([]string, 0, len(files))
+	for p := range files { // bounded by the files (P10-02)
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	best := map[string]mention{} // a mention's rank is its range's span
+	for _, p := range paths {    // bounded by the files (P10-02)
+		_, rest, _ := strings.Cut(p, "/")
+		feature, file, _ := strings.Cut(rest, "/")
+		for i, line := range strings.Split(files[p], "\n") { // bounded by the file (P10-02)
+			for _, m := range dRange.FindAllStringSubmatch(line, -1) { // bounded by the line (P10-02)
+				lo, hi := atoi(m[1]), atoi(m[2])
+				if hi < lo || hi-lo > rangeMax {
+					continue
+				}
+				for n := lo; n <= hi; n++ { // bounded by rangeMax (P10-02)
+					if num := strconv.Itoa(n); !defined[num] {
+						keep(best, num, mention{rank: hi - lo, row: row{family: "D", num: num, feature: feature, file: file, line: i + 1, subject: subjectOf([]string{"Mentioned in a range: " + plain(line)})}})
+					}
+				}
+			}
+		}
+	}
+	out := make([]row, 0, len(best))
+	for _, m := range best { // bounded by the IDs (P10-02)
+		out = append(out, m.row)
+	}
+	return out
 }
 
 // fCite is an F-ID where it stands in a line; fBold is one in bold.
@@ -476,6 +524,13 @@ line elsewhere in the record. The subject is that line, which is where its conte
 // parentheses ("cited") make the cell a note about the ID, not its row.
 var definingCell = regexp.MustCompile(`^` + idText + `(?:\s*\((?:[A-Z]\d+|\d+\.\d+\.\d+)\))?$`)
 
+// notedCell is an ID and a note in parentheses, words and all, which a
+// release's requirements write after an ID they amend (0.19.0's "FR-6.5
+// *(first in BUILD)*"): in a document that defines (definingDoc) the note is
+// the requirement's. A ruling, a decision or a follow-up with a note ("F-111
+// (cited)") is a note about its row, which its own table holds (0.19.6 D-126).
+var notedCell = regexp.MustCompile(`^` + idText + `\s*\([^()]*\)$`)
+
 // idText is an ID's text in either of idset's forms, or a ruling of the
 // severe-alerts release, which carries its release in its prefix as MVS-D
 // does and, unlike MVS-D, tabled its rulings (0.19.6 D-50).
@@ -490,6 +545,43 @@ var samID = regexp.MustCompile(`^` + samFamily + `-(\d+)$`)
 // definingHeading is a heading that opens with an ID, and its title.
 var definingHeading = regexp.MustCompile(`^#{1,4}\s+(?:\*\*)?(` + idText + `)(?:\*\*)?(?:\s*[—:–-]\s*|\s+|$)(.*)$`)
 
+// definingItem is a list item that opens with an ID in bold, alone or with its
+// title inside the bold, as 0.16.0 NFR-3 is written, and its text: the form
+// a release's requirements and plans define some IDs in, 0.15.0's FR-4.5 among
+// them (0.19.6 D-126).
+var definingItem = regexp.MustCompile(`^\s*[-*]\s+\*\*(` + idText + `)(?:\*\*\s*(?:[—:–-]\s*)?|\s*[—:–-]\s*)(.*)$`)
+
+// definingDoc reports whether a file defines IDs by its bold list items: a
+// release's requirements, objectives, discover report or plan. Elsewhere a
+// bold item is a mention, as this release's build log's of 0.19.6 D-39 is
+// (0.19.6 D-126).
+func definingDoc(file string) bool {
+	base := path.Base(file)
+	for _, form := range []string{"requirements", "objectives", "discover-report", "implementation-plan"} { // bounded by the forms (P10-02)
+		if strings.Contains(base, form) {
+			return true
+		}
+	}
+	return base == "plan.md"
+}
+
+// defines reports whether a first cell defines its ID: an ID alone or with a
+// code, anywhere; with a note in words, only in a document that defines
+// (items) and never for a ruling, a decision or a follow-up (0.19.6 D-126).
+func defines(cell string, items bool) bool {
+	if definingCell.MatchString(cell) {
+		return true
+	}
+	return items && notedCell.MatchString(cell) && !tabledFamily(cell)
+}
+
+// tabledFamily reports whether an ID is a ruling, a decision or a follow-up,
+// which their own tables define: a bold item that names one applies it, as
+// 0.19.6's plan's of 0.19.6 D-24 does (0.19.6 D-126).
+func tabledFamily(id string) bool {
+	return strings.HasPrefix(id, "D-") || strings.HasPrefix(id, "A-") || strings.HasPrefix(id, "F-")
+}
+
 // rowsOf is the rows and headings in one file that define an ID, the first
 // per ID: a second one for the same ID in one file refers back.
 func rowsOf(src, rel string) []row {
@@ -498,13 +590,17 @@ func rowsOf(src, rel string) []row {
 		feature, file, _ = strings.Cut(rest, "/")
 	}
 	seen := map[string]bool{}
+	items := definingDoc(file)
 	var out []row
 	for _, line := range strings.Split(src, "\n") { // bounded by the file (P10-02)
 		cells := cellsOf(line)
 		if h := definingHeading.FindStringSubmatch(line); h != nil {
 			cells = []string{h[1], strings.NewReplacer("**", "", "`", "").Replace(h[2])}
 		}
-		if len(cells) < 2 || !definingCell.MatchString(cells[0]) || seen[cells[0]] {
+		if it := definingItem.FindStringSubmatch(line); items && it != nil && !tabledFamily(it[1]) {
+			cells = []string{it[1], strings.NewReplacer("**", "", "`", "").Replace(it[2])}
+		}
+		if len(cells) < 2 || !defines(cells[0], items) || seen[cells[0]] {
 			continue
 		}
 		seen[cells[0]] = true
@@ -567,8 +663,9 @@ var word = regexp.MustCompile(`\p{Ll}{3}`)
 
 // releases is each feature folder's release, where the record states one: in
 // the folder's name, else in its project brief's title, else in its
-// objectives' front matter or title, as the multi-voice release (0.14.0) and
-// map-ready geometry (0.17.0) state theirs (0.19.6 A-109).
+// objectives' front matter, title or feature line, as the multi-voice release
+// (0.14.0), map-ready geometry (0.17.0) and the severe-alerts window ("Target:
+// 0.13.0") state theirs (0.19.6 A-109, D-126).
 func releases(docs string) map[string]string {
 	out := map[string]string{}
 	entries, _ := os.ReadDir(filepath.Join(docs, "02_features"))
@@ -582,7 +679,7 @@ func releases(docs string) map[string]string {
 			out[e.Name()] = v
 			continue
 		}
-		if v := statedRelease(filepath.Join(objectives, "objectives.md"), "release:", "title:", "# "); v != "" {
+		if v := statedRelease(filepath.Join(objectives, "objectives.md"), "release:", "title:", "# ", "**Feature:**"); v != "" {
 			out[e.Name()] = v
 		}
 	}

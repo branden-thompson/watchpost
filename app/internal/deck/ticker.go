@@ -130,7 +130,7 @@ type tickerDeck struct {
 	// mu guards emit AND scope, both of which are wired after the deck is built:
 	// the schedule needs the deck to exist before it can be started.
 	//
-	// SCOPE IS GUARDED FOR THE SAME REASON AS EMIT (0.16.0 D-144): a func field
+	// SCOPE IS GUARDED FOR THE SAME REASON AS EMIT (ruled in 0.16.0): a func field
 	// assigned from the setup goroutine AFTER `go t.run(ctx)` has started, and
 	// read by the cycle. Bounded impact (a pointer-sized write, first cycle
 	// only) is not the same as no impact.
@@ -508,7 +508,7 @@ func (t *tickerDeck) tiesWithin(s airScope) map[string]bool {
 // currentScope is the one place the deck asks what it is scoped to, so the
 // fence and the feed's filter cannot come to disagree about one hazard.
 func (t *tickerDeck) currentScope() airScope {
-	// READ UNDER THE LOCK, CALLED OUTSIDE IT (0.16.0 D-144). The scope function reaches
+	// READ UNDER THE LOCK, CALLED OUTSIDE IT (ruled in 0.16.0). The scope function reaches
 	// back into the pipelines and the console; calling it while holding this
 	// deck's mutex would put a second lock order into the one place the cycle
 	// and the setup goroutine already meet.

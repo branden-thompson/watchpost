@@ -83,7 +83,7 @@ func (o *overlapTemp) Fetch(ctx context.Context, l temperature.Lattice, now time
 	return o.fakeTemp.Fetch(ctx, l, now)
 }
 
-// TestTheBoxesAreFetchedTogether is REVIEW 0.18.0 PF-5: a view across several boxes
+// TestTheBoxesAreFetchedTogether is 0.18.0 REVIEW's PF-5 (observer-maps/08-reports/review-report.md): a view across several boxes
 // asks for them together, not one after another.
 func TestTheBoxesAreFetchedTogether(t *testing.T) {
 	ask := tempAsk(false)

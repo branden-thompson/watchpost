@@ -27,7 +27,7 @@ var Families = []string{"NFR", "DEF", "FR", "DR", "PF", "RN", "DC", "JR", "DV", 
 const Task = "W"
 
 // ID matches one ID: a family, a hyphen and its number, with an optional
-// decimal (0.18.0 FR-3.2) or letter (0.19.5 DR-7a); or a task (0.18.0
+// decimal (0.18.0 FR-3.2) or letter (0.14.0 F-21b); or a task (0.18.0
 // W1.17). It does not look at what comes before, which is the caller's to
 // judge: `MVS-D-80` and `0.19.5 D-4` are qualified. Parts reads a match of
 // either form.

@@ -52,7 +52,7 @@ type eventReader struct {
 	// pause.
 	gen     uint64
 	nar     *arbiter                                                  // the voice arbiter (app/internal/deck/arbiter.go)
-	ctx     context.Context                                           // the app's: shutdown ends a read (0.13.0 A-08)
+	ctx     context.Context                                           // the app's: shutdown ends a read (0.13.0 R4-A-08)
 	cancel  context.CancelFunc                                        // the read in progress, under mu
 	done    chan struct{}                                             // closed when the read in progress ends
 	scripts *script.Library                                           // the report's phrases ("event-report.*"); nil = built-in

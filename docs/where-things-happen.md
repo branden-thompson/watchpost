@@ -157,7 +157,8 @@ trigger that would re-open each. The sites carry `ACCEPTED COST` comments pointi
 | B0–B5 | the 0.9.x build batches | `06_docs/02_features/watchpost-cli/04-development/` |
 | Qn | a quality-pass batch | bare, the first pass's: `06_docs/02_features/watchpost-performance-quality-pass/03-architecture-design/quality-pass-plan.md`. With a release, its plan's task: "0.19.5 Q6.4" is `06_docs/02_features/0.19.5-quality-pass/04-development/implementation-plan.md` |
 | L{1..5}-Fn, LR-n | DISCOVER lens findings | `…/02-analysis/` |
-| JD/CQ/PA/PR/A11/BQ/IS/PH/DQ/SC/PF/RT/R2-n | red-team findings | `…/08-reports/red-team-plan.md` |
+| JD/CQ/PA/PR/A11/BQ/IS/PH/DQ/SC/PF/RT/RR/R2-n | red-team findings | `…/08-reports/red-team-plan.md`, and each reviewer's own in `…/08-reports/reviewer-notes/` |
+| R4-A-08, R5-D-17 | a severe-alerts red-team round's finding, its round first | `06_docs/02_features/severe-alerts-modals/08-reports/red-team-build-round4.md`, `review-report.md` |
 | P10-nn | safety-critical rules (`make p10`, the harness CLI's check) | each rule, its threshold and its accepted forms: `06_docs/code-standards.md`, "P10 — the safety-critical rules"; the checker and its ledger are the harness's, outside the public tree |
 | C1–C5, OQ-n, D1/D2 | decisions, open questions, defects of the quality pass | `…/08-reports/discover-report.md`, `project-brief.md` |
 | MS-n, CK-n, AP-n | 0.19.6's design sections, cited "0.19.6 design MS-4": the map's seam, the console and its kit, the `app` split | `06_docs/02_features/0.19.6-re-architecting/03-architecture-design/design-MS-map-seam.md`, `design-CK-console-kit.md`, `design-AP-app-split.md`, each section a heading |

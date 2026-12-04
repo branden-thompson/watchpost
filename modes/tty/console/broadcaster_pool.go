@@ -59,7 +59,7 @@ func (b Broadcaster) poolRows(idx locIndex) []render.LocationRow {
 // locIndex is the published weather BY KEY, built once per frame
 // (0.16.0 D-120).
 //
-// A MAP, NOT A LINEAR SCAN PER ROW. Every pool row and — per 0.16.0 D-116 —
+// A MAP, NOT A LINEAR SCAN PER ROW. Every pool row and, by a 0.16.0 ruling,
 // every line-up row looks its weather up: forty lookups over the snapshot, on
 // every frame, including ticks that change nothing.
 //

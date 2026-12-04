@@ -364,7 +364,7 @@ type Config struct {
 	MapDetailLevel string `toml:"map_detail_level,omitempty"`
 
 	// UpdateCheck asks the app, once at startup, whether a newer release is
-	// published (0.15.0 FR-7.1). OPT-IN: the app makes no unattended outbound request the
+	// published (0.15.0 FR-7, its first item). OPT-IN: the app makes no unattended outbound request the
 	// listener did not ask for, and the check is not needed to read weather.
 	UpdateCheck bool `toml:"update_check,omitempty"`
 

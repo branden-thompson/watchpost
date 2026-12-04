@@ -401,3 +401,7 @@ says exactly what passed.
 | 2026-12-04T02:22:31Z | e4b7c9b0 | 0b714e74613a | verify | FAILED (exit 2) | 1339 |
 | 2026-12-04T03:01:44Z | e4b7c9b0 | df75b52a6622 | verify | green | 2262 |
 | 2026-12-04T04:46:25Z | fd0fb693 | 6bde1c7222e7 | verify | green | 5811 |
+| 2026-12-04T14:40:07Z | 6f128193 | 278ad9cf86a4 | verify | FAILED (exit 2) | 1819 |
+| 2026-12-04T15:07:30Z | 6f128193 | 7e00fb2879c5 | verify | FAILED (exit 2) | 1580 |
+| 2026-12-04T15:34:39Z | 6f128193 | 42fd77d76f20 | verify | FAILED (exit 2) | 1514 |
+| 2026-12-04T17:08:37Z | 6f128193 | 47c218bd2a15 | verify | green | 5526 |

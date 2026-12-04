@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/branden-thompson/watchpost/tools/ids/idset"
 )
 
 // TestTheIndexIsCurrent is 0.19.5 D-11's check: 06_docs/ids.md is what the
@@ -310,11 +312,142 @@ func TestAFoldersReleaseIsTheOneItsRecordStates(t *testing.T) {
 	put("briefed/01-objectives/project-brief.md", "---\ntitle: \"0.18.0 — a brief\"\n---\n")
 	put("front/01-objectives/objectives.md", "---\ntitle: \"Objectives\"\nrelease: 0.17.0\n---\n")
 	put("headed/01-objectives/objectives.md", "# Objectives — Multi-Voice Support, 0.14.0\n\nAfter 0.15.0, more.\n")
+	put("targeted/01-objectives/objectives.md", "# Objectives (DISCOVER)\n\n**Feature:** `x` · **Target:** `0.13.0` · **Status:** open\n")
 	put("silent/01-objectives/objectives.md", "# Objectives\n\nNothing numbered 0.9.0 in its title.\n")
 	got := releases(docs)
-	for folder, want := range map[string]string{"0.20.0-named": "0.20.0", "briefed": "0.18.0", "front": "0.17.0", "headed": "0.14.0", "silent": ""} {
+	for folder, want := range map[string]string{"0.20.0-named": "0.20.0", "briefed": "0.18.0", "front": "0.17.0", "headed": "0.14.0", "targeted": "0.13.0", "silent": ""} {
 		if got[folder] != want {
 			t.Errorf("%s: release %q, want %q", folder, got[folder], want)
 		}
+	}
+}
+
+// TestEveryReleaseQualifiedCitationResolves holds 0.19.6 D-126 to the code: an
+// ID a Go comment names with its release ("0.15.0 FR-4.5") has a row of that
+// release in 06_docs/ids.md. A follow-up is numbered once for the whole
+// project, so any row of its number resolves it.
+func TestEveryReleaseQualifiedCitationResolves(t *testing.T) {
+	root := filepath.Join("..", "..")
+	index, err := build(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]bool{}
+	for _, line := range strings.Split(index, "\n") {
+		cells := strings.Split(line, "|")
+		if len(cells) > 3 {
+			id, rel := strings.TrimSpace(cells[1]), strings.TrimSpace(cells[2])
+			rows[id+" "+rel] = true
+			if strings.HasPrefix(id, "F-") {
+				rows[id+" *"] = true
+			}
+		}
+	}
+	cite := regexp.MustCompile(`\b(\d+\.\d+\.\d+) ((?:` + strings.Join(idset.Families, "|") + `)-\d+(?:\.\d+)*[a-z]?)\b`)
+	n := 0
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && (d.Name() == ".git" || d.Name() == "third_party" || d.Name() == "dist" || d.Name() == ".claude") {
+			return filepath.SkipDir
+		}
+		if d.IsDir() || !strings.HasSuffix(path, ".go") {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for i, line := range strings.Split(string(b), "\n") {
+			at := strings.Index(line, "//")
+			if at < 0 {
+				continue
+			}
+			for _, m := range cite.FindAllStringSubmatch(line[at:], -1) {
+				n++
+				resolved := rows[m[2]+" "+m[1]] || strings.HasPrefix(m[2], "F-") && rows[m[2]+" *"]
+				if !resolved {
+					t.Errorf("%s:%d cites %s %s, which 06_docs/ids.md has no %s row for", path, i+1, m[1], m[2], m[1])
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n < 1000 {
+		t.Fatalf("found %d release-qualified citations in the Go comments; the walk is not reading the tree", n)
+	}
+}
+
+// TestABoldItemDefinesWhereTheRecordDefines pins 0.19.6 D-126's first form: in
+// a release's requirements, objectives, discover report or plan, a list item
+// that opens with an ID in bold defines it, alone or with its title; a ruling,
+// a decision or a follow-up named so is applied, not defined; and a bold item
+// in any other document, a build log's, is a mention.
+func TestABoldItemDefinesWhereTheRecordDefines(t *testing.T) {
+	src := "- **FR-4.5** Diagnostic head and tail on test audio\n- **NFR-3 — The frame stays within budget.**  A second surface\n- **D-24:** the deck's own TestMain\n- **OQ-2** — how long the window stays open\n"
+	got := map[string]string{}
+	for _, r := range rowsOf(src, "02_features/x/08-reports/discover-report.md") {
+		got[idset.Written(r.family, r.num, r.suffix)] = r.subject
+	}
+	want := map[string]string{"FR-4.5": "Diagnostic head and tail on test audio", "NFR-3": "The frame stays within budget. A second surface", "OQ-2": "how long the window stays open"}
+	if len(got) != len(want) {
+		t.Errorf("a discover report's bold items define %v; want %v (D-24 applied, not defined)", got, want)
+	}
+	for id, subject := range want {
+		if got[id] != subject {
+			t.Errorf("%s's subject is %q; want %q", id, got[id], subject)
+		}
+	}
+	if rows := rowsOf("- **FR-1** the window, at its floor\n", "02_features/x/03-architecture-design/plan.md"); len(rows) != 1 {
+		t.Errorf("a plan's bold item defined %+v; want FR-1", rows)
+	}
+	if rows := rowsOf("- **D-39** is the full sweep's workflow\n- **FR-9** a mention\n", "02_features/x/04-development/build-log.md"); len(rows) != 0 {
+		t.Errorf("a build log's bold items defined %+v; they are mentions", rows)
+	}
+}
+
+// TestARequirementsNoteStillDefines pins 0.19.6 D-126's noted cell: in a
+// document that defines, an ID with a note in words, as 0.19.0 FR-6.5 is
+// written, defines it, and a follow-up with one ("cited") does not; elsewhere
+// a note in words defines nothing, as in a risk register's "*(new)*".
+func TestARequirementsNoteStillDefines(t *testing.T) {
+	src := "| FR-6.5 *(first in BUILD)* | The roll-up never erases a year |\n| F-111 (cited) | extending.md:94 |\n"
+	got := rowsOf(src, "02_features/x/01-objectives/requirements.md")
+	if len(got) != 1 || idset.Written(got[0].family, got[0].num, got[0].suffix) != "FR-6.5" {
+		t.Errorf("requirements' noted cells define %+v; want FR-6.5 alone", got)
+	}
+	if rows := rowsOf("| RS-17 *(new)* | a risk |\n", "02_features/x/03-architecture-design/risk-register.md"); len(rows) != 0 {
+		t.Errorf("a risk register's noted cell defined %+v", rows)
+	}
+}
+
+// TestARangeNamesEachRulingItHolds pins 0.19.6 D-126's second form: a run the
+// untabled release names by its two ends mentions each ruling in it, the narrowest range
+// first; a ruling mentioned on its own or defined keeps that row, and a run
+// longer than rangeMax names none.
+func TestARangeNamesEachRulingItHolds(t *testing.T) {
+	files := map[string]string{
+		"02_features/" + untabledFeature + "/04-development/a-log.md": "| D-93..D-114 | the mock's layout |\n| D-1..D-200 | everything |\n",
+		"02_features/" + untabledFeature + "/04-development/b-log.md": "| D-109..D-114 | UP NEXT in the reference's shape |\nD-112 is its own line\n",
+	}
+	got := map[string]row{}
+	for _, r := range untabledRows([]row{{family: "D", num: "111", feature: untabledFeature}}, files) {
+		got[r.num] = r
+	}
+	if r := got["110"]; r.file != "04-development/b-log.md" || !strings.Contains(r.subject, "UP NEXT") {
+		t.Errorf("D-110 = %s %q; want the narrower range, b-log.md's", r.file, r.subject)
+	}
+	if _, ok := got["111"]; ok {
+		t.Error("D-111 is defined, and a range gave it a row too")
+	}
+	if r := got["112"]; strings.Contains(r.subject, "in a range") {
+		t.Errorf("D-112 = %q; its own mention should stand", r.subject)
+	}
+	if _, ok := got["150"]; ok {
+		t.Error("a run of 200 named D-150")
 	}
 }

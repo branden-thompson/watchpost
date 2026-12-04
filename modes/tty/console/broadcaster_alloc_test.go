@@ -43,7 +43,7 @@ const (
 	// dependency is never re-implemented for speed — `docs/accepted-costs.md`
 	// carries the entry, and what would re-open it. A table row is assembled cell
 	// by cell, and every running-order row joins its location's weather
-	// (0.16.0 D-116) — no fetch and no cadence, because `producer()` only offers
+	// (ruled in 0.16.0) — no fetch and no cadence, because `producer()` only offers
 	// locations from the pool, whose weather is already on the machine. Neither
 	// table builds `DayCell`s, since neither draws them (0.16.0 D-120). The frame
 	// is PADDED to the terminal in both dimensions (0.16.0 D-58), because

@@ -29,53 +29,66 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
+| NFR-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Nothing regresses the frame path. Memo work is measured against |
+| NFR-1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Observer does not regress. The swap, the router and the settings split change nothing a |
 | NFR-1 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | R6 — radio is sacred. The relay path is untouched; the live relay + audio smokes pass on both platforms at VA… |
 | NFR-1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Time to picture: target set at PLAN from wave 1's measured parts (D-29). The library's 1 s warm / 3 s cold is… |
 | NFR-1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Cost (G1): watchpost's added CPU, memory and downloads a day with the Propagation mode in use, measured over … |
-| NFR-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | Zero new network fetches, asserted by an httpx round-trip counter in the test (red-team C-16) |
-| NFR-1 |  | `severe-alerts-modals/08-reports/discover-report.md` | Zero new network fetches, asserted by an httpx round-trip counter |
+| NFR-1 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Zero new network fetches, asserted by an httpx round-trip counter in the test (red-team C-16) |
+| NFR-1 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Zero new network fetches, asserted by an httpx round-trip counter |
+| NFR-2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The injector is absent from release artifacts, provably. An artifact-level check, not |
+| NFR-2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The upgrade is silent. A 0.15.0 user loses nothing and reconfigures nothing. |
 | NFR-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Latency (M4). Time-to-tone-start of a takeover with a distinct, installed voice is not worse than 0.13.0's on… |
 | NFR-2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The radar loop holds its configured rate with the Observer live (M6) |
-| NFR-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | Closed-frame allocation budgets unchanged (bench_test.go:34-45). Open-modal budgets are measured, then pinned… |
-| NFR-2 |  | `severe-alerts-modals/08-reports/discover-report.md` | Closed-frame budgets unchanged (bench_test.go:34-45); open-modal budgets measured by a PLAN spike, then pinne… |
+| NFR-2 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Closed-frame allocation budgets unchanged (bench_test.go:34-45). Open-modal budgets are measured, then pinned… |
+| NFR-2 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Closed-frame budgets unchanged (bench_test.go:34-45); open-modal budgets measured by a PLAN spike, then pinne… |
+| NFR-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Every gate carries a watched failure. *Promoted to FR-8.4; it was the only part of the |
+| NFR-3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The frame stays within budget. A second surface must not regress Observer's frame cost; |
 | NFR-3 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Memory (M4). Peak RSS during a takeover-over-read overlap with two distinct Piper voices is measured on Linux… |
 | NFR-3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No map network activity is ever made on behalf of a listener who has not asked for a map. The history recorde… |
 | NFR-3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Live requests follow the feature's throttle in every phase (D-39); never Open-Meteo for research; no kc2g.com… |
-| NFR-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn bounded: an unchanged source body is not re-decoded. Key on httpx's own "not modified / served… |
-| NFR-3 |  | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn bounded by a per-source parse memo keyed on httpx's not-modified fact (platform/httpx/httpx.go… |
+| NFR-3 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn bounded: an unchanged source body is not re-decoded. Key on httpx's own "not modified / served… |
+| NFR-3 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn bounded by a per-source parse memo keyed on httpx's not-modified fact (platform/httpx/httpx.go… |
+| NFR-4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Both platforms run in CI while the work is in progress, not at the release PR. |
+| NFR-4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The branch pushes on its first commit so CI runs on both platforms while the work is |
 | NFR-4 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Disk. N assigned Piper voices download 26.5 + 63.2·N MB (a lower bound — disk.voices gauges extracted bytes; … |
 | NFR-4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Politeness: requests to IEM, NCEP and NWS stay sequential or bounded, with a descriptive User-Agent; no sourc… |
 | NFR-4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | P10 clean at every phase exit (make p10) |
-| NFR-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retained event set hard-bounded (P10-03: 500) and gauged in [S] |
-| NFR-4 |  | `severe-alerts-modals/08-reports/discover-report.md` | Retained set hard-bounded at 500 (P10-03), gauged in [S] |
+| NFR-4 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Retained event set hard-bounded (P10-03: 500) and gauged in [S] |
+| NFR-4 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Retained set hard-bounded at 500 (P10-03), gauged in [S] |
+| NFR-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A test event is indistinguishable in path and unmistakable in presentation. |
+| NFR-5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Safety-critical rules hold. P10 exemptions are presented for ratification, never |
 | NFR-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No config migration. New keys are additive; zero value = inherit; a 0.13.0 binary reading a 0.14.0 file behav… |
 | NFR-5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Both CI platforms green before merge; make verify green before every commit |
 | NFR-5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Both CI platforms green before merge, the mode named (quick or full) |
-| NFR-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | Hostile-feed bounding on both paths: every new globalfeed field (clampField, event.go:69; numeric ranges; sli… |
-| NFR-5 |  | `severe-alerts-modals/08-reports/discover-report.md` | Hostile-feed bounds on both paths — new globalfeed fields and mapAlert's snapshot.Alert (domains/weather/nws/… |
+| NFR-5 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Hostile-feed bounding on both paths: every new globalfeed field (clampField, event.go:69; numeric ranges; sli… |
+| NFR-5 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Hostile-feed bounds on both paths — new globalfeed fields and mapAlert's snapshot.Alert (domains/weather/nws/… |
+| NFR-6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | WCAG 2.2.1 Level A: no hard timeout on a control. |
+| NFR-6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Accessibility guidance is advisory, not a gate, per the standing ruling — improve where |
 | NFR-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Hostile text. Every new spoken or displayed name — station names, per-role voice names in Setup's pickers and… |
 | NFR-6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No AI attribution in commits, PRs or tracked files |
-| NFR-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Feed text never addresses the terminal (S-F6) — currently false on the [A] path this feature reuses: render.P… |
-| NFR-6 |  | `severe-alerts-modals/08-reports/discover-report.md` | Feed text never addresses the terminal — false today on the reused [A] path (AreaDesc alerts.go:218, Instruct… |
+| NFR-6 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Feed text never addresses the terminal (S-F6) — currently false on the [A] path this feature reuses: render.P… |
+| NFR-6 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Feed text never addresses the terminal — false today on the reused [A] path (AreaDesc alerts.go:218, Instruct… |
+| NFR-7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A silent station is bounded. STANDBY holds every track including the alert rail, which is |
 | NFR-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Gates as standing: make verify, make p10 0/0, a2dh validate (17/17 today), make pty-severe, make alloc-budget… |
-| NFR-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | ~~Radio untouched (R6) — narration change confined to app/ticker.go strings~~ Superseded at UAT (2026-08-28):… |
-| NFR-7 |  | `severe-alerts-modals/08-reports/discover-report.md` | Radio untouched (R6); narration change confined to app/ticker.go strings; PTY smokes both platforms |
+| NFR-7 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | ~~Radio untouched (R6) — narration change confined to app/ticker.go strings~~ Superseded at UAT (2026-08-28):… |
+| NFR-7 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Radio untouched (R6); narration change confined to app/ticker.go strings; PTY smokes both platforms |
 | NFR-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No trace of [V] or [T]. No reference to the [V] chooser, a Voice: control, the [T] size toggle or the min pla… |
 | NFR-8 | 0.14.0 | `multi-voice-support/07-readiness/gates.md` | the grep is zero over code, help, README, docs |
-| NFR-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Key bindings stay data (watchpost-cli ruling) and self-document in Help under NAVIGATE |
-| NFR-8 |  | `severe-alerts-modals/08-reports/discover-report.md` | Bindings stay data; Help group NAVIGATE |
-| NFR-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Interactive journey machine-verified in a real PTY: a sibling of scripts/quality/soak-phases.expect sends w, … |
-| NFR-9 |  | `severe-alerts-modals/08-reports/discover-report.md` | Journeys machine-verified in a real PTY (.expect sibling of scripts/quality/soak-phases.expect); proves in-ap… |
-| NFR-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | go-studs first; gaps logged as upstream candidates |
-| NFR-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | go-studs first (LocationTable pattern, platform/render/table.go:349-383); one upstream candidate logged |
-| NFR-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Narrow-terminal layout: the 110-col mock renders whole at ≥ 117 cols (modalWidth, view.go:77-96; 73/93/113 co… |
-| NFR-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Narrow-terminal layout: EVENT is the fill column and truncates first; goldens at 80/100/120 |
-| NFR-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Superseded guard: a references entry suppresses a live alert only when it comes from the same sender and prod… |
-| NFR-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Superseded guard on both paths: same sender + product + newer sent |
-| NFR-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | Seen-store hardening: seen.json written 0600 in a 0700 dir (today 0644/0755, app/ticker.go:478-479) with a si… |
-| NFR-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | seen.json 0600/0700 with size/entry caps (today 0644/0755, app/ticker.go:478-479) |
-| NFR-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | Contrast gate that can see backgrounds: TestThemeTokenContrastAA iterates fg tokens only (theme_test.go:199-2… |
-| NFR-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Contrast gate extended to fg×bg pairs including the four tints on both substrates |
+| NFR-8 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Key bindings stay data (watchpost-cli ruling) and self-document in Help under NAVIGATE |
+| NFR-8 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Bindings stay data; Help group NAVIGATE |
+| NFR-9 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Interactive journey machine-verified in a real PTY: a sibling of scripts/quality/soak-phases.expect sends w, … |
+| NFR-9 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Journeys machine-verified in a real PTY (.expect sibling of scripts/quality/soak-phases.expect); proves in-ap… |
+| NFR-10 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | go-studs first; gaps logged as upstream candidates |
+| NFR-10 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | go-studs first (LocationTable pattern, platform/render/table.go:349-383); one upstream candidate logged |
+| NFR-11 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Narrow-terminal layout: the 110-col mock renders whole at ≥ 117 cols (modalWidth, view.go:77-96; 73/93/113 co… |
+| NFR-11 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Narrow-terminal layout: EVENT is the fill column and truncates first; goldens at 80/100/120 |
+| NFR-12 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Superseded guard: a references entry suppresses a live alert only when it comes from the same sender and prod… |
+| NFR-12 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Superseded guard on both paths: same sender + product + newer sent |
+| NFR-13 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Seen-store hardening: seen.json written 0600 in a 0700 dir (today 0644/0755, app/ticker.go:478-479) with a si… |
+| NFR-13 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | seen.json 0600/0700 with size/entry caps (today 0644/0755, app/ticker.go:478-479) |
+| NFR-14 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Contrast gate that can see backgrounds: TestThemeTokenContrastAA iterates fg tokens only (theme_test.go:199-2… |
+| NFR-14 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Contrast gate extended to fg×bg pairs including the four tints on both substrates |
 
 ## DEF
 
@@ -97,9 +110,12 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-1 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Roles and inheritance. A voice can be assigned at each node of the tree — All reads → {Alerts & Notification … |
 | FR-1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The window (R-1) |
 | FR-1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Propagation mode (R-1; D-21, D-24 to D-27, D-37, D-50, D-57, D-61, D-64, D-73, D-76, D-79) |
-| FR-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | One action [w, alias ctrl+s] opens the modal from any dashboard state (brief R-1; SAM-D-19) |
-| FR-1 |  | `severe-alerts-modals/08-reports/discover-report.md` | Open from anywhere (brief R-1; SAM-D-19) |
+| FR-1 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | One action [w, alias ctrl+s] opens the modal from any dashboard state (brief R-1; SAM-D-19) |
+| FR-1 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Open from anywhere (brief R-1; SAM-D-19) |
+| FR-1.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | one serialized write path. Three specifics revision 1 left open, each of which BUILD |
+| FR-1.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Persisted configuration has exactly one write path. Six independent |
 | FR-1.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | the single config owner |
+| FR-1.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A thin router is the Bubble Tea model handed to the program. Dashboard stays the |
 | FR-1.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A thin router is the Bubble Tea model handed to the program. Dashboard stays the |
 | FR-1.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | g opens and closes the map window in the Observer, as a keymap action visible in Help and overridable in [key… |
 | FR-1.1 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.1 |
@@ -116,7 +132,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-1.17 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The chart's answers (best bands, your frequency, the centre) never block a keypress: they are computed off th… |
 | FR-1.18 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Space weather named (D-88): any of NOAA's R, S or G scales above 0 is named in the chart and in the words, wi… |
 | FR-1.19 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | A best frequency (D-197): every chart row, in both UI modes, and the Broadcaster's target answer name about 8… |
+| FR-1.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | No classifier over the NWS product-string set carries an unratified default arm. |
 | FR-1.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | B1 |
+| FR-1.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The router fans the program-scoped messages to the surfaces: window size, background |
 | FR-1.2 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p0-build-log.md` | is deferred, and the reason is not "we ran out of time" |
 | FR-1.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The router fans the program-scoped messages to the surfaces: window size, background |
 | FR-1.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The map is centred on the selected location; when the selection changes while the window is open, the map fol… |
@@ -124,19 +142,27 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-1.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Propagation mode has its own world-capable bound; Radar and Forecast keep 0.18.0's region bound unchanged… |
 | FR-1.20 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Day / night as a map detail (D-199): a switch among the map's detail, off by default, draws the night side sh… |
 | FR-1.21 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The map's colour depth, the listener's (D-207): a Maps-tab Setting, "Colours", one for both UI modes: Automat… |
+| FR-1.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | the band's single-writer rule is enforced by a mechanism. Note the tension |
+| FR-1.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The band's single-writer rule is enforced by a mechanism rather than a comment. |
+| FR-1.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | All senders that today capture the program handle receive the router's send instead. |
 | FR-1.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | All senders that today capture the program handle receive the router's send instead. |
 | FR-1.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No selection (before the first snapshot, index out of range) draws a stated state, never a blank or a guess |
 | FR-1.3 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.3 |
 | FR-1.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Propagation mode opens for any place, including one outside every US region; the outside-region gate give… |
+| FR-1.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | the arbiter's hold/resume/drop serialised against duck/restore. The documented lock |
+| FR-1.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The audio arbiter's hold, resume, and drop path is serialised against duck and restore. |
+| FR-1.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Swapping to Observer is refused unless Broadcaster is in STANDBY, and the refusal is |
 | FR-1.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Swapping to Observer is refused unless Broadcaster is in STANDBY, and the refusal is |
 | FR-1.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Below a 69×12 map body the window shows a notice naming the size needed and present, and carries the FR-7.4 d… |
 | FR-1.4 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.5 |
 | FR-1.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Weather layers are off in the Propagation mode; propagation layers are off in the weather modes |
+| FR-1.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The swap chords are rebindable, and the defaults are chosen at PLAN against the |
 | FR-1.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The swap chords are rebindable, and the defaults are chosen at PLAN against the |
 | FR-1.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md` | is the finding that should sting |
 | FR-1.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The window is a member of every closed-set window test (reachability at 80×24, memo completeness, margins, mo… |
 | FR-1.5 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.7 |
 | FR-1.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Two layers, MUF(3000) and foF2, each with its valid time and age, a legend in MHz, contour labels in MHz, and… |
+| FR-1.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The chord is not the only door. Switching surfaces is reachable without a modifier |
 | FR-1.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The chord is not the only door. Switching surfaces is reachable without a modifier |
 | FR-1.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Maps switched off in Settings: g says so in one line; no map object is built and the map fetches nothing. The… |
 | FR-1.6 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.8 |
@@ -155,24 +181,34 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Today's behaviour is the zero value — for what this release does not deliberately change. With no role assign… |
 | FR-2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The bound (R-2) |
 | FR-2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Broadcaster (R-2; D-57, D-80) |
-| FR-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | [←/→] switch six tabs in the order Warnings · Watches · Advisories · Spec. Statements · Sig. Quakes · Tropica… |
-| FR-2 |  | `severe-alerts-modals/08-reports/discover-report.md` | Six tabs, importance order, highlighted current tab (R-2; SAM-D-10, SAM-D-17) |
+| FR-2 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | [←/→] switch six tabs in the order Warnings · Watches · Advisories · Spec. Statements · Sig. Quakes · Tropica… |
+| FR-2 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Six tabs, importance order, highlighted current tab (R-2; SAM-D-10, SAM-D-17) |
+| FR-2.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Wherever a producer emits a value from a closed set and a consumer switches on it, a |
+| FR-2.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The console shows a main track of fifteen cards *(amended 2026-09-17: ten at PLAN; the cap moved to fifteen a… |
 | FR-2.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The console shows a main track of ten cards — the rotation — a priority track for |
 | FR-2.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No frame is drawn wider than the region holding the selected location — the region set is every US region and… |
 | FR-2.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Broadcaster's map (D-195, D-196): g, a console action Help lists and no console key clashes with, opens t… |
+| FR-2.1a | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The population is sized before the mechanism is generalised: 26 iota closed sets and |
+| FR-2.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | severeEvents() is checked against both classifiers. The nine products on the curated |
+| FR-2.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The priority track always drains first, including while the bed is playing. *Exit: |
 | FR-2.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The priority track always drains first, including while the bed is playing. Exit: |
 | FR-2.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The view is placed before the first frame is drawn |
 | FR-2.2 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W4.2 |
 | FR-2.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Help and the Broadcaster tab say plainly that the broadcast plays on the computer's default output device, th… |
+| FR-2.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A default arm that absorbs unknown members of a closed set is a defect unless the |
+| FR-2.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The console reads its schedule from the Publish effect, not from a second source of |
 | FR-2.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The console reads its schedule from the Publish effect, not from a second source of |
 | FR-2.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The default scale is a setting (regional / state / county); the regional bound is not |
 | FR-2.3 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.11, W4.3 |
 | FR-2.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Broadcaster's Propagation mode honours the shared Settings (D-121): "Instead of the map", the refresh Set… |
+| FR-2.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The slots are addressable 0-9 *(amended 2026-09-17: the track runs to fifteen; the number keys top out at nin… |
 | FR-2.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The ten slots are addressable 0-9, and the takeover layer has its own handles. |
 | FR-2.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Until go-tuiMaps v0.2.0 provides a bound (HR-3), watchpost enforces it at every view change; once v0.2.0 does… |
 | FR-2.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Broadcaster's map by UI mode (D-195): every standard overlay in the weather modes, which keep the region … |
+| FR-2.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | No report is ever read twice by two audio owners. The rotation drives the engine |
 | FR-2.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | No report is ever read twice by two audio owners. The rotation drives the engine |
 | FR-2.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A selected location in no known region is a stated state, never a silent fall-back to a wider view |
+| FR-2.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | All external text in the new lanes routes through the existing plaintext clamp — the |
 | FR-2.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | All external text in the new lanes routes through the existing plaintext clamp — the |
 | FR-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Memo keys carry identity, not position *(brief R2 — substantially reduced)* |
 | FR-3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Card management |
@@ -180,33 +216,44 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-3 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Every read speaks in its resolved voice — the takeover (tone and lines), the severe read, each section of the… |
 | FR-3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The basemap (R-3) |
 | FR-3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | In words (R-1.3; D-9) |
-| FR-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | [↑/↓] move the focused row; rail when the table exceeds the viewport (R-3) |
-| FR-3 |  | `severe-alerts-modals/08-reports/discover-report.md` | Row focus and rail (R-3) |
+| FR-3 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | [↑/↓] move the focused row; rail when the table exceeds the viewport (R-3) |
+| FR-3 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Row focus and rail (R-3) |
+| FR-3.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | bodyKey gains the guard modalKey already has. 22 fields against the frame that |
+| FR-3.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Selecting a slot opens a modal for that card showing its detail. *Exit: the modal |
 | FR-3.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Selecting a slot opens a modal for that card showing its detail. Exit: the modal |
 | FR-3.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Network basemap from https://tiles.openfreemap.org/planet, with the embedded tiles always passed so a nationa… |
 | FR-3.1 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.1 |
 | FR-3.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | With no picture (--ascii, "Instead of the map"), the mode says in words, in this order (D-136): the origin, a… |
 | FR-3.10 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Until HR-8 lands, neither cache's retention is enforceable at the stated granularity, and the record says so.… |
 | FR-3.10 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.8, W9.5 |
+| FR-3.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The six data-cache memos — tileMemo, boxMemo, gridMemo, sourceMemo, hostMemo, |
+| FR-3.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator can promote, demote and drop a card. *Exit: each action changes the |
 | FR-3.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The operator can promote, demote and drop a card. Exit: each action changes the |
 | FR-3.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No map request of any kind before the listener asks — g, or map functionality from Details (phase 2). No warm… |
 | FR-3.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Words carry units and band names written for speech: "megahertz", "metres", each layer's full name once, neve… |
+| FR-3.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The guard fails on an unfixtured window instead of skipping it, and derives the |
+| FR-3.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | An action must never be shown as taken unless the schedule took it. Lineup.Set |
 | FR-3.3 | 0.16.0 | `0.16.0-broadcaster-ui/03-architecture-design/track-model.md` | is satisfied, by its own named mutant |
 | FR-3.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | An action must never be shown as taken unless the schedule took it. Lineup.Set |
 | FR-3.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Nothing fetched on the draw path; the library's work runs off the UI loop |
 | FR-3.3 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W2.2 |
 | FR-3.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The description gains a seam a layer adds its sentence to, reached before the alert-only early returns (modes… |
+| FR-3.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | tileMemo and boxMemo consolidated, measured on the path they actually sit on. |
+| FR-3.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | An operator edit is attributable: the card records that a human placed it. |
 | FR-3.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | An operator edit is attributable: the card records that a human placed it. |
 | FR-3.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Offline or failing, the window says what it is showing: a county view that can only be a stand-in says the ba… |
 | FR-3.4 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.3 |
+| FR-3.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Actions remain available while the main track is paused (FR-4.2). *Exit: promote, |
 | FR-3.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Actions remain available while the main track is paused (FR-4.2). Exit: promote, |
 | FR-3.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Caches live under the OS cache directory (userCacheSubdir("map"), ("radar")) with one stated total across map… |
 | FR-3.5 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.4 |
 | FR-3.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Without the picture, the mode's status (loading, offline, a coarse picture, the data's age, the fallback in u… |
+| FR-3.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A card the operator holds past the fifteen-minute staleness bound is dropped by the |
 | FR-3.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | "the operator-facing notice names the dropped card" |
 | FR-3.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The memory tile cache is sized for the largest view the window can draw |
 | FR-3.6 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.5 |
 | FR-3.6 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | A refresh keeps the reader's place (D-127, D-211): the window remembers the sentence at its top by its kind -… |
+| FR-3.7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A mis-action is recoverable — BOTH a confirm AND an undo (D-26). Dropping a card is |
 | FR-3.7 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A mis-action is recoverable — BOTH a confirm AND an undo (D-26). Dropping a card is |
 | FR-3.7 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Every drawn source is credited at every width; SourceCredit()'s HTML is never printed raw. Credit text is rem… |
 | FR-3.7 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W3.6 |
@@ -221,8 +268,10 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-4 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Assignment in Setup, no typing. The "WATCHPOST RADIO - CORRESPONDENTS" group of the Setup window (the HUM LEA… |
 | FR-4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Alert areas (R-4) |
 | FR-4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Sources, terms, credit and egress (R-3; D-2, D-22, D-39, D-41, D-43, D-69, D-76, D-81, D-83) |
-| FR-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4, SAM-D-9). The d… |
-| FR-4 |  | `severe-alerts-modals/08-reports/discover-report.md` | In-place detail, esc / esc esc (R-4; SAM-D-9) |
+| FR-4 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4, SAM-D-9). The d… |
+| FR-4 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | In-place detail, esc / esc esc (R-4; SAM-D-9) |
+| FR-4.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Scenario payloads match their labels. The "Emergency Order (leads the rail, overruns |
+| FR-4.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator selects the bed's relay from candidates bounded by the service radius. |
 | FR-4.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The operator selects the bed's relay from candidates bounded by the service radius. |
 | FR-4.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Areas come from resolveAlertAreas through a livePipelines method, reachable from production |
 | FR-4.1 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W5.1 |
@@ -230,23 +279,34 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-4.10 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Refresh while open (D-94, A-26, D-332, D-339): while the mode is open - the map in front or under a window, n… |
 | FR-4.11 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | No stations, by the listener's choice (D-214): a Maps-tab Setting, one for both UI modes, asks GIRO for its s… |
 | FR-4.12 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | GIRO's throttle across restarts (D-213): the propagation service keeps go-ionomaps' throttle state - times, N… |
+| FR-4.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | One scenario per category the feed can produce, derived from the closed set rather than |
+| FR-4.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator can cut the main track over to the bed. The main track then pauses: |
 | FR-4.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The operator can cut the main track over to the bed. The main track then pauses: |
 | FR-4.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | One feature per area, first ring outline and the rest holes; severity → role 1:1; valid times and sender carr… |
 | FR-4.2 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W5.2 |
 | FR-4.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Nothing propagation-related is fetched until the Propagation mode is opened, and nothing before its acknowled… |
+| FR-4.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Test events expire within two minutes. They currently carry |
+| FR-4.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The cut-over is operator-initiated, and the duck's behaviour on it is decided |
 | FR-4.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The cut-over is operator-initiated, and the duck's behaviour on it is decided |
 | FR-4.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Every alert in view is drawn, switched by category at the map's Overlays menu; there is no scope setting (D-7… |
 | FR-4.3 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W1.11, W5.3 |
 | FR-4.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Every new host is listed in the Status window (D-170) with what it learns: GIRO and NOAA learn the IP (GIRO's… |
+| FR-4.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | * TEST EVENT * treatment in the ticker and in [w] reports. No implementation |
+| FR-4.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The bed row shows callsign, site, state, frequency, and distance in miles from the |
 | FR-4.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The bed row shows callsign, site, state, frequency, and distance in miles from the |
 | FR-4.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A partial area is never silently drawn as whole or silently withheld: it is drawn as found, its label says ho… |
 | FR-4.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The propagation client is its own instance (not the data client's), with no shared pacing hold and no host av… |
+| FR-4.5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | the diagnostic read (HUM LEAD 2026-09-07). MET. Not a head and tail: a whole |
+| FR-4.5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Diagnostic head and tail on test audio, on the American emergency-broadcast pattern. No |
 | FR-4.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A scope that would exceed the 512-zone cap is reported as missing, not dropped |
 | FR-4.5 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | W5.5 |
 | FR-4.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | At run time only rate-related headers are read (Retry-After, X-RateLimit-, RateLimit-); their first sighting … |
+| FR-4.6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | STOP ALL. DEFERRED to F-26, HUM LEAD 2026-09-07 ("Defer approved"). It needs a |
+| FR-4.6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A STOP ALL control returning Observer to no active reads or relays. |
 | FR-4.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Held zone shapes are fetched again on next use once 7 days old (D-43) |
 | FR-4.6 | 0.18.0 | `observer-maps/04-development/implementation-plan.md` | every commit (make verify, lint-watermark) |
 | FR-4.6 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Nothing raw is kept: GIRO's replies (which carry the requester's IP) never enter the HTTP cache, the diagnost… |
+| FR-4.7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | /debug/dump checks its method before the debug surface is documented for users, which |
 | FR-4.7 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The propagation client refuses plain http, private addresses, a listed host on any port but 443 or with crede… |
 | FR-4.8 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | One go-ionomaps object per process, shared by every caller; the update runs off the UI goroutine |
 | FR-4.9 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The coordinate parser is shared and finite-checked in front of every resolver, the Observer's lookup and watc… |
@@ -257,23 +317,29 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Identity lines name the speaking voice. (Hand-over mechanics per red-team B-3: the hand-over is decided at So… |
 | FR-5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Radar (R-5) |
 | FR-5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Honesty (R-5) |
-| FR-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | The record renders every field in the frozen per-class render list (data-shape.md §4, column "Render v1") — C… |
-| FR-5 |  | `severe-alerts-modals/08-reports/discover-report.md` | Full record per event (R-5; brief M2 v1.2.0) |
+| FR-5 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | The record renders every field in the frozen per-class render list (data-shape.md §4, column "Render v1") — C… |
+| FR-5 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Full record per event (R-5; brief M2 v1.2.0) |
+| FR-5.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The station is ON AIR or STANDBY, and STANDBY is lineup.Power.OffAir — the existing, |
 | FR-5.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The station is ON AIR or STANDBY, and STANDBY is lineup.Power.OffAir — the existing, |
 | FR-5.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Radar from IEM and NOAA/NCEP MRMS; the source shown is a setting |
 | FR-5.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The data's age is always said, on screen and in words: the age of the oldest input in use (GloTEC's grid or t… |
+| FR-5.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | ON AIR is mock for this release — it does not assert a continuous carrier, and the |
 | FR-5.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | ON AIR is mock for this release — it does not assert a continuous carrier, and the |
 | FR-5.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Radar is a loop of frames at absolute times, one overlay per source, never blended |
 | FR-5.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Stale, partial or failed data is said as such, never drawn as current - stale once the oldest input is older … |
+| FR-5.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The station state is legible without reading, via a background treatment in the manner |
 | FR-5.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The station state is legible without reading, via a background treatment in the manner |
 | FR-5.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A frame is valid only if its time is in the source's advertised times and its image is not empty — an HTTP 20… |
 | FR-5.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | An hour ahead is never shown as a measurement or as a forecast of today: it is said to be typical (D-109) |
+| FR-5.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator changes the state with a named control, and the control is a requirement |
 | FR-5.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The operator changes the state with a named control, and the control is a requirement |
 | FR-5.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The newest frame's age is always visible; a frame older than its source's cadence is marked stale, never hidd… |
 | FR-5.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The offset, compared (D-105): Status and the diagnostics show the live offset (GloTEC against the stations no… |
+| FR-5.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | THE BOUNDARY OF "ON AIR" IS STATED, NOT IMPLIED. Watchpost has no radio path — it |
 | FR-5.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | THE BOUNDARY OF "ON AIR" IS STATED, NOT IMPLIED. Watchpost has no radio path — it |
 | FR-5.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | After the first load, a refresh fetches only frames not already held |
 | FR-5.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Confidence by distance (D-116, D-198): each chart row starts with its nearest reporting station's shade - ▓ w… |
+| FR-5.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A paused main track is a distinct condition from STANDBY. OffAir holds the rail; |
 | FR-5.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A paused main track is a distinct condition from STANDBY. OffAir holds the rail; |
 | FR-5.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Radar is built against tagged go-tuiMaps releases only: release candidates (v0.2.0-rc.N) during BUILD, as the… |
 | FR-5.7 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A radar fetch carries an explicit body cap (≤ 1 MiB against measured 7.7–19.5 KB frames), enforced inside the… |
@@ -285,18 +351,25 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Maritime report — full (MVS-D-4): head · coastal-waters forecast when the office issues one and the existing … |
 | FR-6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Fire and quakes (R-6) |
 | FR-6 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Storage (D-55, D-78) |
-| FR-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Category colours standard + theme-independent hue, tinted on the active modal substrate, monochrome greys (R-… |
-| FR-6 |  | `severe-alerts-modals/08-reports/discover-report.md` | Category colours, fixed hue, themed substrate (R-6; SAM-D-7) |
+| FR-6 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Category colours standard + theme-independent hue, tinted on the active modal substrate, monochrome greys (R-… |
+| FR-6 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Category colours, fixed hue, themed substrate (R-6; SAM-D-7) |
+| FR-6.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Broadcaster has its own settings modal. *Exit: it opens, it edits only the fields |
 | FR-6.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Broadcaster has its own settings modal, editing only its own or shared fields |
 | FR-6.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Hotspots, incidents and quakes drawn as static points, each a layer the listener can switch |
 | FR-6.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/build-report.md` | No code — F-46 was already closed as not a defect; the requirement was answered by ruling it out |
+| FR-6.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The split is exactly as ruled in the field table: shared theme, units, clock, update |
 | FR-6.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | "a round-trip test asserts, per field, that a shared value survives a swap and a split value does not leak" |
 | FR-6.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/build-report.md` | The four config-only voice roles documented as deliberate. F-5 said three; the count was wrong |
+| FR-6.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The migration is purely additive. A 0.15.0 config decodes unchanged and the user |
 | FR-6.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The migration is purely additive. A 0.15.0 config decodes unchanged and the user |
 | FR-6.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | B3 (PD-6) |
+| FR-6.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | broadcaster.tower is a single table, never an array of tables, because the unknown-key |
 | FR-6.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | broadcaster.tower is a single table, never an array of tables, because the unknown-key |
 | FR-6.5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | B5 (PD-7) |
+| FR-6.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | WITHDRAWN by D-20. There is no rename and no unification: Observer's alert radius |
 | FR-6.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | WITHDRAWN by D-20. There is no rename and no unification: Observer's alert radius |
+| FR-6.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The roll-up never erases a year (#27): a failed read of the year's roll-up refuses the write; roll-ups are sp… |
+| FR-6.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Key-binding overrides gain per-surface scoping before their sharing question is |
 | FR-6.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Key-binding overrides gain per-surface scoping before their sharing question is |
 | FR-7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Rulings, not migrations *(brief R6 — one item grew a precondition)* |
 | FR-7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Layout and the minimum size |
@@ -304,21 +377,26 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Fallback is explicit and never silent. A node whose voice cannot be resolved on this host (uninstalled, renam… |
 | FR-7 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Without colour (R-7) |
 | FR-7 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Accessibility carry-over (R-6; D-4, D-63, D-122, D-355, D-359, D-360 to D-365) |
-| FR-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | Tone / inset / rail / chips match [A] (R-7) |
-| FR-7 |  | `severe-alerts-modals/08-reports/discover-report.md` | Same modal language as [A] (R-7) |
+| FR-7 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Tone / inset / rail / chips match [A] (R-7) |
+| FR-7 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Same modal language as [A] (R-7) |
+| FR-7.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Broadcaster uses the platform breakpoint vocabulary, whose boundaries are redefined |
 | FR-7.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Broadcaster uses the platform breakpoint vocabulary, whose boundaries are redefined |
 | FR-7.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Under NO_COLOR and the Monochrome and Light themes the map is readable: meaning never by colour alone. Watchp… |
 | FR-7.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | F-191 (FR-1.8): the window says its picture is braille and names the remedy |
+| FR-7.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The console renders correctly at every supported class, decomposing as ruled — the |
 | FR-7.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The console renders correctly at every supported class, decomposing as ruled — the |
 | FR-7.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Colours come from theme tokens |
 | FR-7.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | F-192, F-193, F-194, F-180: one "Reduce motion" switch for the whole app, off by default (D-360); the map's "… |
+| FR-7.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Below the minimum, the console shows a clear notice and does not render past the |
 | FR-7.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Below the minimum, the console shows a clear notice and does not render past the |
 | FR-7.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Coordinates are never spoken, and the FR-7.4 description is held to the same guard — it is written to be read… |
 | FR-7.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | F-196, F-197, F-198: the Monochrome theme hint; the colour-literal guard; the CheckRamp matrix |
+| FR-7.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The minimum height is far below the mock's 74 lines. *Exit: the fixed chrome plus one |
 | FR-7.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Fixed chrome + one readable card within the ruled floor |
 | FR-7.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A text description ships in this release (macro phase 1): where the picture cannot be drawn or read — --ascii… |
 | FR-7.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | F-205: the cursor at every focus point, steady: while the terminal is focused its cell on 15 % of the glyph's… |
 | FR-7.5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/build-report.md` | Exposure statement across tree, history, tags, artifacts and images. Largest fixable finding: -trimpath was s… |
+| FR-7.5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The documentation survey reports three categories, not two, and a publication |
 | FR-7.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Every palette watchpost hands the library passes the library's colour-vision check in watchpost's own tests, … |
 | FR-7.5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | SHIP is blocked while any FR-7 row lacks its passing test; dropping a row takes a ruling |
 | FR-7.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Map colour tokens are declared where the existing contrast register can see them, or carry an exemption with … |
@@ -329,25 +407,39 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Both platforms, one file. Per-role voices are stored as a typed pair per role ([radio.voices.<role>] macos = … |
 | FR-8 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Instruments (R-8, FULL INST) |
 | FR-8 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Memo keys carry identity (R-7; #12, D-14) |
-| FR-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoken line names wha… |
-| FR-8 |  | `severe-alerts-modals/08-reports/discover-report.md` | Narration re-pointed (R-8; SAM-D-11) |
+| FR-8 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoken line names wha… |
+| FR-8 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Narration re-pointed (R-8; SAM-D-11) |
+| FR-8.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A make lint target wiring golangci-lint and staticcheck. Neither has ever run as a |
+| FR-8.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Observer's alert radius is unchanged. It filters *arrivals* into an unbounded |
 | FR-8.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Observer's alert radius is unchanged. It filters arrivals into an unbounded |
 | FR-8.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A make verify gate refuses implementation code in plan documents |
 | FR-8.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Every memo key is audited for identity against position; each position field either becomes an identity or ca… |
+| FR-8.10 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The station behaves defined-ly when a feed fails while broadcasting. Visibility of |
 | FR-8.10 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The station behaves defined-ly when a feed fails while broadcasting. Visibility of |
+| FR-8.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | One completeness test covering the AA contrast register and --ascii together. Measured |
+| FR-8.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Broadcaster's service radius is a HARD boundary on LOOKUPS. It bounds which locations |
 | FR-8.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Broadcaster's service radius is a HARD boundary on LOOKUPS. It bounds which locations |
 | FR-8.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Every map background worker is joined on close; a leak test proves it |
 | FR-8.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The app-side keys (tempKey, airGridKey, uvDayKey, frameKey, the area memo, feedKey) gain a completeness guard |
+| FR-8.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The PTY journey's read step establishes its own precondition. *(F-44)* |
+| FR-8.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A hyper-local station is a supported case, not an edge. Three miles is the HUM LEAD's |
 | FR-8.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Console usable and schedule non-empty at a 3-mile radius |
 | FR-8.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The map's frame has an allocation pin; a memo hit does not re-render |
+| FR-8.4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Every gate in gates.md carries an evidence line recording a watched failure. |
+| FR-8.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A tiny radius must still receive county and zone products. The mechanism already |
 | FR-8.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A tiny radius must still receive county and zone products. The mechanism already |
 | FR-8.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The map's generation is a real Dashboard field so the F-30 guard can see it |
+| FR-8.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Locations inside the service radius are fetched at the priority cadence. *Exit: inside |
 | FR-8.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Inside the radius is fetched at the priority cadence; outside does not exist |
 | FR-8.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Every golden of the window carries width invariants beside its byte pins (80, 120, 133) |
+| FR-8.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A hard cap bounds the priority tier — locations.PoolCap, 25 — filled nearest-first |
 | FR-8.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A hard cap bounds the priority tier — locations.PoolCap, 25 — filled nearest-first |
 | FR-8.6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The recorded source responses behind FR-5.3's tests and behind M1's scenario set are committed as fixtures be… |
+| FR-8.7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Cadences stay bounded by each source's own refresh and the client's politeness limits. |
 | FR-8.7 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | "every cadence carries its argument beside it" |
+| FR-8.8 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator can see effective freshness — when each kind last arrived. *Exit: the |
 | FR-8.8 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Console shows a per-kind last-arrival that moves and visibly ages |
+| FR-8.9 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A national-scope exemption is investigated and either built or dropped with a recorded |
 | FR-8.9 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A national-scope exemption is investigated and either built or dropped with a recorded |
 | FR-9 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A read completes, fails, or reports a fault within a stated bound *(new — red team C-4)* |
 | FR-9 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | where the read bound lives *(PL-D-5 WITHDRAWN)* |
@@ -356,17 +448,24 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-9 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No cold install on the alert path. The alert path — including the tone, whose sample rate is a constant and n… |
 | FR-9 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Choice and cost (R-9) |
 | FR-9 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The gates stay reliable (R-8; D-15) |
-| FR-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared DESC (R-9, SAM-D… |
-| FR-9 |  | `severe-alerts-modals/08-reports/discover-report.md` | Browse columns, count, stamp, sort, zone rule (R-9; SAM-D-8) |
+| FR-9 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared DESC (R-9, SAM-D… |
+| FR-9 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Browse columns, count, stamp, sort, zone rule (R-9; SAM-D-8) |
+| FR-9.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Every spoken read completes, fails, or reports a fault within a stated bound. A read |
+| FR-9.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The broadcast location's name and coordinates are one fact with one source of truth. |
 | FR-9.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | "a test that changes the name and finds the coordinates follow, or refuses the change" |
 | FR-9.1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Maps on/off, default scale, layers, alert scope, radar source, map motion and the description's mode — with t… |
 | FR-9.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | A normal exit, or an interrupt or termination signal, leaves no say child behind |
+| FR-9.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A sounded tone not followed by a spoken part produces a user-perceivable fault, and its |
+| FR-9.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The coordinate pair is a first-class value, not a string assembled for the masthead, |
 | FR-9.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The coordinate pair is a first-class value, not a string assembled for the masthead, |
 | FR-9.2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | When the chosen layers would cost more than 3 MB or 25 requests a refresh, the station says so in plain words… |
 | FR-9.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | A say left by a watchpost killed outright is found and ended at the next start, by process, not by its temp d… |
+| FR-9.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | A broadcast cycle that yields nothing to say is a fault, not a quiet moment, and is |
+| FR-9.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The service radius and the relay selection both measure from that pair. *Exit: both |
 | FR-9.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The service radius and the relay selection both measure from that pair. Exit: both |
 | FR-9.3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | A new layer, source or option plugs in without editing the others |
 | FR-9.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | make test-say cannot hang the gate: it has a bound, and a hang is diagnosed (the hung process sampled) rather… |
+| FR-9.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The tower's storage boundary is stated to the operator. The tower is a real person's |
 | FR-9.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The tower's storage boundary is stated to the operator. The tower is a real person's |
 | FR-9.4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The listener is told, in the app - in the Status window's MAP block (D-69, D-75) - that a map sends the recta… |
 | FR-9.5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The radar step is a Setting beside the map source: 5 minutes by default for every source; the listener may op… |
@@ -380,14 +479,21 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-10 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Gain, Broadcaster's own and persisted |
 | FR-10 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | On-air correspondent — dropped from the panel for now (MVS-D-24). The speaking correspondent is known from th… |
 | FR-10 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Instruments (R-9; REFLECT L1-L8) |
-| FR-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string is rebuilt only wh… |
-| FR-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Modal memo (R-10; SAM-D-13) |
+| FR-10 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string is rebuilt only wh… |
+| FR-10 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Modal memo (R-10; SAM-D-13) |
 | FR-10.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/02-analysis/fr10-hazard-coverage.md` | the FIRE. Why no hotspot. |
+| FR-10.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | why no FIRMS hotspot for the Brengel Fire — radius, confidence filter, satellite-pass |
+| FR-10.1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | the FIRE. Why no hotspot for a fire close enough to force evacuations in a |
+| FR-10.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | ~~Gain is Broadcaster's own and persisted, distinct from Observer's unpersisted |
 | FR-10.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Gain is Broadcaster's own and persisted, distinct from Observer's |
 | FR-10.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Each metric's instrument runs once before PLAN exit, its number or gap in the PLAN report |
 | FR-10.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/02-analysis/fr10-hazard-coverage.md` | the ORDER. Why no evacuation alert. |
+| FR-10.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | whether a county or CAL FIRE evacuation can reach the NWS alerts feed at all. |
+| FR-10.2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | the ORDER. Evacuation Immediate is now fetched and leads the read (C-2, and #15 |
 | FR-10.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | A pre-push hook runs the docs-reading tests, from the tree (go run, never a binary older than it); a tree wit… |
 | FR-10.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/02-analysis/fr10-hazard-coverage.md` | the boundary is stated |
+| FR-10.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md` | the boundary is stated to the listener and the operator. *NOT parallel.* It is |
+| FR-10.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | the boundary is stated to the listener and to the operator. Whatever FR-10.1 and |
 | FR-10.3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | B5 (PD-8) |
 | FR-10.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The code-quality brief asks for any cross-layer ruling without an end-to-end test; the scripted-PTY journey (… |
 | FR-10.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Ruling questions cite file:line for every claim about the code |
@@ -397,29 +503,35 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | FR-11 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The instruments — INST-1 through INST-5, all five |
 | FR-11 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Per-class tones (MVS-D-5/11/26/28) — on by default; the fresh-install cue, not the answer to the locked probl… |
 | FR-11 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The acknowledgement (D-45, D-46, D-81) |
-| FR-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Every ticker event present; larger free de-duped set as bonus (R-11, SAM-D-6) |
-| FR-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Every ticker event, plus the free larger set (R-11; SAM-D-6, SAM-D-15, SAM-D-22) |
+| FR-11 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Every ticker event present; larger free de-duped set as bonus (R-11, SAM-D-6) |
+| FR-11 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Every ticker event, plus the free larger set (R-11; SAM-D-6, SAM-D-15, SAM-D-22) |
+| FR-11.1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Every gate this release adds carries a watched failure — a plant applied, compiled, |
 | FR-11.1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Every gate this release adds carries a watched failure — a plant applied, compiled, |
 | FR-11.1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The first time the Propagation mode opens, before its first fetch, a window says that watchpost does not tran… |
+| FR-11.2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Every subject list is derived (INST-1): the size sweep walks the breakpoint |
 | FR-11.2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Every subject list is derived (INST-1): the size sweep walks the breakpoint |
 | FR-11.2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Enter or Esc closes it and records that it was seen; it never gates the data |
+| FR-11.3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Silence is a distinct verdict (INST-2): not-applicable, could-not-run and not-covered |
 | FR-11.3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Silence is a distinct verdict; not-applicable / could-not-run never render as passed |
 | FR-11.3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The record keeps the wording's version; a changed wording is shown once more |
+| FR-11.4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A surviving plant indicts the plant first (INST-3). *Exit: any SURVIVED verdict is |
 | FR-11.4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A surviving plant indicts the plant first |
 | FR-11.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The window is drawn as text, readable without the picture, with the terminal cursor on its first line, and na… |
+| FR-11.5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Every published count states its blind spot in its own output (INST-5). *Exit: the |
 | FR-11.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Every published count states its blind spot in its own output |
+| FR-11.6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | An instrument answers a KNOWN case before it is believed about an unknown one |
 | FR-11.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | An instrument answers a KNOWN case before it is believed about an unknown one |
 | FR-12 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Concurrency is bounded, and the arbiter is the Station Director. The narrator arbiter (app/narrate.go) is ren… |
-| FR-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Storm names on the tape and in narration; every decoded field retained (SAM-D-14, SAM-D-20) |
-| FR-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Storm names on the ticker and in narration (SAM-D-14, SAM-D-20) |
+| FR-12 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Storm names on the tape and in narration; every decoded field retained (SAM-D-14, SAM-D-20) |
+| FR-12 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Storm names on the ticker and in narration (SAM-D-14, SAM-D-20) |
 | FR-13 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | --ascii and colour-off parity for every new mark (the Setup groups' radios, checkboxes, pickers and focus mar… |
-| FR-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | --ascii forms for every new mark: tab selection glyph, row pointer, rail, spaced-letter headers (plain EVENT)… |
-| FR-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | --ascii forms for every new mark (red-team B-F2) |
+| FR-13 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | --ascii forms for every new mark: tab selection glyph, row pointer, rail, spaced-letter headers (plain EVENT)… |
+| FR-13 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | --ascii forms for every new mark (red-team B-F2) |
 | FR-14 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The voice action lives on. The voice key action (default V) opens Setup at the Correspondents group; a [keys]… |
-| FR-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | Empty state designed: a calm day (the discovery probe returned zero national severe events) shows a single li… |
-| FR-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty state designed (SAM-D-16; red-team B-F9) |
-| FR-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Severity glyph column in the browse table so severity is conveyed within a tab by more than colour (A11y Y6, … |
-| FR-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Severity glyph column (red-team Y6) |
+| FR-14 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Empty state designed: a calm day (the discovery probe returned zero national severe events) shows a single li… |
+| FR-14 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Empty state designed (SAM-D-16; red-team B-F9) |
+| FR-15 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Severity glyph column in the browse table so severity is conveyed within a tab by more than colour (A11y Y6, … |
+| FR-15 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Severity glyph column (red-team Y6) |
 
 ## DR
 
@@ -668,9 +780,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A promote that displays but does not reorder |
 | RS-1 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Unbounded concurrent synthesis — no cap exists; worst case 4–5 say/piper at once; on Linux ~10 s and ~150 MB … |
 | RS-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Latency on the breaking path — a cold or concurrent Piper load delays the most urgent read |
-| RS-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | Widening Event ripples (seen-store, bounds, memory) |
-| RS-1 |  | `severe-alerts-modals/08-reports/discover-report.md` | Widening Event ripples |
-| RS-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Widening Event ripples |
+| RS-1 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Widening Event ripples (seen-store, bounds, memory) |
+| RS-1 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Widening Event ripples |
+| RS-1 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Widening Event ripples |
 | RS-1 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | go-studs IP/distribution blocks public release |
 | RS-1 |  | `watchpost-cli/08-reports/discover-report.md` | go-studs IP/access |
 | RS-1 |  | `watchpost-cli/08-reports/project-brief.md` | go-studs hosted on a private org; public personal project dependency |
@@ -680,9 +792,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The operator cut-over lifts the duck over a reading alert |
 | RS-2 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Wrong voice, silently — say -v <unknown> exits 0 and speaks the default while Name() reports the bogus name; … |
 | RS-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Wrong voice in the wrong role silently (string identity, two namespaces) |
-| RS-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | Two colour schemes collide (tape per severity, modal per category) |
-| RS-2 |  | `severe-alerts-modals/08-reports/discover-report.md` | Tape (per-severity) vs modal (per-category) colour schemes collide |
-| RS-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | Two colour schemes collide |
+| RS-2 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Two colour schemes collide (tape per severity, modal per category) |
+| RS-2 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Tape (per-severity) vs modal (per-category) colour schemes collide |
+| RS-2 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Two colour schemes collide |
 | RS-2 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Scope breadth stalls v0.1 |
 | RS-2 |  | `watchpost-cli/08-reports/discover-report.md` | Scope breadth |
 | RS-2 |  | `watchpost-cli/08-reports/project-brief.md` | Scope breadth (11 functional + 12 technical requirements, 4 distinct data domains + audio) |
@@ -692,9 +804,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A mocked ON AIR drifts from real audio state |
 | RS-3 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Alert latency on a cold install — voice() blocks under installMu for the whole download; two mutexes, one unt… |
 | RS-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | A splice mid-broadcast — sections in different voices sounding like a bug |
-| RS-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | Scope creep to a "world events browser" |
-| RS-3 |  | `severe-alerts-modals/08-reports/discover-report.md` | Scope creep to a "world events browser" |
-| RS-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Scope creep toward a "world events browser" |
+| RS-3 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Scope creep to a "world events browser" |
+| RS-3 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Scope creep to a "world events browser" |
+| RS-3 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Scope creep toward a "world events browser" |
 | RS-3 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Radio streams unavailable for user's location |
 | RS-3 |  | `watchpost-cli/08-reports/discover-report.md` | Feed availability (radio) |
 | RS-3 |  | `watchpost-cli/08-reports/project-brief.md` | Third-party feed availability (radio, fire/evac) |
@@ -704,9 +816,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The breaking-alert message pair split by the router |
 | RS-4 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Broadcast cache and generation model assume one voice — segment-only cache key, global gen, s.prev, {{voice}}… |
 | RS-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Config drift across OS/versions with no migration |
-| RS-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | w/ctrl+s eaten by tmux/stty ixon outside the app |
-| RS-4 |  | `severe-alerts-modals/08-reports/discover-report.md` | Key eaten by tmux/stty ixon |
-| RS-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | ctrl+s swallowed by terminal/tmux (XOFF) on some setups |
+| RS-4 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | w/ctrl+s eaten by tmux/stty ixon outside the app |
+| RS-4 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Key eaten by tmux/stty ixon |
+| RS-4 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | ctrl+s swallowed by terminal/tmux (XOFF) on some setups |
 | RS-4 |  | `watchpost-cli/08-reports/project-brief.md` | Audio playback portability (CGO, OS audio backends) |
 | RS-4 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | P10 ceremony vs. value |
 | RS-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-1 and FR-3 are wide refactors carrying hazard information |
@@ -714,9 +826,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A dense service area multiplies fetch load |
 | RS-5 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | A splice instead of a hand-over, or a double hand-over (the gen-based one plus the scripted one) |
 | RS-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Scope — tones, hand-over scripts, a full maritime report and a Radio UI redesign are all in (MVS-D-3/4/5/6) |
-| RS-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | Per-tick rebuild × six tables |
-| RS-5 |  | `severe-alerts-modals/08-reports/discover-report.md` | Per-tick rebuild × six tables |
-| RS-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Per-tick modal rebuild × six tables |
+| RS-5 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Per-tick rebuild × six tables |
+| RS-5 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Per-tick rebuild × six tables |
+| RS-5 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Per-tick modal rebuild × six tables |
 | RS-5 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Provider rate-limit/ToS enforcement (NWS throttle, wxradio blocklist) |
 | RS-5 |  | `watchpost-cli/08-reports/discover-report.md` | Rate limits/ToS |
 | RS-5 |  | `watchpost-cli/08-reports/project-brief.md` | Provider rate limits / ToS on caching |
@@ -726,9 +838,9 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The settings split leaks or loses a value |
 | RS-6 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Peak RSS with several Piper processes is unmeasured; the PCM cache (40 segments flat) thrashes with several v… |
 | RS-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Peak RSS during takeover-over-read with two models resident |
-| RS-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Source mismatch across tabs / dishonest counts |
-| RS-6 |  | `severe-alerts-modals/08-reports/discover-report.md` | Source mismatch / dishonest counts |
-| RS-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Source mismatch across tabs |
+| RS-6 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Source mismatch across tabs / dishonest counts |
+| RS-6 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Source mismatch / dishonest counts |
+| RS-6 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Source mismatch across tabs |
 | RS-6 |  | `watchpost-cli/08-reports/discover-report.md` | TTY/JSON drift |
 | RS-6 |  | `watchpost-cli/08-reports/project-brief.md` | Dual rendering targets (TTY + stdout) drift |
 | RS-6 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Finding nothing |
@@ -737,65 +849,65 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | RS-7 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A sparse town excluded by the cap, unexplained |
 | RS-7 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Station identity wrong — no role for lead/tail; the sign-off says "the System Voice" on modern macOS; the tai… |
 | RS-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | R6 — the broadcast path changes (per-segment voices) |
-| RS-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | Duplicate rows from the id-form mismatch |
-| RS-7 |  | `severe-alerts-modals/08-reports/discover-report.md` | Duplicate rows from the id-form mismatch |
+| RS-7 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Duplicate rows from the id-form mismatch |
+| RS-7 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Duplicate rows from the id-form mismatch |
 | RS-7 |  | `watchpost-cli/08-reports/discover-report.md` | Harmonization semantics |
 | RS-7 |  | `watchpost-cli/08-reports/project-brief.md` | Multi-provider harmonization semantics |
 | RS-8 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Broadcaster becomes a third breakpoint implementation |
 | RS-8 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A third breakpoint implementation |
 | RS-8 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Config drift across OS and versions — no migration; a single string cannot round-trip |
-| RS-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn from retained prose |
-| RS-8 |  | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn from retained prose |
+| RS-8 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn from retained prose |
+| RS-8 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn from retained prose |
 | RS-8 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | M8/M9 budgets don't close |
 | RS-8 |  | `watchpost-cli/08-reports/discover-report.md` | Performance |
 | RS-8 |  | `watchpost-cli/08-reports/project-brief.md` | Performance under many locations / animation / radio |
 | RS-9 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A hyper-local radius starves the station. A 3-mile radius could admit one location and few alerts |
 | RS-9 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A hyper-local radius starves the station |
 | RS-9 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Setup's flat single-screen form does not fit a role tree + tones + previews + download progress |
-| RS-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Hidden second modal state (esc/esc) drifting from Q6 exclusivity |
-| RS-9 |  | `severe-alerts-modals/08-reports/discover-report.md` | Hidden second modal state (esc/esc) |
+| RS-9 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Hidden second modal state (esc/esc) drifting from Q6 exclusivity |
+| RS-9 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Hidden second modal state (esc/esc) |
 | RS-9 |  | `watchpost-cli/08-reports/project-brief.md` | Dependency version drift (the reference CLI pins older charm versions) |
 | RS-10 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The location-set bound is new work with no precedent. Nothing today bounds which locations may exist; the fen… |
 | RS-10 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The location bound has no precedent |
 | RS-10 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Preview over a live broadcast, undecked ×6 roles |
-| RS-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Location-path superseded alerts shown twice |
-| RS-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Location-path superseded alerts shown twice |
+| RS-10 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Location-path superseded alerts shown twice |
+| RS-10 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Location-path superseded alerts shown twice |
 | RS-10 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Alert miss/staleness harms trust ("worse than none") |
 | RS-10 |  | `watchpost-cli/08-reports/discover-report.md` | Alert trust |
 | RS-10 |  | `watchpost-cli/08-reports/project-brief.md` | Alert safety / trust |
 | RS-11 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Maritime report: stale age, partial blocks, units, length, and the CWF text (MVS-D-14) adding a long product … |
-| RS-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Fixed dark tints on a light-background terminal (served today via ModalTone(dark=false), sgr.go:189-194; d.da… |
-| RS-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Fixed dark tints on a light-background terminal (served today) |
+| RS-11 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Fixed dark tints on a light-background terminal (served today via ModalTone(dark=false), sgr.go:189-194; d.da… |
+| RS-11 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Fixed dark tints on a light-background terminal (served today) |
 | RS-11 |  | `watchpost-cli/08-reports/discover-report.md` | Watermarks |
 | RS-11 |  | `watchpost-cli/08-reports/project-brief.md` | No-watermark enforcement |
 | RS-12 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Compose signature churn — 8 positional params → 10, reworked by two batches at once |
-| RS-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Accessibility regression — glyph-dense mock without ASCII forms; six tints with no bg contrast gate |
-| RS-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Accessibility regression (glyph-dense mock; no bg contrast gate) |
+| RS-12 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Accessibility regression — glyph-dense mock without ASCII forms; six tints with no bg contrast gate |
+| RS-12 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Accessibility regression (glyph-dense mock; no bg contrast gate) |
 | RS-12 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Volunteer-stream ToS action against watchpost |
 | RS-12 |  | `watchpost-cli/08-reports/discover-report.md` | Volunteer-stream ToS |
 | RS-13 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Tone semantics — a burst mixing classes; two-class products; the severe read gains a tone it never had; a pre… |
-| RS-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | Empty / low-signal modal — the normal day shows few or no events; the 500 cap may never engage |
-| RS-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty / low-signal modal on a normal day |
+| RS-13 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Empty / low-signal modal — the normal day shows few or no events; the 500 cap may never engage |
+| RS-13 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Empty / low-signal modal on a normal day |
 | RS-13 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Open-Meteo non-commercial clause conflicts with future distribution |
 | RS-13 |  | `watchpost-cli/08-reports/discover-report.md` | Open-Meteo non-commercial |
 | RS-14 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Golden churn — removing the [V] control re-flows the control row and moves every frame golden; the declset pi… |
-| RS-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | Narrow-terminal truncation |
-| RS-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Narrow-terminal truncation |
+| RS-14 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Narrow-terminal truncation |
+| RS-14 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Narrow-terminal truncation |
 | RS-14 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Glyph-width drift breaks layouts |
 | RS-14 |  | `watchpost-cli/08-reports/discover-report.md` | Glyph-width drift |
 | RS-15 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Scope — roles, seams, maritime, tones, a Radio UI redesign and a Setup redesign in one release |
-| RS-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Metric baselines wrong — K2D "∞" overstated for weather events |
-| RS-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Metric baselines wrong (K2D "∞") |
+| RS-15 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Metric baselines wrong — K2D "∞" overstated for weather events |
+| RS-15 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Metric baselines wrong (K2D "∞") |
 | RS-15 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Fire-zone user on delayed HMS misses fast fire |
 | RS-15 |  | `watchpost-cli/08-reports/discover-report.md` | HMS latency in fire zones |
 | RS-16 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | R6 — the broadcast path changes structurally |
-| RS-16 |  | `severe-alerts-modals/01-objectives/objectives.md` | Warning suppression via references — a crafted or malformed alert can mark a live warning superseded |
-| RS-16 |  | `severe-alerts-modals/08-reports/discover-report.md` | Warning suppression via crafted references |
+| RS-16 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Warning suppression via references — a crafted or malformed alert can mark a live warning superseded |
+| RS-16 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Warning suppression via crafted references |
 | RS-16 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Hostile stream input exploits decoder |
 | RS-16 |  | `watchpost-cli/08-reports/discover-report.md` | Attacker-controlled audio input (hostile stream → archived decoder) |
 | RS-17 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | macOS voice identity is unstable — duplicate Aman/Tara engines; Enhanced/Premium under the same name |
-| RS-17 |  | `severe-alerts-modals/01-objectives/objectives.md` | Feed prose reaching the terminal unstripped on the reused [A] path |
-| RS-17 |  | `severe-alerts-modals/08-reports/discover-report.md` | Feed prose reaching the terminal unstripped (pre-existing) |
+| RS-17 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Feed prose reaching the terminal unstripped on the reused [A] path |
+| RS-17 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Feed prose reaching the terminal unstripped (pre-existing) |
 | RS-18 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Untrusted names reach the frame and the voice — a config-supplied voice name (13 fields in 0.14.0) is display… |
 | RS-19 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Setup overflows at 80×24 today — modalMax = 12 rows, the form ≥ 19, no scroll for modalSetup, the focus mark … |
 | RS-19 |  | `watchpost-cli/03-architecture-design/architecture.md` | charm.land vanity-domain outage breaks builds |
@@ -810,82 +922,92 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
+| OQ-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | ~~Fire release numbering.~~ CLOSED. There is no fire release: F-40 was rolled into |
 | OQ-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Ratify the problem statement — Candidate A (by ear) or B (character) |
-| OQ-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Where do details come from |
+| OQ-1 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Where do details come from |
 | OQ-1 |  | `watchpost-cli/08-reports/project-brief.md` | MVP cut |
 | OQ-1 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Scope of third_party/go-studs and tools/ |
+| OQ-2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-6.4: how long should the relay-fault window stay open, and does a keypress reset it? |
 | OQ-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Version |
-| OQ-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | What the modal lists |
+| OQ-2 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | What the modal lists |
 | OQ-2 |  | `watchpost-cli/08-reports/project-brief.md` | Geographic scope |
 | OQ-2 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Profiling hook in the shipped binary |
+| OQ-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-4.6: what key does STOP ALL take, and where does it live? |
 | OQ-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Where assignment lives |
-| OQ-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Colour rule |
+| OQ-3 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Colour rule |
 | OQ-3 |  | `watchpost-cli/08-reports/project-brief.md` | Charm stack version |
 | OQ-3 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Keep PID 67943 as the 24 h "before" baseline |
+| OQ-4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-7.1: is app/release.go a provider? |
 | OQ-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report scope |
-| OQ-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | Sort |
+| OQ-4 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Sort |
 | OQ-4 |  | `watchpost-cli/08-reports/project-brief.md` | go-studs dependency |
 | OQ-4 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Metric unit |
+| OQ-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-7.2: os.UserCacheDir() or ~/.watchpost/, and does the migration ride with the |
 | OQ-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Per-product tones |
-| OQ-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Drill-down |
+| OQ-5 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Drill-down |
 | OQ-5 |  | `watchpost-cli/08-reports/project-brief.md` | City disambiguation |
 | OQ-5 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Numeric targets |
+| OQ-6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-6.6: F-43's timebox and its disposition if unreproduced. |
 | OQ-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Hand-over |
-| OQ-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Category set + order |
+| OQ-6 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Category set + order |
 | OQ-6 |  | `watchpost-cli/08-reports/project-brief.md` | Alert latency ≤ 60s |
 | OQ-6 |  | `watchpost-performance-quality-pass/08-reports/plan-report.md` | Exclusion list (§0.9) |
 | OQ-6 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | UX nits found in-pass |
+| OQ-7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-3.4: does consolidating the two memo types cost anything? Not a frame question and not blocked — the memos… |
 | OQ-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | [V] once roles exist |
-| OQ-7 |  | `severe-alerts-modals/08-reports/project-brief.md` | Narration wording (R-8) |
+| OQ-7 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Narration wording (R-8) |
 | OQ-7 |  | `watchpost-cli/08-reports/project-brief.md` | Audio playback |
 | OQ-7 |  | `watchpost-performance-quality-pass/08-reports/plan-report.md` | Release cadence |
 | OQ-7 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Release cadence |
+| OQ-8 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-7.5: ~~does documentation move at all?~~ The wrong question — it has already |
 | OQ-8 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Two-voice minimum |
-| OQ-8 |  | `severe-alerts-modals/08-reports/project-brief.md` | Version |
+| OQ-8 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Version |
 | OQ-8 |  | `watchpost-cli/08-reports/project-brief.md` | Config/key storage |
 | OQ-8 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | How long is "long-run" for M1 |
+| OQ-9 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | New. FR-3.2: what is the right property for a data-cache memo? The frame guard's |
 | OQ-9 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Fresh install default |
-| OQ-9 |  | `severe-alerts-modals/08-reports/project-brief.md` | Fold the modal memo in; perf lens |
+| OQ-9 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Fold the modal memo in; perf lens |
 | OQ-9 |  | `watchpost-cli/08-reports/project-brief.md` | Harmonization policy |
 | OQ-9 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Should the report path (and the fetch fan-out generally) be in scope? |
+| OQ-10 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | ~~Should F-30 be closed and F-35 rewritten?~~ RESOLVED 2026-09-07. F-35 amended |
 | OQ-10 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Radio UI redesign |
 | OQ-10 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Radio UI redesign — the player's control row without [V]; the voice chip (R-10); the freed key |
-| OQ-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Warnings/Watches: national only or the union with tracked-location products? |
-| OQ-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Warnings/Watches population |
-| OQ-10 |  | `severe-alerts-modals/08-reports/project-brief.md` | Warnings/Watches tab population — national curated set only, or the union with every warning/watch product ca… |
+| OQ-10 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Warnings/Watches: national only or the union with tracked-location products? |
+| OQ-10 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Warnings/Watches population |
+| OQ-10 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Warnings/Watches tab population — national curated set only, or the union with every warning/watch product ca… |
 | OQ-10 |  | `watchpost-cli/08-reports/project-brief.md` | Playlist (R-10) |
 | OQ-11 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Tone presets |
-| OQ-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Advisories / Statements with an empty watchlist |
-| OQ-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty-watchlist tabs |
-| OQ-11 |  | `severe-alerts-modals/08-reports/project-brief.md` | Where do Special Weather Statements and Advisories sit when the tracked-location list is empty (fresh install… |
+| OQ-11 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Advisories / Statements with an empty watchlist |
+| OQ-11 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Empty-watchlist tabs |
+| OQ-11 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Where do Special Weather Statements and Advisories sit when the tracked-location list is empty (fresh install… |
 | OQ-11 |  | `watchpost-cli/08-reports/project-brief.md` | Fire/evac v1 source |
 | OQ-12 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Maritime order in the broadcast |
 | OQ-12 | 0.14.0 | `multi-voice-support/08-reports/discover-report.md` | Maritime order in the broadcast |
 | OQ-12 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report order in the broadcast (after weather, before fire?) and its absence line |
-| OQ-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Opening tab |
-| OQ-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Opening tab |
-| OQ-12 |  | `severe-alerts-modals/08-reports/project-brief.md` | Opening tab: always Warnings, or the category of the most recent breaking event? |
+| OQ-12 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Opening tab |
+| OQ-12 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Opening tab |
+| OQ-12 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Opening tab: always Warnings, or the category of the most recent breaking event? |
 | OQ-12 |  | `watchpost-cli/08-reports/project-brief.md` | Terminal minimums |
 | OQ-13 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | A burst mixing classes |
 | OQ-13 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | A burst mixing classes |
-| OQ-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | Long NWS prose |
-| OQ-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | Long NWS prose |
+| OQ-13 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Long NWS prose |
+| OQ-13 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Long NWS prose |
 | OQ-14 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Lead and sign-off |
 | OQ-14 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Lead and sign-off |
-| OQ-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | ctrl+s XOFF exposure |
-| OQ-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | ctrl+s exposure |
+| OQ-14 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | ctrl+s XOFF exposure |
+| OQ-14 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | ctrl+s exposure |
 | OQ-15 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Spoken coastal-waters forecast |
 | OQ-15 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Spoken coastal-waters forecast |
-| OQ-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Storm names in narration too |
-| OQ-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Names in narration |
+| OQ-15 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Storm names in narration too |
+| OQ-15 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Names in narration |
 | OQ-16 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Two-class products |
 | OQ-16 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Two-class products |
-| OQ-16 |  | `severe-alerts-modals/01-objectives/objectives.md` | Per-class detail structs vs flat Event |
-| OQ-16 |  | `severe-alerts-modals/08-reports/discover-report.md` | Per-class vs flat detail |
+| OQ-16 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Per-class detail structs vs flat Event |
+| OQ-16 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Per-class vs flat detail |
 | OQ-17 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Preview while on air |
 | OQ-17 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Preview while on air |
-| OQ-17 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retained-set cap + wording |
-| OQ-17 |  | `severe-alerts-modals/08-reports/discover-report.md` | Cap + wording |
+| OQ-17 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Retained-set cap + wording |
+| OQ-17 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Cap + wording |
 | OQ-17 |  | `watchpost-cli/02-analysis/tier2-synthesis.md` | "Yes - keep repo private" — repo private until go-studs distribution decided; SHIP gate added. |
 | OQ-18 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Resident Piper in 0.14.0 |
 | OQ-18 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Resident Piper process |
@@ -1072,8 +1194,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
 | D-1 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Fold the identity-guard commit 17e40d4 into 0.18.0 or ship alone |
 | D-1 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 'watchpost-0.19.0' + 'go-giro-data' / LEVEL-1; SEV-0; FULL GIT; FULL DOCS; FULL REPORTS; FULL DIAGRAMS; FULL … |
-| D-1 |  | `severe-alerts-modals/05-debugging/debug-log.md` | PTY journey flaked: a substring expected on screen was never re-sent |
-| D-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Feature initiated at LEVEL-1 / SEV-0 with the full directive set |
+| D-1 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | PTY journey flaked: a substring expected on screen was never re-sent |
+| D-1 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Feature initiated at LEVEL-1 / SEV-0 with the full directive set |
 | D-1 |  | `watchpost-cli/08-reports/project-brief.md` | Thin A2DH install; BRTOPS theme |
 | D-2 |  | `defect-classes.md` | Every invariant must have an input that makes it fail. If none exists, delete it — a check implied by its own… |
 | D-2 |  | `quality-plan.md` | Every invariant must have an input that makes it fail. If none exists, delete it. A check implied by its own … |
@@ -1088,8 +1210,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
 | D-2 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Branch name |
 | D-2 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data: visibility and licence |
-| D-2 |  | `severe-alerts-modals/05-debugging/debug-log.md` | esc then w did nothing on a real pty |
-| D-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | Branch feature/severe-alerts-modals created off feature/global-ticker before any file was written |
+| D-2 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | esc then w did nothing on a real pty |
+| D-2 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Branch feature/severe-alerts-modals created off feature/global-ticker before any file was written |
 | D-2 |  | `watchpost-cli/08-reports/project-brief.md` | SEV-0, LEVEL-1, all FULL directives |
 | D-3 |  | `defect-classes.md` | A mutant deletes a RULE and leaves the tree compiling. Removing a use yields INVALID, which is not evidence e… |
 | D-3 |  | `quality-plan.md` | A mutant deletes a RULE and leaves the tree compiling. Removing a use yields INVALID, which is not evidence e… |
@@ -1102,8 +1224,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-3 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Scope and sequencing |
 | D-3 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | How go-tuiMaps' changes run |
-| D-3 |  | `severe-alerts-modals/05-debugging/debug-log.md` | A takeover collided with an event read mid-render |
-| D-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Problem statement locked |
+| D-3 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | A takeover collided with an event read mid-render |
+| D-3 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Problem statement locked |
 | D-3 |  | `watchpost-cli/08-reports/project-brief.md` | No AI attribution watermarks in any output |
 | D-4 |  | `defect-classes.md` | Never mutate an assertion. A mutant that weakens a check measures the check; it can never fail. |
 | D-4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/issue-body.md` | (OQ-4) — Minimum size |
@@ -1115,8 +1237,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-4 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Posture |
 | D-4 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.0's scope and order |
-| D-4 |  | `severe-alerts-modals/05-debugging/debug-log.md` | A test fake closed a channel twice under -race |
-| D-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | Brief approved |
+| D-4 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | A test fake closed a channel twice under -race |
+| D-4 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Brief approved |
 | D-4 |  | `watchpost-cli/08-reports/project-brief.md` | Git initialized; main + feature/watchpost-cli; personal identity |
 | D-5 |  | `defect-classes.md` | Every ordering guarantee names its SCOPE, and is tested at the boundary of that scope. "A before B" is meanin… |
 | D-5 |  | `quality-plan.md` | Every ordering guarantee names its SCOPE and is tested at that boundary. "A before B" means nothing without "… |
@@ -1130,8 +1252,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-5 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Directive set |
 | D-5 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Branch names |
-| D-5 |  | `severe-alerts-modals/05-debugging/debug-log.md` | Requested tints (#886800 / #7D8800) failed the AA gate (2.9 / 2.2:1) |
-| D-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Details captured at fetch time by widening the Event model |
+| D-5 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | Requested tints (#886800 / #7D8800) failed the AA gate (2.9 / 2.2:1) |
+| D-5 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Details captured at fetch time by widening the Event model |
 | D-5 |  | `watchpost-cli/08-reports/project-brief.md` | OQ-1..OQ-12 rulings (see Open Questions table) |
 | D-6 |  | `defect-classes.md` | A rule proved by a probe keeps the probe. Manual verification becomes a test in the same commit, or the rule … |
 | D-6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/issue-body.md` | (OQ-6) — The shared/unique settings split |
@@ -1143,8 +1265,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-6 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-6 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Problem statement |
 | D-6 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Whose problem anchors the MUF work: (A) the Broadcaster operator relaying on amateur HF, (B) any HF operator … |
-| D-6 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The alert module read one row behind the tables after a lookup (Ridgecrest for Escondido) |
-| D-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Modal population = ticker events minimum, larger free de-duplicated sets as a bonus |
+| D-6 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | The alert module read one row behind the tables after a lookup (Ridgecrest for Escondido) |
+| D-6 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Modal population = ticker events minimum, larger free de-duplicated sets as a bonus |
 | D-6 |  | `watchpost-cli/08-reports/project-brief.md` | Add memory (M8) and CPU (M9) metrics |
 | D-7 |  | `defect-classes.md` | A test asserts the REQUIREMENT, not the observed behaviour. A test written by running the code and recording … |
 | D-7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/issue-body.md` | (OQ-7) — Documentation folders |
@@ -1156,8 +1278,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-7 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-7 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Most common use case |
 | D-7 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Lock the two problem statements as drafted |
-| D-7 |  | `severe-alerts-modals/05-debugging/debug-log.md` | "No tail after Vista's fire report" (UAT) |
-| D-7 |  | `severe-alerts-modals/08-reports/project-brief.md` | Per-category standard colours, theme-independent, modal-matched tints |
+| D-7 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | "No tail after Vista's fire report" (UAT) |
+| D-7 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Per-category standard colours, theme-independent, modal-matched tints |
 | D-7 |  | `watchpost-cli/08-reports/project-brief.md` | All merges to main via PR using the A2DH PR template |
 | D-8 |  | `defect-classes.md` | No number without a re-derivation in the commit that quotes it. |
 | D-8 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/issue-body.md` | and D-9 — the last two rulings, 2026-09-09 |
@@ -1169,8 +1291,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-8 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-8 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Scale bounds (host overrides) |
 | D-8 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-1's metrics: M1 reach agreement, M2 answerable from the station, M3 told when it closes, G1 station cost, … |
-| D-8 |  | `severe-alerts-modals/05-debugging/debug-log.md` | TestEventReadIsSuspendedByABreakingTakeover flaked under -race (≈1 in 10 package runs) |
-| D-8 |  | `severe-alerts-modals/08-reports/project-brief.md` | Default sort Declared DESC; user sorts later |
+| D-8 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | TestEventReadIsSuspendedByABreakingTakeover flaked under -race (≈1 in 10 package runs) |
+| D-8 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Default sort Declared DESC; user sorts later |
 | D-8 |  | `watchpost-cli/08-reports/project-brief.md` | Brief approved; problem statement ratified; metrics M1–M9 ratified |
 | D-9 |  | `defect-classes.md` | Verification logic lives in the project's typed, tested language. Shell is for invoking things, not for decid… |
 | D-9 |  | `quality-plan.md` | Verification logic lives in the project's typed, tested language — and shell that DOES decide must have Go te… |
@@ -1184,8 +1306,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-9 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-9 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Radar source |
 | D-9 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-2's metrics: M4 path agreement, M5 answerable without leaving, M5b the same in words (no picture), G1 shar… |
-| D-9 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The severe window's frame budget rose +700 allocs after round 4 |
-| D-9 |  | `severe-alerts-modals/08-reports/project-brief.md` | Drill-down replaces the body; esc → table; esc esc → close |
+| D-9 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | The severe window's frame budget rose +700 allocs after round 4 |
+| D-9 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Drill-down replaces the body; esc → table; esc esc → close |
 | D-9 |  | `watchpost-cli/08-reports/project-brief.md` | go-studs pivot-ready architecture |
 | D-10 |  | `defect-classes.md` | A guard's controls exercise the guard's REAL path. Controls that run their own copy of the logic prove nothin… |
 | D-10 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/issue-body.md` | the mock's coordinates, ruled 2026-09-09 |
@@ -1197,8 +1319,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-10 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-10 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Radar loops |
 | D-10 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | What anchors go-giro-data's brief: (A) host requirements from watchpost's DISCOVER, fidelity to KC2G as its m… |
-| D-10 |  | `severe-alerts-modals/05-debugging/debug-log.md` | make p10 red after small edits |
-| D-10 |  | `severe-alerts-modals/08-reports/project-brief.md` | Six categories in importance order; Advisories/Statements from tracked locations only |
+| D-10 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | make p10 red after small edits |
+| D-10 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Six categories in importance order; Advisories/Statements from tracked locations only |
 | D-10 |  | `watchpost-cli/08-reports/project-brief.md` | OQ-13..OQ-19 rulings (see tier2-synthesis.md §E) |
 | D-11 |  | `quality-plan.md` | A pin is not evidence until it has been seen failing on its own defect, in every environment the gate runs it… |
 | D-11 |  | `skills/defect-classes/SKILL.md` | A pin is not evidence until it has been seen failing on its own defect |
@@ -1210,8 +1332,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-11 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-11 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Structure across the two repositories |
 | D-11 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Lock go-giro-data's problem statement (PS-G) as drafted; its claim about "the maps published today" checked i… |
-| D-11 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The 80×24 frame ran to 25 lines |
-| D-11 |  | `severe-alerts-modals/08-reports/project-brief.md` | Narration wording in PLAN |
+| D-11 | 0.13.0 | `severe-alerts-modals/05-debugging/debug-log.md` | The 80×24 frame ran to 25 lines |
+| D-11 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Narration wording in PLAN |
 | D-11 |  | `watchpost-cli/08-reports/project-brief.md` | Post-approval supersession edits to this brief (RS-1 disposition note, OQ-11/R-9a supersession notes per red-… |
 | D-12 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d11-d18.md` | (OQ-11) — ⚠️ AMENDED BY D-20 — DO NOT READ THIS SECTION ALONE |
 | D-12 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | JR-12: 618 comments open with an all-caps sentence; as a headline for a contract a caller must obey it works,… |
@@ -1221,7 +1343,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-12 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-12 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Macro phase 1 / 2 boundary |
 | D-12 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-G's metrics: G-M1 free to build on, G-M2 reproducible, G-M3 fidelity (held-out ionosondes, KC2G a second r… |
-| D-12 |  | `severe-alerts-modals/08-reports/project-brief.md` | Version 0.13.0 |
+| D-12 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Version 0.13.0 |
 | D-12 |  | `watchpost-cli/08-reports/project-brief.md` | DISCOVER exit gate rulings G-1..G-7 |
 | D-13 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d11-d18.md` | (OQ-9) — Adopt the platform breakpoint vocabulary |
 | D-13 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | JR-5(c): two things are called "Director": platform/lineup.Director, the scheduler and one of the five roles,… |
@@ -1231,7 +1353,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-13 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-13 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Standing rule: no code in PLAN |
 | D-13 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | REFLECT recommendation 4: a minor-ruling class |
-| D-13 |  | `severe-alerts-modals/08-reports/project-brief.md` | Modal memo folded in; performance lens standing at every phase |
+| D-13 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Modal memo folded in; performance lens standing at every phase |
 | D-13 |  | `watchpost-cli/08-reports/project-brief.md` | G-8 approved (C-6″ restatement); DISCOVER exit approved |
 | D-14 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d11-d18.md` | (OQ-10) — The credits read is NOT a licence obligation |
 | D-14 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | JR-7: NewDashboard (modes/tty/dashboard.go:958, its literal at :1000) sets 39 fields in one 1,410-character l… |
@@ -1639,6 +1761,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-84 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B4's closing sweep (make mutant-scoped BATCH_BASE=7a4a10ed SCOPED_FUNCS=06_docs/perf/renames.tsv on 2e451991,… |
 | D-84 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | W8.4, before its code: FR-5.3 makes a frame valid only if its time is advertised and its image is not empty; … |
 | D-84 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The DISCOVER gate: approve DISCOVER exit for watchpost 0.19.0, go-ionomaps and go-tuiMaps v0.3.0, and the thr… |
+| D-85 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:24` | Mentioned in a range: D-80..D-89 the lane decides who reads; the air is per lane; the LIVE card shows the rea… |
 | D-85 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-84's fix, its first proof. mAA3 alone through the fixed sweep (MUTANT_ONLY=mAA3_, on 2e451991) reads CAUGHT… |
 | D-85 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-1, U2-2, HUM LEAD direction: "We should preload the radar before we show it - right now it's blinkin… |
 | D-85 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-80's audio-output-device Setting, re-asked with PLAN's facts: oto v3.5.0 has no device choice (oto/v3 conte… |
@@ -1684,9 +1807,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-95 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-32's first case (BQ-5, RR-3, CQ-17; D-154). After B6 the Settings transmitter save reaches the deck by one … |
 | D-95 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's open item: how temperature draws over radar. The library fills a field's cells with its band colour an… |
 | D-95 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | G1's targets (D-49): added CPU, memory and downloads with the mode in use against not, over 48 hours. Evidenc… |
+| D-96 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:41` | Mentioned in a range: D-95..D-98 the air box; Observer's three-column left margin; UP NEXT and the takeover l… |
 | D-96 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | A-32's second case. After B6 the root's app/dashboard.go:livePipelines.attachDeck keeps the program, the laun… |
 | D-96 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's sync rule against D-93's sources. Probed: NDFD's hourly temperature starts at the current hour (no pas… |
 | D-96 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps v0.3.0 M5, a whole-globe frame with a field (its P7.1): v0.2.0 measured after a pan with fill and … |
+| D-97 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:41` | Mentioned in a range: D-95..D-98 the air box; Observer's three-column left margin; UP NEXT and the takeover l… |
 | D-97 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The deadlock test, app/sharedlock_deadlock_test.go:TestCommitAndStopAllFinishUnderTheSharedLock (design AP-3.… |
 | D-97 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-94's Forecast mode: what a day shows. Both sources return each day's high and low in one request. Asked: th… |
 | D-97 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-ionomaps G-M2 (reproducible: largest difference, MHz): Go may fuse multiply-adds on arm64 and not on amd64… |
@@ -1702,12 +1827,15 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-100 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B6's scoped sweep (make mutant-scoped BATCH_BASE=90f1660d SCOPED_PATHS=06_docs/mutants/scoped-paths-B6.tsv SC… |
 | D-100 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-15: Forecast mode's Today blank with NDFD in the evening. Probed live at 20:06 PDT: NDFD answered no… |
 | D-100 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN Q-5: the Observer's near-vertical radius (A-18: 400 km); the dry run found nothing against it (WSPR at +… |
+| D-101 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:43` | Mentioned in a range: D-100..D-107 the right margin, the pointer, the controls row; ##. hangs its numbers; th… |
 | D-101 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's prep gives the map data its constructor, app/feeds.go:New (app/internal/mapdata/feeds.go after the move)… |
 | D-101 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-17, U2-20: NDFD has no values outside its US grids. In the lower 48, Mexico, Canada and the open sea… |
 | D-101 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The current hour's method (D-40's B on D, R-9.2, R-9.3): the week shows GloTEC's hmF2-derived M(3000)F2 is th… |
+| D-102 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:43` | Mentioned in a range: D-100..D-107 the right margin, the pointer, the controls row; ##. hangs its numbers; th… |
 | D-102 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | gcprobe reports five inlined calls lost from app/dump.go:dumper.record: (propagationHolder).wireBytes, (timin… |
 | D-102 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-20, HUM LEAD: "I would alsmot expect the same kjind of render appeach to be used with both (colored … |
 | D-102 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The Propagation mode's layers (raised by the HUM LEAD while the forecast was discussed: whether storms meant … |
+| D-103 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:43` | Mentioned in a range: D-100..D-107 the right margin, the pointer, the controls row; ##. hangs its numbers; th… |
 | D-103 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's move, the map data's P10 density (D-31). With the map data in app/internal/mapdata, make p10 reads it at… |
 | D-103 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2, HUM LEAD direction: the map window's layout and its boxes. Amends D-44 (the legend box, retired), D-63… |
 | D-103 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Hours ahead (FR-1.13, R-1.3, floor D-75), from the week (07-readiness/dry-run.md): R-1.3's decay toward clima… |
@@ -1715,6 +1843,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-104 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B7's move, P10-01. After the comment pass (A-33), make p10 reads two recursion findings in the map data, D-10… |
 | D-104 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-103's open item: whether the temperature Forecast mode turns on outlives it. D-99 has temperature off by de… |
 | D-104 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The climatology's F10.7 rule (FR-10.6): whole-week held-out RMS, 30-day mean foF2 1.08 / MUF 3.77 MHz against… |
+| D-105 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:43` | Mentioned in a range: D-100..D-107 the right margin, the pointer, the controls row; ##. hangs its numbers; th… |
 | D-105 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8, how 2b's renames meet the move rule. D-79 kept the map's seam types unexported and map-prefixed in 2a (mo… |
 | D-105 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-103's open item: the loop's line in the mock drops the newest frame's age, which FR-5.4 (M3) keeps always v… |
 | D-105 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN Q-3 (RK-11, a false "open" from foF2 read high: GloTEC +0.51 MHz, climatology +0.28 over the week). The … |
@@ -1734,15 +1863,19 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-109 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8, what the map's tests' stand-in for the root is called. After the move the map's tests cannot build a Dash… |
 | D-109 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-108's look. The library has no wind drawing (go-tuiMaps FR-8, deferred past v0.1.0); arrow characters are o… |
 | D-109 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 1 (Critical; B-F1, D-F4, L-F8, P-1, C-M1): D-103's blend needs the field a day before, whi… |
+| D-110 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:45` | Mentioned in a range: D-109..D-114 a second enter closes the card window; UP NEXT in the reference's shape; t… |
 | D-110 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's test migration, the test support's density. The rewired tests move 12 shared helpers into modes/tty/inte… |
 | D-110 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-108's place beside temperature. D-99 had temperature off by default and loaded in the background; D-103 tur… |
 | D-110 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 2 (Critical, A-1): watchpost never sets the terminal cursor (modes/tty/view.go:41-42; entr… |
+| D-111 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:45` | Mentioned in a range: D-109..D-114 a second enter closes the card window; UP NEXT in the reference's shape; t… |
 | D-111 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Before B8's move, a fault in gcprobe and its density row. gcprobe carries each moved name's keys to its new p… |
 | D-111 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-26: in Hawaii the wind stopped at a rectangle inside the map. Temperature and wind were asked for th… |
 | D-111 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 3 (B-F8, P-2, C-M4, C-T3): D-95's download figures do not add up. Decoded, 6 grids an hour… |
+| D-112 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:45` | Mentioned in a range: D-109..D-114 a second enter closes the card window; UP NEXT in the reference's shape; t… |
 | D-112 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's move, the map's own P10 row. The move takes the map's 116 files (map_.go, 38 of them code) from modes/tt… |
 | D-112 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | HUM LEAD direction, the overlays' order after wind, answering "What other data do we have that we can create … |
 | D-112 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 4 (P-3): D-98's "peak memory ≤ 20 MB" is undefined and does not fit inside G1's 25 MB adde… |
+| D-113 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p4.5-build-log.md:45` | Mentioned in a range: D-109..D-114 a second enter closes the card window; UP NEXT in the reference's shape; t… |
 | D-113 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B8's move, the root's row once the map leaves it. The root's row (modes/tty, FLOOR 0.39 over 619, D-106) was … |
 | D-113 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's first item, rain and snow ahead. F-182 recorded "Radar: Now / Last n hours / Next n hours"; the timel… |
 | D-113 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 5 (I-2; reopens A-12): the propagation client has no host allowlist, so a buggy or comprom… |
@@ -1795,6 +1928,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-125 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Windows exceeds three allocation pins by one or two: run 47036987161's make alloc-budget, the console frame 3… |
 | D-125 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, wave height. Probed live: Open-Meteo's marine API gives every ocean hourly and each day… |
 | D-125 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 17 (P-10): go-ionomaps offers 1° beside the 2° default (R-1.1), unbounded and unused; in t… |
+| D-126 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | IDs the index cannot resolve. M4's B9 trace passes 1 of 4 (T2). After A-109's fixes, T3 and T4 still fail on … |
 | D-126 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-125's look and control. Temperature stops at the shore (D-32); at national zoom the sea is much of the map.… |
 | D-126 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 18 (D-F14; read order is the HUM LEAD's): dry-run.md opens with a 17-row engineering table… |
 | D-127 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, buoys. Probed live: NDBC's latest_obs.txt, one 103 KB file every ten minutes, gives the… |
@@ -2246,8 +2380,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The ctrl+d window's tail is unreachable by any key at 24 rows, at every width, in a release build. All nav ro… |
 | A-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-1 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Rulings are numbered per project from D-1; 0.18.0's are cited "0.18.0 D-n"; a decision binding more than one … |
-| A-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Field inventory per source — exactly what each feed carries that the parsers drop (the COV denominator) |
-| A-1 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Updated = publish time; a dead source republishes with a fresh stamp; a calm day freezes it |
+| A-1 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Field inventory per source — exactly what each feed carries that the parsers drop (the COV denominator) |
+| A-1 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | Updated = publish time; a dead source republishes with a fresh stamp; a calm day freezes it |
 | A-2 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | P10 written down (JR-10): 06_docs/code-standards.md gains a section with one paragraph per P10 rule: what it … |
 | A-2 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep finds its killers after a release. make mutant-verdicts reads the last killers from 06_docs/mutants… |
 | A-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | All six Piper models are 63 201 294 bytes |
@@ -2256,8 +2390,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | debugContent is a fixed 84 and does not shrink, so floatModalFooter re-wraps at 66-69 and the prose double-wr… |
 | A-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-2 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | watchpost's branch carries the 0.18.0 REFLECT record (four doc files from feature/map-drawing) on top of main… |
-| A-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | Population + de-dup — pre-cap fetched sets per source; union with tracked-location alerts; de-dup by NWS ID; … |
-| A-2 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-4 gauge / NFR-7 / NFR-10 untraced |
+| A-2 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Population + de-dup — pre-cap fetched sets per source; union with tracked-location alerts; de-dup by NWS ID; … |
+| A-2 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-4 gauge / NFR-7 / NFR-10 untraced |
 | A-2.1 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Where the voice attaches |
 | A-2.2 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Generation counter, rate lock, StartSource |
 | A-2.3 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Handoff today, and the scripted hand-over |
@@ -2272,8 +2406,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The 10-second auto-close is a hard timeout on the app's only station-tuning control — cfg.TuneRelay has exact… |
 | A-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-3 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's first feature folder is 06_docs/02_features/go-giro-data/ |
-| A-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Modal plumbing — one modalSevere state hosting two views (table ↔ record) with the esc/esc rule; how modalAle… |
-| A-3 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-1 fetch-count test vacuous |
+| A-3 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Modal plumbing — one modalSevere state hosting two views (table ↔ record) with the esc/esc rule; how modalAle… |
+| A-3 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-1 fetch-count test vacuous |
 | A-3.1 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Call chains and the minimal seam |
 | A-3.2 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | The tone |
 | A-3.3 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | The arbiter is unchanged by roles |
@@ -2286,8 +2420,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | Two spoken scripts say "press W in Watchpost"; W does nothing — the binding is "w". For a non-sighted listene… |
 | A-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-4 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's ignore and attribute files are trimmed copies of go-tuiMaps'; its local harness config (untrac… |
-| A-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | go-studs table fit for the mock (spaced headers, focus marks, numbering, rail) within the scrub/patch constra… |
-| A-4 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Parse memo + Keep fields are ruling-driven, deletable |
+| A-4 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | go-studs table fit for the mock (spaced headers, focus marks, numbering, rail) within the scrub/patch constra… |
+| A-4 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | Parse memo + Keep fields are ruling-driven, deletable |
 | A-5 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | Test helpers: the 13 copies of f64-style pointer helpers become new(v) (go 1.26), and the equalStrings/has/in… |
 | A-5 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Nine lenses, not five (D-6's licence). D-6's five (TS, seams in modes/tty; AS, seams in app; RX, the regressi… |
 | A-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The location's Marine block is non-nil iff the location is coastal per any of the four providers |
@@ -2295,24 +2429,24 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | Non-ASCII furniture survives --ascii in four windows that have no --ascii scan: │ ×10 and ─ ×98 in Location D… |
 | A-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-5 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's public README stub and GitHub description: "Ionospheric MUF and foF2 maps for Go map hosts (in… |
-| A-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Colour tokens — ~~a theme-independent Blue sibling to TickerRedBG/OrangeBG/YellowBG~~ (v1.2.0: wrong — Ticker… |
-| A-5 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | 30 tasks vs a 13-task two-tab slice |
+| A-5 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Colour tokens — ~~a theme-independent Blue sibling to TickerRedBG/OrangeBG/YellowBG~~ (v1.2.0: wrong — Ticker… |
+| A-5 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | 30 tasks vs a 13-task two-tab slice |
 | A-6 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | follow-ups.md (DC-3, DC-10): closed rows are deleted per the file's own rule, with any measurement worth keep… |
 | A-6 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-6's question miscounted the mutants (found by lens RX, RX-1). It said 255 anchor in the two packages (145 m… |
 | A-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | say -v <unknown> exits 0 on current macOS |
 | A-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report — content from the marine snapshot (buoy obs, tides, currents), script parts, absence line, i… |
 | A-6 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-6 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | propagation-overlays/00-REQUIRED-READING.md written, in 0.18.0's shape: where things are, and the rules that … |
-| A-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Performance & resource (standing lens) — memo design (R-10) across the modal family; open-modal per-tick cost… |
-| A-6 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Empty tabs still render on a calm day |
+| A-6 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Performance & resource (standing lens) — memo design (R-10) across the modal family; open-modal per-tick cost… |
+| A-6 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | Empty tabs still render on a calm day |
 | A-7 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The checks that let things drift (stream F): SN-02 extended to types, values and struct fields (DC-1, JR-2); … |
 | A-7 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | P10 cadence and the pilot (D-10; TG-5). make p10 runs at the end of every 0.19.6 batch and its figures go in … |
 | A-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The System Voice sentinel cannot be named on modern macOS |
 | A-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Tones — one owner; per-class presets (Warnings · Watches · Advisories/Statements · Quakes · Tropical), their … |
 | A-7 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-7 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps v0.3.0's branch is feature/propagation-fields, cut from main (d1c4d5e) with v0.2.0's REFLECT, rele… |
-| A-7 |  | `severe-alerts-modals/08-reports/project-brief.md` | Location sort key readiness (deferred sort) — distance to the default location given HasPoint=false zone-only… |
-| A-7 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-7/NFR-10 trace rows |
+| A-7 | 0.13.0 | `severe-alerts-modals/08-reports/project-brief.md` | Location sort key readiness (deferred sort) — distance to the default location given HasPoint=false zone-only… |
+| A-7 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-7/NFR-10 trace rows |
 | A-8 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | DR-11: the four domain files that import platform/render only to sanitise text call platform/plaintext direct… |
 | A-8 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What 0.19.7 takes as "any other deferred changes" (D-11). D-2 proper, as RM-6's five steps, with RM-1's table… |
 | A-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No coastal-waters forecast text is fetched today |
@@ -2569,7 +2703,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 |---|---|---|---|
 | F-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/red-team-discover.md` | Says "four siblings"; the report proved five and did not correct the row |
 | F-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 6 Save owners over config.toml. Unchanged. |
-| F-01 |  | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
+| F-01 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
 | F-1 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-1 |  | `watchpost-performance-quality-pass/04-development/follow-ups.md` | The RECENT / SEARCHED table "loads slower, and all at once": the empty state shows for a few seconds before t… |
 | F-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 3 classifiers over the same product strings. Its user-visible half is fixed (MVS-D-57); the architectur… |
@@ -2580,7 +2714,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | F-4 |  | `follow-ups.md` | The [S] window builds its tables 3–4× per render (modalWidth → statusWidth → statusBlocks, then again for the… |
 | F-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Allocation pins exist for the frame, the severe window and Setup — none for [S], the most expensive window. U… |
 | F-4 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
-| F-05 |  | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
+| F-05 | 0.13.0 | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
 | F-5 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-6 |  | `watchpost-cli/08-reports/red-team-build.md` | Code Quality |
 | F-7 |  | `follow-ups.md` | plaintext.Text is not length-bounded. globalfeed caps its own fields at 120 runes; the boundary itself has no… |
@@ -3086,52 +3220,52 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| SAM-D-1 |  | `severe-alerts-modals/01-objectives/objectives.md:165` | Mentioned: modal is the ratified answer (SAM-D-1..13); the alternative is recorded as a considered negative. |
-| SAM-D-5 |  | `severe-alerts-modals/08-reports/discover-report.md:239` | Mentioned: OQ-1..9 Intake questions (details source, population, colour rule, sort, drill-down, categories, w… |
-| SAM-D-6 |  | `severe-alerts-modals/01-objectives/objectives.md:61` | Mentioned: FR-11 Every ticker event present; larger free de-duped set as bonus (R-11, SAM-D-6) The pre-cap se… |
-| SAM-D-7 |  | `severe-alerts-modals/01-objectives/objectives.md:56` | Mentioned: FR-6 Category colours standard + theme-independent hue, tinted on the active modal substrate, mono… |
-| SAM-D-8 |  | `severe-alerts-modals/01-objectives/objectives.md:59` | Mentioned: FR-9 Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared … |
-| SAM-D-9 |  | `severe-alerts-modals/01-objectives/objectives.md:54` | Mentioned: FR-4 [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4,… |
+| SAM-D-1 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:165` | Mentioned: modal is the ratified answer (SAM-D-1..13); the alternative is recorded as a considered negative. |
+| SAM-D-5 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md:239` | Mentioned: OQ-1..9 Intake questions (details source, population, colour rule, sort, drill-down, categories, w… |
+| SAM-D-6 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:61` | Mentioned: FR-11 Every ticker event present; larger free de-duped set as bonus (R-11, SAM-D-6) The pre-cap se… |
+| SAM-D-7 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:56` | Mentioned: FR-6 Category colours standard + theme-independent hue, tinted on the active modal substrate, mono… |
+| SAM-D-8 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:59` | Mentioned: FR-9 Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared … |
+| SAM-D-9 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:54` | Mentioned: FR-4 [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4,… |
 | SAM-D-10 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:71` | Mentioned: MVS-D-57 SAM-D-10's six-tab taxonomy, on the products it left unplaced Any product naming Warning,… |
-| SAM-D-11 |  | `severe-alerts-modals/01-objectives/objectives.md:58` | Mentioned: FR-8 Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoke… |
-| SAM-D-12 |  | `severe-alerts-modals/04-development/implementation-plan.md:12` | Mentioned: Branch: feature/severe-alerts-modals (0.13.0; SemVer minor — SAM-D-12) |
-| SAM-D-13 |  | `severe-alerts-modals/01-objectives/objectives.md:60` | Mentioned: FR-10 Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string i… |
-| SAM-D-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | 2026-08-28 (mid-research) |
-| SAM-D-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Retain every decoded field; storm names on the ticker |
-| SAM-D-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Warnings/Watches = union of national + tracked-location products |
-| SAM-D-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Warnings/Watches = union |
-| SAM-D-16 |  | `severe-alerts-modals/01-objectives/objectives.md` | Empty-watchlist tabs stay, with a hint |
-| SAM-D-16 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty-watchlist tabs stay with a hint |
-| SAM-D-17 |  | `severe-alerts-modals/01-objectives/objectives.md` | Opening tab = most-recent-breaking (10 min) else Warnings; current category highlighted |
-| SAM-D-17 |  | `severe-alerts-modals/08-reports/discover-report.md` | Opening tab rule; current category highlighted |
-| SAM-D-18 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retain long prose + parse memo |
-| SAM-D-18 |  | `severe-alerts-modals/08-reports/discover-report.md` | Retain long prose + parse memo |
-| SAM-D-19 |  | `severe-alerts-modals/01-objectives/objectives.md` | Primary key w; ctrl+s alias |
-| SAM-D-19 |  | `severe-alerts-modals/08-reports/discover-report.md` | w primary, ctrl+s alias |
-| SAM-D-20 |  | `severe-alerts-modals/01-objectives/objectives.md` | Storm names in narration too |
-| SAM-D-20 |  | `severe-alerts-modals/08-reports/discover-report.md` | Names in narration |
-| SAM-D-21 |  | `severe-alerts-modals/01-objectives/objectives.md` | Per-class detail structs |
-| SAM-D-21 |  | `severe-alerts-modals/08-reports/discover-report.md` | Per-class detail structs |
-| SAM-D-22 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retained-set cap 500, "showing N of M" |
-| SAM-D-22 |  | `severe-alerts-modals/08-reports/discover-report.md` | Cap 500; "showing N of M" |
-| SAM-D-23 |  | `severe-alerts-modals/01-objectives/objectives.md` | Red-team dispatched with the full lens set + all four personas |
-| SAM-D-23 |  | `severe-alerts-modals/08-reports/discover-report.md` | Red-team full lens set + four personas |
-| SAM-D-24 |  | `severe-alerts-modals/08-reports/discover-report.md` | DISCOVER exit approved; E-1..E-3 ratified per recommendation |
-| SAM-D-25 |  | `severe-alerts-modals/08-reports/por-report.md` | AX-2 A · AX-3 A · AX-4 A · AX-5 A · AX-6 rec; AX-1 to be evaluated deeper at PLAN |
-| SAM-D-26 |  | `severe-alerts-modals/08-reports/por-report.md` | AX-1 = A; M-1..M-6; N-1; P-1 all approved |
-| SAM-D-27 |  | `severe-alerts-modals/08-reports/por-report.md` | PLAN-exit red-team dispatched (full lens set + four personas) |
-| SAM-D-28 |  | `severe-alerts-modals/08-reports/por-report.md` | C-20 declined (house comment style) |
-| SAM-D-29 |  | `severe-alerts-modals/08-reports/por-report.md` | PLAN exit approved; BUILD opens |
+| SAM-D-11 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:58` | Mentioned: FR-8 Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoke… |
+| SAM-D-12 | 0.13.0 | `severe-alerts-modals/04-development/implementation-plan.md:12` | Mentioned: Branch: feature/severe-alerts-modals (0.13.0; SemVer minor — SAM-D-12) |
+| SAM-D-13 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md:60` | Mentioned: FR-10 Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string i… |
+| SAM-D-14 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | 2026-08-28 (mid-research) |
+| SAM-D-14 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Retain every decoded field; storm names on the ticker |
+| SAM-D-15 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Warnings/Watches = union of national + tracked-location products |
+| SAM-D-15 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Warnings/Watches = union |
+| SAM-D-16 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Empty-watchlist tabs stay, with a hint |
+| SAM-D-16 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Empty-watchlist tabs stay with a hint |
+| SAM-D-17 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Opening tab = most-recent-breaking (10 min) else Warnings; current category highlighted |
+| SAM-D-17 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Opening tab rule; current category highlighted |
+| SAM-D-18 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Retain long prose + parse memo |
+| SAM-D-18 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Retain long prose + parse memo |
+| SAM-D-19 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Primary key w; ctrl+s alias |
+| SAM-D-19 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | w primary, ctrl+s alias |
+| SAM-D-20 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Storm names in narration too |
+| SAM-D-20 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Names in narration |
+| SAM-D-21 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Per-class detail structs |
+| SAM-D-21 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Per-class detail structs |
+| SAM-D-22 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Retained-set cap 500, "showing N of M" |
+| SAM-D-22 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Cap 500; "showing N of M" |
+| SAM-D-23 | 0.13.0 | `severe-alerts-modals/01-objectives/objectives.md` | Red-team dispatched with the full lens set + all four personas |
+| SAM-D-23 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | Red-team full lens set + four personas |
+| SAM-D-24 | 0.13.0 | `severe-alerts-modals/08-reports/discover-report.md` | DISCOVER exit approved; E-1..E-3 ratified per recommendation |
+| SAM-D-25 | 0.13.0 | `severe-alerts-modals/08-reports/por-report.md` | AX-2 A · AX-3 A · AX-4 A · AX-5 A · AX-6 rec; AX-1 to be evaluated deeper at PLAN |
+| SAM-D-26 | 0.13.0 | `severe-alerts-modals/08-reports/por-report.md` | AX-1 = A; M-1..M-6; N-1; P-1 all approved |
+| SAM-D-27 | 0.13.0 | `severe-alerts-modals/08-reports/por-report.md` | PLAN-exit red-team dispatched (full lens set + four personas) |
+| SAM-D-28 | 0.13.0 | `severe-alerts-modals/08-reports/por-report.md` | C-20 declined (house comment style) |
+| SAM-D-29 | 0.13.0 | `severe-alerts-modals/08-reports/por-report.md` | PLAN exit approved; BUILD opens |
 
 ## S-F
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:203` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

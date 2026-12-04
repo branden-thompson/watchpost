@@ -15,7 +15,7 @@
 //
 // WHAT IT HOLDS, against the baselines recorded on `e57afeaf`:
 //   - no escape key counts more than its baseline, and no type escapes more
-//     often across the trees (the backstop, 0.19.6 RR-12): a new escape fails;
+//     often across the trees (the backstop, 0.19.6 plan red team RR-12): a new escape fails;
 //   - no inlining key counts fewer, and the trees' total of inlined calls is
 //     no lower: a lost inlining fails, and stands only by a HUM LEAD ruling.
 //
