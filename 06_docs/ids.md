@@ -2700,6 +2700,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-110 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-127's order as rounds, not by package. A moved benchmark is in another package in each tree (TimeToToneStar… |
 | A-111 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | m809's killer, lost to D-126, given back. The closing sweep's run 47384415212 (c3fa41b3) has m809 SURVIVED on… |
 | A-112 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The slowest package restated, and the race run's timeout raised by its own rule (implementation plan, B9). Un… |
+| A-113 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The promote test reads an uncommitted record at the commit it judged. cmd/watchpost/release_paths_test.go:Tes… |
+| A-114 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B9's hosted CI cites D-38. The implementation plan's B9 item cited "D-128, D-129" for full CI and not quick, … |
 
 ## F
 

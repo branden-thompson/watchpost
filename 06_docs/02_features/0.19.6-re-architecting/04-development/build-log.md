@@ -3642,8 +3642,8 @@ gate on GitHub.
 **The closing sweep, run 47384415212 on `c3fa41b3`:** 1,071 mutants, 1,065 CAUGHT, 5 SURVIVED, 1 NO
 EVIDENCE. The five SURVIVED are the kept equivalents m16, m43, mBM1, mBM2 and mSC3. `mutantmap close`
 against A-3's record reads 14 changes:
-- **Ten killers moved**, each to the test its batch moved or renamed: m127, m251, m262, m639 and m729
-  (A-88); mK3 (D-100); m744, m745 and m747; mAU2 and mW5, the ten the first dispatch's re-judge listed.
+- **Eleven killers moved**, each to the test its batch moved or renamed: m127, m251, m262, m639 and m729
+  (A-88); mK3 (D-100); m744, m745 and m747; mAU2 and mW5, the eleven the first dispatch's re-judge listed.
 - **mAA3 and mAA4, SURVIVED to CAUGHT** (D-85, D-94).
 - **m809, CAUGHT to NO EVIDENCE (A-111):** SURVIVED on Linux, SKIPPED on macOS.
   `tools/ids/main.go:defines` lets a code after an ID define anywhere, a note in words only where the
@@ -3662,3 +3662,39 @@ name the package and the figures.
 | `cmd/watchpost/console_windows_test.go:headless` | the comment names the timeout, not 30 minutes | comment | none | none |
 
 **The gate on this:** `make verify` green, 1672 s; the commit's mutant tier, 15 of 1071 from 8 files.
+
+## B9's closing sweep: m809 caught again, the record promoted
+
+**The sweep, run 47414716946 on `2b418111`:** 4,423 s, eight Linux shards of 937 to 2,008 s, then the
+macOS re-judge and merge, 2,408 s. **1,071 mutants, 1,066 CAUGHT, 5 SURVIVED, 0 NO EVIDENCE.** The five
+SURVIVED are the kept equivalents m16, m43, mBM1, mBM2 and mSC3. macOS re-judged 18: those five, m376
+(SURVIVED on Linux, CAUGHT on macOS by `TestSayIsTrackedWhileItRuns`, as in both earlier dispatches),
+m809, and the eleven whose killers moved. **m809 is CAUGHT by
+`TestAPriorityStillDefinesAndAReferenceIsNoSubject`**, A-111's case.
+
+**`mutantmap close` against A-3's record** (`7c5e5772`) reads 14 changes, each explained:
+- **Eleven killers moved**, the same eleven as at `c3fa41b3`, each to the same test.
+- **mAA3 and mAA4, SURVIVED to CAUGHT** (D-85, D-94).
+- **m809's killer moved**, from `TestTheIndexIsCurrent` to `TestAPriorityStillDefinesAndAReferenceIsNoSubject`
+  (A-111).
+
+No verdict is lost: none went from CAUGHT to SURVIVED or NO EVIDENCE. `close` exits 1 on any change,
+by design, so a moved killer is read by a person and not passed. `make promote-verdicts` makes this
+sweep's record the tracked `06_docs/mutants/verdicts/since-v0.19.5.log`, so the commit tier's killers
+are the tests that catch today. The earlier entry's "ten killers moved" named eleven, and reads eleven.
+
+**Hosted CI, run 47414716955 on `2b418111`:** all five platforms green, the full tier over 1,071
+mutants on the Linux amd64 leg.
+
+**The gate's first run** FAILED (1,960 s) in `TestPromoteRefusesASweepThatDidNotFinish`: it promotes
+the last real record under the commit that last recorded it, `7c5e5772`, which holds 1,058 mutants, and
+the promoted record judged 1,071. `promote-verdicts` refused it as it should; the test had allowed for a
+new record not yet committed, not a promoted one. A record that differs from HEAD keeps the commit it
+judged (A-113), the case seen failing without the change. The plan's B9 item cited "D-128, D-129" for
+CI's full tier, numbers no ruling here has; it cites D-38 (A-114).
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `cmd/watchpost/release_paths_test.go:TestPromoteRefusesASweepThatDidNotFinish` | an uncommitted record is promoted under the commit it judged | setup | none | none |
+
+**The gate on this:** `make verify` green, 2368 s; the commit's mutant tier, 7 of 1071 from 7 files.

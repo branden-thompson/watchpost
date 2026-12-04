@@ -407,3 +407,5 @@ says exactly what passed.
 | 2026-12-04T17:08:37Z | 6f128193 | 47c218bd2a15 | verify | green | 5526 |
 | 2026-12-04T18:33:05Z | c3fa41b3 | 7d27c3db121f | verify | green | 1539 |
 | 2026-12-04T19:42:56Z | 903717b1 | fb26f8941abb | verify | green | 1672 |
+| 2026-12-04T21:53:34Z | 2b418111 | 03e9c7a5fa92 | verify | FAILED (exit 2) | 1960 |
+| 2026-12-04T22:34:36Z | 2b418111 | 428d7cea7e2a | verify | green | 2368 |

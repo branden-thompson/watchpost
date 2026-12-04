@@ -392,7 +392,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
   mutant is caught; none has no evidence (M7, B-9).
 - M1 to M6's figures against the baseline; `README.md:597` and `Makefile:35-41` restated with the
   measured slowest package.
-- Hosted full CI green on both systems, named as full and not quick (M7; D-128, D-129).
+- Hosted full CI green on both systems, named as full and not quick (M7; D-38, A-114).
 - M4's blind trace on the new layout, against a fresh key built by leave-one-out before REVIEW, its
   delta read from B1.5's midpoint (D-29).
 

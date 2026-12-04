@@ -104,7 +104,13 @@ func TestPromoteRefusesASweepThatDidNotFinish(t *testing.T) {
 		recorded := strings.TrimSpace(string(at))
 		first, log, _ := strings.Cut(string(b), "\n")
 		judged := strings.Fields(strings.TrimPrefix(first, "commit: "))[0]
-		if recorded != "" { // a record promoted and not yet committed has no recording commit
+		// A record promoted and not yet committed is not the one its last
+		// commit holds: that commit can hold another count of mutants, so the
+		// log keeps the commit it judged, which this clone has (0.19.6 A-113).
+		if exec.Command("git", "-C", root, "diff", "--quiet", "HEAD", "--", rel).Run() != nil {
+			recorded = judged
+		}
+		if recorded != "" { // a new record not yet committed has no recording commit
 			cases = append(cases, sweep{"the last real sweep's log", strings.ReplaceAll(log, judged, recorded), recorded, true})
 		}
 	}
