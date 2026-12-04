@@ -9,8 +9,8 @@ import (
 // headless leaves the test's console for the test's length, as a job with no
 // terminal has none to open. Bubble Tea opens CONIN$ when stdin is not a
 // console, and Windows' runner gives every step one, so a bare `watchpost`
-// drew the dashboard and waited on it until the race run's 30 minutes ran
-// out (0.19.6 A-102). The console is taken back from the parent, `go test`,
+// drew the dashboard and waited on it until the race run's timeout ran out
+// (0.19.6 A-102). The console is taken back from the parent, `go test`,
 // when the test ends.
 func headless(t *testing.T) {
 	t.Helper()

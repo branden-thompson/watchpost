@@ -2698,6 +2698,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-108 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep's macOS job installs GNU make. Run 47242991377, D-39's first dispatch on e4b7c9b0: the eight Linux … |
 | A-109 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | M4 on the new layout, graded, and its doc findings fixed (D-29; 08-reports/m4-b9.md). A fresh blind reviewer … |
 | A-110 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-127's order as rounds, not by package. A moved benchmark is in another package in each tree (TimeToToneStar… |
+| A-111 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | m809's killer, lost to D-126, given back. The closing sweep's run 47384415212 (c3fa41b3) has m809 SURVIVED on… |
+| A-112 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The slowest package restated, and the race run's timeout raised by its own rule (implementation plan, B9). Un… |
 
 ## F
 

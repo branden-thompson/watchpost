@@ -243,6 +243,12 @@ func TestAPriorityStillDefinesAndAReferenceIsNoSubject(t *testing.T) {
 	if r := got[1]; r.subject != "the plan's own task" {
 		t.Errorf("D-2's subject is %q; want the cell with a word, not its references", r.subject)
 	}
+	// A code defines in any document, where a note in words defines only in
+	// one that defines (0.19.6 D-126): the priority's own form, not the note's,
+	// holds a build log's row.
+	if got := rowsOf("| FR-3.8 (P1) | Tile sources are a closed list |\n", "02_features/observer-maps/04-development/build-log.md"); len(got) != 1 {
+		t.Errorf("a build log's FR-3.8 (P1) defines %d rows; want 1, a priority being a code and not a note", len(got))
+	}
 }
 
 // TestAReportAboutIDsDefinesNone holds the blind traces and their keys out of

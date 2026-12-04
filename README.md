@@ -594,8 +594,8 @@ author) is carried in the tree under `third_party/go-studs`, with its LICENSE an
 import paths rewritten, so the tree builds anywhere with no private access.
 
 **2. The inner loop.** Run `go test ./<package>` for what you are changing, and `make build` for the
-binary (in `./dist`, its version stamped from `git describe`). `modes/tty` is the slowest package:
-about three and a half minutes under `-race`.
+binary (in `./dist`, its version stamped from `git describe`). `modes/tty/mapview` is the slowest
+package: about five to eight minutes under `-race` on GitHub's runners, and up to eighteen on its Intel Mac.
 
 **3. Before a pull request: `make verify`.**
 - It runs every gate: fmt, vet, tidy, vulnerabilities, race, lint, the import and authoring rules, the

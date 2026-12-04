@@ -3599,3 +3599,66 @@ holds the order, seen failing with each arm's rounds back to back.
 | `Makefile` `bench-pair` note | the rounds | comment | none | none |
 
 **The gate on this:** `make verify` green, 1539 s; the commit's mutant tier, 0 of 1071 from 6 files.
+
+## B9's figures: the wall time, startup and size, the compiler, the graph, the sweep (A-111, A-112)
+
+**The paired wall time (D-28, D-127).** `make bench-pair` on `903717b1` against `e57afeaf`, in
+D-127's rounds, `nice -n 19` alone, GOMAXPROCS=4, 2,144 s: **OK, 28 benchmarks paired twice, none
+significantly slower by 2 % in both pairs, and none slower in either.** The push of `903717b1` ran the
+pre-push hook's tests for a few seconds in the first round. The root's frames are faster in both pairs
+(`Frame_133x44` -0.98 % and ~, `Frame_200x60` -0.95 % and ~, `Frame_133x44_Miss` -1.18 % and -1.65 %),
+so B8's 1 to 3 % is not there; `Setup_133x44_Miss` -23.22 % and -23.24 %, `Frame_133x44_MapPropagation`
+-5.80 % and -6.01 %, `PropRenderMap` -2.51 % and -2.63 %, `ConsoleFrame` -1.95 % and -2.67 %,
+`ConsoleFrame_Miss` -1.86 % and -2.20 %; `Key`, `NewTextFormatter` and `TimeToToneStart` unchanged in
+both. The geomean of the 28 is 1.74 % and 1.85 % faster.
+
+**Startup and binary size (PB P-10, P-11),** `903717b1` and `e57afeaf` built by `make build` in
+worktrees and run alternately, six runs each, the first a warm-up
+(`06_docs/perf/startup-903717b1.txt`): **32,902,962 bytes against 32,732,082, +0.52 %** (P-11: at most
++1 %). The inits take 11.36 to 13.34 ms in all, median 11.54, against 11.41 to 12.45, median 11.60.
+The split trees' inits are 0.051 ms in six packages, `modes/tty/mapview`'s 0.037 the largest (P-10: at
+most 0.1 each), against `modes/tty`'s and `app`'s 0.048; 84,296 bytes at both.
+
+**The compiler (PB-2, PB-3).** `gcprobe compare` against the darwin/arm64 baselines, with
+`renames.tsv`, `moves.tsv` and `excused-B4.tsv`: OK, 4,070 escapes in 2,027 keys, none new; 8,207
+inlined calls in 4,977 keys, none lost; 363 keys excused. **The models** (`TestTheModelsAreNoLarger`):
+`Router` 7,032 bytes (7,136 at DISCOVER), `Dashboard` 6,480 (6,584), `Broadcaster` 472 (472), the
+map's 3,440 (3,440). **The pins (M1)** hold at their baselines in `make alloc-budget`, green in every
+gate.
+
+**The graph (M3), `make graph`:** OK, 11 figures, none above its baseline. Against D-27's targets:
+`Dashboard`'s methods 374 (at most 374) in 37 files (38); the map's reach 17 (23), by type 0 (40);
+Settings' reach 82 (83); the console's 0 (0). **Hub fan-in is 41 against at most 39** (70 at
+`e57afeaf`): the one target missed, as at B8, for REVIEW.
+
+**Gate time (M2).** B9's commit gates ran 1,539 to 5,811 s (`06_docs/verify-runs.md`). The closing
+sweep ran on GitHub, run 47384415212: 5,680 s, eight Linux shards of 889 to 2,638 s, then the macOS
+re-judge and merge, 3,035 s; A-3's sweep took 3,976 s on this machine.
+
+**Hosted full CI (M7; D-38).** Run 47384044571 on `c3fa41b3`: all five platforms green, the Linux
+amd64 leg's `make mutant-check MUTANT_SCOPE=full` over all 1,071 mutants (64 minutes). D-38's full
+gate on GitHub.
+
+**The closing sweep, run 47384415212 on `c3fa41b3`:** 1,071 mutants, 1,065 CAUGHT, 5 SURVIVED, 1 NO
+EVIDENCE. The five SURVIVED are the kept equivalents m16, m43, mBM1, mBM2 and mSC3. `mutantmap close`
+against A-3's record reads 14 changes:
+- **Ten killers moved**, each to the test its batch moved or renamed: m127, m251, m262, m639 and m729
+  (A-88); mK3 (D-100); m744, m745 and m747; mAU2 and mW5, the ten the first dispatch's re-judge listed.
+- **mAA3 and mAA4, SURVIVED to CAUGHT** (D-85, D-94).
+- **m809, CAUGHT to NO EVIDENCE (A-111):** SURVIVED on Linux, SKIPPED on macOS.
+  `tools/ids/main.go:defines` lets a code after an ID define anywhere, a note in words only where the
+  document defines, and D-126 made a requirements document read the priority as a note too, so the
+  killer's one case, a requirements file, held with m809 applied. Its case of a build log's priority
+  catches it again. The sweep is dispatched again on the commit that carries it.
+
+**The slowest package (A-112).** `modes/tty/mapview` is the slowest under `-race` on every hosted leg,
+287 to 512 s on four and 889 to 1,071 s on macos-15-intel, over the three green runs. `-timeout 30m`
+was 1.7 times the slowest; the race recipe reads 55m. README's inner loop and the Makefile's note
+name the package and the figures.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/ids/ids_test.go:TestAPriorityStillDefinesAndAReferenceIsNoSubject` | a build log's `FR-3.8 (P1)` defines one row | assertion added | none | m809 CAUGHT by it |
+| `cmd/watchpost/console_windows_test.go:headless` | the comment names the timeout, not 30 minutes | comment | none | none |
+
+**The gate on this:** `make verify` green, 1672 s; the commit's mutant tier, 15 of 1071 from 8 files.

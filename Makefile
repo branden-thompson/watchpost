@@ -42,18 +42,17 @@ RACE_GRAPH := echo "race: tools/graph is the harness's, not run on Windows (0.19
 endif
 
 race:
-# -timeout, measured, as mutant-check's below: under -race, modes/tty, the
-# slowest package, ran 226 s on the developer's machine and 290 to 489 s on
-# the hosted runners (2026-10-18 and 19), then past go test's default 10
-# minutes on macos-latest (2026-10-19), with nothing in it changed. 30m is
-# three times the slowest finished run, so the clock reports a hang, not a
-# slow runner. When the package nears it, raise it and re-record the
-# measurement here.
+# -timeout, measured, as mutant-check's below: under -race the slowest
+# package is modes/tty/mapview, 287 to 512 s on four of the hosted legs and
+# 889 to 1,071 s on macos-15-intel, over three green runs (2026-12-03 and 04,
+# 0.19.6 B9). 55m is three times the slowest finished run, so the clock
+# reports a hang, not a slow runner (0.19.6 A-112). When the package nears it,
+# raise it and re-record the measurement here.
 #
 # THE GRAPH TOOL IS A MODULE OF ITS OWN (0.19.6 D-30), so ./... never reaches
 # it: it is named in this recipe, in vet, tidy, vuln and lint, and in the
 # licence script, by its directory.
-	go test -race -count=1 -timeout 30m $(RACE_PKGS)
+	go test -race -count=1 -timeout 55m $(RACE_PKGS)
 	$(RACE_GRAPH)
 
 fmt:
