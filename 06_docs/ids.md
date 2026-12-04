@@ -1931,6 +1931,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-126 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | IDs the index cannot resolve. M4's B9 trace passes 1 of 4 (T2). After A-109's fixes, T3 and T4 still fail on … |
 | D-126 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-125's look and control. Temperature stops at the shore (D-32); at national zoom the sea is much of the map.… |
 | D-126 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 18 (D-F14; read order is the HUM LEAD's): dry-run.md opens with a 17-row engineering table… |
+| D-127 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-28's verdict on B9's quiet make bench-pair (c3fa41b3 against e57afeaf, 2,047 s): FAILED, three benchmarks s… |
 | D-127 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, buoys. Probed live: NDBC's latest_obs.txt, one 103 KB file every ten minutes, gives the… |
 | D-127 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 19 (A-5, A-6, A-8, A-10): four words-path and visual changes |
 | D-128 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | a key is one half of a conversation |
@@ -2696,6 +2697,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-107 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.3 (O2), the agent's choices carrying out FR-7 and D-360 to D-365, batched for the HUM LEAD's veto: (1) t… |
 | A-108 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep's macOS job installs GNU make. Run 47242991377, D-39's first dispatch on e4b7c9b0: the eight Linux … |
 | A-109 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | M4 on the new layout, graded, and its doc findings fixed (D-29; 08-reports/m4-b9.md). A fresh blind reviewer … |
+| A-110 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-127's order as rounds, not by package. A moved benchmark is in another package in each tree (TimeToToneStar… |
 
 ## F
 
@@ -3261,11 +3263,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:204` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

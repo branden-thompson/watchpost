@@ -3564,3 +3564,38 @@ document: each comment keeps its rule and its release and drops the ID, as A-47 
 **Its third run** FAILED (1,514 s) in `lint-authoring`: eleven citations in `tools/ids`' new comments had no release (AP-CITE-01). Each names its release now, or says the form without an ID.
 
 **The gate on this:** `make verify` green, 5526 s, after three FAILED runs; the commit's mutant tier, 808 of 1071 from 25 files.
+
+## B9's quiet wall time FAILED; the arms spread across the run (D-127, A-110)
+
+**The run.** `make bench-pair` on `c3fa41b3` against `e57afeaf`, D-86's form (`nice -n 19` alone,
+GOMAXPROCS=4), on a machine running nothing else (CI and the sweep were on GitHub), 2,047 s: **FAILED,
+three benchmarks slower in both pairs**: `Key` +11.93 % (p = 0.000) and +3.52 % (p = 0.029),
+`NewTextFormatter` +5.13 % and +4.99 %, `TimeToToneStart` +9.10 % and +10.94 % (all p = 0.000). The
+other 25 passed.
+
+**The code does not explain it.** `Key` (`platform/snapshot`) and `NewTextFormatter` (`platform/render`)
+are built from test closures with no file changed since `e4b7c9b0`, whose run was OK against the same
+base (B9's first figure, above). `TimeToToneStart`'s closure differs by comments and test messages.
+In every row the two new arms are slower than both base arms, and the run put them back to back:
+base1, new1, new2, base2, each arm whole, about 8.5 minutes each, so the tree's two arms filled the
+middle 17 minutes.
+
+**D-86's check.** The two test binaries of each package, built once, run alternately in ABBA order at
+`nice` alone, `-count 2` each, n = 24 an arm: `Key` **3.18 % faster** on the tree (p = 0.000),
+`NewTextFormatter` **1.34 % faster** (p = 0.000), `TimeToToneStart` unchanged (17.64 against 17.67 µs,
+p = 0.33), allocations the same, the tone's at 185.
+
+**D-127, "B: per-package order, re-run (Recommended)".** `tools/benchpair` spreads each arm across
+the run, D-86's order kept in every round; a gate, then one `make bench-pair` on a quiet machine, which
+is B9's figure. **A-110:** rounds, not packages. A moved benchmark is in another package in each tree,
+and `./modes/tty/...` holds most of the run, so `schedule` runs five rounds of base1, new1, new2, base2
+at `-count 2`: each arm keeps its 10 samples, each run about two minutes. `TestTheArmsRunInTurnAndAlone`
+holds the order, seen failing with each arm's rounds back to back.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/benchpair/main_test.go:TestTheArmsRunInTurnAndAlone` | five rounds of base1 new1 new2 base2; each arm 10 samples | assertion added | none | none: `tools/benchpair` has no mutant |
+| `tools/benchpair/main.go` | `schedule`, `armRun`, `perRound`, `appendFile`; `runPairs` runs the schedule | instrument | none | none |
+| `Makefile` `bench-pair` note | the rounds | comment | none | none |
+
+**The gate on this:** `make verify` green, 1539 s; the commit's mutant tier, 0 of 1071 from 6 files.

@@ -9,6 +9,8 @@
 // The two arms of a pair run minutes apart on the same machine, and a
 // slowdown counts only when a second pair repeats it. The second pair runs its
 // arms in the other order, so a drift through the run cannot repeat (0.19.6 D-86).
+// Each arm runs in rounds, its samples spread across the whole run, so a slow
+// stretch of the machine falls on both trees alike (0.19.6 D-127).
 //
 // IT MEASURES THE PERFORMANCE CORES. It is the one heavy run started at `nice`
 // alone, never under `taskpolicy -b`: on the efficiency cores a frame took 3.5
@@ -24,8 +26,9 @@
 //	go run ./tools/benchpair run -base <commit> [-count 10] [-out <dir>] <packages>...
 //	go run ./tools/benchpair judge <base1.txt> <new1.txt> <base2.txt> <new2.txt>
 //
-// run checks the base out into a worktree under -out, runs base, tree, tree,
-// base, each `go test -p 1 -run '^$' -bench . -benchmem -count N`, then judges.
+// run checks the base out into a worktree under -out, runs N/2 rounds of base,
+// tree, tree, base, each `go test -p 1 -run '^$' -bench . -benchmem -count 2`,
+// then judges.
 // It is local and HUM LEAD-run on a quiet machine, never a gate in CI.
 package main
 
@@ -108,8 +111,8 @@ func runPairs(args []string, o *out) int {
 		return 2
 	}
 	pkgs := fs.Args()
-	if *base == "" || len(pkgs) == 0 || *count < 2 {
-		o.say("benchpair: run needs -base <commit>, a -count of at least 2, and the packages")
+	if *base == "" || len(pkgs) == 0 || *count < perRound || *count%perRound != 0 {
+		o.say("benchpair: run needs -base <commit>, a -count that is a multiple of %d, and the packages", perRound)
 		return 2
 	}
 	tree := filepath.Join(*dir, "base")
@@ -127,26 +130,66 @@ func runPairs(args []string, o *out) int {
 		}
 	}()
 	dirOf := map[string]string{"base": tree, "new": "."}
-	for pair, arms := range pairArms { // 0.19.6 D-28's two pairs (P10-02)
-		for _, name := range arms { // the pair's two arms (P10-02)
-			f := filepath.Join(*dir, fmt.Sprintf("%s%d.txt", name, pair+1))
-			o.say("benchpair: pair %d, %s arm, %s", pair+1, name, f)
-			b, err := command(dirOf[name], "go", armArgs(*count, pkgs)...)
-			if werr := os.WriteFile(f, b, 0o644); werr != nil {
-				o.say("benchpair: %v", werr)
-				return 1
-			}
-			if err != nil {
-				o.say("benchpair: the %s arm failed: %v; its output is in %s", name, err, f)
-				return 1
-			}
-		}
-	}
 	var files []string
 	for _, f := range []string{"base1", "new1", "base2", "new2"} { // judgeFiles' order (P10-02)
 		files = append(files, filepath.Join(*dir, f+".txt"))
+		if err := os.WriteFile(files[len(files)-1], nil, 0o644); err != nil {
+			o.say("benchpair: %v", err)
+			return 1
+		}
+	}
+	for _, r := range schedule(*count) { // count/perRound rounds of four arms (P10-02)
+		f := filepath.Join(*dir, r.file+".txt")
+		o.say("benchpair: round %d, %s arm, %s", r.round, r.file, f)
+		b, err := command(dirOf[r.tree], "go", armArgs(perRound, pkgs)...)
+		if werr := appendFile(f, b); werr != nil {
+			o.say("benchpair: %v", werr)
+			return 1
+		}
+		if err != nil {
+			o.say("benchpair: the %s arm failed: %v; its output is in %s", r.file, err, f)
+			return 1
+		}
 	}
 	return judgeFiles(files, o)
+}
+
+// perRound is each arm's -count in one round (0.19.6 D-127).
+const perRound = 2
+
+// armRun is one go test in the run: the arm's file (base1, new1, new2 or
+// base2), the tree it runs in (base or new), and its round, from 1.
+type armRun struct {
+	file, tree string
+	round      int
+}
+
+// schedule is the run's order (0.19.6 D-127): count/perRound rounds, each
+// running both pairs in pairArms' order. With each arm run once, whole, the
+// tree's two arms were back to back in the middle of the run, and one slow
+// stretch of the machine slowed both pairs' tree. In rounds an arm's samples
+// are spread across the run, a few minutes apart, and a stretch falls on both
+// trees alike.
+func schedule(count int) []armRun {
+	var runs []armRun
+	for round := range count / perRound { // the rounds (P10-02)
+		for pair, order := range pairArms { // 0.19.6 D-28's two pairs (P10-02)
+			for _, tree := range order { // the pair's two arms (P10-02)
+				runs = append(runs, armRun{file: fmt.Sprintf("%s%d", tree, pair+1), tree: tree, round: round + 1})
+			}
+		}
+	}
+	return runs
+}
+
+// appendFile adds one round's output to its arm's file.
+func appendFile(path string, b []byte) error {
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	_, werr := f.Write(b)
+	return errors.Join(werr, f.Close())
 }
 
 // pairArms is the order each pair's arms run in: the base first in pair 1, the

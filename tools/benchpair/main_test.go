@@ -105,6 +105,24 @@ func TestTheArmsRunInTurnAndAlone(t *testing.T) {
 	if !strings.HasPrefix(args, "test -p 1 ") || !strings.HasSuffix(args, " -count 10 ./a ./b") {
 		t.Errorf("an arm runs go %s; want its packages one at a time (-p 1), -count 10, then the packages", args)
 	}
+	// 0.19.6 D-127: every round runs the four arms in pairArms' order, so each
+	// arm's samples are spread across the run, count of them in all.
+	runs := schedule(10)
+	var order []string
+	for _, r := range runs {
+		order = append(order, fmt.Sprintf("%d:%s", r.round, r.file))
+	}
+	got := strings.Join(order, " ")
+	var want []string
+	for round := 1; round <= 5; round++ {
+		want = append(want, fmt.Sprintf("%d:base1 %d:new1 %d:new2 %d:base2", round, round, round, round))
+	}
+	if got != strings.Join(want, " ") {
+		t.Errorf("the run is %s; want five rounds of base1 new1 new2 base2", got)
+	}
+	if len(runs)*perRound != 4*10 {
+		t.Errorf("%d runs of -count %d give each arm %d samples; want 10", len(runs), perRound, len(runs)*perRound/4)
+	}
 }
 
 // must is a value with its error dropped, for planted files the test wrote.

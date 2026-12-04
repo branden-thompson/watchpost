@@ -694,9 +694,10 @@ quality-bench:
 	go test $(BENCH_PKGS) -run '^$$' -bench . -benchmem -count 10 | tee $(DIST)/bench.txt
 
 # The paired comparison D-28 judges a code batch by: the base commit checked
-# out in a worktree under dist, then base, tree, tree, base, each every
-# benchmark in BENCH_PKGS at -count 10, its packages one at a time, compared by
-# the pinned benchstat. A benchmark both pairs show significantly slower by 2 %
+# out in a worktree under dist, then five rounds of base, tree, tree, base,
+# each every benchmark in BENCH_PKGS at -count 2, its packages one at a time,
+# so each arm's ten samples are spread across the run (0.19.6 D-127), compared
+# by the pinned benchstat. A benchmark both pairs show significantly slower by 2 %
 # or more fails, and so does a base benchmark with no pair; the result goes to
 # the HUM LEAD. Local, on a quiet machine, never in CI: a hosted runner's
 # neighbours are not a quiet machine. It starts at `nice` alone, the one heavy
