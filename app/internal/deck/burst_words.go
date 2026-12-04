@@ -71,9 +71,6 @@ func burstTitle(e globalfeed.Event, c render.Clock, now time.Time) string {
 	return render.Plain(s)
 }
 
-// breakingLine is the line to speak for one event: a single event carries its
-// own broadcast tail; a burst event's line has none (the tail comes once).
-
 // testHead is what a diagnostic read opens with, and what the [w] report for a
 // fabricated event leads with. Same fallback rule as testLine.
 func testHead(lib *script.Library) string {
@@ -100,6 +97,8 @@ func testLine(lib *script.Library, e globalfeed.Event) string {
 	return "A test " + e.Title() + " has been issued by the Watchpost alerts event system."
 }
 
+// breakingLine is the line to speak for one event: a single event carries its
+// own broadcast tail; a burst event's line has none (the tail comes once).
 func breakingLine(lib *script.Library, e globalfeed.Event, burst bool, c render.Clock, now time.Time) string {
 	if e.Fabricated {
 		return testLine(lib, e)

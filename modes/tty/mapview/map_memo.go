@@ -14,8 +14,10 @@ import (
 )
 
 // Key is the map's part of the window memo's key (0.19.6 design MS-2): a
-// comparable value holding everything the map draws that moves, its Settings
-// for every window - Settings draws them too - and each map window's own.
+// comparable value holding what a map window draws that moves, the Settings
+// it draws among them, and each map window's own. The Settings window redraws
+// by Setup's own generation (setupGen, modes/tty/memo.go), so a map Setting
+// joins Key only when a map window draws it.
 type Key struct {
 	mapsOff bool // the map's Settings, drawn by Settings and by the map window
 	mapDesc mapDescMode

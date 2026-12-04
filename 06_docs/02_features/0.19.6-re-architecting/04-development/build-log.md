@@ -3489,3 +3489,33 @@ refused its log, and no record was made. A-108 installs it; the sweep is dispatc
 closing commit.
 
 **The gate on this:** `make verify` green, 2262 s, after one FAILED run (1339 s); the commit's mutant tier, 7 of 1071 from 7 files.
+
+## M4 on the new layout: 1 of 4, its doc findings fixed (A-109)
+
+**The trace and the key.** A fresh blind reviewer traced the four tasks on a `git archive` of `e4b7c9b0`
+without this release's folder, with the before's brief word for word (recovered from the record of the
+midpoint's launch, its title's revision dropped as the midpoint's was); a fresh key builder did each
+task on its own copy and left out each site, 78 `go test` runs one at a time. Filed whole:
+`08-reports/m4-b9-trace/`, `08-reports/m4-key-b9/`; the grade, `08-reports/m4-b9.md`.
+
+**1 of 4 pass (T2), from 0 of 4 at the before and the midpoint; on the sites and the routes 2 of 4 (T2,
+T4).** T2's legend has a route now, the map package doc. T3 fell back on a route B3's move left in the
+root: Walkthrough 8's golden step. T1's gaps are the steps a map Setting takes that a UI Setting does not.
+Every task but T2 fails on IDs.
+
+**Fixed (A-109).** The walkthroughs' routes and the stale comments the trace and the key found; the map
+rows' bare D-IDs; the multi-voice release's rows given its release, which `tools/ids` reads from the
+folder's objectives now; a prefix row and a pointer for 0.19.6's design sections. `0.16.0 D-110` and
+`0.15.0 FR-4.5` are not: the record defines the first only in a range and the second as a bold list item,
+and an index rule for either is a ruling.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/ids/ids_test.go` | `TestAFoldersReleaseIsTheOneItsRecordStates`, new | new claim | none | none |
+| `modes/tty/console/broadcaster_golden_test.go:72` | the premise's message: the stamp is undated | message only | none | none |
+| `tools/ids/main.go` | `releases` reads the objectives; `statedRelease`; the preamble's design-section pointer | instrument | none | none |
+| `docs/extending.md`, `docs/where-things-happen.md` | Walkthroughs 6 to 8, the golden flags, the prefix row | docs | none | none |
+| `modes/tty/setup.go`, `setup_rows.go`, `mapview/map_memo.go`, `app/internal/deck/burst_words.go` | comments: `SettingArrow`, `Key`, `breakingLine`'s, the releases of the map rows' IDs | comments | none | none |
+| `06_docs/ids.md` | regenerated: the multi-voice and map-ready geometry rows carry 0.14.0 and 0.17.0 | generated | none | none |
+
+**The gate on this:** `make verify` green, 5811 s; the commit's mutant tier, 703 of 1071 from 23 files.

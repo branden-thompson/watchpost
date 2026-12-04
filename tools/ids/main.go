@@ -566,7 +566,9 @@ func subjectOf(cells []string) string {
 var word = regexp.MustCompile(`\p{Ll}{3}`)
 
 // releases is each feature folder's release, where the record states one: in
-// the folder's name, else in its project brief's title.
+// the folder's name, else in its project brief's title, else in its
+// objectives' front matter or title, as the multi-voice release (0.14.0) and
+// map-ready geometry (0.17.0) state theirs (0.19.6 A-109).
 func releases(docs string) map[string]string {
 	out := map[string]string{}
 	entries, _ := os.ReadDir(filepath.Join(docs, "02_features"))
@@ -575,17 +577,34 @@ func releases(docs string) map[string]string {
 			out[e.Name()] = v
 			continue
 		}
-		b, err := os.ReadFile(filepath.Join(docs, "02_features", e.Name(), "01-objectives", "project-brief.md"))
-		if err != nil {
+		objectives := filepath.Join(docs, "02_features", e.Name(), "01-objectives")
+		if v := statedRelease(filepath.Join(objectives, "project-brief.md"), "title:"); v != "" {
+			out[e.Name()] = v
 			continue
 		}
-		for _, line := range strings.SplitN(string(b), "\n", 12) { // the front matter (P10-02)
-			if strings.HasPrefix(line, "title:") {
-				out[e.Name()] = idset.Release.FindString(line)
-			}
+		if v := statedRelease(filepath.Join(objectives, "objectives.md"), "release:", "title:", "# "); v != "" {
+			out[e.Name()] = v
 		}
 	}
 	return out
+}
+
+// statedRelease is the release a document's opening lines state: the first
+// line that opens with one of the given forms and names a release. A missing
+// document states none.
+func statedRelease(file string, forms ...string) string {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.SplitN(string(b), "\n", 12) { // the front matter and the title (P10-02)
+		for _, f := range forms { // bounded by the forms (P10-02)
+			if v := idset.Release.FindString(line); strings.HasPrefix(line, f) && v != "" {
+				return v
+			}
+		}
+	}
+	return ""
 }
 
 // render writes the index: a section per family, in idset's order, and in
@@ -663,4 +682,7 @@ A UAT round's findings (U1-, U2-) and a plan's tasks (W1.17, task 17 of wave 1; 
 are indexed as every other family is. SAM-D, the severe-alerts release's rulings, carries its release
 in its prefix as MVS-D does; S-F, 0.9.0's red team's findings, from before the record, is indexed at
 each one's best mention (0.19.6 D-50).
+
+A release's design sections, such as 0.19.6's MS-, CK- and AP-n ("0.19.6 design MS-4"), are headings
+of its design files, not rows here: ` + "`docs/where-things-happen.md`" + `'s prefix table names each file.
 `

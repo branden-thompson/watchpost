@@ -290,3 +290,31 @@ func TestEveryFollowUpTheCodeCitesIsIndexed(t *testing.T) {
 
 // goFollowUp is an F-ID in Go source that is not part of a longer name.
 var goFollowUp = regexp.MustCompile(`(?:^|[^\w.-])F-(\d+)\b`)
+
+// TestAFoldersReleaseIsTheOneItsRecordStates is 0.19.6 A-109: a folder's release
+// is read from its name, its project brief's title, or its objectives' front
+// matter or title, so a citation such as "0.14.0 PD-3" finds the multi-voice
+// release's row; a folder whose record states none has none.
+func TestAFoldersReleaseIsTheOneItsRecordStates(t *testing.T) {
+	docs := t.TempDir()
+	put := func(rel, body string) {
+		p := filepath.Join(docs, "02_features", rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("0.20.0-named/01-objectives/objectives.md", "# Objectives, 0.13.0\n")
+	put("briefed/01-objectives/project-brief.md", "---\ntitle: \"0.18.0 — a brief\"\n---\n")
+	put("front/01-objectives/objectives.md", "---\ntitle: \"Objectives\"\nrelease: 0.17.0\n---\n")
+	put("headed/01-objectives/objectives.md", "# Objectives — Multi-Voice Support, 0.14.0\n\nAfter 0.15.0, more.\n")
+	put("silent/01-objectives/objectives.md", "# Objectives\n\nNothing numbered 0.9.0 in its title.\n")
+	got := releases(docs)
+	for folder, want := range map[string]string{"0.20.0-named": "0.20.0", "briefed": "0.18.0", "front": "0.17.0", "headed": "0.14.0", "silent": ""} {
+		if got[folder] != want {
+			t.Errorf("%s: release %q, want %q", folder, got[folder], want)
+		}
+	}
+}

@@ -195,12 +195,12 @@ Setting of each kind on a scratch copy and leaving out one step at a time (0.19.
 | 6 | `modes/tty/setup_rows.go`; a map Setting, `modes/tty/mapview/map_rows.go` too | A row id in the `setupRowID` list and its row in `setupTable`: its group, the surface it belongs to, its kind, and `picker: true` for a picker. A map row names its `mapRow`, the map's own `Row` value, declared in `modes/tty/mapview/map_rows.go` in the same order. **The list's order is the focus order**, so a row inserted mid-list renumbers every row after it, and the goldens that name rows by number move. `setupTable` is at 59 of P10-04's 60 code lines: `06_docs/code-standards.md`'s specimen names the routes past it. | `TestEverySettingsRowIsRuledForItsSurface`. `picker: true`: `TestEveryChipWordIsRead`, once step 7's words are in |
 | 7 | `modes/tty/setup_layout.go` | The picker's words in `pickerChipWords`, what its arrows change ("Motion", "Quakes"). The chip row reads them only on a row marked `picker: true`. | `TestEveryPickerNamesWhatItsArrowsChange`: without them the chips would offer a voice |
 | 8 | the group's drawing | Draw the row. A UI Setting is a line in `uiLines` (`modes/tty/setup_ui.go`), beside Reduce motion, with `at` set when it has the focus, and `uiLabelW` widened if its label is longer than its neighbours'; a map Setting is a `mapRow` in `modes/tty/mapview/map_settings.go`, on its `Row`, in the order the tab shows it. | the line: `TestEveryArrowRowChangesSomething`, `TestSetupGoldenEveryTab`. `at`: `TestSettingsFocusLineFollowsTheBalancedLayout`. `uiLabelW`: `TestAGroupsPickersLineUp` |
-| 9 | the arrows | A UI Setting gets its own `cycle…` beside the state it moves (Reduce motion's is `cycleReduceMotion`, in `modes/tty/motion.go`) and a case in `cycleFocused` (`modes/tty/setup.go`) beside Reduce motion's, before the generic cases, because the order is the dispatch; the case returns `.flashed(forward)`, which lights the pressed arrow. A map Setting gets a case in `SettingArrow` (`modes/tty/mapview/map_prefs.go`), on its `Row`, calling its own `cycle…`. **The `cycle…` ends with `d.uiTouched()`**: it marks the window for saving on close, and redraws it. | the case: `TestEveryArrowRowChangesSomething`. `uiTouched`: `TestAnArrowOnASavedSettingMarksItForSaving`. `.flashed` and the place in the order: only `TestEveryArrowRowsOutcomeIsPinned`'s golden, so read its diff before re-recording it |
+| 9 | the arrows | A UI Setting gets its own `cycle…` beside the state it moves (Reduce motion's is `cycleReduceMotion`, in `modes/tty/motion.go`) and a case in `cycleFocused` (`modes/tty/setup.go`) beside Reduce motion's, before the generic cases, because the order is the dispatch; the case returns `.flashed(forward)`, which lights the pressed arrow. A map Setting gets a case in `SettingArrow` (`modes/tty/mapview/map_prefs.go`), on its `Row`, calling its own `cycle…`. **The `cycle…` marks the Setting for saving**: a UI Setting's ends with `d.uiTouched()`, which marks the window for saving on close and redraws it; a map Setting's, beside the map state it moves, ends with `mm.wantTouched()`, which the root applies the same way (`cycleQuakeFeed`, `modes/tty/mapview/map_prefs.go`). | the case: `TestEveryArrowRowChangesSomething`. `uiTouched` and `wantTouched`: `TestAnArrowOnASavedSettingMarksItForSaving`. `.flashed` and the place in the order: only `TestEveryArrowRowsOutcomeIsPinned`'s golden, so read its diff before re-recording it |
 | 10 | Tests | Add the Setting, set away from its default, to `everySettingChanged` (`modes/tty/config_reach_test.go`). The two kept-settings fixtures take two lines each: in `modes/tty/settings_kept_test.go`, `keptPrefs` and the `Config` literal of `TestASettingIsSavedAsItIsWhateverSavesIt`; in `app/settings_kept_test.go`, the `want` and the `back` map of `TestASavedSettingIsTheSettingAfterARestart`. Then re-record the goldens a new UI row moves: `model-from-config`, `prefs-saved`, `setup-arrows`, the row's tab (`setup-133x44-ui` for a UI row, `setup-133x44-maps` for a map row) and `router-trace` (`go test ./modes/tty -args -update-golden`), reading each diff first (below). A map Setting also joins README's **MAP** list ("Settings, Maps and Map Layers tabs"), in the order the tab draws it. | `everySettingChanged`: the two config goldens only. The fixtures: the two settings-kept tests, which name the field. README's list: nothing |
 
 `p` previews a voice on a voice row only (0.19.5 D-33), so a new picker needs nothing to stay silent.
 
-Three things the table does not cover, because the Setting decides whether they apply:
+Four things the table does not cover, because the Setting decides whether they apply:
 - **Its surface is ruled, not chosen.** Observer, the Broadcaster, both with one value, or both with
   their own: `TestEverySettingsRowIsRuledForItsSurface` fails a row nobody ruled, and the HUM LEAD
   rules it. Ask.
@@ -208,7 +208,14 @@ Three things the table does not cover, because the Setting decides whether they 
   (`modes/tty/router.go`), which carries Observer's value onto the Broadcaster as it does Reduce
   motion's.
 - **A Setting a memoised region is drawn from** belongs in that memo's key, or the memo keeps
-  serving the old frame: the masthead's is `mastheadKey` (`modes/tty/internal/frame/masthead.go`).
+  serving the old frame: the masthead's is `mastheadKey` (`modes/tty/internal/frame/masthead.go`); the
+  map window's is `Key` (`modes/tty/mapview/map_memo.go`), while the Settings window redraws by its
+  own generation.
+- **A Setting the map draws by** moves what is drawn as well as the Setting: its `cycle…` sets the
+  map's own value and redraws the map when it is built, as the temperature source's toggle does
+  (`modes/tty/mapview/map_temp.go`). A value a key can change for the moment, such as `<` and `>`'s
+  high or low, is set from the Setting again in `Opened` (`modes/tty/mapview/map_pane.go`), which runs
+  on every open, so the moment does not outlive a close.
 
 **A map Setting that is also an Overlays row.** The detail level is one: Settings' row
 (`RowDetailLevel`, its case in `SettingArrow`) and the Overlays menu's Preset row (`menuPreset`,
@@ -217,7 +224,11 @@ so the two cannot disagree. Each asks for the save its window makes: Settings' r
 saved as the window closes; the menu's `wantDirty`, which `menuApplied` saves at once, first in its
 batch. The menu's row is a `rowKind` with a case in `chooseOnRow` for ←→ and one in `switchRow` for
 space, each calling the Setting's own function; `TestTheMenusDetailRowStepsTheLevel` and
-`TestTheDetailLevelIsASettingAndReachesTheMap` hold the two rows to the one level.
+`TestTheDetailLevelIsASettingAndReachesTheMap` hold the two rows to the one level. **The menu saves
+and redraws only on a change it compares**: `overlaysMenuKey` (`modes/tty/mapview/map_pane.go`) calls
+`menuApplied` when the layer choice, the detail choice or the detail level moved, and reads any other
+key as the cursor's, so a Setting the menu moves joins that comparison. The menu's rows are listed in
+the map package's doc (`modes/tty/mapview/doc.go`), which a new row joins.
 
 ## Walkthrough 7 — add a spoken phrase
 
@@ -225,6 +236,9 @@ space, each calling the Setting's own function; `TestTheMenusDetailRowStepsTheLe
 `domains/radio/script/scripts/<report>/<part>.txt`, or override it under the config dir's `scripts/`.
 A test that pins the old wording fails, as `TestComposeReadsLikeNWR` pins the broadcast's sign-off;
 `domains/radio/synth/testdata/cycle.golden` holds each segment's key, role and pause, not its words.
+**Not every phrase is in a script.** A takeover's time words ("at Four Fifty PM", "on November 13 at
+…") are Go: `spokenWhen` (`app/internal/deck/burst_words.go`), which a script receives whole as its
+line; `docs/where-things-happen.md`'s "A time is written or spoken" row names it.
 
 **A new line is a new part, and a part is spoken only when Go code asks for it by name.** A `.txt`
 alone is never read, and every test still passes.
@@ -254,7 +268,7 @@ one with lines: LIVE NOW is a row of the air box, not a card.
 | 1 | `modes/tty/console/broadcaster_slots.go` | The UP NEXT card's body is `readBody`, called only from `upNextBox` (`modes/tty/console/broadcaster_upnext.go`), so a row there is on that card alone. Add the row to its `rows` literal, after the row it follows, led by `bcCardInset`. **The card's height is fixed** (`bcReadCardRows`): `readBody` pads its rows to it, and a new line takes one of the blank rows the padding left. Raising `bcReadCardRows` instead makes every read card taller and moves the console's minimum height. |
 | 2 | `modes/tty/console/broadcaster_manifest.go` | The line's words, in a helper beside `cardPulledShort`. Use the words the console already uses for the same thing: `reportTypeOf` names a card's reports as the running order does, `report.Set.Describe` for a set ("NWS, FIRE") and the slot's own name ("Location Report") for an empty one. An empty set, which is every card the Director makes, is the whole report, and `Describe` alone says nothing for it. Words other than the running order's for that case are a choice to ask about. |
 | 3 | its width | Give the helper `lane.inner()-len(bcCardInset)`: the `cardLane` `readBody` is given (`modes/tty/console/broadcaster.go`), less the two cells `inner` keeps for rails, less one inset. The UP NEXT lane has no rails, so the line gets two cells fewer than the cell leaves after its inset, which is the safe side. The manifest's rows use a narrower `room`, too narrow for a longer line. The console's floor is 100 columns (`bcMinCols`), where the UP NEXT cell is 36 cells. `render.TruncateCells` cuts with no ellipsis, so a line that can be cut adds the glyph set's own, `o.Glyphs().Ellipsis`: a literal "…" breaks `--ascii`. |
-| 4 | Goldens | The console's frames are `TestConsoleGoldens` (`modes/tty/golden_surfaces_test.go`): 12 goldens, three sizes by two states by colour on and off. Re-record them (`go test ./modes/tty -args -update-golden`) and read each diff first: the new line, and nothing else moving. |
+| 4 | Goldens | The console's frames are `TestConsoleGoldens` (`modes/tty/console/broadcaster_golden_test.go`): 12 goldens, three sizes by two states by colour on and off, and two more, `TestTheConsoleGoldenDrawsADataPull`'s, which draw the UP NEXT card over a composed card with its stamped DATA PULL line; that test checks its premise, the dated stamp, before it compares. Re-record them (`go test ./modes/tty/console -args -update-golden`) and read each diff first: the new line, and nothing else moving. |
 | 5 | Tests | Write the line's own tests in `modes/tty/console/broadcaster_upnext_test.go`: its words for an empty set, a subset and the full set; its place among the rows; the card's height unchanged; the ellipsis under `--ascii`; and the longest value it can hold at the floor width. **Without them only the goldens fail**, and they fail only if they were recorded with the line right. |
 | 6 | The frame's budget | The console's frame allocations are pinned (`bcFrameAllocs`, `modes/tty/console/broadcaster_alloc_test.go`) and checked by `make alloc-budget`, which `-race` skips. A line that allocates more than the budget's headroom fails it there. |
 | 7 | `CHANGELOG.md` | An entry under `[Unreleased]`: a change the operator can see is written there. Nothing fails without it. |
@@ -275,9 +289,10 @@ meant, and the failure prints the first line that differs. To accept a change:
 - **Re-capture with the package's flag, after the package path**: `go test ./modes/tty -update-golden`.
   Before the path, `go test` reads the path as the flag's value and tests the directory it is run
   from, which fails with "no Go files". The flags are `-update-golden`
-  (`modes/tty`, `modes/report`, `domains/radio/synth`), `-update-declset` (`app`,
-  `domains/weather/nws`, `platform/history`, `platform/render`, `platform/snapshot`), `-update-plan`
-  (`platform/lineup`) and `-update-cadences` (`app`).
+  (`modes/tty`, `modes/tty/console`, `modes/tty/mapview`, `modes/report`, `domains/radio/synth`),
+  `-update-declset` (`app`, `domains/weather/nws`, `platform/history`, `platform/render`,
+  `platform/snapshot`), `-update-plan` (`platform/lineup`), `-update-cadences` (`app`) and
+  `-update-deck-trace` (`app/internal/deck`).
 - **Say why** in the batch's build log: which goldens moved, and that each move is the change.
 
 ## Rules you inherit for free

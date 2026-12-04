@@ -69,7 +69,7 @@ func TestTheConsoleGoldenDrawsADataPull(t *testing.T) {
 		got := b.View().Content
 		// THE PREMISE: the line is drawn, and drawn with a stamp.
 		if !strings.Contains(ttytest.StripANSI(got), "DATA PULL: 09/11/26") {
-			t.Fatal("the UP NEXT box draws no stamped DATA PULL line; this golden would pin the empty one again")
+			t.Fatal("the UP NEXT box draws no DATA PULL line dated 09/11/26, the stamp this golden pins")
 		}
 		name := "console-160x74-standby-datapull-" + map[bool]string{false: "plain", true: "colour"}[colour] + ".golden"
 		ttytest.CheckGolden(t, filepath.Join("testdata", name), got, *updateGolden)

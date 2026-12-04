@@ -392,7 +392,7 @@ func (d Dashboard) setupRowKey(key tea.KeyPressMsg) (Dashboard, tea.Cmd, bool) {
 //
 // THE ORDER IS THE DISPATCH: a row with its own cycle comes before the kind it
 // also is. Reduce motion is a two-value picker with a cycle of its own, and a
-// map preference is a picker mapPrefArrow owns, so either one placed after the
+// map preference is a picker SettingArrow owns, so either one placed after the
 // generic toggle or picker case would never be reached, and nothing else would
 // say so. TestEveryArrowRowsOutcomeIsPinned holds the order row by row.
 func (d Dashboard) cycleFocused(forward bool) (Dashboard, bool) {
@@ -517,7 +517,7 @@ func (d Dashboard) rowVisible(id setupRowID) bool {
 // setupSpace operates the focused control: select a radio, toggle a checkbox.
 func (d Dashboard) setupSpace() Dashboard {
 	if mm, w, ok := d.mapModel.SettingArrow(true, setupRowOf(d.setup.focus).mapRow, d.setup.layerAt, d.mapEnv()); ok {
-		return d.withMap(mm, w) // the map's pickers and switches: space is their → (one owner, mapPrefArrow)
+		return d.withMap(mm, w) // the map's pickers and switches: space is their → (one owner, the map's SettingArrow)
 	}
 	switch id := d.setup.focus; id {
 	case rowEventsAll:

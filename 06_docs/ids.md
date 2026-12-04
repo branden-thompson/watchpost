@@ -22,43 +22,46 @@ are indexed as every other family is. SAM-D, the severe-alerts release's rulings
 in its prefix as MVS-D does; S-F, 0.9.0's red team's findings, from before the record, is indexed at
 each one's best mention (0.19.6 D-50).
 
+A release's design sections, such as 0.19.6's MS-, CK- and AP-n ("0.19.6 design MS-4"), are headings
+of its design files, not rows here: `docs/where-things-happen.md`'s prefix table names each file.
+
 ## NFR
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| NFR-1 |  | `multi-voice-support/01-objectives/objectives.md` | R6 — radio is sacred. The relay path is untouched; the live relay + audio smokes pass on both platforms at VA… |
+| NFR-1 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | R6 — radio is sacred. The relay path is untouched; the live relay + audio smokes pass on both platforms at VA… |
 | NFR-1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Time to picture: target set at PLAN from wave 1's measured parts (D-29). The library's 1 s warm / 3 s cold is… |
 | NFR-1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Cost (G1): watchpost's added CPU, memory and downloads a day with the Propagation mode in use, measured over … |
 | NFR-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | Zero new network fetches, asserted by an httpx round-trip counter in the test (red-team C-16) |
 | NFR-1 |  | `severe-alerts-modals/08-reports/discover-report.md` | Zero new network fetches, asserted by an httpx round-trip counter |
-| NFR-2 |  | `multi-voice-support/01-objectives/objectives.md` | Latency (M4). Time-to-tone-start of a takeover with a distinct, installed voice is not worse than 0.13.0's on… |
+| NFR-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Latency (M4). Time-to-tone-start of a takeover with a distinct, installed voice is not worse than 0.13.0's on… |
 | NFR-2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The radar loop holds its configured rate with the Observer live (M6) |
 | NFR-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | Closed-frame allocation budgets unchanged (bench_test.go:34-45). Open-modal budgets are measured, then pinned… |
 | NFR-2 |  | `severe-alerts-modals/08-reports/discover-report.md` | Closed-frame budgets unchanged (bench_test.go:34-45); open-modal budgets measured by a PLAN spike, then pinne… |
-| NFR-3 |  | `multi-voice-support/01-objectives/objectives.md` | Memory (M4). Peak RSS during a takeover-over-read overlap with two distinct Piper voices is measured on Linux… |
+| NFR-3 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Memory (M4). Peak RSS during a takeover-over-read overlap with two distinct Piper voices is measured on Linux… |
 | NFR-3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No map network activity is ever made on behalf of a listener who has not asked for a map. The history recorde… |
 | NFR-3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Live requests follow the feature's throttle in every phase (D-39); never Open-Meteo for research; no kc2g.com… |
 | NFR-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn bounded: an unchanged source body is not re-decoded. Key on httpx's own "not modified / served… |
 | NFR-3 |  | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn bounded by a per-source parse memo keyed on httpx's not-modified fact (platform/httpx/httpx.go… |
-| NFR-4 |  | `multi-voice-support/01-objectives/objectives.md` | Disk. N assigned Piper voices download 26.5 + 63.2·N MB (a lower bound — disk.voices gauges extracted bytes; … |
+| NFR-4 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Disk. N assigned Piper voices download 26.5 + 63.2·N MB (a lower bound — disk.voices gauges extracted bytes; … |
 | NFR-4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Politeness: requests to IEM, NCEP and NWS stay sequential or bounded, with a descriptive User-Agent; no sourc… |
 | NFR-4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | P10 clean at every phase exit (make p10) |
 | NFR-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retained event set hard-bounded (P10-03: 500) and gauged in [S] |
 | NFR-4 |  | `severe-alerts-modals/08-reports/discover-report.md` | Retained set hard-bounded at 500 (P10-03), gauged in [S] |
-| NFR-5 |  | `multi-voice-support/01-objectives/objectives.md` | No config migration. New keys are additive; zero value = inherit; a 0.13.0 binary reading a 0.14.0 file behav… |
+| NFR-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No config migration. New keys are additive; zero value = inherit; a 0.13.0 binary reading a 0.14.0 file behav… |
 | NFR-5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Both CI platforms green before merge; make verify green before every commit |
 | NFR-5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Both CI platforms green before merge, the mode named (quick or full) |
 | NFR-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | Hostile-feed bounding on both paths: every new globalfeed field (clampField, event.go:69; numeric ranges; sli… |
 | NFR-5 |  | `severe-alerts-modals/08-reports/discover-report.md` | Hostile-feed bounds on both paths — new globalfeed fields and mapAlert's snapshot.Alert (domains/weather/nws/… |
-| NFR-6 |  | `multi-voice-support/01-objectives/objectives.md` | Hostile text. Every new spoken or displayed name — station names, per-role voice names in Setup's pickers and… |
+| NFR-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Hostile text. Every new spoken or displayed name — station names, per-role voice names in Setup's pickers and… |
 | NFR-6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | No AI attribution in commits, PRs or tracked files |
 | NFR-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Feed text never addresses the terminal (S-F6) — currently false on the [A] path this feature reuses: render.P… |
 | NFR-6 |  | `severe-alerts-modals/08-reports/discover-report.md` | Feed text never addresses the terminal — false today on the reused [A] path (AreaDesc alerts.go:218, Instruct… |
-| NFR-7 |  | `multi-voice-support/01-objectives/objectives.md` | Gates as standing: make verify, make p10 0/0, a2dh validate (17/17 today), make pty-severe, make alloc-budget… |
+| NFR-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Gates as standing: make verify, make p10 0/0, a2dh validate (17/17 today), make pty-severe, make alloc-budget… |
 | NFR-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | ~~Radio untouched (R6) — narration change confined to app/ticker.go strings~~ Superseded at UAT (2026-08-28):… |
 | NFR-7 |  | `severe-alerts-modals/08-reports/discover-report.md` | Radio untouched (R6); narration change confined to app/ticker.go strings; PTY smokes both platforms |
-| NFR-8 |  | `multi-voice-support/01-objectives/objectives.md` | No trace of [V] or [T]. No reference to the [V] chooser, a Voice: control, the [T] size toggle or the min pla… |
-| NFR-8 |  | `multi-voice-support/07-readiness/gates.md` | the grep is zero over code, help, README, docs |
+| NFR-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No trace of [V] or [T]. No reference to the [V] chooser, a Voice: control, the [T] size toggle or the min pla… |
+| NFR-8 | 0.14.0 | `multi-voice-support/07-readiness/gates.md` | the grep is zero over code, help, README, docs |
 | NFR-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Key bindings stay data (watchpost-cli ruling) and self-document in Help under NAVIGATE |
 | NFR-8 |  | `severe-alerts-modals/08-reports/discover-report.md` | Bindings stay data; Help group NAVIGATE |
 | NFR-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Interactive journey machine-verified in a real PTY: a sibling of scripts/quality/soak-phases.expect sends w, … |
@@ -91,7 +94,7 @@ each one's best mention (0.19.6 D-50).
 | FR-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Single ownership of shared rules *(brief R1 — unchanged in substance)* |
 | FR-1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Two surfaces and the swap |
 | FR-1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The router, the swap, and its STANDBY gate |
-| FR-1 |  | `multi-voice-support/01-objectives/objectives.md` | Roles and inheritance. A voice can be assigned at each node of the tree — All reads → {Alerts & Notification … |
+| FR-1 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Roles and inheritance. A voice can be assigned at each node of the tree — All reads → {Alerts & Notification … |
 | FR-1 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The window (R-1) |
 | FR-1 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Propagation mode (R-1; D-21, D-24 to D-27, D-37, D-50, D-57, D-61, D-64, D-73, D-76, D-79) |
 | FR-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | One action [w, alias ctrl+s] opens the modal from any dashboard state (brief R-1; SAM-D-19) |
@@ -149,7 +152,7 @@ each one's best mention (0.19.6 D-50).
 | FR-2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Producer/consumer completeness over closed sets *(new — promoted out of R1)* |
 | FR-2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The three lanes |
 | FR-2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The three lanes, the display seam, no double-speak, text clamping |
-| FR-2 |  | `multi-voice-support/01-objectives/objectives.md` | Today's behaviour is the zero value — for what this release does not deliberately change. With no role assign… |
+| FR-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Today's behaviour is the zero value — for what this release does not deliberately change. With no role assign… |
 | FR-2 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The bound (R-2) |
 | FR-2 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The Broadcaster (R-2; D-57, D-80) |
 | FR-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | [←/→] switch six tabs in the order Warnings · Watches · Advisories · Spec. Statements · Sig. Quakes · Tropica… |
@@ -174,7 +177,7 @@ each one's best mention (0.19.6 D-50).
 | FR-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Memo keys carry identity, not position *(brief R2 — substantially reduced)* |
 | FR-3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Card management |
 | FR-3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Card management, and recovery from a mis-drop |
-| FR-3 |  | `multi-voice-support/01-objectives/objectives.md` | Every read speaks in its resolved voice — the takeover (tone and lines), the severe read, each section of the… |
+| FR-3 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Every read speaks in its resolved voice — the takeover (tone and lines), the severe read, each section of the… |
 | FR-3 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | The basemap (R-3) |
 | FR-3 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | In words (R-1.3; D-9) |
 | FR-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | [↑/↓] move the focused row; rail when the table exceeds the viewport (R-3) |
@@ -215,7 +218,7 @@ each one's best mention (0.19.6 D-50).
 | FR-4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The station can be tested on demand *(brief R3 — reshaped)* |
 | FR-4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The bed and the cut-over |
 | FR-4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The bed, the operator cut-over, the paused track |
-| FR-4 |  | `multi-voice-support/01-objectives/objectives.md` | Assignment in Setup, no typing. The "WATCHPOST RADIO - CORRESPONDENTS" group of the Setup window (the HUM LEA… |
+| FR-4 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Assignment in Setup, no typing. The "WATCHPOST RADIO - CORRESPONDENTS" group of the Setup window (the HUM LEA… |
 | FR-4 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Alert areas (R-4) |
 | FR-4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Sources, terms, credit and egress (R-3; D-2, D-22, D-39, D-41, D-43, D-69, D-76, D-81, D-83) |
 | FR-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4, SAM-D-9). The d… |
@@ -251,7 +254,7 @@ each one's best mention (0.19.6 D-50).
 | FR-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | The diagnostics window is usable at 24 rows *(brief R3.5 — promoted, and larger)* |
 | FR-5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Station state |
 | FR-5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Station state, the toggle, and the boundary of "on the air" |
-| FR-5 |  | `multi-voice-support/01-objectives/objectives.md` | Identity lines name the speaking voice. (Hand-over mechanics per red-team B-3: the hand-over is decided at So… |
+| FR-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Identity lines name the speaking voice. (Hand-over mechanics per red-team B-3: the hand-over is decided at So… |
 | FR-5 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Radar (R-5) |
 | FR-5 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Honesty (R-5) |
 | FR-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | The record renders every field in the frozen per-class render list (data-shape.md §4, column "Render v1") — C… |
@@ -279,7 +282,7 @@ each one's best mention (0.19.6 D-50).
 | FR-6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Silent defects with user-visible consequences *(brief R5 — unchanged)* |
 | FR-6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Settings |
 | FR-6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The settings split and its purely-additive migration |
-| FR-6 |  | `multi-voice-support/01-objectives/objectives.md` | Maritime report — full (MVS-D-4): head · coastal-waters forecast when the office issues one and the existing … |
+| FR-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Maritime report — full (MVS-D-4): head · coastal-waters forecast when the office issues one and the existing … |
 | FR-6 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Fire and quakes (R-6) |
 | FR-6 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Storage (D-55, D-78) |
 | FR-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Category colours standard + theme-independent hue, tinted on the active modal substrate, monochrome greys (R-… |
@@ -298,7 +301,7 @@ each one's best mention (0.19.6 D-50).
 | FR-7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Rulings, not migrations *(brief R6 — one item grew a precondition)* |
 | FR-7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Layout and the minimum size |
 | FR-7 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Layout, breakpoints, and the minimum-size notice |
-| FR-7 |  | `multi-voice-support/01-objectives/objectives.md` | Fallback is explicit and never silent. A node whose voice cannot be resolved on this host (uninstalled, renam… |
+| FR-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Fallback is explicit and never silent. A node whose voice cannot be resolved on this host (uninstalled, renam… |
 | FR-7 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Without colour (R-7) |
 | FR-7 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Accessibility carry-over (R-6; D-4, D-63, D-122, D-355, D-359, D-360 to D-365) |
 | FR-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | Tone / inset / rail / chips match [A] (R-7) |
@@ -323,7 +326,7 @@ each one's best mention (0.19.6 D-50).
 | FR-8 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Every gate can fail *(brief R4 — REINSTATED after red team C-1)* |
 | FR-8 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The two boundaries, and freshness |
 | FR-8 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Two boundaries — Observer's alert radius and Broadcaster's lookup radius — plus freshness |
-| FR-8 |  | `multi-voice-support/01-objectives/objectives.md` | Both platforms, one file. Per-role voices are stored as a typed pair per role ([radio.voices.<role>] macos = … |
+| FR-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Both platforms, one file. Per-role voices are stored as a typed pair per role ([radio.voices.<role>] macos = … |
 | FR-8 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Instruments (R-8, FULL INST) |
 | FR-8 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Memo keys carry identity (R-7; #12, D-14) |
 | FR-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoken line names wha… |
@@ -350,7 +353,7 @@ each one's best mention (0.19.6 D-50).
 | FR-9 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | where the read bound lives *(PL-D-5 WITHDRAWN)* |
 | FR-9 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The tower |
 | FR-9 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The tower as one fact, and its storage boundary |
-| FR-9 |  | `multi-voice-support/01-objectives/objectives.md` | No cold install on the alert path. The alert path — including the tone, whose sample rate is a constant and n… |
+| FR-9 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No cold install on the alert path. The alert path — including the tone, whose sample rate is a constant and n… |
 | FR-9 | 0.18.0 | `observer-maps/01-objectives/requirements.md` | Choice and cost (R-9) |
 | FR-9 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The gates stay reliable (R-8; D-15) |
 | FR-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared DESC (R-9, SAM-D… |
@@ -375,7 +378,7 @@ each one's best mention (0.19.6 D-50).
 | FR-10 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | Genuinely unsized. It is an investigation against external feeds. It gets a timebox at B1 entry and a written… |
 | FR-10 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Gain |
 | FR-10 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | Gain, Broadcaster's own and persisted |
-| FR-10 |  | `multi-voice-support/01-objectives/objectives.md` | On-air correspondent — dropped from the panel for now (MVS-D-24). The speaking correspondent is known from th… |
+| FR-10 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | On-air correspondent — dropped from the panel for now (MVS-D-24). The speaking correspondent is known from th… |
 | FR-10 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | Instruments (R-9; REFLECT L1-L8) |
 | FR-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string is rebuilt only wh… |
 | FR-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Modal memo (R-10; SAM-D-13) |
@@ -392,7 +395,7 @@ each one's best mention (0.19.6 D-50).
 | FR-10.6 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | PLAN's dry run measures, before targets are set (D-49) and against the floors set before it (D-75): MUF(3000)… |
 | FR-11 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The instruments (FULL INST) |
 | FR-11 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The instruments — INST-1 through INST-5, all five |
-| FR-11 |  | `multi-voice-support/01-objectives/objectives.md` | Per-class tones (MVS-D-5/11/26/28) — on by default; the fresh-install cue, not the answer to the locked probl… |
+| FR-11 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Per-class tones (MVS-D-5/11/26/28) — on by default; the fresh-install cue, not the answer to the locked probl… |
 | FR-11 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The acknowledgement (D-45, D-46, D-81) |
 | FR-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Every ticker event present; larger free de-duped set as bonus (R-11, SAM-D-6) |
 | FR-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Every ticker event, plus the free larger set (R-11; SAM-D-6, SAM-D-15, SAM-D-22) |
@@ -406,13 +409,13 @@ each one's best mention (0.19.6 D-50).
 | FR-11.4 | 0.19.0 | `propagation-overlays/01-objectives/requirements.md` | The window is drawn as text, readable without the picture, with the terminal cursor on its first line, and na… |
 | FR-11.5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Every published count states its blind spot in its own output |
 | FR-11.6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | An instrument answers a KNOWN case before it is believed about an unknown one |
-| FR-12 |  | `multi-voice-support/01-objectives/objectives.md` | Concurrency is bounded, and the arbiter is the Station Director. The narrator arbiter (app/narrate.go) is ren… |
+| FR-12 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Concurrency is bounded, and the arbiter is the Station Director. The narrator arbiter (app/narrate.go) is ren… |
 | FR-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Storm names on the tape and in narration; every decoded field retained (SAM-D-14, SAM-D-20) |
 | FR-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Storm names on the ticker and in narration (SAM-D-14, SAM-D-20) |
-| FR-13 |  | `multi-voice-support/01-objectives/objectives.md` | --ascii and colour-off parity for every new mark (the Setup groups' radios, checkboxes, pickers and focus mar… |
+| FR-13 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | --ascii and colour-off parity for every new mark (the Setup groups' radios, checkboxes, pickers and focus mar… |
 | FR-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | --ascii forms for every new mark: tab selection glyph, row pointer, rail, spaced-letter headers (plain EVENT)… |
 | FR-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | --ascii forms for every new mark (red-team B-F2) |
-| FR-14 |  | `multi-voice-support/01-objectives/objectives.md` | The voice action lives on. The voice key action (default V) opens Setup at the Correspondents group; a [keys]… |
+| FR-14 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The voice action lives on. The voice key action (default V) opens Setup at the Correspondents group; a [keys]… |
 | FR-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | Empty state designed: a calm day (the discovery probe returned zero national severe events) shows a single li… |
 | FR-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty state designed (SAM-D-16; red-team B-F9) |
 | FR-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Severity glyph column in the browse table so severity is conveyed within a tab by more than colour (A11y Y6, … |
@@ -423,74 +426,74 @@ each one's best mention (0.19.6 D-50).
 | ID | Release | Where | Subject |
 |---|---|---|---|
 | DR-1 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | Felt-band magnitude thresholds live in three parallel switches, kept in step by comments |
-| DR-1 |  | `multi-voice-support/01-objectives/director-requirements.md` | The Lineup is a first-class object with exactly one writer. The Director owns every mutation. Every other com… |
-| DR-1 |  | `multi-voice-support/08-reports/discover-report-director.md` | The Lineup is a first-class object with exactly one writer; everything else reads it |
+| DR-1 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The Lineup is a first-class object with exactly one writer. The Director owns every mutation. Every other com… |
+| DR-1 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The Lineup is a first-class object with exactly one writer; everything else reads it |
 | DR-2 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | synth/compose.go:290 says "degrees Celsius", synth/marine.go:163 "degrees" |
 | DR-2 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | The radio's spoken units are written several times in synth, and two temperature wordings already disagree |
-| DR-2 |  | `multi-voice-support/01-objectives/director-requirements.md` | Planning is separable from execution. The planned lineup is a pure function of (proposals, settings, default … |
-| DR-2 |  | `multi-voice-support/08-reports/discover-report-director.md` | Planning is separable from execution; the plan is a pure function of its inputs |
+| DR-2 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Planning is separable from execution. The planned lineup is a pure function of (proposals, settings, default … |
+| DR-2 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Planning is separable from execution; the plan is a pure function of its inputs |
 | DR-3 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d84.md` | was not inverted, and my first draft said it was |
 | DR-3 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | app/cast.go:304 spokenName has no caller outside its test |
 | DR-3 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | app.spokenName has never had a caller, and its tested contract contradicts the live owner |
-| DR-3 |  | `multi-voice-support/01-objectives/director-requirements.md` | Three tracks, with stated precedence. Main track — the reads (location reports, event reads); cards are queue… |
-| DR-3 |  | `multi-voice-support/08-reports/discover-report-director.md` | Three tracks with stated precedence; no admitted card is ever dropped unread |
+| DR-3 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Three tracks, with stated precedence. Main track — the reads (location reports, event reads); cards are queue… |
+| DR-3 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Three tracks with stated precedence; no admitted card is ever dropped unread |
 | DR-4 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | app/setup.go:63 compares ZIP or exact coordinates, not snapshot.PlaceID |
 | DR-4 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | First-run setup has its own "same place" rule beside snapshot.PlaceID, which calls itself the one definition |
-| DR-4 |  | `multi-voice-support/01-objectives/director-requirements.md` | Three card origins. Observer proposes (it fetches, normalises and composes); the Operator proposes (play/paus… |
-| DR-4 |  | `multi-voice-support/08-reports/discover-report-director.md` | Three card origins: Observer, the Operator, and the Director itself |
+| DR-4 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Three card origins. Observer proposes (it fetches, normalises and composes); the Operator proposes (play/paus… |
+| DR-4 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Three card origins: Observer, the Operator, and the Director itself |
 | DR-5 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | The severe window's row times and its record times are two implementations of one format |
-| DR-5 |  | `multi-voice-support/01-objectives/director-requirements.md` | The Director pre-screens every proposal against the human's settings — the radius fence, alert preferences, m… |
-| DR-5 |  | `multi-voice-support/08-reports/discover-report-director.md` | The Director pre-screens every proposal against the human's settings |
+| DR-5 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The Director pre-screens every proposal against the human's settings — the radius fence, alert preferences, m… |
+| DR-5 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The Director pre-screens every proposal against the human's settings |
 | DR-6 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | app/severe_read.go:332 parses "(~…)" out of the display string |
 | DR-6 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | The alert window is formatted to text in one package and parsed back out of that text in another |
-| DR-6 |  | `multi-voice-support/01-objectives/director-requirements.md` | The card carries what the Operator must see: id; slot type (Location Report · Marine Report · Special Weather… |
-| DR-6 |  | `multi-voice-support/08-reports/discover-report-director.md` | The card carries what the Operator must see, incl. text and a per-card max duration |
+| DR-6 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The card carries what the Operator must see: id; slot type (Location Report · Marine Report · Special Weather… |
+| DR-6 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The card carries what the Operator must see, incl. text and a per-card max duration |
 | DR-7 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | Compass arithmetic exists in three forms, and the 16-point table in three copies, despite a declared single o… |
-| DR-7 |  | `multi-voice-support/01-objectives/director-requirements.md` | A card's text materialises at standby. From creation it carries a headline and shape (slot type, subject, est… |
-| DR-7 |  | `multi-voice-support/08-reports/discover-report-director.md` | A card's text materialises at standby, so a queued report is not composed from stale data |
+| DR-7 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | A card's text materialises at standby. From creation it carries a headline and shape (slot type, subject, est… |
+| DR-7 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | A card's text materialises at standby, so a queued report is not composed from stale data |
 | DR-8 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | plaintext.ClampRunes is re-implemented by hand four times |
-| DR-8 |  | `multi-voice-support/01-objectives/director-requirements.md` | The lineup is ephemeral; the configuration that builds it persists. Nothing restores a slot-by-slot lineup ac… |
-| DR-8 |  | `multi-voice-support/08-reports/discover-report-director.md` | The lineup is ephemeral; the configuration that builds it persists |
+| DR-8 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The lineup is ephemeral; the configuration that builds it persists. Nothing restores a slot-by-slot lineup ac… |
+| DR-8 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The lineup is ephemeral; the configuration that builds it persists |
 | DR-9 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | "Is this coordinate on Earth?" is written seven times, in two forms that differ on NaN |
-| DR-9 |  | `multi-voice-support/01-objectives/director-requirements.md` | One ordering and one Max (R-1). ALERTS - READ ORDER carries category priority and the sort dimensions within … |
-| DR-9 |  | `multi-voice-support/08-reports/discover-report-director.md` | One ordering and one Max; the per-category Max row is removed |
+| DR-9 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | One ordering and one Max (R-1). ALERTS - READ ORDER carries category priority and the sort dimensions within … |
+| DR-9 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | One ordering and one Max; the per-category Max row is removed |
 | DR-10 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | The map view's width in km is computed twice, identically, for the one namer |
-| DR-10 |  | `multi-voice-support/01-objectives/director-requirements.md` | The default order ships as configuration, not code, and reproduces the ratified table: Emergency Orders (exem… |
-| DR-10 |  | `multi-voice-support/08-reports/discover-report-director.md` | The default order ships as configuration; read rank lives in category.Spec |
+| DR-10 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The default order ships as configuration, not code, and reproduces the ratified table: Emergency Orders (exem… |
+| DR-10 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The default order ships as configuration; read rank lives in category.Spec |
 | DR-11 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | render.Plain and render.PlainLine are aliases of plaintext.Text and plaintext.Line, and both names are in use |
-| DR-11 |  | `multi-voice-support/01-objectives/director-requirements.md` | Emergency Orders are read first and always, and they SPEND the budget (R-2, Q-1). They are placed at the head… |
-| DR-11 |  | `multi-voice-support/08-reports/discover-report-director.md` | Emergency Orders lead and spend the budget, overrunning it only when they exceed Max |
+| DR-11 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Emergency Orders are read first and always, and they SPEND the budget (R-2, Q-1). They are placed at the head… |
+| DR-11 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Emergency Orders lead and spend the budget, overrunning it only when they exceed Max |
 | DR-12 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | package app has two byte-identical "n missing values" helpers |
-| DR-12 |  | `multi-voice-support/01-objectives/director-requirements.md` | Disasters vs. Warnings is conditional on the fence (R-2). With a radius set, Disasters outrank Warnings uncon… |
-| DR-12 |  | `multi-voice-support/08-reports/discover-report-director.md` | Disasters vs. Warnings is conditional on the fence; 24 h freshness with no fence |
+| DR-12 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Disasters vs. Warnings is conditional on the fence (R-2). With a radius set, Disasters outrank Warnings uncon… |
+| DR-12 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Disasters vs. Warnings is conditional on the fence; 24 h freshness with no fence |
 | DR-13 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | Series.hourIndex re-implements hourRow, which its two siblings already share |
-| DR-13 |  | `multi-voice-support/01-objectives/director-requirements.md` | The radius is a hard fence with a significance exception (R-3, in scope for 0.14.0). It filters what reaches … |
-| DR-13 |  | `multi-voice-support/08-reports/discover-report-director.md` | The radius is a hard fence with a significance exception for disasters |
+| DR-13 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The radius is a hard fence with a significance exception (R-3, in scope for 0.14.0). It filters what reaches … |
+| DR-13 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The radius is a hard fence with a significance exception for disasters |
 | DR-14 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | cast.Class repeats its out-of-range fallback in four accessors, which the project already collapsed for Slot |
-| DR-14 |  | `multi-voice-support/01-objectives/director-requirements.md` | The burst is a snapshot, and the remainder is spoken. Head naming the providers → the Max headlines → a diver… |
-| DR-14 |  | `multi-voice-support/08-reports/discover-report-director.md` | The burst is a snapshot; the remainder is spoken with a count and a destination |
+| DR-14 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The burst is a snapshot, and the remainder is spoken. Head naming the providers → the Max headlines → a diver… |
+| DR-14 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The burst is a snapshot; the remainder is spoken with a count and a destination |
 | DR-15 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | The Broadcaster's card box draws its top rule with a look-alike of render's box rule |
-| DR-15 |  | `multi-voice-support/01-objectives/director-requirements.md` | Structural cards do not count against Max (G-6). Heads, tails, transitions and the divert notice are the Dire… |
-| DR-15 |  | `multi-voice-support/08-reports/discover-report-director.md` | Structural cards do not count against Max |
+| DR-15 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Structural cards do not count against Max (G-6). Heads, tails, transitions and the divert notice are the Dire… |
+| DR-15 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Structural cards do not count against Max |
 | DR-16 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DR-dry-consolidation.md` | Three "host of a URL" functions with three edge behaviours |
-| DR-16 |  | `multi-voice-support/01-objectives/director-requirements.md` | Resumption is per mode (S-4). A read resumes mid-sentence — optionally behind a transition card ("we now retu… |
-| DR-16 |  | `multi-voice-support/08-reports/discover-report-director.md` | Resumption is per mode: a read resumes mid-sentence, a bed ducks and normalises |
-| DR-17 |  | `multi-voice-support/01-objectives/director-requirements.md` | The news ticker keeps its own job (T-5, closing G-11). It shows a centred callout of the alert being read, up… |
-| DR-17 |  | `multi-voice-support/08-reports/discover-report-director.md` | The news ticker keeps its own rotation; it defers only for the callout |
-| DR-18 |  | `multi-voice-support/01-objectives/director-requirements.md` | The cue is fire-and-trust with a post-hoc record (S-8). The voice never blocks on the ticker. The ticker reco… |
-| DR-18 |  | `multi-voice-support/08-reports/discover-report-director.md` | The cue is fire-and-trust with a post-hoc record |
-| DR-19 |  | `multi-voice-support/01-objectives/director-requirements.md` | Nothing else changes. Every 0.13.0/0.14.0 behaviour not named above is byte-identical: the broadcast's segmen… |
-| DR-19 |  | `multi-voice-support/08-reports/discover-report-director.md` | Nothing else changes, with one deliberate delta (the fence changes the tape) |
-| DR-20 |  | `multi-voice-support/01-objectives/director-requirements.md` | The clock is injected. DR-2's determinism is unachievable otherwise: app/ticker.go:cycle calls time.Now() fiv… |
-| DR-20 |  | `multi-voice-support/08-reports/discover-report-director.md` | The clock is injected — a prerequisite of DR-2, not a detail |
-| DR-21 |  | `multi-voice-support/01-objectives/director-requirements.md` | Failures reach the Director only when they change the schedule (D-C-4, RT-2, ratified Q-4: "the Director only… |
-| DR-21 |  | `multi-voice-support/08-reports/discover-report-director.md` | Failures reach the Director only when they change the schedule; surfacing is graded |
-| DR-22 |  | `multi-voice-support/01-objectives/director-requirements.md` | The pump is supervised (PL-2). Under Approach C the pump is the single owner, so a panic in an effect executo… |
-| DR-22 |  | `multi-voice-support/08-reports/plan-report-director.md` | The pump is supervised — a panicking effect is contained, reported as a Fault, and the schedule continues |
-| DR-23 |  | `multi-voice-support/01-objectives/director-requirements.md` | The lineup is observable at runtime (PL-4). Not the Broadcaster UI — S-1 ruled Observer's rail not inspectabl… |
-| DR-23 |  | `multi-voice-support/08-reports/plan-report-director.md` | The lineup is observable at runtime — one WATCHPOST_DEBUG_RADIO line per card transition |
-| DR-24 |  | `multi-voice-support/01-objectives/director-requirements.md` | The cue and its release are paired, with the same guarantee the duck already has (PL-10, HUM LEAD ratified). … |
-| DR-24 |  | `multi-voice-support/08-reports/plan-report-director.md` | The cue and its release are paired, with the same guarantee the duck already has |
+| DR-16 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Resumption is per mode (S-4). A read resumes mid-sentence — optionally behind a transition card ("we now retu… |
+| DR-16 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Resumption is per mode: a read resumes mid-sentence, a bed ducks and normalises |
+| DR-17 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The news ticker keeps its own job (T-5, closing G-11). It shows a centred callout of the alert being read, up… |
+| DR-17 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The news ticker keeps its own rotation; it defers only for the callout |
+| DR-18 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The cue is fire-and-trust with a post-hoc record (S-8). The voice never blocks on the ticker. The ticker reco… |
+| DR-18 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The cue is fire-and-trust with a post-hoc record |
+| DR-19 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Nothing else changes. Every 0.13.0/0.14.0 behaviour not named above is byte-identical: the broadcast's segmen… |
+| DR-19 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Nothing else changes, with one deliberate delta (the fence changes the tape) |
+| DR-20 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The clock is injected. DR-2's determinism is unachievable otherwise: app/ticker.go:cycle calls time.Now() fiv… |
+| DR-20 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The clock is injected — a prerequisite of DR-2, not a detail |
+| DR-21 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Failures reach the Director only when they change the schedule (D-C-4, RT-2, ratified Q-4: "the Director only… |
+| DR-21 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Failures reach the Director only when they change the schedule; surfacing is graded |
+| DR-22 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The pump is supervised (PL-2). Under Approach C the pump is the single owner, so a panic in an effect executo… |
+| DR-22 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | The pump is supervised — a panicking effect is contained, reported as a Fault, and the schedule continues |
+| DR-23 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The lineup is observable at runtime (PL-4). Not the Broadcaster UI — S-1 ruled Observer's rail not inspectabl… |
+| DR-23 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | The lineup is observable at runtime — one WATCHPOST_DEBUG_RADIO line per card transition |
+| DR-24 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | The cue and its release are paired, with the same guarantee the duck already has (PL-10, HUM LEAD ratified). … |
+| DR-24 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | The cue and its release are paired, with the same guarantee the duck already has |
 
 ## PF
 
@@ -532,17 +535,17 @@ each one's best mention (0.19.6 D-50).
 | ID | Release | Where | Subject |
 |---|---|---|---|
 | RN-1 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The radio deck's whole voice and relay-fault side never runs under test |
-| RN-1 |  | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-29 (PLAN, red-team round 4 running) — no implementation code at PLAN for compiled languages |
+| RN-1 | 0.14.0 | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-29 (PLAN, red-team round 4 running) — no implementation code at PLAN for compiled languages |
 | RN-2 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | Muting an alert-tone class in Settings has no test, and its rule is a copy of cast.Muted |
-| RN-2 |  | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-30 (PLAN, after round 4) — the Junior Developer persona is a *comprehension* lens at RCC and PLAN |
+| RN-2 | 0.14.0 | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-30 (PLAN, after round 4) — the Junior Developer persona is a *comprehension* lens at RCC and PLAN |
 | RN-3 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | app/severe_test.go:176-185 loads with a one-hour window |
 | RN-3 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The seen-store cap test passes for the wrong reason; the alert-record cap has no test |
-| RN-3 |  | `multi-voice-support/06-key_learnings/retro-notes.md` | the SPIKE skillset is undefined, and PLAN is where it is most needed |
+| RN-3 | 0.14.0 | `multi-voice-support/06-key_learnings/retro-notes.md` | the SPIKE skillset is undefined, and PLAN is where it is most needed |
 | RN-4 | 0.19.5 | `0.19.5-quality-pass/02-analysis/discover-findings.md` | modes/tty/request.go:449 slices bytes; the other seven fields slice runes |
 | RN-4 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The Line-Up Request window's keys are unpinned, and its backspace cuts a byte, not a letter |
-| RN-4 |  | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-30 (BUILD, P1 gate) — "UAT-able alone" is not the same as "a user can judge it" |
+| RN-4 | 0.14.0 | `multi-voice-support/06-key_learnings/retro-notes.md` | 2026-08-30 (BUILD, P1 gate) — "UAT-able alone" is not the same as "a user can judge it" |
 | RN-5 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The spoken Marine and Seismic reports' app-side adapters, and Marine's place in the broadcast, are untested |
-| RN-5 |  | `multi-voice-support/06-key_learnings/retro-notes.md` | I read the wrong component and told the HUM LEAD the kit could not do it (0.14.0, UAT 2026-08-30) |
+| RN-5 | 0.14.0 | `multi-voice-support/06-key_learnings/retro-notes.md` | I read the wrong component and told the HUM LEAD the kit could not do it (0.14.0, UAT 2026-08-30) |
 | RN-6 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The operator's own card: its minting, its "Station Operator" label and the Change Position window are unpinned |
 | RN-7 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The Status window's "worst feed wins on a shared host" rule has never run |
 | RN-8 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-RN-regression-net.md` | The ten-favourite cap has no test |
@@ -663,8 +666,8 @@ each one's best mention (0.19.6 D-50).
 | RS-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | Scope — now the live risk, and unmitigated by descoping |
 | RS-1 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A promote that displays but does not reorder. Lineup.Set refuses reordering by design, so the naive implement… |
 | RS-1 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A promote that displays but does not reorder |
-| RS-1 |  | `multi-voice-support/02-analysis/risk-register.md` | Unbounded concurrent synthesis — no cap exists; worst case 4–5 say/piper at once; on Linux ~10 s and ~150 MB … |
-| RS-1 |  | `multi-voice-support/08-reports/project-brief.md` | Latency on the breaking path — a cold or concurrent Piper load delays the most urgent read |
+| RS-1 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Unbounded concurrent synthesis — no cap exists; worst case 4–5 say/piper at once; on Linux ~10 s and ~150 MB … |
+| RS-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Latency on the breaking path — a cold or concurrent Piper load delays the most urgent read |
 | RS-1 |  | `severe-alerts-modals/01-objectives/objectives.md` | Widening Event ripples (seen-store, bounds, memory) |
 | RS-1 |  | `severe-alerts-modals/08-reports/discover-report.md` | Widening Event ripples |
 | RS-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Widening Event ripples |
@@ -675,8 +678,8 @@ each one's best mention (0.19.6 D-50).
 | RS-2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | ~~Arch measurement blocks the phase~~ WITHDRAWN |
 | RS-2 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The operator cut-over lifts the duck and brings a report in over an alert still reading |
 | RS-2 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The operator cut-over lifts the duck over a reading alert |
-| RS-2 |  | `multi-voice-support/02-analysis/risk-register.md` | Wrong voice, silently — say -v <unknown> exits 0 and speaks the default while Name() reports the bogus name; … |
-| RS-2 |  | `multi-voice-support/08-reports/project-brief.md` | Wrong voice in the wrong role silently (string identity, two namespaces) |
+| RS-2 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Wrong voice, silently — say -v <unknown> exits 0 and speaks the default while Name() reports the bogus name; … |
+| RS-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Wrong voice in the wrong role silently (string identity, two namespaces) |
 | RS-2 |  | `severe-alerts-modals/01-objectives/objectives.md` | Two colour schemes collide (tape per severity, modal per category) |
 | RS-2 |  | `severe-alerts-modals/08-reports/discover-report.md` | Tape (per-severity) vs modal (per-category) colour schemes collide |
 | RS-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | Two colour schemes collide |
@@ -687,8 +690,8 @@ each one's best mention (0.19.6 D-50).
 | RS-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-4 raises the stakes on injection |
 | RS-3 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A mocked ON AIR drifts from the real audio state while the swap gate depends on it |
 | RS-3 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A mocked ON AIR drifts from real audio state |
-| RS-3 |  | `multi-voice-support/02-analysis/risk-register.md` | Alert latency on a cold install — voice() blocks under installMu for the whole download; two mutexes, one unt… |
-| RS-3 |  | `multi-voice-support/08-reports/project-brief.md` | A splice mid-broadcast — sections in different voices sounding like a bug |
+| RS-3 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Alert latency on a cold install — voice() blocks under installMu for the whole download; two mutexes, one unt… |
+| RS-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | A splice mid-broadcast — sections in different voices sounding like a bug |
 | RS-3 |  | `severe-alerts-modals/01-objectives/objectives.md` | Scope creep to a "world events browser" |
 | RS-3 |  | `severe-alerts-modals/08-reports/discover-report.md` | Scope creep to a "world events browser" |
 | RS-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Scope creep toward a "world events browser" |
@@ -699,8 +702,8 @@ each one's best mention (0.19.6 D-50).
 | RS-4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-6.6 is an unbounded hunt |
 | RS-4 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The breaking-alert message pair is split by the router, leaving the marquee stuck |
 | RS-4 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The breaking-alert message pair split by the router |
-| RS-4 |  | `multi-voice-support/02-analysis/risk-register.md` | Broadcast cache and generation model assume one voice — segment-only cache key, global gen, s.prev, {{voice}}… |
-| RS-4 |  | `multi-voice-support/08-reports/project-brief.md` | Config drift across OS/versions with no migration |
+| RS-4 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Broadcast cache and generation model assume one voice — segment-only cache key, global gen, s.prev, {{voice}}… |
+| RS-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Config drift across OS/versions with no migration |
 | RS-4 |  | `severe-alerts-modals/01-objectives/objectives.md` | w/ctrl+s eaten by tmux/stty ixon outside the app |
 | RS-4 |  | `severe-alerts-modals/08-reports/discover-report.md` | Key eaten by tmux/stty ixon |
 | RS-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | ctrl+s swallowed by terminal/tmux (XOFF) on some setups |
@@ -709,8 +712,8 @@ each one's best mention (0.19.6 D-50).
 | RS-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | FR-1 and FR-3 are wide refactors carrying hazard information |
 | RS-5 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A dense service area multiplies fetch load until the client throttles |
 | RS-5 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A dense service area multiplies fetch load |
-| RS-5 |  | `multi-voice-support/02-analysis/risk-register.md` | A splice instead of a hand-over, or a double hand-over (the gen-based one plus the scripted one) |
-| RS-5 |  | `multi-voice-support/08-reports/project-brief.md` | Scope — tones, hand-over scripts, a full maritime report and a Radio UI redesign are all in (MVS-D-3/4/5/6) |
+| RS-5 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | A splice instead of a hand-over, or a double hand-over (the gen-based one plus the scripted one) |
+| RS-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Scope — tones, hand-over scripts, a full maritime report and a Radio UI redesign are all in (MVS-D-3/4/5/6) |
 | RS-5 |  | `severe-alerts-modals/01-objectives/objectives.md` | Per-tick rebuild × six tables |
 | RS-5 |  | `severe-alerts-modals/08-reports/discover-report.md` | Per-tick rebuild × six tables |
 | RS-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Per-tick modal rebuild × six tables |
@@ -721,8 +724,8 @@ each one's best mention (0.19.6 D-50).
 | RS-6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | New — a gate reported green over a failed step |
 | RS-6 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The settings split leaks or loses a value on upgrade |
 | RS-6 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The settings split leaks or loses a value |
-| RS-6 |  | `multi-voice-support/02-analysis/risk-register.md` | Peak RSS with several Piper processes is unmeasured; the PCM cache (40 segments flat) thrashes with several v… |
-| RS-6 |  | `multi-voice-support/08-reports/project-brief.md` | Peak RSS during takeover-over-read with two models resident |
+| RS-6 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Peak RSS with several Piper processes is unmeasured; the PCM cache (40 segments flat) thrashes with several v… |
+| RS-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Peak RSS during takeover-over-read with two models resident |
 | RS-6 |  | `severe-alerts-modals/01-objectives/objectives.md` | Source mismatch across tabs / dishonest counts |
 | RS-6 |  | `severe-alerts-modals/08-reports/discover-report.md` | Source mismatch / dishonest counts |
 | RS-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Source mismatch across tabs |
@@ -732,15 +735,15 @@ each one's best mention (0.19.6 D-50).
 | RS-7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md` | New — an unexplained intermittent failure in the broadcast completion path |
 | RS-7 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A sparse town inside the radius is excluded by the cap and the operator cannot tell why |
 | RS-7 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A sparse town excluded by the cap, unexplained |
-| RS-7 |  | `multi-voice-support/02-analysis/risk-register.md` | Station identity wrong — no role for lead/tail; the sign-off says "the System Voice" on modern macOS; the tai… |
-| RS-7 |  | `multi-voice-support/08-reports/project-brief.md` | R6 — the broadcast path changes (per-segment voices) |
+| RS-7 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Station identity wrong — no role for lead/tail; the sign-off says "the System Voice" on modern macOS; the tai… |
+| RS-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | R6 — the broadcast path changes (per-segment voices) |
 | RS-7 |  | `severe-alerts-modals/01-objectives/objectives.md` | Duplicate rows from the id-form mismatch |
 | RS-7 |  | `severe-alerts-modals/08-reports/discover-report.md` | Duplicate rows from the id-form mismatch |
 | RS-7 |  | `watchpost-cli/08-reports/discover-report.md` | Harmonization semantics |
 | RS-7 |  | `watchpost-cli/08-reports/project-brief.md` | Multi-provider harmonization semantics |
 | RS-8 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | Broadcaster becomes a third breakpoint implementation |
 | RS-8 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A third breakpoint implementation |
-| RS-8 |  | `multi-voice-support/02-analysis/risk-register.md` | Config drift across OS and versions — no migration; a single string cannot round-trip |
+| RS-8 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Config drift across OS and versions — no migration; a single string cannot round-trip |
 | RS-8 |  | `severe-alerts-modals/01-objectives/objectives.md` | Re-parse churn from retained prose |
 | RS-8 |  | `severe-alerts-modals/08-reports/discover-report.md` | Re-parse churn from retained prose |
 | RS-8 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | M8/M9 budgets don't close |
@@ -748,191 +751,191 @@ each one's best mention (0.19.6 D-50).
 | RS-8 |  | `watchpost-cli/08-reports/project-brief.md` | Performance under many locations / animation / radio |
 | RS-9 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | A hyper-local radius starves the station. A 3-mile radius could admit one location and few alerts |
 | RS-9 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | A hyper-local radius starves the station |
-| RS-9 |  | `multi-voice-support/02-analysis/risk-register.md` | Setup's flat single-screen form does not fit a role tree + tones + previews + download progress |
+| RS-9 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Setup's flat single-screen form does not fit a role tree + tones + previews + download progress |
 | RS-9 |  | `severe-alerts-modals/01-objectives/objectives.md` | Hidden second modal state (esc/esc) drifting from Q6 exclusivity |
 | RS-9 |  | `severe-alerts-modals/08-reports/discover-report.md` | Hidden second modal state (esc/esc) |
 | RS-9 |  | `watchpost-cli/08-reports/project-brief.md` | Dependency version drift (the reference CLI pins older charm versions) |
 | RS-10 | 0.16.0 | `0.16.0-broadcaster-ui/01-objectives/requirements.md` | The location-set bound is new work with no precedent. Nothing today bounds which locations may exist; the fen… |
 | RS-10 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/discover-report.md` | The location bound has no precedent |
-| RS-10 |  | `multi-voice-support/02-analysis/risk-register.md` | Preview over a live broadcast, undecked ×6 roles |
+| RS-10 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Preview over a live broadcast, undecked ×6 roles |
 | RS-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Location-path superseded alerts shown twice |
 | RS-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Location-path superseded alerts shown twice |
 | RS-10 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Alert miss/staleness harms trust ("worse than none") |
 | RS-10 |  | `watchpost-cli/08-reports/discover-report.md` | Alert trust |
 | RS-10 |  | `watchpost-cli/08-reports/project-brief.md` | Alert safety / trust |
-| RS-11 |  | `multi-voice-support/02-analysis/risk-register.md` | Maritime report: stale age, partial blocks, units, length, and the CWF text (MVS-D-14) adding a long product … |
+| RS-11 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Maritime report: stale age, partial blocks, units, length, and the CWF text (MVS-D-14) adding a long product … |
 | RS-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Fixed dark tints on a light-background terminal (served today via ModalTone(dark=false), sgr.go:189-194; d.da… |
 | RS-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Fixed dark tints on a light-background terminal (served today) |
 | RS-11 |  | `watchpost-cli/08-reports/discover-report.md` | Watermarks |
 | RS-11 |  | `watchpost-cli/08-reports/project-brief.md` | No-watermark enforcement |
-| RS-12 |  | `multi-voice-support/02-analysis/risk-register.md` | Compose signature churn — 8 positional params → 10, reworked by two batches at once |
+| RS-12 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Compose signature churn — 8 positional params → 10, reworked by two batches at once |
 | RS-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Accessibility regression — glyph-dense mock without ASCII forms; six tints with no bg contrast gate |
 | RS-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Accessibility regression (glyph-dense mock; no bg contrast gate) |
 | RS-12 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Volunteer-stream ToS action against watchpost |
 | RS-12 |  | `watchpost-cli/08-reports/discover-report.md` | Volunteer-stream ToS |
-| RS-13 |  | `multi-voice-support/02-analysis/risk-register.md` | Tone semantics — a burst mixing classes; two-class products; the severe read gains a tone it never had; a pre… |
+| RS-13 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Tone semantics — a burst mixing classes; two-class products; the severe read gains a tone it never had; a pre… |
 | RS-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | Empty / low-signal modal — the normal day shows few or no events; the 500 cap may never engage |
 | RS-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty / low-signal modal on a normal day |
 | RS-13 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Open-Meteo non-commercial clause conflicts with future distribution |
 | RS-13 |  | `watchpost-cli/08-reports/discover-report.md` | Open-Meteo non-commercial |
-| RS-14 |  | `multi-voice-support/02-analysis/risk-register.md` | Golden churn — removing the [V] control re-flows the control row and moves every frame golden; the declset pi… |
+| RS-14 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Golden churn — removing the [V] control re-flows the control row and moves every frame golden; the declset pi… |
 | RS-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | Narrow-terminal truncation |
 | RS-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | Narrow-terminal truncation |
 | RS-14 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Glyph-width drift breaks layouts |
 | RS-14 |  | `watchpost-cli/08-reports/discover-report.md` | Glyph-width drift |
-| RS-15 |  | `multi-voice-support/02-analysis/risk-register.md` | Scope — roles, seams, maritime, tones, a Radio UI redesign and a Setup redesign in one release |
+| RS-15 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Scope — roles, seams, maritime, tones, a Radio UI redesign and a Setup redesign in one release |
 | RS-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Metric baselines wrong — K2D "∞" overstated for weather events |
 | RS-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Metric baselines wrong (K2D "∞") |
 | RS-15 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Fire-zone user on delayed HMS misses fast fire |
 | RS-15 |  | `watchpost-cli/08-reports/discover-report.md` | HMS latency in fire zones |
-| RS-16 |  | `multi-voice-support/02-analysis/risk-register.md` | R6 — the broadcast path changes structurally |
+| RS-16 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | R6 — the broadcast path changes structurally |
 | RS-16 |  | `severe-alerts-modals/01-objectives/objectives.md` | Warning suppression via references — a crafted or malformed alert can mark a live warning superseded |
 | RS-16 |  | `severe-alerts-modals/08-reports/discover-report.md` | Warning suppression via crafted references |
 | RS-16 |  | `watchpost-cli/03-architecture-design/risk-register-pxi.md` | Hostile stream input exploits decoder |
 | RS-16 |  | `watchpost-cli/08-reports/discover-report.md` | Attacker-controlled audio input (hostile stream → archived decoder) |
-| RS-17 |  | `multi-voice-support/02-analysis/risk-register.md` | macOS voice identity is unstable — duplicate Aman/Tara engines; Enhanced/Premium under the same name |
+| RS-17 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | macOS voice identity is unstable — duplicate Aman/Tara engines; Enhanced/Premium under the same name |
 | RS-17 |  | `severe-alerts-modals/01-objectives/objectives.md` | Feed prose reaching the terminal unstripped on the reused [A] path |
 | RS-17 |  | `severe-alerts-modals/08-reports/discover-report.md` | Feed prose reaching the terminal unstripped (pre-existing) |
-| RS-18 |  | `multi-voice-support/02-analysis/risk-register.md` | Untrusted names reach the frame and the voice — a config-supplied voice name (13 fields in 0.14.0) is display… |
-| RS-19 |  | `multi-voice-support/02-analysis/risk-register.md` | Setup overflows at 80×24 today — modalMax = 12 rows, the form ≥ 19, no scroll for modalSetup, the focus mark … |
+| RS-18 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Untrusted names reach the frame and the voice — a config-supplied voice name (13 fields in 0.14.0) is display… |
+| RS-19 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Setup overflows at 80×24 today — modalMax = 12 rows, the form ≥ 19, no scroll for modalSetup, the focus mark … |
 | RS-19 |  | `watchpost-cli/03-architecture-design/architecture.md` | charm.land vanity-domain outage breaks builds |
-| RS-20 |  | `multi-voice-support/02-analysis/risk-register.md` | The hand-over inherits "broken script = silence" — an override typo turns the hand-over into the splice FR-5 … |
+| RS-20 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | The hand-over inherits "broken script = silence" — an override typo turns the hand-over into the splice FR-5 … |
 | RS-20 |  | `watchpost-cli/03-architecture-design/architecture.md` | Single-assembler throughput/GC churn at 25 loc |
-| RS-21 |  | `multi-voice-support/02-analysis/risk-register.md` | A rebound voice key breaks startup — term.Merge keeps unknown actions; a reassigned V errors "bound to both" … |
+| RS-21 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | A rebound voice key breaks startup — term.Merge keeps unknown actions; a reassigned V errors "bound to both" … |
 | RS-21 |  | `watchpost-cli/03-architecture-design/architecture.md` | KeyMap runtime-swap complexity (D-15 amendment never risk-rated) |
-| RS-22 |  | `multi-voice-support/02-analysis/risk-register.md` | A downgrade's first save drops the role tables — load→edit→save through the 0.13.0 struct discards unknown ke… |
-| RS-23 |  | `multi-voice-support/02-analysis/risk-register.md` | Resident Piper has no completion signal with output_file, no per-utterance cancel, no shutdown owner (red-tea… |
+| RS-22 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | A downgrade's first save drops the role tables — load→edit→save through the 0.13.0 struct discards unknown ke… |
+| RS-23 | 0.14.0 | `multi-voice-support/02-analysis/risk-register.md` | Resident Piper has no completion signal with output_file, no per-utterance cancel, no shutdown owner (red-tea… |
 
 ## OQ
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| OQ-1 |  | `multi-voice-support/08-reports/project-brief.md` | Ratify the problem statement — Candidate A (by ear) or B (character) |
+| OQ-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Ratify the problem statement — Candidate A (by ear) or B (character) |
 | OQ-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Where do details come from |
 | OQ-1 |  | `watchpost-cli/08-reports/project-brief.md` | MVP cut |
 | OQ-1 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Scope of third_party/go-studs and tools/ |
-| OQ-2 |  | `multi-voice-support/08-reports/project-brief.md` | Version |
+| OQ-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Version |
 | OQ-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | What the modal lists |
 | OQ-2 |  | `watchpost-cli/08-reports/project-brief.md` | Geographic scope |
 | OQ-2 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Profiling hook in the shipped binary |
-| OQ-3 |  | `multi-voice-support/08-reports/project-brief.md` | Where assignment lives |
+| OQ-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Where assignment lives |
 | OQ-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Colour rule |
 | OQ-3 |  | `watchpost-cli/08-reports/project-brief.md` | Charm stack version |
 | OQ-3 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Keep PID 67943 as the 24 h "before" baseline |
-| OQ-4 |  | `multi-voice-support/08-reports/project-brief.md` | Maritime report scope |
+| OQ-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report scope |
 | OQ-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | Sort |
 | OQ-4 |  | `watchpost-cli/08-reports/project-brief.md` | go-studs dependency |
 | OQ-4 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Metric unit |
-| OQ-5 |  | `multi-voice-support/08-reports/project-brief.md` | Per-product tones |
+| OQ-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Per-product tones |
 | OQ-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Drill-down |
 | OQ-5 |  | `watchpost-cli/08-reports/project-brief.md` | City disambiguation |
 | OQ-5 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Numeric targets |
-| OQ-6 |  | `multi-voice-support/08-reports/project-brief.md` | Hand-over |
+| OQ-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Hand-over |
 | OQ-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Category set + order |
 | OQ-6 |  | `watchpost-cli/08-reports/project-brief.md` | Alert latency ≤ 60s |
 | OQ-6 |  | `watchpost-performance-quality-pass/08-reports/plan-report.md` | Exclusion list (§0.9) |
 | OQ-6 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | UX nits found in-pass |
-| OQ-7 |  | `multi-voice-support/08-reports/project-brief.md` | [V] once roles exist |
+| OQ-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | [V] once roles exist |
 | OQ-7 |  | `severe-alerts-modals/08-reports/project-brief.md` | Narration wording (R-8) |
 | OQ-7 |  | `watchpost-cli/08-reports/project-brief.md` | Audio playback |
 | OQ-7 |  | `watchpost-performance-quality-pass/08-reports/plan-report.md` | Release cadence |
 | OQ-7 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Release cadence |
-| OQ-8 |  | `multi-voice-support/08-reports/project-brief.md` | Two-voice minimum |
+| OQ-8 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Two-voice minimum |
 | OQ-8 |  | `severe-alerts-modals/08-reports/project-brief.md` | Version |
 | OQ-8 |  | `watchpost-cli/08-reports/project-brief.md` | Config/key storage |
 | OQ-8 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | How long is "long-run" for M1 |
-| OQ-9 |  | `multi-voice-support/08-reports/project-brief.md` | Fresh install default |
+| OQ-9 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Fresh install default |
 | OQ-9 |  | `severe-alerts-modals/08-reports/project-brief.md` | Fold the modal memo in; perf lens |
 | OQ-9 |  | `watchpost-cli/08-reports/project-brief.md` | Harmonization policy |
 | OQ-9 |  | `watchpost-performance-quality-pass/08-reports/project-brief.md` | Should the report path (and the fetch fan-out generally) be in scope? |
-| OQ-10 |  | `multi-voice-support/01-objectives/objectives.md` | Radio UI redesign |
-| OQ-10 |  | `multi-voice-support/08-reports/project-brief.md` | Radio UI redesign — the player's control row without [V]; the voice chip (R-10); the freed key |
+| OQ-10 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Radio UI redesign |
+| OQ-10 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Radio UI redesign — the player's control row without [V]; the voice chip (R-10); the freed key |
 | OQ-10 |  | `severe-alerts-modals/01-objectives/objectives.md` | Warnings/Watches: national only or the union with tracked-location products? |
 | OQ-10 |  | `severe-alerts-modals/08-reports/discover-report.md` | Warnings/Watches population |
 | OQ-10 |  | `severe-alerts-modals/08-reports/project-brief.md` | Warnings/Watches tab population — national curated set only, or the union with every warning/watch product ca… |
 | OQ-10 |  | `watchpost-cli/08-reports/project-brief.md` | Playlist (R-10) |
-| OQ-11 |  | `multi-voice-support/08-reports/project-brief.md` | Tone presets |
+| OQ-11 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Tone presets |
 | OQ-11 |  | `severe-alerts-modals/01-objectives/objectives.md` | Advisories / Statements with an empty watchlist |
 | OQ-11 |  | `severe-alerts-modals/08-reports/discover-report.md` | Empty-watchlist tabs |
 | OQ-11 |  | `severe-alerts-modals/08-reports/project-brief.md` | Where do Special Weather Statements and Advisories sit when the tracked-location list is empty (fresh install… |
 | OQ-11 |  | `watchpost-cli/08-reports/project-brief.md` | Fire/evac v1 source |
-| OQ-12 |  | `multi-voice-support/01-objectives/objectives.md` | Maritime order in the broadcast |
-| OQ-12 |  | `multi-voice-support/08-reports/discover-report.md` | Maritime order in the broadcast |
-| OQ-12 |  | `multi-voice-support/08-reports/project-brief.md` | Maritime report order in the broadcast (after weather, before fire?) and its absence line |
+| OQ-12 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Maritime order in the broadcast |
+| OQ-12 | 0.14.0 | `multi-voice-support/08-reports/discover-report.md` | Maritime order in the broadcast |
+| OQ-12 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report order in the broadcast (after weather, before fire?) and its absence line |
 | OQ-12 |  | `severe-alerts-modals/01-objectives/objectives.md` | Opening tab |
 | OQ-12 |  | `severe-alerts-modals/08-reports/discover-report.md` | Opening tab |
 | OQ-12 |  | `severe-alerts-modals/08-reports/project-brief.md` | Opening tab: always Warnings, or the category of the most recent breaking event? |
 | OQ-12 |  | `watchpost-cli/08-reports/project-brief.md` | Terminal minimums |
-| OQ-13 |  | `multi-voice-support/01-objectives/objectives.md` | A burst mixing classes |
-| OQ-13 |  | `multi-voice-support/08-reports/project-brief.md` | A burst mixing classes |
+| OQ-13 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | A burst mixing classes |
+| OQ-13 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | A burst mixing classes |
 | OQ-13 |  | `severe-alerts-modals/01-objectives/objectives.md` | Long NWS prose |
 | OQ-13 |  | `severe-alerts-modals/08-reports/discover-report.md` | Long NWS prose |
-| OQ-14 |  | `multi-voice-support/01-objectives/objectives.md` | Lead and sign-off |
-| OQ-14 |  | `multi-voice-support/08-reports/project-brief.md` | Lead and sign-off |
+| OQ-14 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Lead and sign-off |
+| OQ-14 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Lead and sign-off |
 | OQ-14 |  | `severe-alerts-modals/01-objectives/objectives.md` | ctrl+s XOFF exposure |
 | OQ-14 |  | `severe-alerts-modals/08-reports/discover-report.md` | ctrl+s exposure |
-| OQ-15 |  | `multi-voice-support/01-objectives/objectives.md` | Spoken coastal-waters forecast |
-| OQ-15 |  | `multi-voice-support/08-reports/project-brief.md` | Spoken coastal-waters forecast |
+| OQ-15 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Spoken coastal-waters forecast |
+| OQ-15 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Spoken coastal-waters forecast |
 | OQ-15 |  | `severe-alerts-modals/01-objectives/objectives.md` | Storm names in narration too |
 | OQ-15 |  | `severe-alerts-modals/08-reports/discover-report.md` | Names in narration |
-| OQ-16 |  | `multi-voice-support/01-objectives/objectives.md` | Two-class products |
-| OQ-16 |  | `multi-voice-support/08-reports/project-brief.md` | Two-class products |
+| OQ-16 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Two-class products |
+| OQ-16 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Two-class products |
 | OQ-16 |  | `severe-alerts-modals/01-objectives/objectives.md` | Per-class detail structs vs flat Event |
 | OQ-16 |  | `severe-alerts-modals/08-reports/discover-report.md` | Per-class vs flat detail |
-| OQ-17 |  | `multi-voice-support/01-objectives/objectives.md` | Preview while on air |
-| OQ-17 |  | `multi-voice-support/08-reports/project-brief.md` | Preview while on air |
+| OQ-17 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Preview while on air |
+| OQ-17 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Preview while on air |
 | OQ-17 |  | `severe-alerts-modals/01-objectives/objectives.md` | Retained-set cap + wording |
 | OQ-17 |  | `severe-alerts-modals/08-reports/discover-report.md` | Cap + wording |
 | OQ-17 |  | `watchpost-cli/02-analysis/tier2-synthesis.md` | "Yes - keep repo private" — repo private until go-studs distribution decided; SHIP gate added. |
-| OQ-18 |  | `multi-voice-support/01-objectives/objectives.md` | Resident Piper in 0.14.0 |
-| OQ-18 |  | `multi-voice-support/08-reports/project-brief.md` | Resident Piper process |
+| OQ-18 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Resident Piper in 0.14.0 |
+| OQ-18 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Resident Piper process |
 | OQ-18 |  | `watchpost-cli/02-analysis/tier2-synthesis.md` | "Defer to 0.2" — v0.1 stdout = --json/--report-only, exit 0/1/2. |
-| OQ-19 |  | `multi-voice-support/01-objectives/objectives.md` | The freed V key |
-| OQ-19 |  | `multi-voice-support/08-reports/discover-report.md` | The freed V key |
+| OQ-19 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The freed V key |
+| OQ-19 | 0.14.0 | `multi-voice-support/08-reports/discover-report.md` | The freed V key |
 | OQ-19 |  | `watchpost-cli/02-analysis/tier2-synthesis.md` | "Yes" — HMS keyless default + WFIGS + optional FIRMS key prompted for fire-zone locations. |
-| OQ-20 |  | `multi-voice-support/01-objectives/objectives.md` | Setup's save drops hand-written comments |
-| OQ-20 |  | `multi-voice-support/08-reports/discover-report.md` | Setup's save drops hand-written comments |
-| OQ-21 |  | `multi-voice-support/01-objectives/objectives.md` | Maritime wording |
-| OQ-21 |  | `multi-voice-support/08-reports/discover-report.md` | Maritime wording |
+| OQ-20 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Setup's save drops hand-written comments |
+| OQ-20 | 0.14.0 | `multi-voice-support/08-reports/discover-report.md` | Setup's save drops hand-written comments |
+| OQ-21 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Maritime wording |
+| OQ-21 | 0.14.0 | `multi-voice-support/08-reports/discover-report.md` | Maritime wording |
 
 ## PD
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
 | PD-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | FR-2 splits into two families. DISCOVER treated producer/consumer completeness as one mechanism with one work… |
-| PD-1 |  | `multi-voice-support/01-objectives/director-requirements.md` | Stub or build station identity, service area and ON AIR / STANDBY (S-1) — only if the seam is load-bearing fo… |
-| PD-1 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | Stub or build station identity, service area, ON AIR / STANDBY? |
-| PD-1 |  | `multi-voice-support/08-reports/discover-report-director.md` | Stub or build station identity, service area, ON AIR / STANDBY |
-| PD-1 |  | `multi-voice-support/08-reports/plan-report-director.md` | Build a running state for Observer's own reason; nothing for callsign; service area already exists and DR-13 … |
+| PD-1 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Stub or build station identity, service area and ON AIR / STANDBY (S-1) — only if the seam is load-bearing fo… |
+| PD-1 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | Stub or build station identity, service area, ON AIR / STANDBY? |
+| PD-1 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Stub or build station identity, service area, ON AIR / STANDBY |
+| PD-1 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | Build a running state for Observer's own reason; nothing for callsign; service area already exists and DR-13 … |
 | PD-1 |  | `watchpost-cli/03-architecture-design/architecture.md` | Wrap Option-C roots in internal/? |
 | PD-2 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | The closed-set population is 27 sets and 50 default arms, not the 26 and 48 estimated |
-| PD-2 |  | `multi-voice-support/01-objectives/director-requirements.md` | Standby vs. line-by-line rendering. The charter makes standby first-class ("get that report ready … so we can… |
-| PD-2 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | Standby vs. line-by-line — RESOLVED by measurement |
-| PD-2 |  | `multi-voice-support/08-reports/discover-report-director.md` | Standby vs. line-by-line rendering — the charter and S-5 disagree about an audible gap |
-| PD-2 |  | `multi-voice-support/08-reports/plan-report-director.md` | Resolved by measurement — pre-build the card; leave audio look-ahead alone (it already exists) |
+| PD-2 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Standby vs. line-by-line rendering. The charter makes standby first-class ("get that report ready … so we can… |
+| PD-2 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | Standby vs. line-by-line — RESOLVED by measurement |
+| PD-2 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Standby vs. line-by-line rendering — the charter and S-5 disagree about an audible gap |
+| PD-2 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | Resolved by measurement — pre-build the card; leave audio look-ahead alone (it already exists) |
 | PD-2 |  | `watchpost-cli/03-architecture-design/architecture.md` | diffs[] in v0.1 schema (red-team simplify list said default-cut; T-F′ diff view needs the view, not the JSON … |
 | PD-3 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | BUILD is planned as batches, not as 2–5 minute tasks |
-| PD-3 |  | `multi-voice-support/01-objectives/director-requirements.md` | An interruption that outlasts the report's validity. Resumption is mid-sentence with no staleness rule, but w… |
-| PD-3 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | An interruption that outlasts the report's validity |
-| PD-3 |  | `multi-voice-support/08-reports/discover-report-director.md` | An interruption that outlasts the report's validity |
-| PD-3 |  | `multi-voice-support/08-reports/plan-report-director.md` | Implement the staleness check; window 15 min, ratified. Observer cannot reach the case; Broadcaster can |
+| PD-3 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | An interruption that outlasts the report's validity. Resumption is mid-sentence with no staleness rule, but w… |
+| PD-3 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | An interruption that outlasts the report's validity |
+| PD-3 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | An interruption that outlasts the report's validity |
+| PD-3 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | Implement the staleness check; window 15 min, ratified. Observer cannot reach the case; Broadcaster can |
 | PD-3 |  | `watchpost-cli/03-architecture-design/architecture.md` | Dual golden systems (AI-6) |
 | PD-4 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | platform/closedset is deferred; the triage leads. Revision 1 made the helper B1 and the triage B2 |
-| PD-4 |  | `multi-voice-support/01-objectives/director-requirements.md` | How the Operator helps the Composer compose (S-7) — the Composer owns report contents, but the human wants so… |
-| PD-4 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | How the Operator helps the Composer compose |
-| PD-4 |  | `multi-voice-support/08-reports/discover-report-director.md` | How the Operator helps the Composer compose |
-| PD-4 |  | `multi-voice-support/08-reports/plan-report-director.md` | No Director seam — the Composer reads config; the Director does not relay it |
+| PD-4 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | How the Operator helps the Composer compose (S-7) — the Composer owns report contents, but the human wants so… |
+| PD-4 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | How the Operator helps the Composer compose |
+| PD-4 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | How the Operator helps the Composer compose |
+| PD-4 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | No Director seam — the Composer reads config; the Director does not relay it |
 | PD-4 |  | `watchpost-cli/03-architecture-design/architecture.md` | Height breakpoints |
 | PD-5 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | FR-1.1, FR-1.3 and FR-1.4 gain a batch (B2). Revision 1 scheduled none of them |
-| PD-5 |  | `multi-voice-support/01-objectives/director-requirements.md` | Renaming director → mastercontrol, with the ticker cue as its explicit responsibility. Proposed, awaiting rat… |
-| PD-5 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | The rename — RESOLVED by the architecture |
-| PD-5 |  | `multi-voice-support/08-reports/discover-report-director.md` | Renaming director → mastercontrol, with the ticker cue as its explicit responsibility |
-| PD-5 |  | `multi-voice-support/08-reports/plan-report-director.md` | Resolved by the architecture — a split, not a rename. Director owns the Lineup; mastercontrol is the survivin… |
+| PD-5 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | Renaming director → mastercontrol, with the ticker cue as its explicit responsibility. Proposed, awaiting rat… |
+| PD-5 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | The rename — RESOLVED by the architecture |
+| PD-5 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | Renaming director → mastercontrol, with the ticker cue as its explicit responsibility |
+| PD-5 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | Resolved by the architecture — a split, not a rename. Director owns the Lineup; mastercontrol is the survivin… |
 | PD-6 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | FR-6.4 moves from B7 to B3 |
-| PD-6 |  | `multi-voice-support/01-objectives/director-requirements.md` | A Broadcaster service-radius cap (~150 mi, FRS/GMRS/ham) — floated at T-1, not ruled. |
-| PD-6 |  | `multi-voice-support/03-architecture-design/plan-decisions.md` | A Broadcaster service-radius cap (~150 mi) |
-| PD-6 |  | `multi-voice-support/08-reports/discover-report-director.md` | A Broadcaster service-radius cap (~150 mi) |
-| PD-6 |  | `multi-voice-support/08-reports/plan-report-director.md` | Defer to Broadcaster |
+| PD-6 | 0.14.0 | `multi-voice-support/01-objectives/director-requirements.md` | A Broadcaster service-radius cap (~150 mi, FRS/GMRS/ham) — floated at T-1, not ruled. |
+| PD-6 | 0.14.0 | `multi-voice-support/03-architecture-design/plan-decisions.md` | A Broadcaster service-radius cap (~150 mi) |
+| PD-6 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | A Broadcaster service-radius cap (~150 mi) |
+| PD-6 | 0.14.0 | `multi-voice-support/08-reports/plan-report-director.md` | Defer to Broadcaster |
 | PD-7 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | FR-6.5 moves from B7 to B5 |
 | PD-8 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/plan-report.md` | FR-10.3 is not parallel; it lands in B5 |
 
@@ -1066,7 +1069,7 @@ each one's best mention (0.19.6 D-50).
 | D-1 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | 0.19.5; 0.19.4 left free for a hotfix |
 | D-1 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What 0.19.6 re-architects. modes/tty (31,346 lines, 39,637 of tests, 88 files) and app (20,184 lines, 28,477 … |
 | D-1 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the split, under four principles |
-| D-1 |  | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
+| D-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
 | D-1 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Fold the identity-guard commit 17e40d4 into 0.18.0 or ship alone |
 | D-1 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 'watchpost-0.19.0' + 'go-giro-data' / LEVEL-1; SEV-0; FULL GIT; FULL DOCS; FULL REPORTS; FULL DIAGRAMS; FULL … |
 | D-1 |  | `severe-alerts-modals/05-debugging/debug-log.md` | PTY journey flaked: a substring expected on screen was never re-sent |
@@ -1082,7 +1085,7 @@ each one's best mention (0.19.6 D-50).
 | D-2 | 0.19.6 | `0.19.6-re-architecting/02-analysis/lens-AS-app-seams.md` | happens inside one package |
 | D-2 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Asked with D-1: option B. |
 | D-2 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the arbiter's dissolving in scope where it conforms (superseded by D-11) |
-| D-2 |  | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
+| D-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Critical |
 | D-2 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Branch name |
 | D-2 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data: visibility and licence |
 | D-2 |  | `severe-alerts-modals/05-debugging/debug-log.md` | esc then w did nothing on a real pty |
@@ -1096,7 +1099,7 @@ each one's best mention (0.19.6 D-50).
 | D-3 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | five lens agents; every finding checked against the code |
 | D-3 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Asked with D-1: option C. |
 | D-3 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | Charm not re-implemented |
-| D-3 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-3 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Scope and sequencing |
 | D-3 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | How go-tuiMaps' changes run |
 | D-3 |  | `severe-alerts-modals/05-debugging/debug-log.md` | A takeover collided with an event read mid-render |
@@ -1109,7 +1112,7 @@ each one's best mention (0.19.6 D-50).
 | D-4 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | brief approved, M2 stretched: 80 / 90 / 140 KB a beat |
 | D-4 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | How 0.19.6 is classified. It moves about 51,500 lines of code and 68,000 of tests in the two packages that ca… |
 | D-4 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | LEVEL-1, SEV-0, the full directive set |
-| D-4 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-4 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Posture |
 | D-4 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.0's scope and order |
 | D-4 |  | `severe-alerts-modals/05-debugging/debug-log.md` | A test fake closed a channel twice under -race |
@@ -1124,7 +1127,7 @@ each one's best mention (0.19.6 D-50).
 | D-5 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | DEF-1 and DEF-2 fixed in batch 1 |
 | D-5 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Whether the local, git-ignored CLAUDE.md's session-start step 6 (CLAUDE.md:35-48) now names 0.19.6's required… |
 | D-5 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | CLAUDE.md unchanged until PLAN |
-| D-5 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-5 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Directive set |
 | D-5 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Branch names |
 | D-5 |  | `severe-alerts-modals/05-debugging/debug-log.md` | Requested tints (#886800 / #7D8800) failed the AA gate (2.9 / 2.2:1) |
@@ -1137,7 +1140,7 @@ each one's best mention (0.19.6 D-50).
 | D-6 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | metric temperatures all say "degrees Celsius" |
 | D-6 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | How DISCOVER surveys modes/tty and app. 362 of their 363 test files are in-package (white-box), so a move bre… |
 | D-6 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | lens agents over one computed graph, reconciled into one package map |
-| D-6 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-6 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-6 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Problem statement |
 | D-6 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Whose problem anchors the MUF work: (A) the Broadcaster operator relaying on amateur HF, (B) any HF operator … |
 | D-6 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The alert module read one row behind the tables after a lookup (Ridgecrest for Escondido) |
@@ -1150,7 +1153,7 @@ each one's best mention (0.19.6 D-50).
 | D-7 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | the voice's name drops its language suffix |
 | D-7 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Given with D-6, unasked: how the lenses' disagreements reach the HUM LEAD. |
 | D-7 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the agent dispositions disagreements before presenting |
-| D-7 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-7 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-7 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Most common use case |
 | D-7 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Lock the two problem statements as drafted |
 | D-7 |  | `severe-alerts-modals/05-debugging/debug-log.md` | "No tail after Vista's fire report" (UAT) |
@@ -1163,7 +1166,7 @@ each one's best mention (0.19.6 D-50).
 | D-8 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | Setup uses snapshot.PlaceID |
 | D-8 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Whether feature/re-architecting's history is rewritten. The lenses' commit (1f9a34e7, pushed) carried, in thr… |
 | D-8 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the branch history rewritten to remove a leaked path |
-| D-8 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-8 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-8 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Scale bounds (host overrides) |
 | D-8 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-1's metrics: M1 reach agreement, M2 answerable from the station, M3 told when it closes, G1 station cost, … |
 | D-8 |  | `severe-alerts-modals/05-debugging/debug-log.md` | TestEventReadIsSuspendedByABreakingTakeover flaked under -race (≈1 in 10 package runs) |
@@ -1178,7 +1181,7 @@ each one's best mention (0.19.6 D-50).
 | D-9 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | an unknown [radio] mode is refused at load |
 | D-9 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Whether the map's package move (package-map.md §2, step 2b; C-1) is in 0.19.6. Step 2a moves the map's state … |
 | D-9 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the map's 2a and 2b both in |
-| D-9 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-9 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-9 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Radar source |
 | D-9 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-2's metrics: M4 path agreement, M5 answerable without leaving, M5b the same in words (no picture), G1 shar… |
 | D-9 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The severe window's frame budget rose +700 allocs after round 4 |
@@ -1191,7 +1194,7 @@ each one's best mention (0.19.6 D-50).
 | D-10 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | go-studs stays behind platform/render, enforced |
 | D-10 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | When the P10 ledger changes the split forces are ratified (C-13; TG-5, lens-TG-tooling-gates.md:204-224). 16 … |
 | D-10 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | P10's re-key table ratified at PLAN exit, new floors at BUILD exit |
-| D-10 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-10 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-10 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Radar loops |
 | D-10 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | What anchors go-giro-data's brief: (A) host requirements from watchpost's DISCOVER, fidelity to KC2G as its m… |
 | D-10 |  | `severe-alerts-modals/05-debugging/debug-log.md` | make p10 red after small edits |
@@ -1204,7 +1207,7 @@ each one's best mention (0.19.6 D-50).
 | D-11 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | an ID index; new citations name the release |
 | D-11 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Whether D-2 proper is outside 0.19.6 (C-10; RM-2, RM-3, RM-6). Every step of it changes what is heard: Observ… |
 | D-11 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | nothing of D-2 in 0.19.6; D-2 proper is 0.19.7 |
-| D-11 |  | `multi-voice-support/08-reports/red-team-discover.md` | Important |
+| D-11 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Important |
 | D-11 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Structure across the two repositories |
 | D-11 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Lock go-giro-data's problem statement (PS-G) as drafted; its claim about "the maps published today" checked i… |
 | D-11 |  | `severe-alerts-modals/05-debugging/debug-log.md` | The 80×24 frame ran to 25 lines |
@@ -1215,7 +1218,7 @@ each one's best mention (0.19.6 D-50).
 | D-12 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | all-caps headlines for contracts only, in code the pass touches |
 | D-12 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | 0.19.5's REFLECT recommendation 3 (../../0.19.5-quality-pass/08-reports/reflect-report.md:147-150): whether w… |
 | D-12 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the floor scan; go 1.26.11 in batch 0 |
-| D-12 |  | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
+| D-12 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-12 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Macro phase 1 / 2 boundary |
 | D-12 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PS-G's metrics: G-M1 free to build on, G-M2 reproducible, G-M3 fidelity (held-out ionosondes, KC2G a second r… |
 | D-12 |  | `severe-alerts-modals/08-reports/project-brief.md` | Version 0.13.0 |
@@ -1225,7 +1228,7 @@ each one's best mention (0.19.6 D-50).
 | D-13 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | the narration arbiter is renamed arbiter |
 | D-13 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The project brief (../01-objectives/project-brief.md): its problem statement; metrics M1 to M7 for the four p… |
 | D-13 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the brief approved; A-1 to A-8 stand |
-| D-13 |  | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
+| D-13 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-13 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Standing rule: no code in PLAN |
 | D-13 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | REFLECT recommendation 4: a minor-ruling class |
 | D-13 |  | `severe-alerts-modals/08-reports/project-brief.md` | Modal memo folded in; performance lens standing at every phase |
@@ -1235,7 +1238,7 @@ each one's best mention (0.19.6 D-50).
 | D-14 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | NewDashboard built from grouped helpers |
 | D-14 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | How a test that crosses a new package boundary may change (DISCOVER red team fork 1; RR F1, CQ F-15, BQ 4.1, … |
 | D-14 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | a test crossing a new boundary reads the same value through production API, proved by the same killers |
-| D-14 |  | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
+| D-14 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-14 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Codify D-13 as an executable check |
 | D-14 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Close #18, #23, #9, #24 now with evidence comments, or through the 0.19.0 release PR. Evidence: #18 domains/r… |
 | D-14 |  | `watchpost-cli/08-reports/project-brief.md` | Project structure: Option C (domain-first + thin platform; modes read only platform/snapshot; app/ compositio… |
@@ -1244,7 +1247,7 @@ each one's best mention (0.19.6 D-50).
 | D-15 | 0.19.5 | `0.19.5-quality-pass/08-reports/discover-report.md` | the atlas shows as-built diagrams only |
 | D-15 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Where the memo guard's engine lives once the console moves, and P10-09 (DISCOVER red team fork 2; CQ F-1). pe… |
 | D-15 | 0.19.6 | `0.19.6-re-architecting/08-reports/discover-report.md` | the memo guard's engine in one test-support package, its unsafe and reflect one ratified P10-09 row |
-| D-15 |  | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
+| D-15 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Minor |
 | D-15 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Map key |
 | D-15 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.0's scope beyond MUF, the accessibility carry-over and #12: add F-174 (the Broadcaster's own map), F-187… |
 | D-15 |  | `watchpost-cli/08-reports/project-brief.md` | Keybindings hot-swappable, not locked; only ?=help fixed |
@@ -2238,137 +2241,137 @@ each one's best mention (0.19.6 D-50).
 |---|---|---|---|
 | A-1 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | Names: the record is 06_docs/02_features/0.19.5-quality-pass/, the work branch feature/quality-pass, cut from… |
 | A-1 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Names: the record is 06_docs/02_features/0.19.6-re-architecting/, the work branch feature/re-architecting, cu… |
-| A-1 |  | `multi-voice-support/01-objectives/objectives.md` | Every voice speaks at 22 050 Hz |
-| A-1 |  | `multi-voice-support/08-reports/project-brief.md` | Role model + resolution — the role tree, inheritance, the config shape (additive keys under [radio]; voice st… |
-| A-1 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | The ctrl+d window's tail is unreachable by any key at 24 rows, at every width, in a release build. All nav ro… |
-| A-1 |  | `multi-voice-support/08-reports/red-team-discover.md` | High |
+| A-1 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Every voice speaks at 22 050 Hz |
+| A-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Role model + resolution — the role tree, inheritance, the config shape (additive keys under [radio]; voice st… |
+| A-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The ctrl+d window's tail is unreachable by any key at 24 rows, at every width, in a release build. All nav ro… |
+| A-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-1 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Rulings are numbered per project from D-1; 0.18.0's are cited "0.18.0 D-n"; a decision binding more than one … |
 | A-1 |  | `severe-alerts-modals/08-reports/project-brief.md` | Field inventory per source — exactly what each feed carries that the parsers drop (the COV denominator) |
 | A-1 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Updated = publish time; a dead source republishes with a fresh stamp; a calm day freezes it |
 | A-2 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | P10 written down (JR-10): 06_docs/code-standards.md gains a section with one paragraph per P10 rule: what it … |
 | A-2 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep finds its killers after a release. make mutant-verdicts reads the last killers from 06_docs/mutants… |
-| A-2 |  | `multi-voice-support/01-objectives/objectives.md` | All six Piper models are 63 201 294 bytes |
-| A-2 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Per-section voices inside one broadcast |
-| A-2 |  | `multi-voice-support/08-reports/project-brief.md` | Per-section voices in one broadcast — voice in the cache key, per-segment voice at render, the Handoff line a… |
-| A-2 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | debugContent is a fixed 84 and does not shrink, so floatModalFooter re-wraps at 66-69 and the prose double-wr… |
-| A-2 |  | `multi-voice-support/08-reports/red-team-discover.md` | High |
+| A-2 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | All six Piper models are 63 201 294 bytes |
+| A-2 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Per-section voices inside one broadcast |
+| A-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Per-section voices in one broadcast — voice in the cache key, per-segment voice at render, the Handoff line a… |
+| A-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | debugContent is a fixed 84 and does not shrink, so floatModalFooter re-wraps at 66-69 and the prose double-wr… |
+| A-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-2 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | watchpost's branch carries the 0.18.0 REFLECT record (four doc files from feature/map-drawing) on top of main… |
 | A-2 |  | `severe-alerts-modals/08-reports/project-brief.md` | Population + de-dup — pre-cap fetched sets per source; union with tracked-location alerts; de-dup by NWS ID; … |
 | A-2 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-4 gauge / NFR-7 / NFR-10 untraced |
-| A-2.1 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Where the voice attaches |
-| A-2.2 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Generation counter, rate lock, StartSource |
-| A-2.3 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Handoff today, and the scripted hand-over |
-| A-2.4 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Every place a voice name is spoken or displayed |
-| A-2.5 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Render-ahead and concurrency |
-| A-2.6 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Composition order, and where maritime slots (OQ-12) |
+| A-2.1 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Where the voice attaches |
+| A-2.2 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Generation counter, rate lock, StartSource |
+| A-2.3 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Handoff today, and the scripted hand-over |
+| A-2.4 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Every place a voice name is spoken or displayed |
+| A-2.5 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Render-ahead and concurrency |
+| A-2.6 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Composition order, and where maritime slots (OQ-12) |
 | A-3 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The program's shape as built (D-15, JR-6): a current "shape of the program" diagram goes in a new docs/archit… |
 | A-3 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The baseline sweep (0.19.5 REFLECT recommendation 1). Run on main at e57afeaf before any code moves, with the… |
-| A-3 |  | `multi-voice-support/01-objectives/objectives.md` | Piper 2023.11.14 loads the model once and reads utterances line by line from stdin |
-| A-3 |  | `multi-voice-support/02-analysis/voice-architecture.md` | The narration seam |
-| A-3 |  | `multi-voice-support/08-reports/project-brief.md` | Narration seam — role on the speaker; render/tone resolving by role; the tone's rate from the role's voice; c… |
-| A-3 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | The 10-second auto-close is a hard timeout on the app's only station-tuning control — cfg.TuneRelay has exact… |
-| A-3 |  | `multi-voice-support/08-reports/red-team-discover.md` | High |
+| A-3 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Piper 2023.11.14 loads the model once and reads utterances line by line from stdin |
+| A-3 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | The narration seam |
+| A-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Narration seam — role on the speaker; render/tone resolving by role; the tone's rate from the role's voice; c… |
+| A-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The 10-second auto-close is a hard timeout on the app's only station-tuning control — cfg.TuneRelay has exact… |
+| A-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | High |
 | A-3 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's first feature folder is 06_docs/02_features/go-giro-data/ |
 | A-3 |  | `severe-alerts-modals/08-reports/project-brief.md` | Modal plumbing — one modalSevere state hosting two views (table ↔ record) with the esc/esc rule; how modalAle… |
 | A-3 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-1 fetch-count test vacuous |
-| A-3.1 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Call chains and the minimal seam |
-| A-3.2 |  | `multi-voice-support/02-analysis/voice-architecture.md` | The tone |
-| A-3.3 |  | `multi-voice-support/02-analysis/voice-architecture.md` | The arbiter is unchanged by roles |
-| A-3.4 |  | `multi-voice-support/02-analysis/voice-architecture.md` | Everything that assumes one voice — the [V] removal inventory (MVS-D-3) |
+| A-3.1 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Call chains and the minimal seam |
+| A-3.2 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | The tone |
+| A-3.3 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | The arbiter is unchanged by roles |
+| A-3.4 | 0.14.0 | `multi-voice-support/02-analysis/voice-architecture.md` | Everything that assumes one voice — the [V] removal inventory (MVS-D-3) |
 | A-4 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | DR-6 without a wording change: the alert window travels as a time.Duration from the domain row to the read, a… |
 | A-4 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The lenses' shared graph (D-6). A scratch tool built on go/packages with full type information writes, for ap… |
-| A-4 |  | `multi-voice-support/01-objectives/objectives.md` | A resident Piper process holds ~120–200 MB RSS |
-| A-4 |  | `multi-voice-support/02-analysis/piper-and-platform.md` | Piper cost |
-| A-4 |  | `multi-voice-support/08-reports/project-brief.md` | Piper cost (perf lens) — pre-install of assigned voices (R-9); whether a long-lived piper process per voice r… |
-| A-4 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | Two spoken scripts say "press W in Watchpost"; W does nothing — the binding is "w". For a non-sighted listene… |
-| A-4 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-4 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | A resident Piper process holds ~120–200 MB RSS |
+| A-4 | 0.14.0 | `multi-voice-support/02-analysis/piper-and-platform.md` | Piper cost |
+| A-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Piper cost (perf lens) — pre-install of assigned voices (R-9); whether a long-lived piper process per voice r… |
+| A-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | Two spoken scripts say "press W in Watchpost"; W does nothing — the binding is "w". For a non-sighted listene… |
+| A-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-4 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's ignore and attribute files are trimmed copies of go-tuiMaps'; its local harness config (untrac… |
 | A-4 |  | `severe-alerts-modals/08-reports/project-brief.md` | go-studs table fit for the mock (spaced headers, focus marks, numbering, rail) within the scrub/patch constra… |
 | A-4 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Parse memo + Keep fields are ruling-driven, deletable |
 | A-5 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | Test helpers: the 13 copies of f64-style pointer helpers become new(v) (go 1.26), and the equalStrings/has/in… |
 | A-5 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Nine lenses, not five (D-6's licence). D-6's five (TS, seams in modes/tty; AS, seams in app; RX, the regressi… |
-| A-5 |  | `multi-voice-support/01-objectives/objectives.md` | The location's Marine block is non-nil iff the location is coastal per any of the four providers |
-| A-5 |  | `multi-voice-support/08-reports/project-brief.md` | UI — the Setup group ("Radio / Correspondents": the role tree, the tones); removing the [V] chooser; the Radi… |
-| A-5 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | Non-ASCII furniture survives --ascii in four windows that have no --ascii scan: │ ×10 and ─ ×98 in Location D… |
-| A-5 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-5 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The location's Marine block is non-nil iff the location is coastal per any of the four providers |
+| A-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | UI — the Setup group ("Radio / Correspondents": the role tree, the tones); removing the [V] chooser; the Radi… |
+| A-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | Non-ASCII furniture survives --ascii in four windows that have no --ascii scan: │ ×10 and ─ ×98 in Location D… |
+| A-5 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-5 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-giro-data's public README stub and GitHub description: "Ionospheric MUF and foF2 maps for Go map hosts (in… |
 | A-5 |  | `severe-alerts-modals/08-reports/project-brief.md` | Colour tokens — ~~a theme-independent Blue sibling to TickerRedBG/OrangeBG/YellowBG~~ (v1.2.0: wrong — Ticker… |
 | A-5 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | 30 tasks vs a 13-task two-tab slice |
 | A-6 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | follow-ups.md (DC-3, DC-10): closed rows are deleted per the file's own rule, with any measurement worth keep… |
 | A-6 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-6's question miscounted the mutants (found by lens RX, RX-1). It said 255 anchor in the two packages (145 m… |
-| A-6 |  | `multi-voice-support/01-objectives/objectives.md` | say -v <unknown> exits 0 on current macOS |
-| A-6 |  | `multi-voice-support/08-reports/project-brief.md` | Maritime report — content from the marine snapshot (buoy obs, tides, currents), script parts, absence line, i… |
-| A-6 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | say -v <unknown> exits 0 on current macOS |
+| A-6 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Maritime report — content from the marine snapshot (buoy obs, tides, currents), script parts, absence line, i… |
+| A-6 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-6 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | propagation-overlays/00-REQUIRED-READING.md written, in 0.18.0's shape: where things are, and the rules that … |
 | A-6 |  | `severe-alerts-modals/08-reports/project-brief.md` | Performance & resource (standing lens) — memo design (R-10) across the modal family; open-modal per-tick cost… |
 | A-6 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | Empty tabs still render on a calm day |
 | A-7 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The checks that let things drift (stream F): SN-02 extended to types, values and struct fields (DC-1, JR-2); … |
 | A-7 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | P10 cadence and the pilot (D-10; TG-5). make p10 runs at the end of every 0.19.6 batch and its figures go in … |
-| A-7 |  | `multi-voice-support/01-objectives/objectives.md` | The System Voice sentinel cannot be named on modern macOS |
-| A-7 |  | `multi-voice-support/08-reports/project-brief.md` | Tones — one owner; per-class presets (Warnings · Watches · Advisories/Statements · Quakes · Tropical), their … |
-| A-7 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-7 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | The System Voice sentinel cannot be named on modern macOS |
+| A-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Tones — one owner; per-class presets (Warnings · Watches · Advisories/Statements · Quakes · Tropical), their … |
+| A-7 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-7 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps v0.3.0's branch is feature/propagation-fields, cut from main (d1c4d5e) with v0.2.0's REFLECT, rele… |
 | A-7 |  | `severe-alerts-modals/08-reports/project-brief.md` | Location sort key readiness (deferred sort) — distance to the default location given HasPoint=false zone-only… |
 | A-7 |  | `severe-alerts-modals/08-reports/red-team-plan.md` | NFR-7/NFR-10 trace rows |
 | A-8 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | DR-11: the four domain files that import platform/render only to sanitise text call platform/plaintext direct… |
 | A-8 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What 0.19.7 takes as "any other deferred changes" (D-11). D-2 proper, as RM-6's five steps, with RM-1's table… |
-| A-8 |  | `multi-voice-support/01-objectives/objectives.md` | No coastal-waters forecast text is fetched today |
-| A-8 |  | `multi-voice-support/02-analysis/piper-and-platform.md` | Platform parity (macOS) |
-| A-8 |  | `multi-voice-support/08-reports/project-brief.md` | Platform parity — the macOS say voice set vs the Piper catalogue; portability of per-role names; the ear test… |
-| A-8 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-8 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | No coastal-waters forecast text is fetched today |
+| A-8 | 0.14.0 | `multi-voice-support/02-analysis/piper-and-platform.md` | Platform parity (macOS) |
+| A-8 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md` | Platform parity — the macOS say voice set vs the Piper catalogue; portability of per-role names; the ear test… |
+| A-8 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-8 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The independent routes to the fallback's tables (a climatology fitted from NOAA GloTEC's public-domain archiv… |
 | A-9 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | Screenshots (DC-5): the agent does not run the live app (the Open-Meteo quota), so the HUM LEAD retakes docs/… |
 | A-9 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The baseline record committed and pinned (red team H-1, H-5). 06_docs/mutants/verdicts/since-v0.19.5.log, A-3… |
-| A-9 |  | `multi-voice-support/01-objectives/objectives.md` | Every question in Setup is on one screen with a flat focus |
-| A-9 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-9 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md` | Every question in Setup is on one screen with a flat focus |
+| A-9 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-9 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The acknowledgement (D-46) is recorded as seen in watchpost's config with the version of its wording; it show… |
 | A-10 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | Timing-sensitive tests (RN-9, RN-10): propMsgs decides "an immediate ask" by the command's type, not a 200 ms… |
 | A-10 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | C-4, C-5 and C-8, the package map's choices the record promised as A-rows (red team DQ-3, H-13, CQ F-11). C-4… |
-| A-10 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-10 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-10 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correcting D-28's question (E-3): "a 120 mi radius is about 190 km across" should read about 193 km in radius… |
 | A-11 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | How BUILD runs: batches are numbered "0.19.5 batch N"; stream A's pins land before the code they cover change… |
 | A-11 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The re-vet's list is derived (red team RR F11, CQ F-19; C-12). A batch's scoped sweep covers the mutants whos… |
-| A-11 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-11 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-11 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The evidence behind D-38 to D-40 (scripts, the request log with headers, the passes past D-38 as burst_rest.p… |
 | A-12 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The plan red team's corrections (D-20), carried into the plan: a batch map of 15 full-gate batches with the r… |
 | A-12 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Batch 0's additions (the red team). Beyond package-map.md §4's twelve: a gate that fails when a golden under … |
-| A-12 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-12 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-12 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | (withdrawn by D-113) "Allowed hosts" is struck from the fetcher's promise (go-ionomaps R-5.1); the propagatio… |
 | A-13 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The comment rules, defined and ordered (DV-3, DV-4, JM-1, JM-2, JM-11): D-12's and A-2's text in code-standar… |
 | A-13 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The order of work (red team X-3). Batch 0; RM slices 1 and 3, with RC-7's and JN-5's doc errors fixed there (… |
-| A-13 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-13 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-13 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps L-4.2's tolerance: the terminator within 0.5° of latitude of NOAA's published solar-position algor… |
 | A-14 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The nets, made honest (RR-2 to RR-4, RR-7 to RR-12, RR-14 to RR-16, DV-5, DV-10, JM-8, JM-14): RN-1's pins ru… |
 | A-14 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What the new packages may be called (red team CQ F-12, DQ-18). No package is named kit, util or for another m… |
-| A-14 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-14 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-14 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | NFR-2 is folded into NFR-1 (citing go-ionomaps R-8.1); FR-4.5's three duplicated tests and its "headers are r… |
 | A-15 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The memos, guarded on their inputs (RR-6, RR-17, JM-7, DV-11): every Q4 guard perturbs the inputs the frame r… |
 | A-15 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The record's figures corrected (red team DQ-8, H-10, H-15, DQ-7). modes/tty has 1,084 Test functions and Test… |
-| A-15 |  | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
+| A-15 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Medium |
 | A-15 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Stale follow-ups re-dated: F-191 to F-194, F-196 to F-198 and F-205 "after MUF" (D-4, D-63); F-195 and F-200 … |
 | A-16 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | D-14's shape (RR-5, JM-4): the grouped Settings fields move into three embedded, unexported structs (mapChoic… |
 | A-16 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Follow-ups (red team BQ 3.1, H-11). F-22 is closed: the guard it asks for exists (modes/tty/one_band_writer_t… |
-| A-16 |  | `multi-voice-support/08-reports/red-team-discover.md` | Tone table pre-empts OQ-16; no default class; a no-op switch |
+| A-16 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Tone table pre-empts OQ-16; no default class; a no-op switch |
 | A-16 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The reviewers' notes for rounds 1 and 2 are committed as 08-reports/reviewer-notes/round-1.md and round-2.md,… |
 | A-17 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The rest of the red team's gaps (DV-7, DV-8, JM-3, JM-5, JM-6, JM-10, JM-13, JM-15, RR-11, RR-13): the junior… |
 | A-17 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The reviewers' deletions (red team CQ F-7 to F-9, RR). Kept: C-11's partial move in each move commit, because… |
-| A-17 |  | `multi-voice-support/08-reports/red-team-discover.md` | FR-12's numbers untestable and inconsistent |
+| A-17 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | FR-12's numbers untestable and inconsistent |
 | A-17 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correcting D-61's premise (E-8): watchpost already embeds GeoNames cities15000 (domains/locations/geodata/ind… |
 | A-18 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | A P10 density floor written by 0.19.0 D-277's procedure: tools/gateoracle's row stated no floor and fired on … |
 | A-18 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The package map settled (red team DQ-2, H-13, CQ F-3, BQ 3.4). 02-analysis/package-map.md is SETTLED as the s… |
-| A-18 |  | `multi-voice-support/08-reports/red-team-discover.md` | [V] references outside FR-4 (help, hint, README, docs) |
+| A-18 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | [V] references outside FR-4 (help, hint, README, docs) |
 | A-18 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | "Best bands now" for the Observer answers the near-vertical area within 400 km of the selected place; from th… |
 | A-19 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | A P10 density floor written by 0.19.0 D-277's procedure: platform/plaintext's row stated no floor and fired o… |
 | A-19 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-16's figure corrected (design AP-3). livePipelines.mu is locked in 25 sections in 5 files (app/bedrelay.go … |
-| A-19 |  | `multi-voice-support/08-reports/red-team-discover.md` | FR-5 unsatisfiable for the sentinel |
+| A-19 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | FR-5 unsatisfiable for the sentinel |
 | A-19 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | FR-2.8 (never the bare word "band" on the console) is dropped: no propagation text is on the console after D-… |
 | A-20 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The console's railed table rows are kept in its memo with the spans, console work under D-22 ("Keep 140, add … |
 | A-20 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The names (A-14; designs CK-10, MS-11, AP-11). modes/tty/internal/frame (the kit: the parts of a frame both s… |
-| A-20 |  | `multi-voice-support/08-reports/red-team-discover.md` | Stale rows in the ratified brief |
+| A-20 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | Stale rows in the ratified brief |
 | A-20 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | FR-4.8's claim across instances is dropped: with no background fetching (D-76), one object per process is eno… |
 | A-21 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | D-11 as built (A-13 refined): a citation is new when its package carried no such ID at the merge-base with ma… |
 | A-21 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The console seam's shape (design CK). The kit is TS-4's 41-declaration closure, 25 exported names and 5 metho… |
-| A-21 |  | `multi-voice-support/08-reports/red-team-discover.md` | FR-10 serves the on-screen user |
+| A-21 | 0.14.0 | `multi-voice-support/08-reports/red-team-discover.md` | FR-10 serves the on-screen user |
 | A-21 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-74's schedule of routine closures lives in the reference chart (FR-1.15: the hours today each band is expec… |
 | A-22 | 0.19.5 | `0.19.5-quality-pass/02-analysis/rulings.md` | The relay replay's chips name their own change (Q9.3, JM-8): the walkthrough's proof found that a picker miss… |
 | A-22 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The map seam's shape (design MS). In 2a Dashboard embeds an unexported mapModel, so no assertion and no memo-… |
@@ -2558,23 +2561,24 @@ each one's best mention (0.19.6 D-50).
 | A-107 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The journey's reference screen is the settled one; A-102's reading of step 5 corrected. Run 47242944149 (e4b7… |
 | A-107 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.3 (O2), the agent's choices carrying out FR-7 and D-360 to D-365, batched for the HUM LEAD's veto: (1) t… |
 | A-108 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep's macOS job installs GNU make. Run 47242991377, D-39's first dispatch on e4b7c9b0: the eight Linux … |
+| A-109 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | M4 on the new layout, graded, and its doc findings fixed (D-29; 08-reports/m4-b9.md). A fresh blind reviewer … |
 
 ## F
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
 | F-1 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/red-team-discover.md` | Says "four siblings"; the report proved five and did not correct the row |
-| F-1 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 6 Save owners over config.toml. Unchanged. |
+| F-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 6 Save owners over config.toml. Unchanged. |
 | F-01 |  | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
 | F-1 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-1 |  | `watchpost-performance-quality-pass/04-development/follow-ups.md` | The RECENT / SEARCHED table "loads slower, and all at once": the empty state shows for a few seconds before t… |
-| F-2 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 3 classifiers over the same product strings. Its user-visible half is fixed (MVS-D-57); the architectur… |
+| F-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Still 3 classifiers over the same product strings. Its user-visible half is fixed (MVS-D-57); the architectur… |
 | F-2 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-2 |  | `watchpost-performance-quality-pass/04-development/follow-ups.md` | Some locations "no longer default to a Nearest Relay" (Carlsbad, Vista, Lone Pine, Coachella, then Temecula, … |
-| F-3 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | app/release.go still declares no snapshot.Provider. Unchanged. |
+| F-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | app/release.go still declares no snapshot.Provider. Unchanged. |
 | F-3 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-4 |  | `follow-ups.md` | The [S] window builds its tables 3–4× per render (modalWidth → statusWidth → statusBlocks, then again for the… |
-| F-4 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | Allocation pins exist for the frame, the severe window and Setup — none for [S], the most expensive window. U… |
+| F-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Allocation pins exist for the frame, the severe window and Setup — none for [S], the most expensive window. U… |
 | F-4 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-05 |  | `severe-alerts-modals/08-reports/red-team-build.md:33` | Mentioned: R3-F-01..06 — Test gaps (zone index 1; poke test blind; no content-change control; no guard-vs-fee… |
 | F-5 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
@@ -2587,16 +2591,16 @@ each one's best mention (0.19.6 D-50).
 | F-10 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/red-team-discover.md` | Fixed in 0.14.0 (1abf27d), carried open through two releases |
 | F-10 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-11 |  | `follow-ups.md` | A degraded host is no longer negative-cached, so a provider stuck in 5xx gets the full retry ladder on every … |
-| F-11 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | Unchanged; deliberate, and the failureMemo is still the only brake. |
+| F-11 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Unchanged; deliberate, and the failureMemo is still the only brake. |
 | F-11 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
-| F-12 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | 648 attribution stamps in non-test Go, not the ~200 reported. Worse than recorded; still no live symptom. |
+| F-12 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | 648 attribution stamps in non-test Go, not the ~200 reported. Worse than recorded; still no live symptom. |
 | F-12 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-13 |  | `follow-ups.md` | go-studs upstream candidates: a configurable gutter start on DataTableRow (gutterBefore is hardcoded i >= 3),… |
-| F-13 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | Unchanged — both go-studs workarounds still live in status_table.go. |
+| F-13 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | Unchanged — both go-studs workarounds still live in status_table.go. |
 | F-13 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
-| F-14 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | TestRecastHandsOverMidSegmentAtTheSameSpot still present (in domains/radio/synth, not app as the row implied)… |
+| F-14 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | TestRecastHandsOverMidSegmentAtTheSameSpot still present (in domains/radio/synth, not app as the row implied)… |
 | F-14 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
-| F-15 |  | `multi-voice-support/08-reports/red-team-build-round2.md` | No lint target in the Makefile. Unchanged. |
+| F-15 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round2.md` | No lint target in the Makefile. Unchanged. |
 | F-15 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
 | F-16 |  | `follow-ups.md` | A new headline waits for its lane's tape to wrap. Each lane parks its scroll offset when the rotation leaves … |
 | F-16 |  | `watchpost-cli/08-reports/red-team-build.md` | Business |
@@ -2605,11 +2609,11 @@ each one's best mention (0.19.6 D-50).
 | F-19 |  | `follow-ups.md` | A cancellation is filed away from what it cancels. A Severe Weather Statement follows up an active warning an… |
 | F-20 |  | `follow-ups.md` | The severe window's category heading was removed, and could earn its place back. It read Advisories — 14 acti… |
 | F-21 |  | `follow-ups.md` | A ctrl+d diagnostics window — and the injection half is a SEPARATE feature with the opposite shipping answer.… |
-| F-21b |  | `multi-voice-support/04-development/director-build-log.md` | the injector, and a P10 exemption awaiting ratification (2026-09-05) |
+| F-21b | 0.14.0 | `multi-voice-support/04-development/director-build-log.md` | the injector, and a P10 exemption awaiting ratification (2026-09-05) |
 | F-22 |  | `follow-ups-closed.md` | The band's "one owner" rule is structural and nothing enforces it. D-1/T2.3 hold that only mastercontrol writ… |
 | F-23 |  | `follow-ups.md` | A listener's own weather station as an observation source. The Lone Pine defect is the business case: a locat… |
 | F-24 |  | `follow-ups.md` | A MASTHEAD to cover the resumption gap. Coming back ON AIR from standby, the first card has to be composed an… |
-| F-25 |  | `multi-voice-support/04-development/director-build-log.md:2024` | Mentioned: F-25 WAS A DUPLICATE OF F-14, found when the race gate hit it a third time. The output is captured… |
+| F-25 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:2024` | Mentioned: F-25 WAS A DUPLICATE OF F-14, found when the race gate hit it a third time. The output is captured… |
 | F-26 |  | `follow-ups.md` | A "STOP ALL" control — return Observer to no active reads or relays. Raised by the HUM LEAD while ruling the … |
 | F-27 |  | `follow-ups.md` | Inter-card transitions. SCRIPTS WRITTEN AND PINNED (transition/resume, transition/masthead, a3c495b); the WIR… |
 | F-28 |  | `quality-observations.md` | closed by a test, not a session — and the first version of it proved nothing (2026-09-06) |
@@ -2620,23 +2624,23 @@ each one's best mention (0.19.6 D-50).
 | F-33 |  | `follow-ups.md` | RULED 2026-09-08 (HUM LEAD), and the ruling reframes the row rather than answering it. A relay fault is the O… |
 | F-34 |  | `follow-ups-closed.md` | ANSWERED 2026-09-07 (0.15.0 B2, FR-1.4) — BY MEASUREMENT, AND THE ANSWER IS NO LOCK. The row is accurate and … |
 | F-35 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/discover-report.md:235` | Mentioned: 80. A hard-wrapped string is being re-wrapped. F-35 describes this as an 80-column problem; it |
-| F-36 |  | `multi-voice-support/04-development/director-build-log.md:2222` | Mentioned: (the window is entirely inaudible) and F-36 (the ten seconds is a hard timeout on the app's only |
+| F-36 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:2222` | Mentioned: (the window is entirely inaudible) and F-36 (the ten seconds is a hard timeout on the app's only |
 | F-37 |  | `follow-ups.md` | Non-ASCII furniture survives --ascii in four windows that have no --ascii scan. │ ×10 and ─ ×98 in Location D… |
 | F-38 |  | `follow-ups.md` | Nothing verifies at the ARTIFACT level that the injector is absent. app/internal/deck/inject_test.go asserts … |
-| F-40 |  | `multi-voice-support/07-readiness/pr-body.md:82` | Mentioned: 3. F-40 — a real evacuation order and its fire were both invisible during UAT. That is a data/feed |
-| F-41 |  | `multi-voice-support/08-reports/review-report.md` | Previewing a voice in Settings gave no sign it was working — p sent the deck's progress, and its reason on fa… |
-| F-42 |  | `multi-voice-support/08-reports/review-report.md` | Details opened from a lookup was titled Location for a frame or more after enter |
-| F-43 |  | `multi-voice-support/07-readiness/pr-body.md:74` | Mentioned: 1. F-43 — a listener heard three tones with no words, once, on a live burst. Not reproduced since, |
+| F-40 | 0.14.0 | `multi-voice-support/07-readiness/pr-body.md:82` | Mentioned: 3. F-40 — a real evacuation order and its fire were both invisible during UAT. That is a data/feed |
+| F-41 | 0.14.0 | `multi-voice-support/08-reports/review-report.md` | Previewing a voice in Settings gave no sign it was working — p sent the deck's progress, and its reason on fa… |
+| F-42 | 0.14.0 | `multi-voice-support/08-reports/review-report.md` | Details opened from a lookup was titled Location for a frame or more after enter |
+| F-43 | 0.14.0 | `multi-voice-support/07-readiness/pr-body.md:74` | Mentioned: 1. F-43 — a listener heard three tones with no words, once, on a live burst. Not reproduced since, |
 | F-44 |  | `follow-ups.md` | The space read from the severe window takes 11.4 s from admit to first clip (re-measured on a clean disk, 202… |
-| F-44 |  | `multi-voice-support/08-reports/review-report.md` | The journey's whole severe-window block could not fail |
-| F-45 |  | `multi-voice-support/04-development/director-build-log.md:2272` | Mentioned: it is ticked against. The 23 are carried as F-45 and are NOT swept into a 0.14.0 ratification: |
+| F-44 | 0.14.0 | `multi-voice-support/08-reports/review-report.md` | The journey's whole severe-window block could not fail |
+| F-45 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:2272` | Mentioned: it is ticked against. The 23 are carried as F-45 and are NOT swept into a 0.14.0 ratification: |
 | F-46 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/04-development/implementation-plan.md:360` | Mentioned: ~~FR-6.1, 6.2, 6.3 landed.~~ MET. 6.2 needed no code — F-46 was closed as NOT A DEFECT |
 | F-47 |  | `follow-ups-closed.md` | --ascii survivors in the radio panel: ▶, ■, █ and ░ are hardcoded instead of taken from the glyph set. radio_… |
 | F-48 |  | `follow-ups.md` | The 0.13.0 docs/img/status.png showing an account name stays in the published history. The path is fixed at t… |
 | F-49 | 0.15.0 | `0.15.0-pre-broadcaster-ui-improvements/08-reports/build-report.md:37` | Mentioned: FR-7.2 (F-49) The cache stays at os.UserCacheDir(), ruled on a property: a cache must be disposabl… |
 | F-50 |  | `follow-ups-closed.md` | TestSourceStopsFastWhileMidSegment failed once under a full make verify, then passed 9/9 in isolation (6 plai… |
 | F-51 |  | `follow-ups-closed.md` | TestPublisherWindowFoldsAWave failed on one macOS CI leg while the OTHER leg passed on the same commit. app/p… |
-| F-52 |  | `multi-voice-support/08-reports/debrief.md:110` | Mentioned: Closed at SHIP: F-47, F-50, F-51, F-52 — three flaky or environment-bound tests, all fixed by |
+| F-52 | 0.14.0 | `multi-voice-support/08-reports/debrief.md:110` | Mentioned: Closed at SHIP: F-47, F-50, F-51, F-52 — three flaky or environment-bound tests, all fixed by |
 | F-53 |  | `follow-ups-closed.md` | CLOSED 2026-09-07 (0.15.0 B4). platform/bodymemo is the one implementation: a bounded, hash-revalidated parse… |
 | F-54 |  | `follow-ups.md` | The Code Quality red-team lens does not ask whether an operation is implemented more than once. Ten lenses ac… |
 | F-55 |  | `follow-ups.md` | Observer has no size contract below its floor: it overflows silently. At 20x5 the frame renders 57 cells wide… |
@@ -2835,39 +2839,39 @@ each one's best mention (0.19.6 D-50).
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-1 |  | `multi-voice-support/08-reports/discover-report-director.md` | 0.14.0 builds the foundation and puts Observer's radio on the Lineup; station identity / service area / ON AI… |
-| S-1 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | The injector is confirmed absent at the artifact level — built the default binary, nm shows zero Inject symbo… |
+| S-1 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | 0.14.0 builds the foundation and puts Observer's radio on the Lineup; station identity / service area / ON AI… |
+| S-1 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The injector is confirmed absent at the artifact level — built the default binary, nm shows zero Inject symbo… |
 | S-1 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Fixed, batch 58 (61 → 31 live). 61 live P10 findings, not 100 (39 exempted). 29 of them are one false edge: t… |
 | S-1 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-2 |  | `multi-voice-support/01-objectives/lineup-model.md` | The human is the Operator. Observer is inert under a second [space] today because the human is both Operator … |
-| S-2 |  | `multi-voice-support/08-reports/discover-report-director.md` | The human is the Operator; Observer's [space] stays inert; queuing is a Broadcaster concern |
-| S-2 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | WATCHPOST_DEBUG_PPROF_ADDR defeats the documented "loopback only" property. debugAddr() returns any env-suppl… |
+| S-2 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | The human is the Operator. Observer is inert under a second [space] today because the human is both Operator … |
+| S-2 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The human is the Operator; Observer's [space] stays inert; queuing is a Broadcaster concern |
+| S-2 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | WATCHPOST_DEBUG_PPROF_ADDR defeats the documented "loopback only" property. debugAddr() returns any env-suppl… |
 | S-2 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | The P10 checker now keys methods Recv.Name; ledger rows keyed by a bare method name stopped matching — 9 live… |
 | S-2 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-3 |  | `multi-voice-support/01-objectives/lineup-model.md` | A diverted alert is NOT discharged, and should not be. The alert rail is powered by the human's own alert pre… |
-| S-3 |  | `multi-voice-support/08-reports/discover-report-director.md` | A diverted alert is not discharged; the settings are the opt-in and the pre-screen is at admission |
-| S-3 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | The on-disk response cache is a fabrication path of identical fidelity in every release build, with no build … |
+| S-3 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | A diverted alert is NOT discharged, and should not be. The alert rail is powered by the human's own alert pre… |
+| S-3 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | A diverted alert is not discharged; the settings are the opt-in and the pre-screen is at admission |
+| S-3 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | The on-disk response cache is a fabrication path of identical fidelity in every release build, with no build … |
 | S-3 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Fixed, batch 58. One real 2-cycle: layerOn ↔ radarMode, bounded at depth 2 |
 | S-3 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-4 |  | `multi-voice-support/01-objectives/lineup-model.md` | A read resumes mid-sentence. A transition read may be introduced with it — "we now return to our regularly sc… |
-| S-4 |  | `multi-voice-support/08-reports/discover-report-director.md` | A read resumes mid-sentence, optionally behind a transition read; a bed ducks and normalises |
-| S-4 |  | `multi-voice-support/08-reports/red-team-build-round3.md` | config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for the Piper binary,… |
+| S-4 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | A read resumes mid-sentence. A transition read may be introduced with it — "we now return to our regularly sc… |
+| S-4 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | A read resumes mid-sentence, optionally behind a transition read; a bed ducks and normalises |
+| S-4 | 0.14.0 | `multi-voice-support/08-reports/red-team-build-round3.md` | config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for the Piper binary,… |
 | S-4 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Six loops bounded in fact, in a form the checker cannot see |
 | S-4 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-5 |  | `multi-voice-support/01-objectives/lineup-model.md` | One-ahead rendering is acceptable, and line-by-line with no pre-render at all may be enough — what the code d… |
-| S-5 |  | `multi-voice-support/08-reports/discover-report-director.md` | One-ahead rendering is acceptable; line-by-line may be enough |
+| S-5 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | One-ahead rendering is acceptable, and line-by-line with no pre-render at all may be enough — what the code d… |
+| S-5 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | One-ahead rendering is acceptable; line-by-line may be enough |
 | S-5 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Fixed: app half batch 69, tty half batch 70 (mapWorkers.cmd, reconcile; setFeed differs and stays). App half … |
 | S-5 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-6 |  | `multi-voice-support/01-objectives/lineup-model.md` | The card's fields, as the Operator must see them (below). |
-| S-6 |  | `multi-voice-support/08-reports/discover-report-director.md` | The card's field list and controls |
+| S-6 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | The card's fields, as the Operator must see them (below). |
+| S-6 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The card's field list and controls |
 | S-6 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Unit conversions (°C/°F, km/mi, m/s) in ~20 places across three layers; the km/mile constant 6×; two spoken w… |
 | S-6 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-7 |  | `multi-voice-support/01-objectives/lineup-model.md` | The Composer owns report contents. The general principle is accepted. Open follow-on: how the Operator gets s… |
-| S-7 |  | `multi-voice-support/08-reports/discover-report-director.md` | The Composer owns report contents |
+| S-7 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | The Composer owns report contents. The general principle is accepted. Open follow-on: how the Operator gets s… |
+| S-7 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The Composer owns report contents |
 | S-7 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Control components hand-built where the app's exist (the Request window's checkbox — D-147); cycleIn bypassed… |
 | S-7 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
-| S-8 |  | `multi-voice-support/01-objectives/lineup-model.md` | Fire-and-trust with a post-hoc confirmation that the cue actually happened, rather than a blocking guarantee.… |
-| S-8 |  | `multi-voice-support/08-reports/discover-report-director.md` | The cue is fire-and-trust with post-hoc confirmation |
+| S-8 | 0.14.0 | `multi-voice-support/01-objectives/lineup-model.md` | Fire-and-trust with a post-hoc confirmation that the cue actually happened, rather than a blocking guarantee.… |
+| S-8 | 0.14.0 | `multi-voice-support/08-reports/discover-report-director.md` | The cue is fire-and-trust with post-hoc confirmation |
 | S-8 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Code no production path reaches: F-24's on-air masthead, castProblems, ellipsize, colorEnabled, bedReachFor, … |
 | S-8 |  | `watchpost-cli/08-reports/red-team-build.md` | InfoSec |
 | S-9 | 0.18.0 | `observer-maps/02-analysis/w14-findings.md` | Functions past ~60 lines: handleMapKey 102, overlaysBox 96, mapFeedWith 86, geojson.walk 77, ttyConfig 74, pa… |
@@ -3088,7 +3092,7 @@ each one's best mention (0.19.6 D-50).
 | SAM-D-7 |  | `severe-alerts-modals/01-objectives/objectives.md:56` | Mentioned: FR-6 Category colours standard + theme-independent hue, tinted on the active modal substrate, mono… |
 | SAM-D-8 |  | `severe-alerts-modals/01-objectives/objectives.md:59` | Mentioned: FR-9 Browse view: total count, "Updated" stamp, per-row Declared / Expires, default sort Declared … |
 | SAM-D-9 |  | `severe-alerts-modals/01-objectives/objectives.md:54` | Mentioned: FR-4 [enter] replaces the body with the record; [esc] back to the table; second [esc] closes (R-4,… |
-| SAM-D-10 |  | `multi-voice-support/04-development/p5-build-log.md:71` | Mentioned: MVS-D-57 SAM-D-10's six-tab taxonomy, on the products it left unplaced Any product naming Warning,… |
+| SAM-D-10 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:71` | Mentioned: MVS-D-57 SAM-D-10's six-tab taxonomy, on the products it left unplaced Any product naming Warning,… |
 | SAM-D-11 |  | `severe-alerts-modals/01-objectives/objectives.md:58` | Mentioned: FR-8 Narration tail + burst closing point at the modal (R-8; wording in PLAN, SAM-D-11); the spoke… |
 | SAM-D-12 |  | `severe-alerts-modals/04-development/implementation-plan.md:12` | Mentioned: Branch: feature/severe-alerts-modals (0.13.0; SemVer minor — SAM-D-12) |
 | SAM-D-13 |  | `severe-alerts-modals/01-objectives/objectives.md:60` | Mentioned: FR-10 Modal memo for the modal family (R-10, SAM-D-13): the open modal's composed overlay string i… |
@@ -3140,86 +3144,86 @@ line elsewhere in the record. The subject is that line, which is where its conte
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| MVS-D-1 |  | `multi-voice-support/08-reports/project-brief.md:12` | problem statement A |
-| MVS-D-2 |  | `multi-voice-support/08-reports/project-brief.md:12` | Rulings MVS-D-1 problem statement A · MVS-D-2 0.14.0 · MVS-D-3 assignment lives in Setup; the [V] chooser and… |
-| MVS-D-3 |  | `multi-voice-support/08-reports/project-brief.md:12` | assignment lives in Setup; the [V] chooser and the player's Voice: System Voice control are removed and the R… |
-| MVS-D-4 |  | `multi-voice-support/08-reports/project-brief.md:12` | full maritime report (buoy observations + tides + currents) |
-| MVS-D-5 |  | `multi-voice-support/08-reports/project-brief.md:12` | per-product tones in scope |
-| MVS-D-6 |  | `multi-voice-support/01-objectives/objectives.md:43` | FR-5 Identity lines name the speaking voice. (Hand-over mechanics per red-team B-3: the hand-over is decided … |
-| MVS-D-7 |  | `multi-voice-support/08-reports/project-brief.md:12` | the two-voice minimum dropped |
-| MVS-D-8 |  | `multi-voice-support/08-reports/project-brief.md:12` | fresh install = one voice everywhere, roles opt-in |
-| MVS-D-9 |  | `multi-voice-support/08-reports/project-brief.md:12` | tones: every category is configurable to either share the Warnings / Disasters tone or use one specific to th… |
-| MVS-D-10 |  | `multi-voice-support/08-reports/project-brief.md:12` | the Radio UI / Setup mocks come from the HUM LEAD when PLAN is ready for them |
-| MVS-D-11 |  | `multi-voice-support/08-reports/project-brief.md:12` | tone presets ratified — Dual-tone (EAS-style 853+960 Hz) for Warnings & significant disasters (tornado warnin… |
-| MVS-D-12 |  | `multi-voice-support/08-reports/project-brief.md:12` | a burst mixing classes sounds ONE tone, by its highest-severity event |
-| MVS-D-13 |  | `multi-voice-support/08-reports/project-brief.md:12` | a Station role for the lead and the sign-off; the lead is always "This is the <report> for Watchpost Radio." … |
-| MVS-D-14 |  | `multi-voice-support/08-reports/project-brief.md:12` | the coastal-waters forecast is IN scope bounded to what the existing plumbing gives for free (coastal cities … |
-| MVS-D-15 |  | `multi-voice-support/08-reports/project-brief.md:12` | storm class wins over warning/watch; Winter Weather Advisory stays advisory |
-| MVS-D-16 |  | `multi-voice-support/08-reports/project-brief.md:12` | a Setup preview ducks the live broadcast, the arbiter owning the duck — and the arbiter is renamed the Statio… |
-| MVS-D-17 |  | `multi-voice-support/08-reports/project-brief.md:12` | the resident-Piper decision is deferred; HUM LEAD measures RSS at UAT on a real build (Linux has so far out-p… |
-| MVS-D-18 |  | `multi-voice-support/08-reports/project-brief.md:282` | maritime order: products → maritime → fire → seismic → tail |
-| MVS-D-19 |  | `multi-voice-support/08-reports/project-brief.md:282` | the voice action stays, default V, opens Setup at Correspondents |
-| MVS-D-20 |  | `multi-voice-support/08-reports/project-brief.md:282` | Setup's save may drop hand-written comments in 0.14.0 (keys preserved), documented |
-| MVS-D-21 |  | `multi-voice-support/08-reports/project-brief.md:282` | maritime wording as recommended for now; future preferences noted for the backlog: 12/24-hour time for displa… |
-| MVS-D-22 |  | `multi-voice-support/08-reports/project-brief.md:282` | the downgrade wording accepted — may be revisited on catastrophic issues (fewer than four humans use pre-1.0 … |
-| MVS-D-23 |  | `multi-voice-support/08-reports/project-brief.md:288` | AX-1…AX-8 ratified as recommended ("AX-all approved"); RAT-4 hand-over wording OK; the Radio panel mock suppl… |
-| MVS-D-24 |  | `multi-voice-support/08-reports/project-brief.md:289` | the on-air correspondent is dropped from the Radio panel for now (FR-10 → the [S] cast table only); the volum… |
-| MVS-D-25 |  | `multi-voice-support/08-reports/project-brief.md:290` | Single Voice ↔ Correspondent Cast is a mode ([radio] cast), assignments kept when switching |
-| MVS-D-26 |  | `multi-voice-support/08-reports/project-brief.md:290` | the tone section is a per-class mute; the "share the Warnings tone" switch (MVS-D-9) is dropped — every class… |
-| MVS-D-27 |  | `multi-voice-support/08-reports/project-brief.md:290` | a p Preview chip appears when the focus is on a voice picker |
-| MVS-D-28 |  | `multi-voice-support/08-reports/project-brief.md:290` | the classes as drawn: Significant Quakes & Disasters and Warnings separately mutable (both the dual-tone), Ma… |
-| MVS-D-29 |  | `multi-voice-support/08-reports/project-brief.md:305` | AX-1 "build the seam for all three backends" — the resident-Piper path is cut from 0.14.0, confirmed. The sea… |
-| MVS-D-30 |  | `multi-voice-support/08-reports/project-brief.md:306` | scope open for cutting — (a) the whole plan ships. Each batch is UAT-able alone, so the (b) maritime / (c) pe… |
-| MVS-D-31 |  | `multi-voice-support/08-reports/project-brief.md:307` | objectives 0 / AM-9 claimed the tones are the "default-on answer" — Candidate A stands as the locked problem;… |
-| MVS-D-32 |  | `multi-voice-support/08-reports/project-brief.md:308` | - — MVS-D-8 stands: a fresh install has one voice. No default alert voice is installed unasked (macOS free, L… |
-| MVS-D-33 |  | `multi-voice-support/07-readiness/goldens-vs-mocks.md:28` | the storm class keeps the mock's word, and it is a different thing from the |
-| MVS-D-34 |  | `multi-voice-support/08-reports/project-brief.md:310` | [M]'s meaning changes silently for a 0.13.0 listener — (a) accept, with a CHANGELOG line. Someone who muted a… |
-| MVS-D-35 |  | `multi-voice-support/04-development/implementation-plan.md:11` | (MVS-D-34) · RAT-3/5/6 ratified (MVS-D-35/36/37) · AX-7 is (B) only — no zone geometry is built (MVS-D-38) · |
-| MVS-D-36 |  | `multi-voice-support/04-development/p3-maritime-tones.md:75` | by MVS-D-21. RAT-5 is ratified as written (MVS-D-36): the wording ships as recorded; the HUM LEAD may still |
-| MVS-D-37 |  | `multi-voice-support/04-development/p3-build-log.md:34` | Three periods (SpokenPeriodsCap, RAT-6/MVS-D-37), and the cut happens on the raw text before normalisation |
-| MVS-D-38 |  | `multi-voice-support/08-reports/project-brief.md:312` | AX-7 open between (A) nearest-zone-by-geometry and (B) first nearshore block — (B) only for 0.14.0. MVS-D-14 … |
-| MVS-D-39 |  | `multi-voice-support/04-development/implementation-plan.md:12` | M3/M2/M5/M4 and AX-4's second reserved slot ratified (MVS-D-39…43) · background installs are capped at two per |
-| MVS-D-40 |  | `multi-voice-support/04-development/p4-build-log.md:113` | 2. The journey's cast step counts its own keypresses and fails above 11 (AM-18/MVS-D-40). It runs on a |
-| MVS-D-41 |  | `multi-voice-support/07-readiness/gates.md:47` | M5 FALL — every fallback row of the matrix explicit, never silent except the one legitimately silent row (AM-… |
-| MVS-D-42 |  | `multi-voice-support/08-reports/project-brief.md:304` | M4: one instrument, ambiguous between a code-path measure and a wall-clock one — two parts, one instrument: B… |
-| MVS-D-43 |  | `multi-voice-support/08-reports/project-brief.md:314` | AX-4: N ordinary slots, one reserved — two reserved slots ratified (D-R3-1): a Station Director job must neve… |
-| MVS-D-44 |  | `multi-voice-support/08-reports/project-brief.md:315` | ensureRoleVoices installs every named-and-missing Piper voice on launch, unasked — (b) a per-session cap: two… |
-| MVS-D-45 |  | `multi-voice-support/08-reports/project-brief.md:316` | NFR-7 promised golangci-lint run ./... and staticcheck ./... "at every exit" — NFR-7 is amended to the gates … |
-| MVS-D-46 |  | `multi-voice-support/08-reports/project-brief.md:317` | five open points on the Setup mock — as written in p4-ui.md - the standing mock-fidelity default. Like MVS-D-… |
-| MVS-D-47 |  | `multi-voice-support/04-development/p5-build-log.md:62` | FR-7, FR-10, FR-13, FR-14, NFR-5 and the M5 evidence row in gates.md §2 — The [S] cast table is deleted (UAT … |
-| MVS-D-48 |  | `multi-voice-support/04-development/p5-build-log.md:63` | MVS-D-26 ([M] toggles All Tones On ↔ Mute) — [M] opens Settings at the tone rows instead of toggling. A one-k… |
-| MVS-D-49 |  | `multi-voice-support/04-development/p5-build-log.md:64` | MVS-D-21 (a 12/24-hour preference is BACKLOG) — The backlog item is overturned: units and clock ship in 0.14.… |
-| MVS-D-50 |  | `multi-voice-support/04-development/p5-build-log.md:65` | NFR-8 (no trace of [V] or [T]) — [T] and the min player are gone as required. V survives as a deep-link into … |
-| MVS-D-51 |  | `multi-voice-support/04-development/p5-build-log.md:66` | The 0.9.0 deferral of R-12(b) --no-animation — The 0.9.0 rationale — "no animation exists to disable beyond t… |
-| MVS-D-52 |  | `multi-voice-support/04-development/p5-build-log.md:67` | — (new) — The hourly release check is opt-in (update_check, default off), disclosed in the README, and render… |
-| MVS-D-53 |  | `multi-voice-support/04-development/p5-build-log.md:68` | 0.13.0's decision that ticker_radius_mi scopes the tape only — The preference scopes the [w] window too. A de… |
-| MVS-D-54 |  | `multi-voice-support/01-objectives/read-order-design.md:171` | the interim ruling that a burst is read most-severe-first with a derived time bound. |
-| MVS-D-55 |  | `multi-voice-support/04-development/p5-build-log.md:69` | MVS-D-51 (--no-animation and no_animation ship) — The flag is withdrawn before it ever shipped. Frozen, the b… |
-| MVS-D-56 |  | `multi-voice-support/04-development/p5-build-log.md:70` | MVS-D-54, and the 0.14.0 release scope — 0.14.0 holds for the read-lineup redesign (01-objectives/read-order-… |
-| MVS-D-57 |  | `multi-voice-support/04-development/p5-build-log.md:71` | SAM-D-10's six-tab taxonomy, on the products it left unplaced — Any product naming Warning, Watch or Advisory… |
-| MVS-D-58 |  | `multi-voice-support/04-development/p5-build-log.md:72` | SAM-D-10 / objectives §5, which declared the Air Quality Alert not shown — An Air Quality Alert is an Advisor… |
-| MVS-D-59 |  | `multi-voice-support/04-development/p5-build-log.md:73` | SAM-D-10's six-tab taxonomy; the window's own name — A seventh category: Forecasts and Outlooks, worn as Fore… |
-| MVS-D-60 |  | `multi-voice-support/04-development/p5-build-log.md:74` | SAM-D-10, and MVS-D-57's remaining gap — The civil-emergency family is routed. A red team's sweep of the live… |
-| MVS-D-61 |  | `multi-voice-support/04-development/p5-build-log.md:75` | MVS-D-60; SAM-D-10's tab set — Emergency Orders is an eighth category and an eighth ticker lane, carrying Eva… |
-| MVS-D-62 |  | `multi-voice-support/04-development/p5-build-log.md:76` | MVS-D-61's placeholder; the 0.12.0 lane palette — Emergency Orders takes THE RED; Disasters takes purple. The… |
-| MVS-D-63 |  | `multi-voice-support/04-development/p5-build-log.md:77` | MVS-D-61's tab position; the window's category heading — Emergency leads the tab bar, left of Warnings — the … |
-| MVS-D-64 |  | `multi-voice-support/04-development/p5-build-log.md:78` | MVS-D-56; F-17 — DISCOVER APPROVED for the Station Director & the Lineup — a LEVEL-1 / SEV-0 major sub-featur… |
-| MVS-D-65 |  | `multi-voice-support/04-development/director-build-log.md:1567` | Q-D1 (T2.2); MVS-D-12's one-tone-per-burst — The tone is not the Director's, and the closed effect set does n… |
-| MVS-D-66 |  | `multi-voice-support/04-development/director-build-log.md:1568` | Q-D2 (T2.2); breakingGap — The pause between the events of a burst is ONE SECOND, and it belongs to the burst… |
-| MVS-D-67 |  | `multi-voice-support/04-development/director-build-log.md:1569` | Q-D3 (T2.2); the T2.3 / T3.1 order — One duck per RAIL DRAIN, never per card. "Duck across a burst — stays at… |
-| MVS-D-68 |  | `multi-voice-support/04-development/director-build-log.md:1570` | Q-D4 (T2.2) — Not an architectural gap: the executor marks the read, at the moment it mints Finished. "The au… |
-| MVS-D-69 |  | `multi-voice-support/04-development/director-build-log.md:1152` | No tone on a [space] read. "<tone> is used for ticker notification to grab the users attention. When a user p… |
-| MVS-D-70 |  | `multi-voice-support/04-development/director-build-log.md:1153` | The bed dips to 15 %, from 25 %. "still loud enough to be distracting, now loud enough for me to know it's st… |
-| MVS-D-71 |  | `multi-voice-support/04-development/director-build-log.md:1536` | the per-lane floor is retired on the merits, not by omission |
-| MVS-D-72 |  | `multi-voice-support/04-development/director-build-log.md:1486` | the burst's pause structure, and T3.3's pre-build pulled forward |
-| MVS-D-73 |  | `multi-voice-support/04-development/director-build-log.md:1455` | a severity tie is broken by the louder tone |
-| MVS-D-74 |  | `multi-voice-support/04-development/director-build-log.md:1332` | [space] on the reading row pauses and resumes it. A different row ends the running read and starts that one —… |
-| MVS-D-75 |  | `multi-voice-support/04-development/director-build-log.md:1333` | Closing the window stops the read, and a read cut short is not marked as read, because it was not heard |
-| MVS-D-76 |  | `multi-voice-support/04-development/director-build-log.md:2213` | the relay-fault window |
-| MVS-D-77 |  | `multi-voice-support/03-architecture-design/director-architecture.md:3` | CORRECTED BY role-model.md (MVS-D-77, HUM LEAD 2026-09-04). Three things below are |
-| MVS-D-78 |  | `multi-voice-support/03-architecture-design/role-model.md:147` | STANDBY — MVS-D-78 |
-| MVS-D-79 |  | `multi-voice-support/01-objectives/README-director-handoff.md:7` | 0.14.0 held for it under MVS-D-56; MVS-D-79 (HUM LEAD 2026-09-05) DEFERS THE SETTING to post-Broadcaster and … |
-| MVS-D-80 |  | `multi-voice-support/04-development/director-build-log.md:2225` | the inter-card transition rule |
+| MVS-D-1 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | problem statement A |
+| MVS-D-2 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | Rulings MVS-D-1 problem statement A · MVS-D-2 0.14.0 · MVS-D-3 assignment lives in Setup; the [V] chooser and… |
+| MVS-D-3 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | assignment lives in Setup; the [V] chooser and the player's Voice: System Voice control are removed and the R… |
+| MVS-D-4 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | full maritime report (buoy observations + tides + currents) |
+| MVS-D-5 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | per-product tones in scope |
+| MVS-D-6 | 0.14.0 | `multi-voice-support/01-objectives/objectives.md:43` | FR-5 Identity lines name the speaking voice. (Hand-over mechanics per red-team B-3: the hand-over is decided … |
+| MVS-D-7 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | the two-voice minimum dropped |
+| MVS-D-8 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | fresh install = one voice everywhere, roles opt-in |
+| MVS-D-9 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | tones: every category is configurable to either share the Warnings / Disasters tone or use one specific to th… |
+| MVS-D-10 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | the Radio UI / Setup mocks come from the HUM LEAD when PLAN is ready for them |
+| MVS-D-11 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | tone presets ratified — Dual-tone (EAS-style 853+960 Hz) for Warnings & significant disasters (tornado warnin… |
+| MVS-D-12 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | a burst mixing classes sounds ONE tone, by its highest-severity event |
+| MVS-D-13 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | a Station role for the lead and the sign-off; the lead is always "This is the <report> for Watchpost Radio." … |
+| MVS-D-14 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | the coastal-waters forecast is IN scope bounded to what the existing plumbing gives for free (coastal cities … |
+| MVS-D-15 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | storm class wins over warning/watch; Winter Weather Advisory stays advisory |
+| MVS-D-16 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | a Setup preview ducks the live broadcast, the arbiter owning the duck — and the arbiter is renamed the Statio… |
+| MVS-D-17 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:12` | the resident-Piper decision is deferred; HUM LEAD measures RSS at UAT on a real build (Linux has so far out-p… |
+| MVS-D-18 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:282` | maritime order: products → maritime → fire → seismic → tail |
+| MVS-D-19 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:282` | the voice action stays, default V, opens Setup at Correspondents |
+| MVS-D-20 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:282` | Setup's save may drop hand-written comments in 0.14.0 (keys preserved), documented |
+| MVS-D-21 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:282` | maritime wording as recommended for now; future preferences noted for the backlog: 12/24-hour time for displa… |
+| MVS-D-22 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:282` | the downgrade wording accepted — may be revisited on catastrophic issues (fewer than four humans use pre-1.0 … |
+| MVS-D-23 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:288` | AX-1…AX-8 ratified as recommended ("AX-all approved"); RAT-4 hand-over wording OK; the Radio panel mock suppl… |
+| MVS-D-24 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:289` | the on-air correspondent is dropped from the Radio panel for now (FR-10 → the [S] cast table only); the volum… |
+| MVS-D-25 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:290` | Single Voice ↔ Correspondent Cast is a mode ([radio] cast), assignments kept when switching |
+| MVS-D-26 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:290` | the tone section is a per-class mute; the "share the Warnings tone" switch (MVS-D-9) is dropped — every class… |
+| MVS-D-27 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:290` | a p Preview chip appears when the focus is on a voice picker |
+| MVS-D-28 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:290` | the classes as drawn: Significant Quakes & Disasters and Warnings separately mutable (both the dual-tone), Ma… |
+| MVS-D-29 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:305` | AX-1 "build the seam for all three backends" — the resident-Piper path is cut from 0.14.0, confirmed. The sea… |
+| MVS-D-30 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:306` | scope open for cutting — (a) the whole plan ships. Each batch is UAT-able alone, so the (b) maritime / (c) pe… |
+| MVS-D-31 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:307` | objectives 0 / AM-9 claimed the tones are the "default-on answer" — Candidate A stands as the locked problem;… |
+| MVS-D-32 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:308` | - — MVS-D-8 stands: a fresh install has one voice. No default alert voice is installed unasked (macOS free, L… |
+| MVS-D-33 | 0.14.0 | `multi-voice-support/07-readiness/goldens-vs-mocks.md:28` | the storm class keeps the mock's word, and it is a different thing from the |
+| MVS-D-34 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:310` | [M]'s meaning changes silently for a 0.13.0 listener — (a) accept, with a CHANGELOG line. Someone who muted a… |
+| MVS-D-35 | 0.14.0 | `multi-voice-support/04-development/implementation-plan.md:11` | (MVS-D-34) · RAT-3/5/6 ratified (MVS-D-35/36/37) · AX-7 is (B) only — no zone geometry is built (MVS-D-38) · |
+| MVS-D-36 | 0.14.0 | `multi-voice-support/04-development/p3-maritime-tones.md:75` | by MVS-D-21. RAT-5 is ratified as written (MVS-D-36): the wording ships as recorded; the HUM LEAD may still |
+| MVS-D-37 | 0.14.0 | `multi-voice-support/04-development/p3-build-log.md:34` | Three periods (SpokenPeriodsCap, RAT-6/MVS-D-37), and the cut happens on the raw text before normalisation |
+| MVS-D-38 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:312` | AX-7 open between (A) nearest-zone-by-geometry and (B) first nearshore block — (B) only for 0.14.0. MVS-D-14 … |
+| MVS-D-39 | 0.14.0 | `multi-voice-support/04-development/implementation-plan.md:12` | M3/M2/M5/M4 and AX-4's second reserved slot ratified (MVS-D-39…43) · background installs are capped at two per |
+| MVS-D-40 | 0.14.0 | `multi-voice-support/04-development/p4-build-log.md:113` | 2. The journey's cast step counts its own keypresses and fails above 11 (AM-18/MVS-D-40). It runs on a |
+| MVS-D-41 | 0.14.0 | `multi-voice-support/07-readiness/gates.md:47` | M5 FALL — every fallback row of the matrix explicit, never silent except the one legitimately silent row (AM-… |
+| MVS-D-42 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:304` | M4: one instrument, ambiguous between a code-path measure and a wall-clock one — two parts, one instrument: B… |
+| MVS-D-43 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:314` | AX-4: N ordinary slots, one reserved — two reserved slots ratified (D-R3-1): a Station Director job must neve… |
+| MVS-D-44 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:315` | ensureRoleVoices installs every named-and-missing Piper voice on launch, unasked — (b) a per-session cap: two… |
+| MVS-D-45 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:316` | NFR-7 promised golangci-lint run ./... and staticcheck ./... "at every exit" — NFR-7 is amended to the gates … |
+| MVS-D-46 | 0.14.0 | `multi-voice-support/08-reports/project-brief.md:317` | five open points on the Setup mock — as written in p4-ui.md - the standing mock-fidelity default. Like MVS-D-… |
+| MVS-D-47 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:62` | FR-7, FR-10, FR-13, FR-14, NFR-5 and the M5 evidence row in gates.md §2 — The [S] cast table is deleted (UAT … |
+| MVS-D-48 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:63` | MVS-D-26 ([M] toggles All Tones On ↔ Mute) — [M] opens Settings at the tone rows instead of toggling. A one-k… |
+| MVS-D-49 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:64` | MVS-D-21 (a 12/24-hour preference is BACKLOG) — The backlog item is overturned: units and clock ship in 0.14.… |
+| MVS-D-50 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:65` | NFR-8 (no trace of [V] or [T]) — [T] and the min player are gone as required. V survives as a deep-link into … |
+| MVS-D-51 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:66` | The 0.9.0 deferral of R-12(b) --no-animation — The 0.9.0 rationale — "no animation exists to disable beyond t… |
+| MVS-D-52 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:67` | — (new) — The hourly release check is opt-in (update_check, default off), disclosed in the README, and render… |
+| MVS-D-53 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:68` | 0.13.0's decision that ticker_radius_mi scopes the tape only — The preference scopes the [w] window too. A de… |
+| MVS-D-54 | 0.14.0 | `multi-voice-support/01-objectives/read-order-design.md:171` | the interim ruling that a burst is read most-severe-first with a derived time bound. |
+| MVS-D-55 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:69` | MVS-D-51 (--no-animation and no_animation ship) — The flag is withdrawn before it ever shipped. Frozen, the b… |
+| MVS-D-56 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:70` | MVS-D-54, and the 0.14.0 release scope — 0.14.0 holds for the read-lineup redesign (01-objectives/read-order-… |
+| MVS-D-57 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:71` | SAM-D-10's six-tab taxonomy, on the products it left unplaced — Any product naming Warning, Watch or Advisory… |
+| MVS-D-58 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:72` | SAM-D-10 / objectives §5, which declared the Air Quality Alert not shown — An Air Quality Alert is an Advisor… |
+| MVS-D-59 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:73` | SAM-D-10's six-tab taxonomy; the window's own name — A seventh category: Forecasts and Outlooks, worn as Fore… |
+| MVS-D-60 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:74` | SAM-D-10, and MVS-D-57's remaining gap — The civil-emergency family is routed. A red team's sweep of the live… |
+| MVS-D-61 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:75` | MVS-D-60; SAM-D-10's tab set — Emergency Orders is an eighth category and an eighth ticker lane, carrying Eva… |
+| MVS-D-62 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:76` | MVS-D-61's placeholder; the 0.12.0 lane palette — Emergency Orders takes THE RED; Disasters takes purple. The… |
+| MVS-D-63 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:77` | MVS-D-61's tab position; the window's category heading — Emergency leads the tab bar, left of Warnings — the … |
+| MVS-D-64 | 0.14.0 | `multi-voice-support/04-development/p5-build-log.md:78` | MVS-D-56; F-17 — DISCOVER APPROVED for the Station Director & the Lineup — a LEVEL-1 / SEV-0 major sub-featur… |
+| MVS-D-65 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1567` | Q-D1 (T2.2); MVS-D-12's one-tone-per-burst — The tone is not the Director's, and the closed effect set does n… |
+| MVS-D-66 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1568` | Q-D2 (T2.2); breakingGap — The pause between the events of a burst is ONE SECOND, and it belongs to the burst… |
+| MVS-D-67 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1569` | Q-D3 (T2.2); the T2.3 / T3.1 order — One duck per RAIL DRAIN, never per card. "Duck across a burst — stays at… |
+| MVS-D-68 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1570` | Q-D4 (T2.2) — Not an architectural gap: the executor marks the read, at the moment it mints Finished. "The au… |
+| MVS-D-69 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1152` | No tone on a [space] read. "<tone> is used for ticker notification to grab the users attention. When a user p… |
+| MVS-D-70 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1153` | The bed dips to 15 %, from 25 %. "still loud enough to be distracting, now loud enough for me to know it's st… |
+| MVS-D-71 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1536` | the per-lane floor is retired on the merits, not by omission |
+| MVS-D-72 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1486` | the burst's pause structure, and T3.3's pre-build pulled forward |
+| MVS-D-73 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1455` | a severity tie is broken by the louder tone |
+| MVS-D-74 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1332` | [space] on the reading row pauses and resumes it. A different row ends the running read and starts that one —… |
+| MVS-D-75 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:1333` | Closing the window stops the read, and a read cut short is not marked as read, because it was not heard |
+| MVS-D-76 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:2213` | the relay-fault window |
+| MVS-D-77 | 0.14.0 | `multi-voice-support/03-architecture-design/director-architecture.md:3` | CORRECTED BY role-model.md (MVS-D-77, HUM LEAD 2026-09-04). Three things below are |
+| MVS-D-78 | 0.14.0 | `multi-voice-support/03-architecture-design/role-model.md:147` | STANDBY — MVS-D-78 |
+| MVS-D-79 | 0.14.0 | `multi-voice-support/01-objectives/README-director-handoff.md:7` | 0.14.0 held for it under MVS-D-56; MVS-D-79 (HUM LEAD 2026-09-05) DEFERS THE SETTING to post-Broadcaster and … |
+| MVS-D-80 | 0.14.0 | `multi-voice-support/04-development/director-build-log.md:2225` | the inter-card transition rule |
 | MVS-D-88 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d88.md:1` | the card's own window |
 | MVS-D-89 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d89.md:1` | the LIVE slot's empty state |
 | MVS-D-90 | 0.16.0 | `0.16.0-broadcaster-ui/02-analysis/rulings-d90.md:1` | the operator's relay choice is the row's one owner |

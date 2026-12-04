@@ -49,7 +49,7 @@ const (
 	rowPicker
 	// rowToggle is a two-state control shown as its STATE, not as a box, and
 	// the row says which state it is in. ←, → and space all flip it, through
-	// the row's owner: mapPrefArrow for a map row, else toggleClass, which
+	// the row's owner: the map's SettingArrow for a map row, else toggleClass, which
 	// answers only the tone rows. A new rowToggle row is answered by neither
 	// until one of them knows it.
 	rowToggle
@@ -87,7 +87,7 @@ const (
 	rowClock12
 	rowClock24
 	rowClockMil
-	rowReduceMotion // nothing moves on its own clock (D-360)
+	rowReduceMotion // nothing moves on its own clock (0.19.0 D-360)
 
 	// ALERTS - EVENTS
 	rowEventsAll
@@ -134,22 +134,22 @@ const (
 	rowMapsOn
 	rowMapDesc
 	rowMapScale
-	rowMapColours  // the map's colour depth: Automatic, Truecolor, 256, 16 or None (D-207)
-	rowMapPlayback // the playback speed, 1000 to 200 ms a frame (D-361)
+	rowMapColours  // the map's colour depth: Automatic, Truecolor, 256, 16 or None (0.19.0 D-207)
+	rowMapPlayback // the playback speed, 1000 to 200 ms a frame (0.19.0 D-361)
 	rowMapNearby
 	// IN THE ORDER THEY ARE DRAWN: focus walks this order, and a row declared out
 	// of drawn order is one ↓ skips (HUM LEAD, 2026-09-30).
-	rowMapRadarSource  // the lower 48's radar: MRMS or IEM (D-83)
-	rowMapRadarAhead   // the radar loop's hours ahead (D-114)
-	rowMapQuakes       // the quakes drawn: M2.5+ or M1.0+, the past week or day (D-122)
-	rowMapTempSource   // the map's temperature, both modes: NDFD or Open-Meteo (D-93, D-190)
-	rowMapRainDetail   // the rain's density past NDFD's reach: coarse or full (D-192)
-	rowMapUVCities     // how many cities UV asks EPA for: 8, 24 or 48 (D-202)
-	rowMapPropRadius   // the Propagation mode's near-vertical radius: 200, 400 or 600 km (D-100)
-	rowMapPropNoise    // the Propagation mode's reference circuit's noise: city, residential, rural or quiet rural (D-187)
-	rowMapPropRefresh  // how often an open Propagation mode asks again (D-120)
-	rowMapPropReadings // while no station readings are held: GloTEC as is or corrected (D-105)
-	rowMapPropStations // GIRO's stations asked, or none (D-214)
+	rowMapRadarSource  // the lower 48's radar: MRMS or IEM (0.18.0 D-83)
+	rowMapRadarAhead   // the radar loop's hours ahead (0.18.0 D-114)
+	rowMapQuakes       // the quakes drawn: M2.5+ or M1.0+, the past week or day (0.18.0 D-122)
+	rowMapTempSource   // the map's temperature, both modes: NDFD or Open-Meteo (0.18.0 D-93, D-190)
+	rowMapRainDetail   // the rain's density past NDFD's reach: coarse or full (0.18.0 D-192)
+	rowMapUVCities     // how many cities UV asks EPA for: 8, 24 or 48 (0.18.0 D-202)
+	rowMapPropRadius   // the Propagation mode's near-vertical radius: 200, 400 or 600 km (0.19.0 D-100)
+	rowMapPropNoise    // the Propagation mode's reference circuit's noise: city, residential, rural or quiet rural (0.19.0 D-187)
+	rowMapPropRefresh  // how often an open Propagation mode asks again (0.19.0 D-120)
+	rowMapPropReadings // while no station readings are held: GloTEC as is or corrected (0.19.0 D-105)
+	rowMapPropStations // GIRO's stations asked, or none (0.19.0 D-214)
 	rowMapDetailLevel
 	// THE MAP'S DETAIL, A ROW EACH (UAT-1 U1-35): the "← Enabled →" pattern
 	// every other on/off row has, in mapDetailLayers' order.
@@ -255,28 +255,28 @@ func setupTable() [setupRowCount]setupRow {
 		rowClock12:       {id: rowClock12, group: groupUI, scope: scopeShared, kind: rowRadio},
 		rowClock24:       {id: rowClock24, group: groupUI, scope: scopeShared, kind: rowRadio},
 		rowClockMil:      {id: rowClockMil, group: groupUI, scope: scopeShared, kind: rowRadio},
-		rowReduceMotion:  {id: rowReduceMotion, group: groupUI, scope: scopeShared, kind: rowPicker, picker: true}, // both surfaces move (D-360)
+		rowReduceMotion:  {id: rowReduceMotion, group: groupUI, scope: scopeShared, kind: rowPicker, picker: true}, // both surfaces move (0.19.0 D-360)
 
 		// THE MAP IS THE LISTENER'S (0.18.0): Observer draws it, the console does not.
 		// ONE LINE EACH: the WATCHPOST UI group must still fit the window unscrolled.
 		rowMapsOn:          {id: rowMapsOn, group: groupMap, scope: scopeObserver, kind: rowToggle, mapRow: mapview.RowOn},
-		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowDesc}, // "Instead of the map" is one Setting for both UI modes (D-121)
+		rowMapDesc:         {id: rowMapDesc, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowDesc}, // "Instead of the map" is one Setting for both UI modes (0.19.0 D-121)
 		rowMapScale:        {id: rowMapScale, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowScale},
-		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowColours},   // both UI modes draw a map (D-195)
-		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPlayback}, // both UI modes play the map (D-195)
+		rowMapColours:      {id: rowMapColours, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowColours},   // both UI modes draw a map (0.19.0 D-195)
+		rowMapPlayback:     {id: rowMapPlayback, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPlayback}, // both UI modes play the map (0.19.0 D-195)
 		rowMapNearby:       {id: rowMapNearby, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowNearby},
 		rowMapRadarSource:  {id: rowMapRadarSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowRadarSource},
 		rowMapTempSource:   {id: rowMapTempSource, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowTempSource},
 		rowMapRainDetail:   {id: rowMapRainDetail, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowRainDetail},
 		rowMapUVCities:     {id: rowMapUVCities, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowUVCities},
-		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowPropRadius}, // the Broadcaster keeps its service radius (D-121)
+		rowMapPropRadius:   {id: rowMapPropRadius, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowPropRadius}, // the Broadcaster keeps its service radius (0.19.0 D-121)
 		rowMapPropNoise:    {id: rowMapPropNoise, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowPropNoise},
-		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropRefresh},   // one Setting for both UI modes (D-121)
-		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropReadings}, // one Setting for both UI modes (D-121)
-		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropStations}, // one Setting for both UI modes (D-121)
+		rowMapPropRefresh:  {id: rowMapPropRefresh, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropRefresh},   // one Setting for both UI modes (0.19.0 D-121)
+		rowMapPropReadings: {id: rowMapPropReadings, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropReadings}, // one Setting for both UI modes (0.19.0 D-121)
+		rowMapPropStations: {id: rowMapPropStations, group: groupMap, scope: scopeShared, kind: rowPicker, picker: true, mapRow: mapview.RowPropStations}, // one Setting for both UI modes (0.19.0 D-121)
 		rowMapRadarAhead:   {id: rowMapRadarAhead, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowRadarAhead},
 		rowMapQuakes:       {id: rowMapQuakes, group: groupMap, scope: scopeObserver, kind: rowPicker, picker: true, mapRow: mapview.RowQuakes},
-		// A BOX PER LAYER THE REGISTRY NAMES (W1.13): space switches the one
+		// A BOX PER LAYER THE REGISTRY NAMES (0.18.0 W1.13): space switches the one
 		// under the cursor; ←→ move it when there is more than one.
 		rowMapLayers: {id: rowMapLayers, group: groupLayers, scope: scopeObserver, kind: rowCheck, mapRow: mapview.RowLayers},
 		// THE MAP'S OWN DETAIL (D-65): the library's basemap layers, weather-first.
