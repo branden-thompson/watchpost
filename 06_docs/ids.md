@@ -2555,7 +2555,9 @@ each one's best mention (0.19.6 D-50).
 | A-105 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The VALIDATE red team's Minors, built in batch 81, batched for the HUM LEAD's veto: (1) the first-run chip sa… |
 | A-106 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-39's workflow, as built. .github/workflows/mutant-sweep.yml: eight ubuntu-24.04 shards, shard k judging eve… |
 | A-106 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The README's screenshots, the agent's choices, batched for the HUM LEAD's veto: (1) the radar as a loop: the … |
+| A-107 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The journey's reference screen is the settled one; A-102's reading of step 5 corrected. Run 47242944149 (e4b7… |
 | A-107 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | 0.19.3 (O2), the agent's choices carrying out FR-7 and D-360 to D-365, batched for the HUM LEAD's veto: (1) t… |
+| A-108 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The sweep's macOS job installs GNU make. Run 47242991377, D-39's first dispatch on e4b7c9b0: the eight Linux … |
 
 ## F
 

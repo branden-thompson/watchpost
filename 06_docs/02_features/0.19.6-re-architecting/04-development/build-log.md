@@ -3451,3 +3451,41 @@ against itself keeps 1,058, and `rejudge` names the seven kept equivalents.
 **The gates first run** FAILED (2,009 s) on a bare citation, `A-3` with no release, in `sweep.go`'s comment; it reads `0.19.6 A-3`.
 
 **The gate on this:** `make verify` green, 2366 s, after one FAILED run (2009 s); the commit's mutant tier, 0 of 1071 from 9 files.
+
+## B9's wall time; the journey's reference screen settled (A-107)
+
+**B9's paired wall time (D-28).** `make bench-pair` on `e4b7c9b0` against `e57afeaf`, D-86's form
+(`nice -n 19` alone, GOMAXPROCS=4), 2,077 s: **OK, 28 benchmarks paired twice, none significantly slower
+by 2 % in both pairs.** B8 left the root's frames to B9 (1 to 3 % slower in both of B8's pairs). Here the
+two pairs disagree: pair 1 has them faster (`Frame_133x44` -2.18 %, `Frame_133x70` -1.93 %, `Frame_200x60`
+-1.73 %, `Frame_133x44_Miss` -4.17 %), pair 2 slower by about the same 9.6 % in every `Frame_` row
+(`Frame_133x44` +9.63 %, `Frame_133x70` +9.60 %, `Frame_200x60` +9.69 %), while its `Setup_` rows did not
+move and `Setup_133x44_Miss` is 22.93 % faster in it, as 25.28 % in pair 1. A slowdown the code made would
+not come and go between two runs of one build; pair 2's new arm ran slow for a stretch. The figure B9
+reports is taken again on a quiet machine before REVIEW.
+
+**A-107.** Run 47242944149 (`e4b7c9b0`): four legs green; darwin/amd64 failed the journey's step 5 again.
+Its last screen named the cause A-102 missed: the two notes a refused fetch leaves under the map, each a
+row the picture gives up, landed after step 4's screen was read. Step 4 now waits for both.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `cmd/watchpost/journey_test.go:90-97` | step 4 waits for the radar's and the basemap's notes | setup, the reference screen | none: step 4 asks two more things | none |
+
+**The first gate on A-107 FAILED** (1,339 s): this section's heading opened the log's B9, and
+`app/internal/mapdata/maps_test.go:TestTheAsBuiltMapIsKeptInStep` holds the as-built page to the
+newest batch the log names. B9 moves no package; `as-built-packages.md` draws through B9 and says so.
+
+## The sweep's first dispatch: Linux whole, macOS red (A-108)
+
+**Run 47242991377** (`e4b7c9b0`), dispatched after the push run registered the workflow (A-106's
+trigger, as built): eight Linux shards, 984 to 2,047 s each, 1,071 mutants between them. `rejudge` left
+17 for macOS: four kept equivalents that survive on Linux (m43, mBM1, mBM2, mSC3) and the fifth, m16, which
+read SKIPPED, its race step's baseline not green on a loaded shard; m376, whose killer runs only where
+`say` is; and ten caught by a test other than the record's, the killers the batches moved or renamed
+(m127, m251, m262, m639 and m729, A-88; mK3, D-100; m744, m745 and m747; mAU2 and mW5). The macOS
+re-judge's baseline was red: the gate tests need GNU make, which the job did not install. `merge`
+refused its log, and no record was made. A-108 installs it; the sweep is dispatched again on B9's
+closing commit.
+
+**The gate on this:** `make verify` green, 2262 s, after one FAILED run (1339 s); the commit's mutant tier, 7 of 1071 from 7 files.

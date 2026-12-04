@@ -4,7 +4,7 @@ date: 2026-11-22
 phase: BUILD
 sev: SEV-0
 authority: HUM LEAD
-status: "LIVE — B0–B8, B8 at its move. Each batch's build log entry says what it moved."
+status: "LIVE — B0–B9: B9, the closing sweep and the REVIEW inputs, moves no package, so the layout is the one B8 closed on. Each batch's build log entry says what it moved."
 ---
 
 # As built: the packages of modes/tty and app

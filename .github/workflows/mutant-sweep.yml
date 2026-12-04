@@ -78,6 +78,11 @@ jobs:
           chmod -R a+x "$root/bin" "$root/pkg/tool"
           echo "$root/bin" >> "$GITHUB_PATH"
           echo "GOROOT=$root" >> "$GITHUB_ENV"
+      # The gate oracle's tests need GNU Make >= 3.82 and refuse Apple's 3.81 by
+      # name, as on ci.yml's macOS leg: without it the re-judge's baseline is
+      # red, and no verdict it gives is evidence (0.19.6 A-108).
+      - name: gnu-make
+        run: brew install make && echo "$(brew --prefix)/opt/make/libexec/gnubin" >> "$GITHUB_PATH"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: "shard-*", path: dist/shards, merge-multiple: true }
       - name: rejudge

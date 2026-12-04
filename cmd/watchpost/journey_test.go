@@ -87,8 +87,14 @@ func TestJourneyMapOnTheRealBinary(t *testing.T) {
 	j.step("A opens the Description: the recorded warning is in force at the place", "A",
 		has("┌─ Description"), has("Flash Flood Warning in effect for this"))
 
+	// THE PICTURE STEP 5 IS JUDGED BY IS THE SETTLED ONE. Every fetch the map
+	// makes is refused here, and each refusal is a note under the map that
+	// takes a row from the picture: a screen read before both notes land is
+	// taller than every screen after it, which a slow runner showed
+	// (0.19.6 A-107).
 	atPlace := j.step("A closes the Description", "A",
-		lacks("┌─ Description"), matches(`Map · [^·\n]+ · Oak Ridge, TN`), scaleShown)
+		lacks("┌─ Description"), matches(`Map · [^·\n]+ · Oak Ridge, TN`), scaleShown,
+		has("Radar is unavailable:"), has("Offline: the basemap could not be fetched"))
 	scale0 := mapScale(atPlace)
 
 	j.step("→ pans the map east: the picture moves west", "\x1b[C",
