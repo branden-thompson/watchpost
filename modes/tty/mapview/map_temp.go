@@ -495,7 +495,7 @@ func (mm Model) switchMode(e Env) (Model, tea.Cmd, Want) {
 	mm = mm.RefreshCost(e).showStep(e).retimeDrawn(e)
 	mm, radar := mm.askRadar(e)
 	mm, temp := mm.askTemp(e)
-	saved.Settings.Led = [3]tea.Cmd{radar, temp, mm.mapWorkCmd(e)}
+	saved.Settings.SavesFirst = [3]tea.Cmd{radar, temp, mm.mapWorkCmd(e)}
 	return mm, nil, saved
 }
 

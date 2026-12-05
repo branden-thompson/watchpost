@@ -16,7 +16,7 @@ import (
 // the methods of its exported types, what the root may reach.
 var deckEntry = []string{
 	"CastBlock", "CastReport", "CastReport.ToneSummary", "CastRow", "Config", "Deck",
-	"Deck.Attach", "Deck.Dress", "Deck.FillConfig", "Deck.SetLocations", "Deck.StartDirector",
+	"Deck.Attach", "Deck.WireRadio", "Deck.FillConfig", "Deck.SetLocations", "Deck.StartDirector",
 	"Deck.StartVoice", "Deck.StationMoved", "Deck.StopDirector", "Deck.StopProducer", "Deck.SynthSource",
 	"New", "SourceHealth", "VoiceDir",
 }
@@ -26,7 +26,7 @@ var deckEntry = []string{
 // interface or a method value (tier 2), and what is exported but used only
 // inside the deck (tier 3).
 var deckSurface = map[string][]string{
-	// tier 2: tty.Radio, the six method values Dress hands tty.Dashboard's
+	// tier 2: tty.Radio, the six method values WireRadio hands tty.Dashboard's
 	// With… setters, cast.Host; tier 3: the three with test users only
 	"radioDeck": {"Default", "Discovered", "Installed", "InstallsRemaining", "Platform", "PreviewVoice", "Problems", "Resolutions", "SetMode", "SetRepeat", "SetVoice", "SetVolume", "Spectrum", "Stop", "Tune", "VoiceName", "Voices"},
 	// tier 2: tty.Station; tier 3: the six the pool calls, which move into the deck

@@ -541,7 +541,7 @@ livePipelines.tuneRelay	Deck.tuneRelay	app
 livePipelines.wireDeckWarnings	Deck.wireDeckWarnings	app
 (*livePipelines).wireDeckWarnings	(*Deck).wireDeckWarnings	app
 # and the radio wiring as the deck's Dress, the cast block under its deck name, the voices' directory exported (design AP-1.3, AP-1.1, AP-1.6)
-attachRadio	Deck.Dress	app
+attachRadio	Deck.WireRadio	app
 RenderCast	CastBlock	app
 voiceDir	VoiceDir	app
 # B7's prep (0.19.6 design AP-2, A-23): the map data's 40 methods on Feeds in place, each scoped to app's keys, a method before its type; four exported as its entry point (design AP-4.1)

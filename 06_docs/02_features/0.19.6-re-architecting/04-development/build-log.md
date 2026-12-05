@@ -3869,3 +3869,21 @@ it now says each caller passes its own.
 | `cmd/watchpost/testdata/union-decls.txt` | re-captured: the 33 declarations whose bodies call into the package, their qualifier | golden | none | none |
 
 **The gate on this:** `make verify` green, 2864 s; the commit's mutant tier, 166 of 1071 from 41 files.
+
+## `Deck.Dress` becomes `Deck.WireRadio`, `SettingsWant.Led` becomes `SavesFirst` (D-142)
+
+Two names the red team read as misleading (CQ-12): `Dress` builds the radio player and wires it into
+the model, and `Led`, the commands a save goes ahead of, read as "LED". A move commit: the
+declarations, their callers and the comments that name them, nothing else in any body. gcprobe's
+rename row for `attachRadio` now names `Deck.WireRadio`; m450's anchor quotes the comment that names
+it. The current maps, F-248 and the required reading say the new names; the record keeps the old.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `app/internal/deck/deck_surface_test.go:19`, `:29` | the surface list and its comment name `Deck.WireRadio` | rename | none | none |
+| `app/internal/deck/attachdeck_test.go:8`, `app/internal/deck/hooks_test.go:35` | comments name `WireRadio` | comment | none | none |
+| `modes/tty/mapview/map_host_test.go:551` | the host's batch reads `SavesFirst` | rename | none | none |
+| `06_docs/mutants/m450_a_run_with_no_deck_panics.py` | the anchor's comment names `WireRadio` | anchor | none | the same mutation, re-judged by the commit's tier |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: the renamed method, the field's struct and their users | golden | none | none |
+
+**The gate on this:** `make verify` green, 5107 s; the commit's mutant tier, 618 of 1071 from 19 files.

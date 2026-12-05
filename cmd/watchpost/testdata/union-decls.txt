@@ -835,7 +835,7 @@ func (Dashboard).apiSummary 0f8160e852bf
 func (Dashboard).applyCastSaved d67dfbd74981
 func (Dashboard).applyCommitted 4a556a8f38fe
 func (Dashboard).applyHistoryCleared d44d22fd1ae4
-func (Dashboard).applyMapAsks 069ec78447e7
+func (Dashboard).applyMapAsks f8c84dfe40c3
 func (Dashboard).applyMapWant 39310c5c41b4
 func (Dashboard).applyOnCloseCmds f034ff95fec1
 func (Dashboard).applyRadioStatus 6c6c5f53fd0b
@@ -1177,7 +1177,6 @@ func (Dashboard).wrapModal 07372c4a88f4
 func (Dashboard).wrapModalAt 31ced0e6522e
 func (Dashboard).writeBody 8d015b8e88e5
 func (Deck).Attach 977e68778e95
-func (Deck).Dress b4019fef0768
 func (Deck).FillConfig 34ffe721d04f
 func (Deck).SetLocations 8fc0a6259b76
 func (Deck).StartDirector d38150b3ca0e
@@ -1186,6 +1185,7 @@ func (Deck).StationMoved 8f31e55545d0
 func (Deck).StopDirector 882eb741e2ee
 func (Deck).StopProducer 1aa28c8673c4
 func (Deck).SynthSource fe89ac8e1eeb
+func (Deck).WireRadio 94c558bea881
 func (Deck).bedCarrying fb6e075ef025
 func (Deck).bedFenceMi 3c907f9225d5
 func (Deck).bedRelays 77195fd05766
@@ -1473,7 +1473,7 @@ func (Model).mapWindowKey b2c4e1ab80b9
 func (Model).mapWorkCmd 85a7943c4813
 func (Model).mark 914c26275799
 func (Model).markFound 1407e031c827
-func (Model).menuApplied cebc28d0a6fb
+func (Model).menuApplied 4dcc97b862bb
 func (Model).menuCellPair ef7d7c648953
 func (Model).menuFlashFor 56fc029d1795
 func (Model).menuRowLine 2a215aecaaad
@@ -1642,7 +1642,7 @@ func (Model).stepPropAhead a38d90667b1f
 func (Model).stepSource e1101c0fad15
 func (Model).stepWords a97e51710088
 func (Model).stopPropagation bee017fddb27
-func (Model).switchMode f09ee1db3323
+func (Model).switchMode 8d37e10fcc62
 func (Model).switchRow a1cd97e2e753
 func (Model).tempAnchor 3d321a2be2a1
 func (Model).tempFace 32f641cca164
@@ -1739,7 +1739,7 @@ func (Router).typingInAWindow 386a78294e00
 func (Router).update cee6ab7589be
 func (SettingsView).flashFor 033707986415
 func (Tone).Code 52a0384f34a2
-func (Want).and 562f4caccb84
+func (Want).and 3cd97d18afa5
 func (aheadFetch).clock e619c6d271f0
 func (aheadFetch).standIn 3eb32679e810
 func (aheadFetch).take ee0a7c3759fb
@@ -2233,7 +2233,7 @@ func ReportOnceWithStats 08e4c417d037
 func RequestStatsOf ae2dfb97dbf4
 func Row 43f189d389ad
 func RowLoading 115dfba17fab
-func RunDashboard fe1a13909be8
+func RunDashboard 70cc23daf0c8
 func SameLocation 304e73715475
 func SameOverlay 3e4d4d623aed
 func SavePreference f38e5a2ef0a7
@@ -3119,7 +3119,7 @@ type RepeatMode c73bb194a925
 type Router c3f64ccadc35
 type Row c3d400581146
 type SettingsView c14b684c9183
-type SettingsWant f40201146265
+type SettingsWant 957d70c57064
 type SevereMsg 7a5a9497d6a2
 type SevereReadingMsg 9c6a9dcc61fe
 type SevereRecord 995176b06d3d

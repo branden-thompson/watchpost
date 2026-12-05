@@ -100,7 +100,7 @@ func RunDashboard(version string, opt Options) error {
 	if err != nil {
 		return err // e.g. a '?' rebind in [keys] — actionable from term.Merge
 	}
-	model, stopRadio := lp.deck.Dress(model) // B4 / UAT 97 / 114 / P4 / 0.14.0
+	model, stopRadio := lp.deck.WireRadio(model) // B4 / UAT 97 / 114 / P4 / 0.14.0
 	defer stopRadio()
 	p := tea.NewProgram(tty.NewRouter(model)) // THE MODEL IS THE ROUTER (P0, FR-1.1)
 	lp.attachDeck(ctx, p, client, cfg.UpdateCheck, version, start)

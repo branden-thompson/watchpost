@@ -548,7 +548,7 @@ func (h host) applyMapAsks(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 		if s.SaveLast {
 			cmd = tea.Batch(cmd, save)
 		} else {
-			cmd = tea.Batch(save, cmd, s.Led[0], s.Led[1], s.Led[2]) // one batch, the save first, as the Dashboard batches it
+			cmd = tea.Batch(save, cmd, s.SavesFirst[0], s.SavesFirst[1], s.SavesFirst[2]) // one batch, the save first, as the Dashboard batches it
 		}
 	}
 	return h, cmd

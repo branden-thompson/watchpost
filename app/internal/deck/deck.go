@@ -195,12 +195,12 @@ func withKeptRadio(model tty.Dashboard, player *radioDeck, cfg config.Config) tt
 	return model.WithRadioPrefs(keptRadio(player, cfg), saveRadioPrefs)
 }
 
-// Dress builds the radio player and gives the model its radio, voices and
+// WireRadio builds the radio player and gives the model its radio, voices and
 // cast, returning the model and the player's stop.
 //
 // No player could be built (no audio): the model goes on without one, and the
 // stop does nothing.
-func (dk *Deck) Dress(model tty.Dashboard) (tty.Dashboard, func()) {
+func (dk *Deck) WireRadio(model tty.Dashboard) (tty.Dashboard, func()) {
 	cfg := dk.loaded
 	player := newRadioDeck(nil, dk.client, dk.provider, render.UnitF)
 	if player == nil {
@@ -247,7 +247,7 @@ func (dk *Deck) Attach(p *tea.Program) {
 	dk.severe = newSevereDeck(p.Send)  // the window's index — fed by the ticker cycle and by both publishers' hooks (the snapshot each is about to send)
 	dk.severe.radius = dk.prefs.radius // ALERTS - EVENTS scopes the WINDOW too, not only the tape
 	if dk.player == nil {
-		return // no player could be built (Dress): nothing to tell it
+		return // no player could be built (WireRadio): nothing to tell it
 	}
 	dk.player.program = p
 	dk.player.clockPref = dk.prefs.clock // one preference, one holder: the tape and the broadcast read the same value

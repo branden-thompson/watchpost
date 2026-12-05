@@ -106,7 +106,7 @@ trigger that would re-open each. The sites carry `ACCEPTED COST` comments pointi
 | tile | the fixed 5° cell a FIRMS request covers — the cache and singleflight key | `domains/fire/firms/tiles.go` |
 | revalidation | a conditional GET on stored validators; a 304 renews the entry without a body | `platform/httpx/httpx.go:getOrRevalidate` |
 | dump | a profile set + `counters.json` under the cache dir's `profiles/` | `app/dump.go` |
-| the deck | the shared deck, the one package the radio's air is made in: the ticker, the radio player, the arbiter, MasterControl, the schedule and its executors, built by `deck.New` and dressed with the radio by `Deck.Dress` | `app/internal/deck/deck.go` |
+| the deck | the shared deck, the one package the radio's air is made in: the ticker, the radio player, the arbiter, MasterControl, the schedule and its executors, built by `deck.New` and dressed with the radio by `Deck.WireRadio` | `app/internal/deck/deck.go` |
 | the radio player | the deck's player: tune, queue, voices, status | `app/internal/deck/radio.go` |
 | the map data | what the map is fed: its builders, feeds and the history recorder, built by `mapdata.New` | `app/internal/mapdata/feeds.go` |
 | runshare | what one run shares across app's packages: the user agent, the cache directories, the preference save, the one clock-driven loop, the locked copy, the merged request counts | `app/internal/runshare/doc.go` |

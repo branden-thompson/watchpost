@@ -1,7 +1,7 @@
 package deck
 
 // hooks.go — the deck's hooks: the rows FillConfig fills (the window's reads,
-// the relay's settings, the display save) and the radio wiring Dress hands the
+// the relay's settings, the display save) and the radio wiring WireRadio hands the
 // model (the cast, the tones, the kept choices), with the arbiter they speak
 // through (0.19.6 design AP-1.4, AP-1.7).
 
@@ -259,7 +259,7 @@ func (dk *Deck) endEventRead() func() {
 }
 
 // narrateEvent is the window's [space] hook — a play/PAUSE (MVS-D-74). The player is built AFTER the
-// dashboard is (Dress needs the model), so the hook decides at
+// dashboard is (WireRadio needs the model), so the hook decides at
 // the press, not at wiring: with no player to speak through the press is inert
 // — no ▶ mark, no busy reader for a silent record (R5-B-04). A wiring-time
 // check would mute the chip for everyone.

@@ -5,7 +5,7 @@
 // pump (0.19.6 A-20, design AP-1).
 //
 // The composition root builds it with New and takes it through RunDashboard's
-// steps in their order: FillConfig, Dress, Attach, StartVoice, StartDirector,
+// steps in their order: FillConfig, WireRadio, Attach, StartVoice, StartDirector,
 // and at the end StopProducer and StopDirector; StationMoved when the station
 // moves, SetLocations on every publish. It reads the station, its pool and
 // the listener's watchlist through the funcs Config hands it, and its lock is

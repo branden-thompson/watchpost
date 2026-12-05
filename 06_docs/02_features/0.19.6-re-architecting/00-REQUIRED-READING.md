@@ -40,14 +40,14 @@ and the radio diagnostic the user's alone (D-120).
 
 - **M3, the map's reach: 32 against at most 23, MISSED** (D-128): the target's projection left out
   the 17 hooks the map still reads. The hub's fan-in reads 40 against D-41's 40 after D-129's change,
-  counted by file, the deck depending on the hub through `Deck.Dress` as before; the map's reach by
+  counted by file, the deck depending on the hub through `Deck.WireRadio` (`Dress` until D-142) as before; the map's reach by
   type 35 against 40 through the root's seam (D-136).
 - **M4: B9's blind trace graded 1 of 4, the first attempt, MISSED** (D-131); REVIEW traces the four
   tasks and one fresh one against a fresh key.
 - **M5's file length:** four production files grew past their `e57afeaf` sizes; BUILD's remediation
   brings them back, and a check holds every file from then (D-130, D-147).
-- **BUILD's remediation (D-147):** `app/internal/run` is now `runshare`; `Deck.Dress` becomes
-  `WireRadio` and `SettingsWant.Led` becomes `SavesFirst` (D-142); the red team's code findings
+- **BUILD's remediation (D-147):** `app/internal/run` is now `runshare`, `Deck.Dress`
+  `WireRadio` and `SettingsWant.Led` `SavesFirst` (D-142); the red team's code findings
   (A-120); the baselines re-recorded at BUILD's close so the gains ratchet. REVIEW runs a second
   quiet `make bench-pair`.
 - **At SHIP:** the union-declarations test is retired (D-133); the brief and the plan carry D-141's

@@ -32,7 +32,7 @@ func TestNarrateEventDecidesAtThePress(t *testing.T) {
 	if busy || len(reads) != 0 {
 		t.Fatal("no player: the press is inert")
 	}
-	dk.player = &radioDeck{} // attached later, as Dress does
+	dk.player = &radioDeck{} // attached later, as WireRadio does
 	hook("k1")
 	apptest.WaitUntil(t, "the read", func() bool { dk.reader.mu.Lock(); defer dk.reader.mu.Unlock(); return !dk.reader.busy })
 	if len(reads) != 1 {
