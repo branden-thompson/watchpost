@@ -78,7 +78,7 @@ func (mm Model) onPropFindKey(key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want)
 	case "enter":
 		q := strings.TrimSpace(mm.mapPane.propFindQuery)
 		if q == "" {
-			return mm.markFound(nil, e), nil, Want{Close: true, Then: StepRender}
+			return mm.markFound(nil, e), nil, Want{Close: true, Then: stepRender}
 		}
 		find := mm.mapHooks.FindPlace
 		if find == nil || mm.mapPane.propFindBusy {
@@ -141,7 +141,7 @@ func (mm Model) applyPropFound(v propFoundMsg, e Env) (Model, tea.Cmd, Want) {
 	ref := v.ref
 	mm = mm.markFound(&ref, e)
 	if e.Window == WindowPropFind {
-		return mm, nil, Want{Close: true, Then: StepFoundRecentre} // focus back on the map (0.19.0 FR-1.10), then the place
+		return mm, nil, Want{Close: true, Then: stepFoundRecentre} // focus back on the map (0.19.0 FR-1.10), then the place
 	}
 	mm, cmd := mm.foundRecentre(e)
 	return mm, cmd, Want{}

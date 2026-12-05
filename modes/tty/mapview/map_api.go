@@ -213,7 +213,7 @@ func (mm Model) KeysInto(out term.KeyMap, e Env) {
 			out[act] = bind
 		}
 	}
-	maps.Copy(out, mm.ChartKeys())
+	maps.Copy(out, mm.chartBindings())
 }
 
 // HelpNotes are Help's lines on the map's picture: the outline digits

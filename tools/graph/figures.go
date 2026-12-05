@@ -146,3 +146,43 @@ func (ix *index) dashboardMethods() (methods, files int) {
 
 // hub is the hub's type, as methodDecl keys it.
 const hub = module + "/modes/tty.Dashboard"
+
+// mapView is the map's own package. M5 holds its exports to readers outside it
+// (0.19.6 CQ-9, D-147).
+const mapView = module + "/modes/tty/mapview"
+
+// unreadExports is the map package's exported names that no file outside its
+// directory reads, tests included: its exported package-level names and its
+// exported types' exported methods, each as symName writes it. A type is read
+// where a member of it or a value of it is: the root reads StepNone, a Step,
+// without naming the type.
+func (ix *index) unreadExports() []string {
+	read := map[string]bool{}
+	for _, u := range ix.uses { // bounded by the uses (P10-02)
+		if u.obj.Pkg().Path() == mapView && !strings.HasPrefix(u.file, "modes/tty/mapview/") {
+			read[ix.symName(u.obj)] = true
+			read[ix.ownerOf(u.obj)] = true
+			read[namedIn(u.obj.Type(), mapView)] = true
+		}
+	}
+	var out []string
+	for _, name := range ix.mapExports { // bounded by the exports (P10-02)
+		if !read[name] {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// namedIn is the name of t's named type, through a pointer, when the package
+// at path declares it, or "".
+func namedIn(t types.Type, path string) string {
+	if p, ok := t.(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	if n, ok := t.(*types.Named); ok && n.Obj().Pkg() != nil && n.Obj().Pkg().Path() == path {
+		return n.Obj().Name()
+	}
+	return ""
+}

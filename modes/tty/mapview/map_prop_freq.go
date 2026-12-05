@@ -241,7 +241,7 @@ func (mm Model) onPropFreqKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
 		q := strings.TrimSpace(mm.mapPane.propFreqQuery)
 		if q == "" {
 			mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = 0, ""
-			return mm, nil, Want{Close: true, Then: StepSetPropRender}
+			return mm, nil, Want{Close: true, Then: stepSetPropRender}
 		}
 		mhz, label, ok := parsePropFreq(q)
 		if !ok {
@@ -249,7 +249,7 @@ func (mm Model) onPropFreqKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
 			return mm, nil, Want{}
 		}
 		mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = mhz, label
-		return mm, nil, Want{Close: true, Then: StepRender}
+		return mm, nil, Want{Close: true, Then: stepRender}
 	case "esc":
 		return mm, nil, Want{Close: true}
 	case "backspace":

@@ -1136,7 +1136,7 @@ func (mm Model) moveMapView(act term.Action, e Env) (Model, tea.Cmd, Want, bool)
 			nav = "nav-up"
 		}
 		if mm.mapRole(e).placeKeys { // 0.19.0 D-195: the Broadcaster's map stays on its station
-			return mm, nil, Want{Nav: nav, Then: StepPlaceMoved}, true // the Dashboard moves the selection; the map follows it
+			return mm, nil, Want{Nav: nav, Then: stepPlaceMoved}, true // the Dashboard moves the selection; the map follows it
 		}
 	default:
 		if n := slices.Index(mapRegionActs, act); n >= 0 {

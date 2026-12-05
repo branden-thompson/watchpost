@@ -660,12 +660,14 @@ alloc-budget:
 # M3'S FIGURES, RE-COUNTED (0.19.6 B0.12, D-30, D-41, D-43, D-44): tools/graph
 # type-checks modes/tty and app with their tests and holds the hub's fan-in,
 # Dashboard's methods, each area's reach into the model, the map's reach by
-# type and app's unexported crossings under the planned map at or below
-# 06_docs/graph/figures-e57afeaf.tsv, recorded on e57afeaf; MS-7's counts are
+# type, app's unexported crossings under the planned map and the map's exports
+# no file outside reads at or below 06_docs/graph/figures-0.19.6.tsv, recorded
+# at 0.19.6's BUILD close so the release's gains hold (D-147); M3 measures
+# against figures-e57afeaf.tsv, recorded on e57afeaf. MS-7's counts are
 # reported beside theirs. Its own tests show it failing on a planted
 # pass-through and a planted rise.
 graph:
-	go -C tools/graph run . check -dir ../.. -baseline ../../06_docs/graph/figures-e57afeaf.tsv
+	go -C tools/graph run . check -dir ../.. -baseline ../../06_docs/graph/figures-0.19.6.tsv
 
 # And the comparator can still fail: against the committed baseline, every pin
 # at its maximum passes and each planted fault fails.

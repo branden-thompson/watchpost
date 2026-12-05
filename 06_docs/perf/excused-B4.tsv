@@ -333,7 +333,7 @@ escape	modes/tty/mapview	Model.Resumed	tea.Cmd	2	moved	the return's batch, carve
 escape	modes/tty/mapview	Model.TilesHeld	string	1	moved	the Status window's tiles-held words, carved from groupTitle
 escape	modes/tty/internal/controls	Row	string	1	moved	a Settings row's string, controls.Row's for the history rows that mapRowW drew
 inlining	modes/tty	Dashboard.commitToModel	mapview.Model.mapRole	0	moved	carved into StationMoved, which inlines it
-inlining	modes/tty	Dashboard.helpKeys	mapview.Model.ChartKeys	0	moved	carved into KeysInto, which inlines it
+inlining	modes/tty	Dashboard.helpKeys	mapview.Model.chartBindings	0	moved	carved into KeysInto, which inlines it
 inlining	modes/tty	Dashboard.helpKeys	mapview.Model.mapRole	0	moved	carved into KeysInto, which inlines it
 inlining	modes/tty	Dashboard.helpKeys	mapview.defaultChartKeyMap	0	moved	carved into KeysInto, which inlines it
 inlining	modes/tty	Dashboard.helpKeys	maps.Copy[go.shape.map[github.com/branden-thompson/watchpost/platform/term.Action]github.com/branden-thompson/watchpost/platform/term.Binding,go.shape.map[github.com/branden-thompson/watchpost/platform/term.Action]github.com/branden-thompson/watchpost/platform/term.Binding,go.shape.string,go.shape.struct { Keys []string; Help string }]	0	moved	carved into KeysInto, which inlines it

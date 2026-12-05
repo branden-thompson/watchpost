@@ -2035,9 +2035,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-146 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-39's performance warning at the menu's top, and D-133's line under the map |
 | D-146 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps P2, L-2.1: the muf and fof2 presets' colours. Both run dark violet to pale, higher frequency light… |
 | D-147 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:57` | Mentioned: The red team's findings (D-139 … D-147) are in Critical Analysis below. |
+| D-147 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The BUILD report as presented put code work in REVIEW: D-130's four shrinks and its check, D-142's three rena… |
 | D-147 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | Batch 50's menu drew its choices as hand-typed "<- value ->", not the app's picker, which blinks the chip pre… |
 | D-147 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correction of D-146's evidence (the agent's error): the specimen frames named in D-146 drew no MUF or foF2 ba… |
 | D-148 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:47` | Mentioned: C2 code B and O typed into either location field were eaten by the Router, and O swapped the surfa… |
+| D-148 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-147's remediation: CQ-9's check that every export of modes/tty/mapview has a reader outside it, method call… |
 | D-148 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-40, HUM LEAD: credits were said in two windows - About's "Data Provided by", the station's sources, … |
 | D-148 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-147's search: the MUF ramp as one smooth curve in OKLCh, lightness in even steps, no colour set on its own;… |
 | D-149 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:46` | Mentioned: C1 code A request at the window's own default slot (15) was silently dropped — scheduleIndex refus… |
@@ -2746,6 +2748,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-118 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The frame's map guards whole again (BUILD-exit red team RR F1, RR F2). modes/tty/mapview/testdata/frame-drawi… |
 | A-119 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Verifiers that fail closed (BUILD-exit red team CQ-16, CQ-19 to CQ-22). tools/benchpair/main.go:parseRow refu… |
 | A-120 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What waits for REVIEW (BUILD-exit red team). REVIEW moves code under D-130 (the four files shrunk) and D-142 … |
+| A-121 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-147's remediation, the agent's choices. (1) CQ-9: the eleven names are unexported (alertCategories, alertCa… |
 
 ## F
 
@@ -3318,11 +3321,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

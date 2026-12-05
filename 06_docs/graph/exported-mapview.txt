@@ -5,7 +5,6 @@ const AlertLayer
 const BuoyLayer
 const FeedAlerts
 const FeedLayers
-const FeedWhole
 const FeelsLayer
 const FireAll
 const FireHotspots
@@ -43,13 +42,7 @@ const RowRainDetail
 const RowScale
 const RowTempSource
 const RowUVCities
-const StepAckAsk
-const StepFoundRecentre
-const StepMenuFocus
 const StepNone
-const StepPlaceMoved
-const StepRender
-const StepSetPropRender
 const TemperatureLayer
 const TideLayer
 const UVLayer
@@ -61,7 +54,6 @@ const WindowPropAck
 const WindowPropChart
 const WindowPropFind
 const WindowPropFreq
-func AlertCategories
 func AlertCategoryKey
 func AlertCategorySwitch
 func Answers
@@ -81,7 +73,6 @@ func Model.ArmPropReach
 func Model.ArmPropRefresh
 func Model.BadgeWords
 func Model.Blinking
-func Model.ChartKeys
 func Model.ClearData
 func Model.ClearMarks
 func Model.Closed
@@ -122,11 +113,9 @@ func Model.Title
 func Model.WindowLines
 func Model.WordsPlace
 func New
-func Relation
 func SameOverlay
 func UVCitiesByCount
 func Width
-type AlertCategory
 type Env
 type FeedPart
 type ForecastStep

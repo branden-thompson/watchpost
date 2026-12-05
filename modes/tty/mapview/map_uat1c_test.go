@@ -37,7 +37,7 @@ func TestTheWaterSwitchIsTheLakes(t *testing.T) {
 // only its alerts; the choice is written with the map's settings.
 func TestTheAlertCategoriesSwitchTheirAlerts(t *testing.T) {
 	var labels []string
-	for _, c := range AlertCategories() {
+	for _, c := range alertCategories() {
 		labels = append(labels, c.Label)
 	}
 	if got := strings.Join(labels, ", "); got != "Emergency, Warnings, Watches, Advisories, Spec. Statements, Marine" {

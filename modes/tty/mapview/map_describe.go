@@ -27,11 +27,11 @@ import (
 	"github.com/branden-thompson/watchpost/platform/units"
 )
 
-// Relation is M1's word for an alert against a place: it covers the place,
+// relation is M1's word for an alert against a place: it covers the place,
 // stops short of it (its edge within the nearby distance), or lies to one
 // side. An alert whose missing zone holds the place covers it by that zone,
 // and the words say the zone could not be drawn.
-func Relation(pa tuimaps.PlaceAlert, inMissing bool) string {
+func relation(pa tuimaps.PlaceAlert, inMissing bool) string {
 	switch {
 	case inMissing:
 		return "covers-missing"
@@ -80,7 +80,7 @@ func (mm Model) describeUpTo(most int, e Env) []string {
 	told := map[string]bool{}
 	if here {
 		for _, pa := range mm.mapPane.report.Alerts {
-			if Relation(pa, mm.mapPane.inMissing[pa.Feature]) == "lies to one side" {
+			if relation(pa, mm.mapPane.inMissing[pa.Feature]) == "lies to one side" {
 				continue // said below with the view's others, if it is in view
 			}
 			said, told[pa.Feature] = append(said, mm.alertSentence(*loc, pa, e)), true
@@ -266,7 +266,7 @@ func (mm Model) alertSentence(loc snapshot.Location, pa tuimaps.PlaceAlert, e En
 	// or the Weather Service's own names for the areas, nearby or not - and
 	// never a distance and a bearing. The relation underneath is M1's.
 	var s string
-	switch Relation(pa, mm.mapPane.inMissing[pa.Feature]) {
+	switch relation(pa, mm.mapPane.inMissing[pa.Feature]) {
 	case "covers-missing":
 		s = event + " in effect for this area; its outline could not be drawn"
 	case "covers":

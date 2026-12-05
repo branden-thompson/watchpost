@@ -619,7 +619,7 @@ func (mm Model) overlayRows(e Env) []overlayRow {
 // (0.18.0 D-80), each short, to fit two to a line.
 func alertAreaRows() []overlayRow {
 	out := []overlayRow{{kind: menuGroup, key: AlertLayer, label: "Alert Areas", overlay: true}}
-	for _, c := range AlertCategories() {
+	for _, c := range alertCategories() {
 		out = append(out, overlayRow{kind: menuCheck, key: AlertCategorySwitch(c.Key), label: strings.ToUpper(c.Key[:1]) + c.Key[1:], group: AlertLayer, overlay: true})
 	}
 	return out

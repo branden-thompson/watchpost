@@ -5,6 +5,7 @@ import (
 	"go/ast"
 	"go/types"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/packages"
@@ -43,6 +44,7 @@ type index struct {
 	testFuncs  map[types.Object]*testFunc
 	tests      []*testFunc // package tty's Test functions
 	plan       *planned    // the planned package of each app file: the tree's own, or -planned's
+	mapExports []string    // the map package's exported names, as symName writes them
 }
 
 // load type-checks the two trees with their tests and indexes them. A file
@@ -65,6 +67,9 @@ func load(dir string) (*index, error) {
 			return nil, fmt.Errorf("%s: %v", p.ID, p.Errors[0])
 		}
 		ix.owners(p)
+		if p.ID == mapView {
+			ix.mapExports = exportsOf(p.Types)
+		}
 		for _, f := range p.Syntax { // bounded by the package (P10-02)
 			name := ix.rel(p.Fset.Position(f.Pos()).Filename)
 			if seen[name] {
@@ -74,12 +79,41 @@ func load(dir string) (*index, error) {
 			ix.file(p, f, name)
 		}
 	}
-	if len(ix.uses) == 0 || len(ix.tests) == 0 {
-		return nil, fmt.Errorf("the trees under %s indexed no use or no test: the load is broken", abs)
+	if len(ix.uses) == 0 || len(ix.tests) == 0 || len(ix.mapExports) == 0 {
+		return nil, fmt.Errorf("the trees under %s indexed no use, no test or no map export: the load is broken", abs)
 	}
 	ix.plan = ix.treePlan()
 	return ix, nil
 }
+
+// exportsOf is a package's exported package-level names and its exported
+// types' exported methods, "Type.Name" for a method. A method that an
+// interface from another module asks for (tea.Model's Update, fmt.Stringer's
+// String) is left out: it is read through the interface.
+func exportsOf(p *types.Package) []string {
+	var out []string
+	for _, n := range p.Scope().Names() { // bounded by the package's scope (P10-02)
+		o := p.Scope().Lookup(n)
+		if !o.Exported() {
+			continue
+		}
+		out = append(out, n)
+		named, ok := o.Type().(*types.Named)
+		if _, isType := o.(*types.TypeName); !isType || !ok {
+			continue
+		}
+		for i := range named.NumMethods() { // bounded by the type's methods (P10-02)
+			if m := named.Method(i); m.Exported() && !slices.Contains(interfaceMethods, m.Name()) {
+				out = append(out, n+"."+m.Name())
+			}
+		}
+	}
+	return out
+}
+
+// interfaceMethods are the method names interfaces from outside the module
+// ask for, so their readers call them through the interface.
+var interfaceMethods = []string{"Init", "Update", "View", "String", "Error"}
 
 // rel is a path relative to the root, slash-separated.
 func (ix *index) rel(path string) string {

@@ -1,0 +1,14 @@
+# graph: 0.19.6 M3's figures (B0.12), recorded by tools/graph; check holds each at or below
+figure	value
+hub fan-in (files using Dashboard)	40
+Dashboard methods	374
+Dashboard method files	37
+map reach (symbols of the model's files)	32
+Settings reach (symbols of the model's files)	82
+console reach (symbols of dashboard.go)	0
+map reach by type	35
+MS-7 tests reaching the map's unexported code	4
+MS-7 C3, moves with the code	0
+MS-7 C4, cannot be served	4
+app unexported crossings under the planned map	0
+map exports no file outside reads	0

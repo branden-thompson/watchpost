@@ -3782,3 +3782,43 @@ unratified. `toolchain` joins the gate test's `unlisted` table: it fetches and a
 **The gate's second run** FAILED in 36 s, the identity lint first under D-137's order: `tools/toolchain/main_test.go` spelled the toolchain module whole, which reads as an address; the test builds it in parts.
 
 **The gate on this:** `make verify` green, 4885 s; the commit's mutant tier, 622 of 1071 from 146 files.
+
+## BUILD's remediation batch (D-147): the work the report had put in REVIEW
+
+**D-147, 2026-12-05.** The BUILD report as presented put code work in REVIEW: D-130's shrinks, D-142's
+renames, A-120's items and the baselines. The HUM LEAD: "REVIEW phase in A2DH is not an active build
+phase, and code changes are reserved for when reviewers FIND something that needs to be addressed."
+BUILD stays open; this batch does that work, a red team reads the batch alone, and the report is
+presented again. REVIEW keeps verification only.
+
+**The first commit: CQ-9, CQ-5 and the baselines (A-121).**
+- **CQ-9:** `mapview`'s eleven exports with no reader outside it are unexported. `make graph` gains a
+  figure, the map's exports no file outside reads, counted with full type information so a method call
+  counts, held at 0; `tools/graph` re-ratified at 0.56 over 39 (D-148).
+- **CQ-5:** a parity test holds the test host's Want applier to the Dashboard's.
+- **The baselines (CQ-4, PH P-6):** `make graph` holds `06_docs/graph/figures-0.19.6.tsv`; the model
+  sizes are re-recorded, the same on all five platforms.
+- **Declined, with evidence (A-121):** CQ-10's pass-throughs, each one at `e57afeaf`; RR F8's mutex, whose
+  fix either breaks `frame`'s floor or loses `Mutex.Unlock`'s inlining in four places.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `modes/tty/observer_map_parity_test.go:TestTheTwoWantAppliersReadTheSameAsksInTheSameOrder` | both appliers read every Want field, the host's listed exceptions apart, the shared asks in one order; seen failing on a planted drop and a planted swap | new claim | none | none |
+| `tools/graph/main_test.go:planted`, `TestTheFiguresOnAPlantedTree` | a planted `Step` with one value read from `app`: the new figure reads 1, `StepUnread` alone | new claim | none | none |
+| `tools/graph/main_test.go:TestTheRepositoryKeepsItsFigures` | the baseline is `figures-0.19.6.tsv` | assertion | none: narrowed, the gains held | none |
+| `modes/tty/model_size_test.go:modelSizes` | 7,032, 6,480, 472, 3,440 bytes, the sizes at BUILD's close; the skip's text | assertion | none: narrowed | none |
+| `modes/tty/mapview/map_keys_test.go:TestTheMapKeysAreActionsHelpShows`, `map_feedflight_test.go`, `map_menu_guard_test.go`, `map_uat1c_test.go` | the unexported names | qualifier | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: the eleven names | golden | none | none |
+
+**The gate's first run** FAILED in 47 s on the identity lint: a `go build` in `tools/graph` had left the
+tool's binary in its directory, staged with the rest; the binary is removed, and the tool is built
+with `go run` or `go test` alone.
+
+**The gate's second run** FAILED (2,566 s) on `mutant-anchors`: m131 and m385 named `StepAckAsk` and
+`StepFoundRecentre` in their anchors, unexported by CQ-9; both re-pointed, the mutation unchanged.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `06_docs/mutants/m131_closing_the_acknowledgement_records_nothing.py`, `06_docs/mutants/m385_focus_stays_in_the_finder.py` | the anchors name `stepAckAsk` and `stepFoundRecentre` | anchor | none | the same mutation, re-judged by the commit's tier |
+
+**The gate on this:** `make verify` green, 4,862 s; the commit's mutant tier, 618 of 1071 from 34 files.

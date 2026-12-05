@@ -709,3 +709,7 @@ sameLocation	SameLocation	modes/tty
 mapWindowWidth	Width	modes/tty
 mapHelpRows	HelpRows	modes/tty
 mapClearedNote	ClearedNote	modes/tty
+ChartKeys	chartBindings	modes/tty
+AlertCategories	alertCategories	modes/tty
+AlertCategory	alertCategory	modes/tty
+Relation	relation	modes/tty

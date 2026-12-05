@@ -61,7 +61,7 @@ func (mm Model) onPropAckKey(key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want) 
 		return mm, nil, Want{}
 	}
 	mm.ackSeen = propAckVersion
-	return mm, nil, Want{Close: true, Then: StepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
+	return mm, nil, Want{Close: true, Then: stepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
 }
 
 // ackAsked is the acknowledgement seen and closed: the mode's first update

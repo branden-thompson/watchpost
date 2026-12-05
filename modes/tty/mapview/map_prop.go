@@ -117,7 +117,7 @@ func (mm Model) radioChangesMode(key string, e Env) (Model, tea.Cmd, Want, bool)
 	case r.key == propagationRowKey:
 		nd, cmd, w := mm.togglePropagation(e)
 		nd.mapPane.menuAt = at // the tints lead the menu in both modes: the cursor stays on its row
-		w.Then = StepMenuFocus // over the window the toggle may have opened
+		w.Then = stepMenuFocus // over the window the toggle may have opened
 		return nd, cmd, w, true
 	case mm.mapMode(e) == modePropagation:
 		nd, w := mm.chooseTint(r.key, e) // chosen while this mode draws none of it: leaving draws and asks for it, once
@@ -125,7 +125,7 @@ func (mm Model) radioChangesMode(key string, e Env) (Model, tea.Cmd, Want, bool)
 		nd.mapPane.menuAt = at
 		w = w.and(toggled)
 		w.Settings.Save, w.Settings.SaveLast = true, true // saved after the mode's commands, as the menu saves
-		w.Then = StepMenuFocus
+		w.Then = stepMenuFocus
 		return nd, cmd, w, true
 	}
 	return mm, nil, Want{}, false

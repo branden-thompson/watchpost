@@ -28,7 +28,7 @@ func TestEveryRegistryTheMenuIsBuiltFromHasItsRow(t *testing.T) {
 			want = append(want, l.Key)
 		}
 	}
-	for _, c := range AlertCategories() { // bounded by the categories (P10-02)
+	for _, c := range alertCategories() { // bounded by the categories (P10-02)
 		want = append(want, AlertCategorySwitch(c.Key))
 	}
 	want = append(want, detailLevelKey)

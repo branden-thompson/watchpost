@@ -214,7 +214,7 @@ func TestTheAskSaysWhatIsSwitchedOff(t *testing.T) {
 	if a := d.mapModel.mapAsk(d.mapEnv()); !a.Fire || !a.Quakes || a.AlertsOff || len(a.AlertCategoriesOff) != 0 {
 		t.Fatalf("with everything on the ask says %+v", a)
 	}
-	off := AlertCategories()[0].Key
+	off := alertCategories()[0].Key
 	d.mapModel.mapLayerChoice = layerChoiceKey(map[string]bool{FireLayer: false, QuakeLayer: false, AlertCategorySwitch(off): false})
 	a := d.mapModel.mapAsk(d.mapEnv())
 	if a.Fire || a.Quakes || len(a.AlertCategoriesOff) != 1 || a.AlertCategoriesOff[0] != off {

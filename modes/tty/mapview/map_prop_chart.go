@@ -45,9 +45,9 @@ func chartKeysFrom(overrides term.KeyMap) (term.KeyMap, error) {
 	return scopeKeysFrom(defaultChartKeyMap(), overrides)
 }
 
-// ChartKeys is the chart's bindings as the listener has them; the
+// chartBindings is the chart's bindings as the listener has them; the
 // defaults for a hand-built dashboard.
-func (mm Model) ChartKeys() term.KeyMap {
+func (mm Model) chartBindings() term.KeyMap {
 	if mm.chartKeys == nil {
 		return defaultChartKeyMap()
 	}
@@ -491,11 +491,11 @@ func (mm Model) onPropChartKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
 	if act, ok := mm.mapKeys.Lookup(k); k == "esc" || (ok && act == actMapChart) {
 		return mm, nil, Want{Close: true}
 	}
-	if act, ok := mm.ChartKeys().Lookup(k); ok && act == actChartPrev {
+	if act, ok := mm.chartBindings().Lookup(k); ok && act == actChartPrev {
 		mm.mapPane.propChartRow = max(mm.mapPane.propChartRow-1, 0)
 		return mm, nil, Want{}
 	}
-	if act, ok := mm.ChartKeys().Lookup(k); ok && act == actChartNext {
+	if act, ok := mm.chartBindings().Lookup(k); ok && act == actChartNext {
 		mm.mapPane.propChartRow = min(mm.mapPane.propChartRow+1, len(mm.mapPane.propChart.key.targets()))
 		return mm, nil, Want{}
 	}

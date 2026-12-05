@@ -39,24 +39,24 @@ type MapLayer struct {
 // and the window's description and notes speak for it.
 const AlertLayer = "alert"
 
-// AlertCategory is one of the [w] window's categories the map's alerts are
+// alertCategory is one of the [w] window's categories the map's alerts are
 // switched by (0.18.0 D-80): its key, which an alert overlay's id carries after the
 // layer's ("alert/warnings/<id>"), and [w]'s own words and category.
-type AlertCategory struct {
+type alertCategory struct {
 	Key, Label string
 	Cat        category.Category
 }
 
-// AlertCategories are the map's alert categories, in [w]'s order: every tab
+// alertCategories are the map's alert categories, in [w]'s order: every tab
 // but Disasters - earthquakes are their own layer - and Forecasts, which
 // belong to the forecast overlays to come (0.18.0 D-80, F-182).
-func AlertCategories() []AlertCategory {
+func alertCategories() []alertCategory {
 	keys := map[category.Category]string{category.Emergency: "emergency", category.Warnings: "warnings", category.Watches: "watches",
 		category.Advisories: "advisories", category.Statements: "statements", category.Marine: "marine"}
-	var out []AlertCategory
+	var out []alertCategory
 	for _, c := range category.All() {
 		if key, ok := keys[c]; ok {
-			out = append(out, AlertCategory{Key: key, Label: category.Of(c).TabLabel, Cat: c})
+			out = append(out, alertCategory{Key: key, Label: category.Of(c).TabLabel, Cat: c})
 		}
 	}
 	return out
@@ -65,7 +65,7 @@ func AlertCategories() []AlertCategory {
 // AlertCategoryKey is a category's key, and false for one the map does not
 // draw.
 func AlertCategoryKey(c category.Category) (string, bool) {
-	for _, ac := range AlertCategories() {
+	for _, ac := range alertCategories() {
 		if ac.Cat == c {
 			return ac.Key, true
 		}
@@ -77,7 +77,7 @@ func AlertCategoryKey(c category.Category) (string, bool) {
 // menu, as the feed's ask says them (0.18.0 D-160).
 func (mm Model) alertCategoriesOff(e Env) []string {
 	var off []string
-	for _, c := range AlertCategories() {
+	for _, c := range alertCategories() {
 		if !mm.layerOn(AlertCategorySwitch(c.Key), e) {
 			off = append(off, c.Key)
 		}
@@ -699,7 +699,7 @@ type MapAsk struct {
 	Anchor   time.Time
 	// Part is which part of the feed the ask is for (0.18.0 D-268): the alerts,
 	// delivered first and on their own, or the other layers after them;
-	// FeedWhole, the zero value, asks for both in one answer.
+	// feedWhole, the zero value, asks for both in one answer.
 	Part FeedPart
 }
 
@@ -708,7 +708,7 @@ type FeedPart int
 
 // The feed's parts: both at once, the alerts alone, the other layers alone.
 const (
-	FeedWhole FeedPart = iota
+	feedWhole FeedPart = iota
 	FeedAlerts
 	FeedLayers
 )

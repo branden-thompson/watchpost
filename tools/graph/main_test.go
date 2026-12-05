@@ -54,6 +54,30 @@ type Env struct{ Width, Height int }
 
 // Draw reads the model through the carrier and through the hub itself.
 func Draw(e Env, d *tty.Dashboard, c tty.Config) int { return e.Width + d.Cfg + c.Cfg }
+
+// Step is a planted continuation: app reads one value of it, never the type
+// by name, and no file outside reads the other.
+type Step uint8
+
+const (
+	StepNone Step = iota
+	StepUnread
+)
+`,
+	"app/map.go": `package app
+
+import (
+	"github.com/branden-thompson/watchpost/modes/tty"
+	"github.com/branden-thompson/watchpost/modes/tty/mapview"
+)
+
+// Map reads the map's package from outside it: Draw, Env and one Step.
+func Map() int {
+	if mapview.StepNone == 0 {
+		return mapview.Draw(mapview.Env{}, nil, tty.Config{})
+	}
+	return 0
+}
 `,
 	"app/app.go": `package app
 
@@ -154,6 +178,7 @@ func TestTheFiguresOnAPlantedTree(t *testing.T) {
 		"app unexported crossings under the planned map": 1,
 		"map reach (symbols of the model's files)":       4, // from mapview/map_env.go: Dashboard, Config, .Cfg, and .Width through the carrier Env (0.19.6 D-128)
 		"map reach by type":                              1, // .width, read by the root's seam file to hand the map (0.19.6 D-136)
+		"map exports no file outside reads":              1, // StepUnread; Step is read through StepNone's value (0.19.6 D-147)
 	} {
 		if got[name] != want {
 			t.Errorf("%s = %d; want %d", name, got[name], want)
@@ -163,6 +188,9 @@ func TestTheFiguresOnAPlantedTree(t *testing.T) {
 		if row.name == "TestTheMapReadsTheFrame" && (row.class != "C4" || strings.Join(row.rootOut, " ") != "Dashboard.width") {
 			t.Errorf("the test reading a root field outside the allowlist is %s, root out %v", row.class, row.rootOut)
 		}
+	}
+	if got := ix.unreadExports(); strings.Join(got, " ") != "StepUnread" {
+		t.Errorf("the map's exports no file outside reads are %v; want StepUnread alone", got)
 	}
 	if len(crossed) != 1 || !strings.Contains(crossed[0], "helper") {
 		t.Errorf("crossings %v; want app.go's use of helper, planned for another package", crossed)
@@ -221,13 +249,13 @@ func TestCheckFailsARise(t *testing.T) {
 }
 
 // TestTheRepositoryKeepsItsFigures holds the repository to the committed
-// baseline recorded on e57afeaf (0.19.6 B0.12): no held figure above it.
+// baseline recorded at 0.19.6's BUILD close (D-147): no held figure above it.
 func TestTheRepositoryKeepsItsFigures(t *testing.T) {
 	if testing.Short() {
 		t.Skip("type-checks both trees")
 	}
 	var o, e bytes.Buffer
-	code := run([]string{"check", "-dir", "../..", "-baseline", "../../06_docs/graph/figures-e57afeaf.tsv"}, &out{w: &o}, &out{w: &e})
+	code := run([]string{"check", "-dir", "../..", "-baseline", "../../06_docs/graph/figures-0.19.6.tsv"}, &out{w: &o}, &out{w: &e})
 	t.Log(strings.TrimSpace(o.String()))
 	if code != 0 {
 		t.Errorf("the tree left its figures (exit %d):\n%s%s", code, o.String(), e.String())

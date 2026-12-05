@@ -412,3 +412,6 @@ says exactly what passed.
 | 2026-12-05T02:00:00Z | f50d4938 | a44b1eb156d3 | verify | FAILED (exit 2) | 1769 |
 | 2026-12-05T02:06:44Z | f50d4938 | 592f8a1b58cb | verify | FAILED (exit 2) | 36 |
 | 2026-12-05T03:29:03Z | f50d4938 | 0a5a9de9ca65 | verify | green | 4885 |
+| 2026-12-05T14:05:51Z | 30ab9416 | 2b2a44a2eb67 | verify | FAILED (exit 2) | 47 |
+| 2026-12-05T14:49:19Z | 30ab9416 | 01ae924c8cdb | verify | FAILED (exit 2) | 2566 |
+| 2026-12-05T16:11:10Z | 30ab9416 | 871172753ca6 | verify | green | 4862 |

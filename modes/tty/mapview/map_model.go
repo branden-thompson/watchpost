@@ -185,12 +185,12 @@ type Step uint8
 // The map's continuations.
 const (
 	StepNone Step = iota
-	StepRender
-	StepSetPropRender
-	StepFoundRecentre
-	StepAckAsk
-	StepPlaceMoved
-	StepMenuFocus
+	stepRender
+	stepSetPropRender
+	stepFoundRecentre
+	stepAckAsk
+	stepPlaceMoved
+	stepMenuFocus
 )
 
 // Want is what the map asks of the Dashboard (0.19.6 design MS-2): every
@@ -308,17 +308,17 @@ func (mm Model) Press(w Window, key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Wan
 func (mm Model) Continue(s Step, e Env) (Model, tea.Cmd, Want) {
 	var cmd tea.Cmd
 	switch s {
-	case StepRender:
+	case stepRender:
 		mm = mm.renderMap(e)
-	case StepSetPropRender:
+	case stepSetPropRender:
 		mm = mm.setProp(e).renderMap(e)
-	case StepFoundRecentre:
+	case stepFoundRecentre:
 		mm, cmd = mm.foundRecentre(e)
-	case StepAckAsk:
+	case stepAckAsk:
 		mm, cmd = mm.ackAsked(e)
-	case StepPlaceMoved:
+	case stepPlaceMoved:
 		mm, cmd = mm.placeMoved(e)
-	case StepMenuFocus:
+	case stepMenuFocus:
 		var w Want
 		mm, w = mm.followMenuFocus(e)
 		return mm, nil, w

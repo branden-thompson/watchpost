@@ -23,7 +23,10 @@
 //     -planned names a planned map, as the e57afeaf baseline's 283 was
 //     counted (0.19.6 A-79);
 //   - the deck-only test files (design AP-7): the app objects each reaches,
-//     through its helpers, that the plan puts outside the deck.
+//     through its helpers, that the plan puts outside the deck;
+//   - the map package's exports that no file outside it reads, tests
+//     included: M5's front door holds no name only the map itself uses
+//     (0.19.6 CQ-9, D-147).
 //
 // WHY IT EXISTS. The scratch tool PLAN used saw only uses within a package
 // (0.19.6 CQ F-17): once the map is a package of its own, its reach into the model
@@ -179,6 +182,7 @@ func measure(ix *index) ([]figure, *ms7, []string, error) {
 		figure{"MS-7 C3, moves with the code", m.count("C3")},
 		figure{"MS-7 C4, cannot be served", m.count("C4")},
 		figure{"app unexported crossings under the planned map", len(crossed)},
+		figure{"map exports no file outside reads", len(ix.unreadExports())},
 	)
 	return figs, m, crossed, nil
 }
