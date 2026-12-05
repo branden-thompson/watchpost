@@ -10,7 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/domains/radio/script"
 	"github.com/branden-thompson/watchpost/domains/radio/stream"
@@ -215,7 +215,7 @@ func (dk *Deck) Dress(model tty.Dashboard) (tty.Dashboard, func()) {
 	player.persistMode = saveRadioMode                                                                                                                        // UAT 97: [m] is a saved preference, like the voice
 	model = model.WithRadio(player).WithRadioMode(mode).WithSpectrum(player.Spectrum).WithVoices(player.Voices, player.VoiceName(), func(name string) error { // UAT 84 / 92 / 97
 		player.SetVoice(name)
-		if err := run.SavePreference(func(cfg *config.Config) { cfg.Voice = name }); err != nil {
+		if err := runshare.SavePreference(func(cfg *config.Config) { cfg.Voice = name }); err != nil {
 			return err
 		}
 		// A saved root is a cast change: re-validate and re-resolve from the

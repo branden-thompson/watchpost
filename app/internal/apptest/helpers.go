@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/httpx"
@@ -88,7 +88,7 @@ func OfflineClient(t *testing.T, upstream http.Handler) (*httpx.Client, string) 
 	t.Helper()
 	srv := httptest.NewServer(upstream)
 	t.Cleanup(srv.Close)
-	client, err := httpx.New(httpx.Config{UserAgent: run.UserAgent, RatePerSec: 1000, MaxRetries: 1})
+	client, err := httpx.New(httpx.Config{UserAgent: runshare.UserAgent, RatePerSec: 1000, MaxRetries: 1})
 	if err != nil {
 		t.Fatalf("client: %v", err)
 	}

@@ -17,7 +17,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/mapdata"
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
@@ -79,7 +79,7 @@ func RunDashboard(version string, opt Options) error {
 	keyOverrides := toKeyMap(cfg.Keys)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	stopSay, swept, unswept := sayChildren(run.UserCacheSubdir("say-children"), synth.SystemProcs{}) // orphans ended, this run's children held and ended at exit (FR-9.1, FR-9.2)
+	stopSay, swept, unswept := sayChildren(runshare.UserCacheSubdir("say-children"), synth.SystemProcs{}) // orphans ended, this run's children held and ended at exit (FR-9.1, FR-9.2)
 	defer stopSay()
 
 	applyThemes(cfg.Theme) // built-ins + user theme files; persisted choice (UAT 53)
@@ -322,7 +322,7 @@ func (lp *livePipelines) attachDeck(ctx context.Context, p *tea.Program, client 
 // attachDiagnostics builds the dump and its triggers (quality pass Q0):
 // SIGUSR1 on Unix, and the opt-in loopback server everywhere.
 func (lp *livePipelines) attachDiagnostics(ctx context.Context, start time.Time) {
-	lp.dump = newDumper(run.UserCacheSubdir("profiles"), start, lp.sources, lp.ttyStats)
+	lp.dump = newDumper(runshare.UserCacheSubdir("profiles"), start, lp.sources, lp.ttyStats)
 	startDumpTrigger(ctx, lp.dump)
 	startDebugProfiles(lp.dump)
 }
@@ -366,7 +366,7 @@ func newCoops() (*coops.Provider, *httpx.Client, error) {
 // holds it: https only, and no dial to a private address but the proxy the
 // environment names (D-270).
 func coopsClientConfig() httpx.Config {
-	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: coopsRatePerSec, MaxRetries: 1, CacheDir: run.CacheDir(),
+	return httpx.Config{UserAgent: runshare.UserAgent, RatePerSec: coopsRatePerSec, MaxRetries: 1, CacheDir: runshare.CacheDir(),
 		RefusePrivate: true, HTTPSOnly: true}
 }
 

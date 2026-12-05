@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/fire"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
@@ -110,10 +110,10 @@ func New(c Config) *Feeds {
 		zoneShapes: zones.New(c.Client, ""), areaAlerts: c.Weather.AlertsInAreas, // 0.18.0 D-66
 		mapQuakes: newMapQuakes(c.Client, ""),   // 0.18.0 D-122: the map's own quake feeds
 		airnow:    airquality.New(c.Client, "")} // 0.18.0 D-138: AirNow's one national file
-	if rs, rc, err := overClient(radar.NewClient, run.UserAgent, radarSourcesOver); err == nil {
+	if rs, rc, err := overClient(radar.NewClient, runshare.UserAgent, radarSourcesOver); err == nil {
 		fd.radar, fd.mapClients = rs, append(fd.mapClients, rc)
 	}
-	if ts, tc, err := overClient(newTempClient, run.UserAgent, tempSourcesOver); err == nil {
+	if ts, tc, err := overClient(newTempClient, runshare.UserAgent, tempSourcesOver); err == nil {
 		fd.temp, fd.mapClients = ts, append(fd.mapClients, tc)
 	}
 	return fd
@@ -205,7 +205,7 @@ func (fd *Feeds) mapConfig(c *tty.Config, cfg config.Config) mapview.Hooks {
 // savePropagationAck keeps the version of the acknowledgement seen (0.19.0
 // A-9).
 func savePropagationAck(version int) error {
-	return run.SavePreference(func(cfg *config.Config) { cfg.PropagationAck = version })
+	return runshare.SavePreference(func(cfg *config.Config) { cfg.PropagationAck = version })
 }
 
 // Note records a problem the listener cannot act on, for the diagnostics
@@ -228,7 +228,7 @@ func (fd *Feeds) FillStats(st *tty.Stats) {
 	if fd == nil {
 		return
 	}
-	st.MapRequests = httpx.MergeRequestStats(run.RequestStatsOf(fd.mapClients), fd.tiles.stats(), fd.propagation.requestStats())
+	st.MapRequests = httpx.MergeRequestStats(runshare.RequestStatsOf(fd.mapClients), fd.tiles.stats(), fd.propagation.requestStats())
 	if fd.zoneShapes != nil {
 		z := fd.zoneShapes.Stats()
 		st.ZoneShapes = tty.ZoneShapeStats{Fetched: z.Fetched, Failed: z.Failed, Served: z.Served, Held: z.Held}

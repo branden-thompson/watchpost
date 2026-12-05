@@ -109,7 +109,7 @@ trigger that would re-open each. The sites carry `ACCEPTED COST` comments pointi
 | the deck | the shared deck, the one package the radio's air is made in: the ticker, the radio player, the arbiter, MasterControl, the schedule and its executors, built by `deck.New` and dressed with the radio by `Deck.Dress` | `app/internal/deck/deck.go` |
 | the radio player | the deck's player: tune, queue, voices, status | `app/internal/deck/radio.go` |
 | the map data | what the map is fed: its builders, feeds and the history recorder, built by `mapdata.New` | `app/internal/mapdata/feeds.go` |
-| run | what one run shares across app's packages: the user agent, the cache directories, the preference save, the one clock-driven loop, the locked copy, the merged request counts | `app/internal/run/doc.go` |
+| runshare | what one run shares across app's packages: the user agent, the cache directories, the preference save, the one clock-driven loop, the locked copy, the merged request counts | `app/internal/runshare/doc.go` |
 | mapview | the map window's package: its model, the `Env` the Dashboard lends it, the `Want` it asks back, its hooks | `modes/tty/mapview/doc.go` |
 | frame (the kit) | what both surfaces and the map draw the same way: the masthead, the location row, the cursor, the shimmer's tick, the memo counters, the text helpers, a window's chrome. A frame of the screen's parts, not one drawn frame | `modes/tty/internal/frame/doc.go` |
 | controls | the 0.18.0 D-147 controls Settings and the map's Overlays menu both draw: marks, ←→ chips and their blink, the picker's wrap, a notice's tone | `modes/tty/internal/controls/doc.go` |

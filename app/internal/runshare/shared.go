@@ -1,4 +1,4 @@
-package run
+package runshare
 
 // shared.go — what one run of watchpost shares across the root, the deck
 // and the map data: how it names itself, where it caches, how it saves a
@@ -50,7 +50,10 @@ func UserCacheSubdir(name string) string {
 	return filepath.Join(base, "watchpost", name)
 }
 
-// LockedCopy is a copy of a slice the deck's lock guards, read under it.
+// LockedCopy is a copy of the slice mu guards, taken under mu, so the caller
+// never shares a backing array with the slice's writer. Each caller passes
+// its own lock: the map's problems and timing log, the severe lane, the band
+// record.
 func LockedCopy[T any](mu *sync.Mutex, src *[]T) []T {
 	mu.Lock()
 	defer mu.Unlock()

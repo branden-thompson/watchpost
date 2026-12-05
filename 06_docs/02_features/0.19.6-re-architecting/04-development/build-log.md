@@ -3850,3 +3850,22 @@ or read nothing.
 | `cmd/watchpost/testdata/union-decls.txt` | re-captured: the four handlers, `Model.Press` and `Model.overlaysMenuKey`, their callers | golden | none | none |
 
 **The gate on this:** `make verify` green, 4781 s; the commit's mutant tier, 621 of 1071 from 20 files.
+
+## `app/internal/run` becomes `app/internal/runshare` (D-142, D-149)
+
+The package's name read as a verb at its callers (`run.SavePreference`, CQ-11). A move commit: `git mv`
+of its three files, the package clause and its importers' path and qualifier, and nothing else in any
+body. gcprobe's move row now maps `app` to `app/internal/runshare`, and the two excused inlining rows
+for `LockedCopy` are keyed to the new path. The two P10 ledger rows, `EveryTick`'s loop and the
+package's density, move with it, reasons and floors unchanged, as the HUM LEAD ratified (D-149). The
+current-state maps (`docs/architecture.md`, `docs/where-things-happen.md`, this release's
+`architecture.md` and `as-built-packages.md`, the atlas) name `runshare`; the plan, the designs and
+the ruled record keep the name they were written under. `LockedCopy`'s comment had named the deck's lock;
+it now says each caller passes its own.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `app/internal/apptest/helpers.go`, `app/internal/deck/cutover_latency_test.go`, `app/internal/deck/schedule_test.go`, `app/internal/mapdata/maps_basemap_test.go`, `maps_clear_test.go`, `maps_webcache_test.go`, `app/live_diag_test.go`, `app/live_relay_test.go`, `app/wiring_test.go` | the import path and the `run.` qualifier now read `runshare` | rename | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: the 33 declarations whose bodies call into the package, their qualifier | golden | none | none |
+
+**The gate on this:** `make verify` green, 2864 s; the commit's mutant tier, 166 of 1071 from 41 files.

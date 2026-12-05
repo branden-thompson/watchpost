@@ -23,10 +23,13 @@ and the radio diagnostic the user's alone (D-120).
 
 ## Where the release is
 
-- **BUILD is done, B0 to B9; its exit waits on the HUM LEAD.** B9 closed on `f50d4938`, hosted CI run
-  47439556856 green on all five platforms with the full mutant tier, `make ci-state` OK. BUILD's exit red
-  team (`08-reports/red-team-build.md`, five reviewers) is ruled, D-128 to D-146, and its fixes are
-  in; the build report is presented for approval, then REVIEW opens.
+- **BUILD's batches are done, B0 to B9, and its remediation is in progress (D-147).** B9 closed on
+  `f50d4938`, hosted CI run 47439556856 green on all five platforms with the full mutant tier, `make
+  ci-state` OK. BUILD's exit red team (`08-reports/red-team-build.md`, five reviewers) is ruled, D-128
+  to D-146. The code work its rulings call for is done in BUILD, not REVIEW: REVIEW changes code only
+  for what its own reviewers find (D-147). The remediation gets a red team of its own, then the build
+  report is presented again for approval, then REVIEW opens. `make p10` was blind on its linter leg
+  until D-150; `tools/p10floor` now refuses a blind leg, and the inherited findings are ledgered (D-151).
 - **The ship condition is D-116's:** hosted full CI green on all five platforms the release publishes,
   read by `make ci-state`, which holds every leg and the full tier (A-115). A tag is never the first
   run of a gate.
@@ -41,12 +44,12 @@ and the radio diagnostic the user's alone (D-120).
   type 35 against 40 through the root's seam (D-136).
 - **M4: B9's blind trace graded 1 of 4, the first attempt, MISSED** (D-131); REVIEW traces the four
   tasks and one fresh one against a fresh key.
-- **M5's file length:** four production files grew past their `e57afeaf` sizes; REVIEW brings them
-  back, and a check holds every file from then (D-130).
-- **REVIEW's moves:** `app/internal/run` becomes `runshare`, `Deck.Dress` becomes `WireRadio`,
-  `SettingsWant.Led` becomes `SavesFirst` (D-142); the red team's code findings that ride with them
-  (A-120); the baselines re-recorded at REVIEW's close so the gains ratchet, and a second quiet
-  `make bench-pair`.
+- **M5's file length:** four production files grew past their `e57afeaf` sizes; BUILD's remediation
+  brings them back, and a check holds every file from then (D-130, D-147).
+- **BUILD's remediation (D-147):** `app/internal/run` is now `runshare`; `Deck.Dress` becomes
+  `WireRadio` and `SettingsWant.Led` becomes `SavesFirst` (D-142); the red team's code findings
+  (A-120); the baselines re-recorded at BUILD's close so the gains ratchet. REVIEW runs a second
+  quiet `make bench-pair`.
 - **At SHIP:** the union-declarations test is retired (D-133); the brief and the plan carry D-141's
   amendment.
 - **Filed for 0.19.7:** F-240 (the Windows compiler compared on a Unix leg), F-243 to F-249.

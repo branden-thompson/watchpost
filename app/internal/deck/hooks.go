@@ -12,7 +12,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/radio/cast"
 	"github.com/branden-thompson/watchpost/domains/radio/stream"
 	"github.com/branden-thompson/watchpost/modes/tty"
@@ -115,7 +115,7 @@ func saveTones(player *radioDeck, t cast.Tones) error {
 	if player != nil {
 		player.setTones(t)
 	}
-	return run.SavePreference(func(cfg *config.Config) {
+	return runshare.SavePreference(func(cfg *config.Config) {
 		cfg.Radio.Tones = config.Tones{Mode: t.Mode, Muted: t.Muted}
 		// Save is the one owner of the ticker_muted mirror; nothing here writes it.
 	})
@@ -123,7 +123,7 @@ func saveTones(player *radioDeck, t cast.Tones) error {
 
 // saveRadioMode persists the [m] source pick (UAT 97).
 func saveRadioMode(mode tty.RadioMode) error {
-	return run.SavePreference(func(cfg *config.Config) { cfg.Radio.Mode = mode.Key() })
+	return runshare.SavePreference(func(cfg *config.Config) { cfg.Radio.Mode = mode.Key() })
 }
 
 // keptRadio gives the player the radio's kept choices (0.18.0 D-214), the
@@ -143,7 +143,7 @@ const defaultVolume = 55
 
 // saveRadioPrefs keeps the radio panel's choices (0.18.0 D-214).
 func saveRadioPrefs(p tty.RadioPrefs) error {
-	return run.SavePreference(func(cfg *config.Config) {
+	return runshare.SavePreference(func(cfg *config.Config) {
 		vol := p.Volume
 		cfg.Radio.Volume, cfg.Radio.Repeat, cfg.Radio.Visualizer = &vol, p.Repeat.Key(), p.Viz
 	})
@@ -217,7 +217,7 @@ func (dk *Deck) relayLang() string {
 // setting a preference, not asking for an interruption.
 func (dk *Deck) setRelayLang() func(string) {
 	return func(lang string) {
-		_ = run.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayLang = lang }) // kept (0.18.0 D-214); a failed write keeps the session's choice
+		_ = runshare.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayLang = lang }) // kept (0.18.0 D-214); a failed write keeps the session's choice
 		if dk.player == nil {
 			return
 		}
@@ -236,7 +236,7 @@ func (dk *Deck) setRelayLang() func(string) {
 // this asks it to do that again with the new value.
 func (dk *Deck) setRelayDwell() func(time.Duration) {
 	return func(d time.Duration) {
-		_ = run.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayDwell = d.String() }) // kept (0.18.0 D-214); a failed write keeps the session's choice
+		_ = runshare.SavePreference(func(cfg *config.Config) { cfg.Radio.RelayDwell = d.String() }) // kept (0.18.0 D-214); a failed write keeps the session's choice
 		if dk.player == nil {
 			return
 		}

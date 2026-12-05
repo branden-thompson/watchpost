@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/modes/tty/mapview"
 )
 
@@ -79,5 +79,5 @@ func (l *timingLog) last() []TimingRecord {
 	if l == nil {
 		return nil
 	}
-	return run.LockedCopy(&l.mu, &l.held)
+	return runshare.LockedCopy(&l.mu, &l.held)
 }

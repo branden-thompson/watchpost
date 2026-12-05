@@ -1,4 +1,4 @@
-package run
+package runshare
 
 // every.go — the one clock-driven loop in the app.
 

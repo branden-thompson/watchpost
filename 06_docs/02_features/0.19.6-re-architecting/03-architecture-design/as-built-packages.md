@@ -40,7 +40,7 @@ flowchart TB
   MAPDATA --> MAPVIEW
   MAPVIEW["modes/tty/mapview — the map window: its model (Model), the Env it is lent<br/>and the Want it answers, its modes, layers, Settings rows and Overlays menu,<br/>its hooks (0.19.6 D-25; B4, B8)"] --> FRAME
   MAPVIEW --> CONTROLS
-  RUN["app/internal/run — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
+  RUN["app/internal/runshare — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
   CONSOLE["modes/tty/console — the Broadcaster console: New(Opening),<br/>the messages Scoped names, the Mirror, the getters (0.19.6 B3)"] --> FRAME
   FRAME["modes/tty/internal/frame — what both surfaces and the map draw the same way:<br/>the masthead, the location row, the cursor, the shimmer's tick,<br/>the memo counters, the text helpers (0.19.6 B2); the window's chrome,<br/>a source's chip, the selection, the surface on screen (B8)"]
   CONTROLS["modes/tty/internal/controls — the 0.18.0 D-147 controls Settings and the map's<br/>Overlays menu draw: the marks, the ←→ chips and their blink,<br/>the picker's wrap, a notice's tone (0.19.6 D-25, B8)"] --> FRAME
@@ -85,17 +85,17 @@ flowchart TB
   reports for a place; and `PersistUI`, Settings' save of the display preferences (red team DQ-6).
   The root reaches the deck
   through `New`, its ten methods, `CastBlock` and `VoiceDir`, the tier `TestTheDecksExportedSurfaceIsHeld`
-  holds. It imports nothing under `app` but `run`, and never the map data (`make lint-imports`).
+  holds. It imports nothing under `app` but `runshare`, and never the map data (`make lint-imports`).
   The root's two calls whose effect only a running app shows, `StationMoved` and `Attach`, are held
   by `TestTheRootTellsTheDeckWhenTheStationMovesAndAttaches` (0.19.6 D-95, D-96).
 - **The map data reads the root only through its Config.** `mapdata.New` takes the root's lock by
   pointer and two funcs for the station and the listener's watchlist, with the root's client, its
   weather, tides, fire and marine providers and the fire rules; the root reaches it through `New` and
   its eleven methods, the list `06_docs/graph/exported-mapdata.txt` holds. It imports nothing under
-  `app` but `run`, and never the deck (`make lint-imports`). The root's sections under the shared
+  `app` but `runshare`, and never the deck (`make lint-imports`). The root's sections under the shared
   lock are followed into it, as into the deck, by `TestNoSectionUnderTheSharedLockTakesItOrLeavesItsPackage`
   (0.19.6 A-78).
-- **The run's helpers hold no state and import nothing under `app`.** `run` serves the root, the
+- **The run's helpers hold no state and import nothing under `app`.** `runshare` serves the root, the
   deck and the map data; `apptest` reads its user agent from it.
 - **Each package's files are mapped in its `doc.go`**, and `TestEveryFileIsInItsPackagesMap` holds
   every non-test file to a row.

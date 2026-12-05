@@ -16,7 +16,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
 	"github.com/branden-thompson/watchpost/app/internal/mapdata"
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/fire/firms"
 	"github.com/branden-thompson/watchpost/domains/fire/hms"
 	"github.com/branden-thompson/watchpost/domains/fire/wfigs"
@@ -187,7 +187,7 @@ func runtimeCounts() (goroutines, threads, fds int) {
 // counters per pipeline, and the last dump's outcome.
 func (lp *livePipelines) ttyStats() tty.Stats {
 	src := lp.sources()
-	st := tty.Stats{Requests: run.RequestStatsOf(src.clients)}
+	st := tty.Stats{Requests: runshare.RequestStatsOf(src.clients)}
 	lp.maps.FillStats(&st) // the map's rows: its clients' counters (D-150, D-169), the zone shapes and its problems (D-124)
 	for i, pub := range [...]*publisher{src.priorityPub, src.recentPub} {
 		if pub != nil {
@@ -211,7 +211,7 @@ func (lp *livePipelines) ttyStats() tty.Stats {
 // after lp is built, so this is read on demand, never cached).
 func (lp *livePipelines) sources() diagSources {
 	src := diagSources{clients: lp.clients, weather: lp.weather, tides: lp.tides, deck: lp.deck, wire: lp.maps, timings: lp.maps,
-		cacheDir: run.CacheDir(), profilesDir: run.UserCacheSubdir("profiles"), voicesDir: deck.VoiceDir()}
+		cacheDir: runshare.CacheDir(), profilesDir: runshare.UserCacheSubdir("profiles"), voicesDir: deck.VoiceDir()}
 	if lp.maps != nil {
 		src.history = lp.maps.HistoryStore()
 	}

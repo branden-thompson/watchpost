@@ -10,7 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/branden-thompson/watchpost/app/internal/apptest"
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/modes/tty/console"
@@ -133,7 +133,7 @@ func TestEveryTickRunsUntilTheContextEnds(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		run.EveryTick(ctx, time.Millisecond, func(time.Time) { runs.Add(1) })
+		runshare.EveryTick(ctx, time.Millisecond, func(time.Time) { runs.Add(1) })
 	}()
 	for deadline := time.Now().Add(2 * time.Second); runs.Load() < 3; {
 		if time.Now().After(deadline) {
@@ -164,7 +164,7 @@ func TestEveryTickRefusesANonPositiveInterval(t *testing.T) {
 		done := make(chan struct{})
 		go func() {
 			defer close(done)
-			run.EveryTick(context.Background(), d, func(time.Time) {
+			runshare.EveryTick(context.Background(), d, func(time.Time) {
 				t.Errorf("EveryTick(%v) ran its function", d)
 			})
 		}()

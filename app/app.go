@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/branden-thompson/watchpost/app/internal/deck"
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/locations"
 	"github.com/branden-thompson/watchpost/domains/locations/geodata"
 	"github.com/branden-thompson/watchpost/domains/locations/openmeteo"
@@ -63,7 +63,7 @@ func ReportOnceWithStats(ctx context.Context, query string) (*snapshot.Snapshot,
 	if err != nil {
 		return nil, none, err
 	}
-	return snap, run.RequestStatsOf([]*httpx.Client{client, tidesClient}), nil
+	return snap, runshare.RequestStatsOf([]*httpx.Client{client, tidesClient}), nil
 }
 
 // reportFetch runs every kind through every provider that serves it and
@@ -125,7 +125,7 @@ func newDataClient(maxRetries int) (*httpx.Client, error) {
 // directory, plain http by relay policy, has its own client
 // (directoryClientConfig).
 func dataClientConfig(maxRetries int) httpx.Config {
-	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: 30, MaxRetries: maxRetries, CacheDir: run.CacheDir(), RefusePrivate: true, HTTPSOnly: true}
+	return httpx.Config{UserAgent: runshare.UserAgent, RatePerSec: 30, MaxRetries: maxRetries, CacheDir: runshare.CacheDir(), RefusePrivate: true, HTTPSOnly: true}
 }
 
 // staleWarnings appends obs_stale warnings for observations older than 2h

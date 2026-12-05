@@ -28,7 +28,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/airquality"
 	"github.com/branden-thompson/watchpost/domains/globalfeed"
 	"github.com/branden-thompson/watchpost/domains/radar"
@@ -198,7 +198,7 @@ func (fd *Feeds) StartHistory(ctx context.Context, keep tty.HistoryRetention) {
 		case <-time.After(start):
 		}
 		h.pass(ctx, time.Now())
-		run.EveryTick(ctx, historyEvery, func(now time.Time) { h.pass(ctx, now) })
+		runshare.EveryTick(ctx, historyEvery, func(now time.Time) { h.pass(ctx, now) })
 	}()
 }
 

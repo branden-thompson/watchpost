@@ -18,7 +18,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/branden-thompson/watchpost/app/internal/run"
+	"github.com/branden-thompson/watchpost/app/internal/runshare"
 	"github.com/branden-thompson/watchpost/domains/radio/cast"
 	"github.com/branden-thompson/watchpost/domains/radio/player"
 	"github.com/branden-thompson/watchpost/domains/radio/spectrum"
@@ -152,7 +152,7 @@ func newRadioDeck(p *tea.Program, client *httpx.Client, provider *nws.Provider, 
 		return nil
 	}
 	d := &radioDeck{program: p, nws: provider, resolver: r, units: units, products: synth.NewProducts(client, ""), voiceDir: VoiceDir(), limiter: synth.NewLimiter(renderSlots(), synth.ReservedSlots)}
-	d.engine, err = player.New(&player.OtoOutput{}, run.UserAgent, d.onStatus)
+	d.engine, err = player.New(&player.OtoOutput{}, runshare.UserAgent, d.onStatus)
 	if err != nil {
 		return nil
 	}
@@ -1240,7 +1240,7 @@ func radioDebugPath() string {
 	if !ok || v == "" {
 		return ""
 	}
-	dir := run.UserCacheSubdir("debug")
+	dir := runshare.UserCacheSubdir("debug")
 	if dir == "" {
 		return ""
 	}
@@ -1367,5 +1367,5 @@ func (d *radioDeck) synthSource() interface{ Cached() (int, int) } {
 // allowed - weatherUSA's directory is plain http (domains/radio/stream) - and
 // a private address refused, the proxy the environment names excepted.
 func directoryClientConfig() httpx.Config {
-	return httpx.Config{UserAgent: run.UserAgent, RatePerSec: 30, MaxRetries: 1, CacheDir: run.CacheDir(), RefusePrivate: true}
+	return httpx.Config{UserAgent: runshare.UserAgent, RatePerSec: 30, MaxRetries: 1, CacheDir: runshare.CacheDir(), RefusePrivate: true}
 }
