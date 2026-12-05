@@ -1,0 +1,6 @@
+# github.com/branden-thompson/watchpost/modes/tty [github.com/branden-thompson/watchpost/modes/tty.test]
+modes/tty/setup_layout.go:380:2: undefined: rowMapForecastDays
+modes/tty/setup_rows.go:270:3: undefined: rowMapForecastDays
+FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed]
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.506s
+FAIL

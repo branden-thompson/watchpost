@@ -1,0 +1,8 @@
+# github.com/branden-thompson/watchpost/modes/tty [github.com/branden-thompson/watchpost/modes/tty.test]
+modes/tty/dashboard_choices.go:27:23: cfg.MapForecastDays undefined (type Config has no field or method MapForecastDays)
+modes/tty/setup_ui.go:208:8: d.cfg.MapForecastDays undefined (type Config has no field or method MapForecastDays)
+modes/tty/config_reach_test.go:17:95: unknown field MapForecastDays in struct literal of type Config
+modes/tty/settings_kept_test.go:61:106: unknown field MapForecastDays in struct literal of type Config
+FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed]
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.456s
+FAIL

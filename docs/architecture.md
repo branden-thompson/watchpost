@@ -40,7 +40,7 @@ flowchart TB
     REP["report<br/>--json · --report-only"]
   end
 
-  APP["app/ — the composition root and its deck<br/>pipelines · the deck: the radio player · the arbiter · MasterControl · the schedule's executors"]
+  APP["app/ — the composition root, the deck (app/internal/deck)<br/>and the map data (app/internal/mapdata)<br/>pipelines · the deck: the radio player · the arbiter · MasterControl · the schedule's executors"]
   MAPS["go-tuimaps<br/>the map library"]
   IONO["go-ionomaps<br/>the propagation library"]
   AUDIO["oto (audio out) · macOS say or Piper (voices)"]
@@ -88,6 +88,7 @@ The main packages. `platform/` has 24; the rest are small helpers, each with a p
 | `app/internal/deck` | the shared deck, built by `deck.New` and taken through `RunDashboard`'s steps (`app/internal/deck/deck.go`): the ticker (`app/internal/deck/ticker.go`), the radio player (`app/internal/deck/radio.go`), the arbiter (`app/internal/deck/arbiter.go`), MasterControl (`app/internal/deck/mastercontrol.go`), the schedule and its executors (`app/internal/deck/schedule.go`, `app/internal/deck/executors.go`) |
 | `app/internal/mapdata` | the map data, built by `mapdata.New` and taken through `RunDashboard`'s steps (`app/internal/mapdata/feeds.go`): the map's builders and feeds (`app/internal/mapdata/maps.go`, `app/internal/mapdata/maplayers.go`, `app/internal/mapdata/mapfeed.go`), the history recorder (`app/internal/mapdata/history.go`) |
 | `app/internal/run` | what one run shares across app's packages: the user agent, the cache directories, the preference save, the one clock-driven loop (`EveryTick`), the locked copy and the merged request counts |
+| `app/internal/apptest` | test support for `app`'s tests: the run's own directories, the shared helpers, the race pair; `make lint-imports` keeps it to test files |
 | `domains/` | one folder per source family, each a `snapshot.Provider` or a source a pipeline asks; see the diagram |
 | `platform/snapshot` | the data contract every reader consumes, and the assembler that merges the fragments |
 | `platform/report` | what a location report can be made of: the report kinds, each one row in `all()`, and the only place a kind is described |
@@ -97,10 +98,12 @@ The main packages. `platform/` has 24; the rest are small helpers, each with a p
 | `platform/render` | every formatter, table and glyph set; the go-studs seam |
 | `platform/config` | `config.toml`: load, validate, and the one serialized writer |
 | `platform/geo`, `platform/propanswers` | shapes and bearings; the Propagation mode's answers |
-| `modes/tty` | the live program: the Router, Observer's dashboard and windows, the console's card window and Line-Up Request window, the map pane |
+| `modes/tty` | the live program: the Router, Observer's dashboard and windows, Settings, the console's card window and Line-Up Request window; the map's window is `modes/tty/mapview`'s |
 | `modes/tty/console` | the Broadcaster console: the station operator's surface, which the Router opens with `New` and reaches through its messages and API |
+| `modes/tty/mapview` | the map window and its Propagation windows: the map's model (`Model`), the values the Dashboard lends it each call (`Env`) and what it asks back (`Want`), its modes, layers, Settings rows and Overlays menu, and the hooks the app gives it (`Hooks`) |
 | `modes/tty/internal/frame` | the kit: what both surfaces and the map draw the same way, the masthead, the location row, the cursor, the shimmer's tick, the memo counters, the text helpers, the floating window's chrome, a source's chip, the selection and which surface is on screen |
-| `modes/tty/internal/controls` | the D-147 controls the Settings window and the map's Overlays menu both draw: the marks and labels, the ←→ chips and their blink, the picker's wrap, a notice's tone |
+| `modes/tty/internal/controls` | the 0.18.0 D-147 controls the Settings window and the map's Overlays menu both draw: the marks and labels, the ←→ chips and their blink, the picker's wrap, a notice's tone |
+| `modes/tty/internal/ttytest` | test support for `modes/tty`'s tests: the memo guards' engine, the shared helpers and fixtures, the command runner; `make lint-imports` keeps it to test files |
 | `modes/report` | `--json` and `--report-only` |
 | `pkg/schema` | the published JSON Schema of the report |
 | `tools/` | the gates' own instruments (authoring, dupes, wires, atlas, ids and the rest) |

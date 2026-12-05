@@ -1,0 +1,8 @@
+--- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s)
+    broadcaster_golden_test.go:73: the UP NEXT box draws no stamped DATA PULL line; this golden would pin the empty one again
+--- FAIL: TestTheCardsStampLeavesOutTodaysDate (0.00s)
+    broadcaster_manifest_test.go:259: the same day: the card's stamp is "09/12/26  16:02:45  (7 MIN AGO)"; want it to start "16:02:45  (7 MIN AGO)"
+    broadcaster_manifest_test.go:259: the same day read in another zone: the card's stamp is "09/12/26  16:02:45  (7 MIN AGO)"; want it to start "16:02:45  (7 MIN AGO)"
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.488s
+FAIL

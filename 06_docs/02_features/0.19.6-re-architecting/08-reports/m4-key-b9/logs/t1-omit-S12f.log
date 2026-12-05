@@ -1,0 +1,15 @@
+--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.31s)
+    router_trace_test.go:307: router-trace.golden differs from its golden at line 342:
+         want: "2.041 m03 surface=0 cmd=batch(r04,r03,batch(r02,r02))>->fn>fn>fn frame=b93bce673ca155d36c61b8b9f5124abf67d8eaa45f7b43b150509da60ec57c4b"
+          got: "2.041 m03 surface=0 cmd=- frame=436755fc09bb23f3dd9b667efb99b55e0f36a37d258b71e0c03617f6d66b69e7"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.711s
+--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s)
+    map_forecast_days_test.go:74: after →: the Setting lows false, drawn lows false; want both
+    map_forecast_days_test.go:77: the menu saved []; want one save with the lows
+    map_forecast_days_test.go:82: space did not move the row back to the highs, or wrote it as a detail switch: {Maps:on Description:with Scale:state NearbyKm:15 Layers:map[] Detail:map[] DetailLevel:weather RadarSource: RadarAhead:3 QuakeFeed:2.5_week TempSource: ForecastDays:lows RainDetail: UVCities:24 PropRadius:400 PropNoise: PropRefresh: PropNoReadings: PropStations: ColourDepth: PlaybackMs:0 PropagationAck:0}
+    map_forecast_days_test.go:85: the menu saved [{Maps:on Description:with Scale:state NearbyKm:15 Layers:map[] Detail:map[] DetailLevel:weather RadarSource: RadarAhead:3 QuakeFeed:2.5_week TempSource: ForecastDays:lows RainDetail: UVCities:24 PropRadius:400 PropNoise: PropRefresh: PropNoReadings: PropStations: ColourDepth: PlaybackMs:0 PropagationAck:0}]; want a second save with the highs
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.496s
+FAIL

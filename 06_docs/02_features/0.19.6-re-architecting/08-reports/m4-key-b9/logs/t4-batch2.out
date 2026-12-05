@@ -1,0 +1,20 @@
+[t4-variant-24h] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 1s
+--- FAIL: TestSpokenWhenSaysYesterday (0.00s)
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app/internal/deck	0.399s
+FAIL
+--- FAIL: TestSpokenWhenSaysYesterday (0.00s)
+    burst_words_test.go:31: 46 hours back, still yesterday: "on November 13 at One AM", want "yesterday at One AM"
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app/internal/deck	0.399s
+FAIL
+[t4-variant-24h] RESTORED OK
+[t4-omit-S2] omitted:  1 file changed, 2 insertions(+), 5 deletions(-)
+rc=0 97s
+ok  	github.com/branden-thompson/watchpost/app/internal/deck	95.874s
+[t4-omit-S2] RESTORED OK
+[t4-omit-S3] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+rc=0 93s
+ok  	github.com/branden-thompson/watchpost/app/internal/deck	92.605s
+[t4-omit-S3] RESTORED OK

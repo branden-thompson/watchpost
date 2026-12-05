@@ -2,6 +2,7 @@ package tty
 
 import (
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -56,5 +57,38 @@ func TestTheFrameRateIsMeasured(t *testing.T) {
 	}
 	if n != 2 {
 		t.Errorf("250 frames said %d hundreds, want 2", n)
+	}
+}
+
+// TestTheMapsInstrumentChangesNothingInTheFrame is the root's half of the
+// map's TestTheInstrumentChangesNothingItMeasures (red team RR F2): the whole
+// frame, the map opened and settled at one clock, is the same with the map's
+// timing hook on and off, so the instrument changes nothing the Dashboard
+// draws around the map either.
+func TestTheMapsInstrumentChangesNothingInTheFrame(t *testing.T) {
+	at := time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC)
+	frame := func(timed func(mapview.Timing)) (string, int) {
+		n := 0
+		hook := timed
+		if timed != nil {
+			hook = func(tm mapview.Timing) { n++; timed(tm) }
+		}
+		d := mapDash(t, Config{Map: &mapview.Hooks{Timed: hook, MapFeed: alertFeed, MapRadar: dashRadarFeed(t, "MRMS", new([]string))},
+			MapLayers: []mapview.MapLayer{{Key: mapview.AlertLayer, Label: "Alert areas", On: true}, {Key: mapview.RadarLayer, Label: "Radar", On: true}}})
+		d.now = func() time.Time { return at }
+		for _, k := range []string{"g", "1"} { // open the map, then zoom to a region: an ask its answers are timed against
+			var cmd tea.Cmd
+			d, cmd = dashKey(d, k)
+			d = settleDash(t, d, cmd)
+		}
+		return d.View().Content, n
+	}
+	on, heard := frame(func(mapview.Timing) {})
+	off, _ := frame(nil)
+	if heard == 0 {
+		t.Fatal("the hook heard nothing, so this proves nothing")
+	}
+	if on != off {
+		t.Error("the map's instrument changed the frame it measured")
 	}
 }

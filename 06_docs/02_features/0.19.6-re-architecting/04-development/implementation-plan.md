@@ -390,7 +390,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
 
 - The full sweep against A-3's record: every A-3 mutant keeps its class or is re-ruled; every new
   mutant is caught; none has no evidence (M7, B-9).
-- M1 to M6's figures against the baseline; `README.md:597` and `Makefile:35-41` restated with the
+- M1 to M6's figures against the baseline; README.md's inner loop and `Makefile:race`'s note restated with the
   measured slowest package.
 - Hosted full CI green on both systems, named as full and not quick (M7; D-38, A-114).
 - M4's blind trace on the new layout, against a fresh key built by leave-one-out before REVIEW, its
@@ -404,7 +404,7 @@ a Go test lives in the suites `make verify` and CI already run (D-30).
 
 | Figure | Today | Target | Blind spot |
 |---|---|---|---|
-| Hub fan-in: files using `Dashboard` | 69 | at most 39 | counted by file, so a file that keeps one use still counts |
+| Hub fan-in: files using `Dashboard` | 70 (D-41, across packages) | at most 40 (D-41) | counted by file, so a file that keeps one use still counts |
 | Settings' reach into the model (JN's scope) | 102 | at most 83 | Settings reaches the map's rows through about ten `mapview` entry points instead |
 | The map's reach into the model (JN's scope) | 72 | at most 23 | holds under D-25 |
 | The same, by type | 93 | at most 40 | the same |

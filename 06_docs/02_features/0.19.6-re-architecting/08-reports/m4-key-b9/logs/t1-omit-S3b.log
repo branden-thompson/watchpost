@@ -1,0 +1,7 @@
+--- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.01s)
+    settings_kept_test.go:64: MapForecastDays came back as ; it was saved as lows
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app	7.412s
+ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.654s
+ok  	github.com/branden-thompson/watchpost/platform/config	0.600s
+FAIL

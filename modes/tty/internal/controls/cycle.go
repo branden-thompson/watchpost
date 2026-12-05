@@ -16,7 +16,14 @@ func Itself[T any](t T) T { return t }
 //
 // A value not in the list starts at index 0: a config written by hand can
 // name a choice a later build removed, and the picker has to land somewhere.
+//
+// An empty list has no choice to land on: its zero value, never a division by
+// zero (P10-05, red team CQ-16).
 func CycleIn[T any, K comparable](list []T, key func(T) K, cur K, forward bool) T {
+	if len(list) == 0 {
+		var none T
+		return none
+	}
 	at := 0
 	for i, it := range list { // bounded by the list (P10-02)
 		if key(it) == cur {

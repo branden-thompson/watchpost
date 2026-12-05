@@ -1,0 +1,4 @@
+=== RUN   TestSpokenWhenSaysYesterday
+--- PASS: TestSpokenWhenSaysYesterday (0.00s)
+PASS
+ok  	github.com/branden-thompson/watchpost/app/internal/deck	0.405s

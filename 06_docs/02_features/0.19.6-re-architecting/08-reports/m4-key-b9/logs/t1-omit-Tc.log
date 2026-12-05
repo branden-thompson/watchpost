@@ -1,0 +1,6 @@
+--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s)
+    settings_kept_test.go:86: MapForecastDays was saved as ; on file it is lows
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.791s
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.198s
+FAIL

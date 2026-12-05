@@ -1,0 +1,9 @@
+ok  	github.com/branden-thompson/watchpost/modes/tty	18.411s
+--- FAIL: TestTheMenuIsTheHUMLEADsLayout (0.23s)
+    map_menu_test.go:65: the rows are
+        temperature uv air forecast-days group:points wind waves buoys tides rain group:hazards quake fire alert alert-emergency alert-warnings alert-watches alert-advisories alert-statements alert-marine level borders water rivers names roads rail parks night
+        want
+        temperature uv air group:points wind waves buoys tides rain group:hazards quake fire alert alert-emergency alert-warnings alert-watches alert-advisories alert-statements alert-marine level borders water rivers names roads rail parks night
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.302s
+FAIL

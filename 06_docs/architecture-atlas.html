@@ -91,7 +91,7 @@ code{font-family:var(--mono);font-size:.92em}
     REP[&#34;report&lt;br/&gt;--json · --report-only&#34;]
   end
 
-  APP[&#34;app/ — the composition root and its deck&lt;br/&gt;pipelines · the deck: the radio player · the arbiter · MasterControl · the schedule&#39;s executors&#34;]
+  APP[&#34;app/ — the composition root, the deck (app/internal/deck)&lt;br/&gt;and the map data (app/internal/mapdata)&lt;br/&gt;pipelines · the deck: the radio player · the arbiter · MasterControl · the schedule&#39;s executors&#34;]
   MAPS[&#34;go-tuimaps&lt;br/&gt;the map library&#34;]
   IONO[&#34;go-ionomaps&lt;br/&gt;the propagation library&#34;]
   AUDIO[&#34;oto (audio out) · macOS say or Piper (voices)&#34;]
@@ -132,13 +132,15 @@ code{font-family:var(--mono);font-size:.92em}
   RUN[&#34;app/internal/run — what one run shares: the user agent, the cache directories,&lt;br/&gt;the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)&#34;]
   CONSOLE[&#34;modes/tty/console — the Broadcaster console: New(Opening),&lt;br/&gt;the messages Scoped names, the Mirror, the getters (0.19.6 B3)&#34;] --&gt; FRAME
   FRAME[&#34;modes/tty/internal/frame — what both surfaces and the map draw the same way:&lt;br/&gt;the masthead, the location row, the cursor, the shimmer&#39;s tick,&lt;br/&gt;the memo counters, the text helpers (0.19.6 B2); the window&#39;s chrome,&lt;br/&gt;a source&#39;s chip, the selection, the surface on screen (B8)&#34;]
-  CONTROLS[&#34;modes/tty/internal/controls — the D-147 controls Settings and the map&#39;s&lt;br/&gt;Overlays menu draw: the marks, the ←→ chips and their blink,&lt;br/&gt;the picker&#39;s wrap, a notice&#39;s tone (0.19.6 D-25, B8)&#34;] --&gt; FRAME
+  CONTROLS[&#34;modes/tty/internal/controls — the 0.18.0 D-147 controls Settings and the map&#39;s&lt;br/&gt;Overlays menu draw: the marks, the ←→ chips and their blink,&lt;br/&gt;the picker&#39;s wrap, a notice&#39;s tone (0.19.6 D-25, B8)&#34;] --&gt; FRAME
   TTYT[&#34;modes/tty/internal/ttytest — test support: Main, the memo guards&#39; engine&lt;br/&gt;(PerturbEach, Field), the helpers and the fixtures the tree&#39;s tests share,&lt;br/&gt;the command runner (0.19.6 B0, B2, B3, B8)&#34;]
   APPT[&#34;app/internal/apptest — test support: Main and the run&#39;s own directories,&lt;br/&gt;the pure helpers and the race pair the tree&#39;s tests share (0.19.6 B0, B5)&#34;]
   TTYT -. &#34;imported by modes/tty&#39;s tests&#34; .-&gt; TTY
   TTYT -. &#34;and by frame&#39;s&#34; .-&gt; FRAME
   TTYT -. &#34;and by the console&#39;s&#34; .-&gt; CONSOLE
   TTYT -. &#34;and by the map&#39;s&#34; .-&gt; MAPVIEW
+  APP -. &#34;app&#39;s tests import the map&#34; .-&gt; MAPVIEW
+  DECK -. &#34;and the deck&#39;s&#34; .-&gt; MAPVIEW
   APPT -. &#34;imported by app&#39;s tests&#34; .-&gt; APP
   APPT -. &#34;and by the deck&#39;s&#34; .-&gt; DECK
   APPT -. &#34;and by the map data&#39;s&#34; .-&gt; MAPDATA

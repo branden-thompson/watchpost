@@ -10,6 +10,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -89,12 +90,25 @@ func TestTheFrameDrawsTheSettledMap(t *testing.T) {
 }
 
 // mapDrawing are the map's entry points the Dashboard's frame calls (0.19.6
-// D-83): each draws or reads what Update already worked out, and the map
-// window's own call the library not at all, which the map's
-// TestTheMapIsDrawnInUpdate holds.
-var mapDrawing = []string{
-	"AlertsShown", "AppendStatusNotes", "BadgeWords", "DetailLines", "HelpNotes", "Keys", "KeysInto",
-	"LayerLines", "LayersNotice", "Lines", "MemoKey", "Notices", "SettingLines", "TilesHeld", "Title", "WindowLines",
+// D-83): each draws or reads what Update already worked out. The list is the
+// map's testdata, which the map's TestTheMapIsDrawnInUpdate runs whole with the
+// library's recorder on (red team RR F1).
+func mapDrawing(t *testing.T) []string {
+	t.Helper()
+	b, err := os.ReadFile("mapview/testdata/frame-drawing.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, l := range strings.Split(string(b), "\n") { // bounded by the file (P10-02)
+		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
+			names = append(names, l)
+		}
+	}
+	if len(names) < 10 {
+		t.Fatalf("COULD NOT RUN: the frame's drawing list holds %d names", len(names))
+	}
+	return names
 }
 
 // frameMapCalls are the map's methods the frame calls: every method a
@@ -179,9 +193,9 @@ func TestTheFrameReachesTheMapOnlyThroughItsDrawing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := frameMapCalls(files)
+	got, drawing := frameMapCalls(files), mapDrawing(t)
 	for _, m := range got {
-		if !slices.Contains(mapDrawing, m) {
+		if !slices.Contains(drawing, m) {
 			t.Errorf("the frame calls the map's %s, which is none of its drawing (mapDrawing): a library call the map's tests do not hold", m)
 		}
 	}

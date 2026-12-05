@@ -134,7 +134,7 @@ func must(b []byte, err error) []byte {
 }
 
 // TestARowIsRead holds benchstat's CSV row forms: a change, no change, and
-// no new figure.
+// no new figure; a delta or a P it cannot read is refused (red team CQ-19).
 func TestARowIsRead(t *testing.T) {
 	for _, c := range []struct {
 		rec  []string
@@ -144,8 +144,17 @@ func TestARowIsRead(t *testing.T) {
 		{[]string{"Steady-4", "1e-06", "1%", "1e-06", "1%", "~", "p=1.000 n=10"}, row{p: 1, paired: true, same: true}},
 		{[]string{"Gone-4", "5e-07", "1%"}, row{}},
 	} {
-		if got := parseRow(c.rec); got != c.want {
-			t.Errorf("%v read as %+v; want %+v", c.rec, got, c.want)
+		if got, err := parseRow(c.rec); err != nil || got != c.want {
+			t.Errorf("%v read as %+v, %v; want %+v", c.rec, got, err, c.want)
+		}
+	}
+	for _, rec := range [][]string{
+		{"Frame-4", "7e-05", "1%", "7.3e-05", "1%", "+5,23%", "p=0.000 n=10"},
+		{"Frame-4", "7e-05", "1%", "7.3e-05", "1%", "+5.23%", "P 0.000"},
+		{"Frame-4", "7e-05", "1%", "7.3e-05", "1%", "+5.23%", "p=n/a"},
+	} {
+		if got, err := parseRow(rec); err == nil {
+			t.Errorf("%v read as %+v; refused", rec, got)
 		}
 	}
 	if benchName("Frame_133x44-4") != "Frame_133x44" || benchName("Frame") != "Frame" {

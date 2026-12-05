@@ -1,5 +1,5 @@
 # watchpost — build & quality gates (architecture.md §7/§10; C-4: binaries to ./dist)
-.PHONY: verify-full hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph property speed-budget quality-bench bench-pair p10 ci-state hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
+.PHONY: verify-full toolchain hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph property speed-budget quality-bench bench-pair p10 ci-state hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
 
 BINARY := watchpost
 DIST   := dist
@@ -337,7 +337,9 @@ verify:
 verify-full:
 	@go run ./tools/treelock -name verify-full -- go run ./tools/runlog -lane verify-full -- $(MAKE) --no-print-directory verify-gates MUTANT_SCOPE=full
 
-verify-gates: fmt vet vet-tags tidy vuln vuln-floor race test-say lint lint-imports lint-watermark lint-plan-code lint-authoring treelock-selftest lint-identity gate-controls alloc-budget pins-selftest graph property speed-budget dupes dupes-selftest wires wires-selftest mutant-anchors mutant-check
+# THE FAST GATES FIRST (0.19.6 D-137): the lints take seconds and race tens of
+# minutes, so a finding a lint makes costs seconds, not a gate run.
+verify-gates: fmt vet vet-tags tidy lint lint-imports lint-watermark lint-plan-code lint-authoring lint-identity vuln vuln-floor race test-say treelock-selftest gate-controls alloc-budget pins-selftest graph property speed-budget dupes dupes-selftest wires wires-selftest mutant-anchors mutant-check
 	@echo "verify: ALL GATES GREEN"
 
 # THE DOCS LANE (go-tuiMaps v0.2.0 D-15; watchpost 0.18.0 D-38). A change that
@@ -367,6 +369,13 @@ verify-docs-gates:
 # conclusion before the run has one, and a clean clone has no credentials.
 quality: p10 ci-state
 	@echo "quality: PHASE-EXIT GATES GREEN"
+
+# THE GO THE GATES ARE PROVEN ON (0.19.6 D-134). gcprobe's tree tests, in
+# `make race`, refuse any go but go1.27.4 run from the module cache (0.19.6
+# D-75), a system go1.27.4 included. This fetches it, as every workflow does,
+# and prints the line to export before `make verify`.
+toolchain:
+	@root=$$(go run ./tools/toolchain) && echo "export PATH=\"$$root/bin:\$$PATH\" GOROOT=\"$$root\""
 
 # THE HOSTED RUN ON THIS COMMIT, READ (0.19.6 D-118, 0.15.0 F-63). Every other
 # exit gate runs on this machine, so a platform it is not can be red unread:
@@ -493,8 +502,11 @@ promote-verdicts:
 # (0.19.6 A-2). After a tag the release's own record does not exist until its
 # first full sweep; `tools/mutantmap killers` then names the newest record by
 # the version in its name, and the log says which it read.
+# A killer lookup that fails stops the sweep before it starts (red team CQ-20):
+# a sweep with no killers runs every test on every mutant, hours, not an error.
 mutant-verdicts:
-	@MUTANT_KILLERS=$$(go run ./tools/mutantmap killers $(VERDICTS_RECORD)) ./scripts/quality/mutant-verdicts.sh $(DIST)/mutant-verdicts.log; rc=$$?; \
+	@killers=$$(go run ./tools/mutantmap killers $(VERDICTS_RECORD)) || { echo "mutant-verdicts: the killers could not be read from $(VERDICTS_RECORD); nothing swept"; exit 1; }; \
+	  MUTANT_KILLERS="$$killers" ./scripts/quality/mutant-verdicts.sh $(DIST)/mutant-verdicts.log; rc=$$?; \
 	  [ $$rc -lt 128 ] || exit $$rc; \
 	  $(MAKE) --no-print-directory promote-verdicts || exit 1; \
 	  $(MAKE) --no-print-directory cache-clean || exit 1; \
@@ -525,7 +537,8 @@ mutant-scoped:
 	@mkdir -p $(DIST)
 	@go run ./tools/mutantmap derive -base $(BATCH_BASE) -record $(SCOPED_RECORD) > $(DIST)/mutant-scoped.list || exit 1
 	@git show $(SCOPED_RECORD) > $(DIST)/mutant-scoped.killers || exit 1
-	@if [ ! -s $(DIST)/mutant-scoped.list ]; then echo "mutant-scoped: the batch disturbed no mutant since $(BATCH_BASE); nothing to judge"; exit 0; fi; \
+	@if [ ! -s $(DIST)/mutant-scoped.list ] && [ "$(ALLOW_EMPTY)" != 1 ]; then echo "mutant-scoped: FAIL the batch disturbed no mutant since $(BATCH_BASE): a base named wrong reads as nothing to judge; ALLOW_EMPTY=1 says it is meant (red team CQ-21)"; exit 1; fi; \
+	  if [ ! -s $(DIST)/mutant-scoped.list ]; then echo "mutant-scoped: the batch disturbed no mutant since $(BATCH_BASE), as ALLOW_EMPTY=1 says; nothing to judge"; exit 0; fi; \
 	  MUTANT_KILLERS=$(DIST)/mutant-scoped.killers MUTANT_LIST=$(DIST)/mutant-scoped.list ./scripts/quality/mutant-verdicts.sh $(DIST)/mutant-scoped.log; rc=$$?; \
 	  [ $$rc -lt 128 ] || exit $$rc; \
 	  go run ./tools/mutantmap compare -base $(BATCH_BASE) -record $(SCOPED_RECORD) -log $(DIST)/mutant-scoped.log -list $(DIST)/mutant-scoped.list $(if $(SCOPED_PATHS),-paths $(SCOPED_PATHS)) $(if $(SCOPED_FUNCS),-funcs $(SCOPED_FUNCS)); cmp=$$?; \

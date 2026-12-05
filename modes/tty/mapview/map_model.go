@@ -194,8 +194,10 @@ const (
 )
 
 // Want is what the map asks of the Dashboard (0.19.6 design MS-2): every
-// field a plain value, applied by Dashboard.applyMapWant after the call, in
-// the order the map asked for them.
+// field a plain value, applied by Dashboard.applyMapWant after the call in
+// one fixed order, whatever order the map asked in: the Settings window's
+// state, the window stack, the selection, the scroll, the touch, and the save
+// (red team CQ-13).
 type Want struct {
 	Close     bool        // the window on top closed
 	Open      Window      // a window opened over the map

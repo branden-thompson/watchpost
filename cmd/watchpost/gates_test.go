@@ -89,6 +89,7 @@ var unlisted = exempt(&exemptionTable{
 		"test-inventory":    "a 0.19.6 code batch's proof that a move lost no test (D-36): it runs app's and modes/tty's suites in three modes, by hand, once per batch, and compares each test's outcome with the committed baseline",
 		"tree-free":         "it ASKS whether a gate run is in flight and reports; it asserts nothing about the code",
 		"lint-update":       "it REWRITES the golangci baseline; it is the opposite of a gate, and running it on a gate path would erase the ratchet",
+		"toolchain":         "it FETCHES the go the gates run on and prints the line to export (0.19.6 D-134); it asserts nothing, and every workflow runs its command before a gate",
 		"hooks":             "it INSTALLS the pre-push hook (git config core.hooksPath); it asserts nothing, and the hook's tests all run under race on every gate path (0.19.0 W0.1)",
 		"verify-docs":       "the docs lane's entry (RD-12): tools/docslane refuses before runlog starts, so a refused lane is never logged, then verify-docs-gates runs under treelock and runlog; local only, as verify-docs-gates",
 		"verify-docs-gates": "the docs lane (go-tuiMaps v0.2.0 D-15, watchpost 0.18.0 D-38): a local SUBSET of verify for a change that is Markdown alone, refused by tools/docslane for any other file; CI and every other change run verify, which runs every gate this does",
@@ -202,6 +203,70 @@ func TestTheMutantPolicyIsASwitchAndNotARewrite(t *testing.T) {
 	if !strings.Contains(ci, "make -s mutant-policy") {
 		t.Error("the workflow does not read the policy from the Makefile: two copies of a decision " +
 			"is one that can disagree with itself")
+	}
+}
+
+// workflows are every workflow that runs the gates or the sweep, each with the
+// go its jobs set up.
+var workflows = []string{"ci.yml", "mutant-sweep.yml", "release.yml"}
+
+// EVERY WORKFLOW RUNS THE GATES ON THE ONE TOOLCHAIN (0.19.6 D-134). gcprobe's
+// tree tests refuse any go but the module cache's (0.19.6 D-75), so a job that
+// sets up go and runs a gate without tools/toolchain first is red where it
+// runs: the release job was, and a tag was its first run (red team PH P-1).
+// Each job that sets up go runs the script before its first make or sweep, no
+// workflow fetches the toolchain its own way, and setup-go's version is the
+// script's.
+func TestEveryWorkflowRunsTheGatesOnTheOneToolchain(t *testing.T) {
+	tool := read(t, "../../tools/toolchain/main.go")
+	v := regexp.MustCompile(`(?m)^const version = "go(\S+)"`).FindStringSubmatch(tool)
+	if v == nil {
+		t.Fatal("tools/toolchain names no version: COULD NOT RUN")
+	}
+	jobStart := regexp.MustCompile(`(?m)^  [a-z][a-z-]*:\s*$`)
+	for _, name := range workflows { // bounded by the workflows (P10-02)
+		wf := read(t, "../../.github/workflows/"+name)
+		if strings.Contains(wf, "golang.org/toolchain@") {
+			t.Errorf("%s fetches the toolchain itself: it runs tools/toolchain, the one copy", name)
+		}
+		for _, m := range regexp.MustCompile(`go-version: "([^"]+)"`).FindAllStringSubmatch(wf, -1) { // bounded by the steps (P10-02)
+			if m[1] != v[1] {
+				t.Errorf("%s sets up go %s and tools/toolchain fetches go%s", name, m[1], v[1])
+			}
+		}
+		at := jobStart.FindAllStringIndex(wf, -1)
+		jobs := 0
+		for i, a := range at { // bounded by the jobs (P10-02)
+			end := len(wf)
+			if i+1 < len(at) {
+				end = at[i+1][0]
+			}
+			job := wf[a[0]:end]
+			if !strings.Contains(job, "actions/setup-go@") {
+				continue
+			}
+			jobs++
+			at := strings.Index(job, "go run ./tools/toolchain")
+			first := len(job)
+			for _, gate := range []string{"make ", "mutant-verdicts.sh", "go test"} { // bounded by the list (P10-02)
+				if k := strings.Index(job, "run: "+gate); k >= 0 && k < first {
+					first = k
+				}
+				if k := strings.Index(job, "\n          "+gate); k >= 0 && k < first {
+					first = k
+				}
+			}
+			head := strings.TrimSpace(strings.SplitN(job, "\n", 2)[0])
+			switch {
+			case at < 0:
+				t.Errorf("%s's %s job sets up go and never runs tools/toolchain", name, head)
+			case at > first:
+				t.Errorf("%s's %s job runs a gate before tools/toolchain", name, head)
+			}
+		}
+		if jobs == 0 {
+			t.Errorf("%s has no job that sets up go: COULD NOT RUN on it", name)
+		}
 	}
 }
 

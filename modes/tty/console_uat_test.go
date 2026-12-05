@@ -30,7 +30,7 @@ func TestTheConsolesControlsStandAsideForAnOpenWindow(t *testing.T) {
 	open := r
 	open.observer = openAModal(t, r.observer)
 	if !open.observer.ModalOpen() {
-		t.Skip("no modal could be opened in this fixture")
+		t.Fatal("no modal could be opened in this fixture, so the console standing aside is unconfirmed (F-138)")
 	}
 	if open.consoleOwnsTheKeys() {
 		t.Error("the console acted on a key meant for the window over it")

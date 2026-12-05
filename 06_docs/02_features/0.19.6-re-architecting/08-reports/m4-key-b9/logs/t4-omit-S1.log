@@ -1,0 +1,10 @@
+--- FAIL: TestSpokenWhenSaysYesterday (0.00s)
+    burst_words_test.go:31: yesterday: "on November 13 at Eleven Fifty PM", want "yesterday at Eleven Fifty PM"
+    burst_words_test.go:31: 46 hours back, still yesterday: "on November 13 at One AM", want "yesterday at One AM"
+    burst_words_test.go:31: across a month: "on October 31 at Ten PM", want "yesterday at Ten PM"
+    burst_words_test.go:31: across a year: "on December 31 at Ten PM", want "yesterday at Ten PM"
+    burst_words_test.go:37: a single event's line is "A Tornado Warning has been declared for the Oklahoma City area on November 13 at Eleven Fifty PM"; want it to say yesterday
+    burst_words_test.go:40: a burst's line is "Tornado Warning for the Oklahoma City area, on November 13 at Eleven Fifty PM"; want it to say yesterday
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app/internal/deck	105.786s
+FAIL

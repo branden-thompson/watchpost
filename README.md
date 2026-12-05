@@ -586,7 +586,10 @@ rotation; any other value, and the default, is off (F-158).
 
 **1. What you need.** Go 1.26.11 or newer (`go.mod`). Below it the standard library carries a
 vulnerability watchpost's code reaches, GO-2026-6859 the latest (0.19.6 D-12), and `make vuln-floor`
-checks the floor under its own toolchain. CI and the releases build with 1.27.4. You also need git, python3 and GNU make
+checks the floor under its own toolchain. CI and the releases build with 1.27.4, and `make verify` needs
+that go run from the module cache: gcprobe's tree tests, in `make race`, refuse any other go, a system
+1.27.4 included (0.19.6 D-75). `make toolchain` fetches it and prints the line to export (0.19.6 D-134).
+You also need git, python3 and GNU make
 3.82 or newer. macOS ships 3.81, so `brew install make` and put its `gnubin` first on your `PATH`
 (`export PATH="$(brew --prefix)/opt/make/libexec/gnubin:$PATH"`). The first `make verify` needs the
 network, to fetch the pinned golangci-lint and govulncheck. The terminal UI kit (`go-studs`, MIT, same
@@ -598,16 +601,20 @@ binary (in `./dist`, its version stamped from `git describe`). `modes/tty/mapvie
 package: about five to eight minutes under `-race` on GitHub's runners, and up to eighteen on its Intel Mac.
 
 **3. Before a pull request: `make verify`.**
-- It runs every gate: fmt, vet, tidy, vulnerabilities, race, lint, the import and authoring rules, the
-  watermark check, the gates' own controls and the mutant corpus. It runs from a clean clone.
-- It takes **40 to 65 minutes** on the developer's machine, most of it the mutant check. The last three
-  green runs, at 1,057 mutants, took 2,386 to 4,003 s; `06_docs/verify-runs.md` has every run.
+- It runs every gate: fmt, vet, tidy, lint, the import and authoring rules, the watermark check,
+  vulnerabilities, race, the gates' own controls and the mutant check, over the mutants the change
+  reaches (0.19.6 D-38). The fast gates run first (0.19.6 D-137). It runs from a clean clone, with
+  `make toolchain`'s go first on the path.
+- `make verify-full` judges the whole corpus, 1,071 mutants; CI and the release job run it.
+- Its time depends on what the change reaches: 0.19.6's closing commits took 1,539 to
+  5,811 s at a low priority on the developer's machine. `06_docs/verify-runs.md` has every run.
 - **It appends a line to the tracked `06_docs/verify-runs.md`**, so the tree is changed afterwards.
   Commit that line with the change it verified, and never remove a FAILED one.
 - **A second `make verify` while one runs is refused, not queued.** `make tree-free` says whether one
   is running.
 - `make hooks` installs a pre-push hook that runs the tests reading the record, in seconds, from the
-  tree. It refuses to replace a hook already set up, and says how to keep both.
+  tree, and refuses a push while a hosted run is in progress on the branch (0.19.6 D-118). It refuses
+  to replace a hook already set up, and says how to keep both.
 
 **4. A Markdown-only change: `make verify-docs`.** It runs every test that reads a document and the
 document lints, in about two and a half minutes. It refuses a change that holds any file that is not
@@ -615,7 +622,8 @@ Markdown.
 
 **The other targets.** `make release-matrix` builds every target, CGO off. `make install-test` runs
 the installer end to end against a local server. `make quality-bench` is the soak and benchmark harness
-in `scripts/quality/`. `make quality` is the phase-exit set: today the Power-of-Ten gate `p10`, which
+in `scripts/quality/`. `make quality` is the phase-exit set: `ci-state`, which reads the hosted run on HEAD (0.19.6
+D-118), and the Power-of-Ten gate `p10`, which
 needs the out-of-tree `a2dh` CLI and its two local files, `.a2dh.yml` and `.a2dh-p10-exemptions.yml`.
 Both are git-ignored, and the exemptions' rows are mirrored in `06_docs/p10-ledger.md`. It fails loud
 without them rather than skipping, runs at every phase exit, and its result goes in the release's gate

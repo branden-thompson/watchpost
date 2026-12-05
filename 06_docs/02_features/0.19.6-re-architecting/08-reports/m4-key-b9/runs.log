@@ -1,0 +1,188 @@
+t2-base-mapview | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=0 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.166s;
+t2-complete | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=0 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.343s;
+t2-complete-root | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty | rc=0 | 20s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.446s;
+t2-omit-S1 | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=0 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.323s;
+RESTORED OK
+t2-omit-S2 | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=0 | 41s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.249s;
+RESTORED OK
+NOTE: the two runs above (t2-omit-S1, t2-omit-S2, first attempt) are VOID: 'git checkout base' failed (no such ref), the tree was the complete change. Re-run below with HEAD as -v2.
+t2-omit-S1-v2 | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestSwitchingUVOnAsksForIt (0.25s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.350s;FAIL;
+RESTORED OK
+t2-omit-S2-v2 | cd <scratch>/kb9/t2 && go test -count=1 ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestSwitchingUVOnAsksForIt (0.25s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.311s;FAIL;
+RESTORED OK
+t2-probe-uv-after | cd <scratch>/kb9/t2 && go test -count=1 -run TestZZProbeUV -v ./modes/tty/mapview | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	0.605s;
+t2-probe-uv-base | cd <scratch>/kb9/t2 && go test -count=1 -run TestZZProbeUV -v ./modes/tty/mapview | rc=0 | 2s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	0.612s;
+t2 probe removed, RESTORED OK
+t3-base-console | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=0 | 2s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.461s;
+t3-before-goldens | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.468s;FAIL;
+t3-update-golden | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console -run ^TestTheConsoleGoldenDrawsADataPull$ -update-golden | rc=0 | 0s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.228s;
+t3-complete | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.397s;
+t3-complete-root | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty | rc=0 | 20s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.449s;
+[t3-omit-S1] omitted:  1 file changed, 1 insertion(+), 5 deletions(-)
+t3-omit-S1 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);--- FAIL: TestTheCardsStampLeavesOutTodaysDate (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.488s;FAIL;
+[t3-omit-S1] RESTORED OK
+[t3-omit-S2] omitted:  1 file changed, 1 insertion(+), 4 deletions(-)
+t3-omit-S2 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.482s;
+[t3-omit-S2] RESTORED OK
+[t3-omit-S3] omitted:  1 file changed, 25 deletions(-)
+t3-omit-S3 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.474s;
+[t3-omit-S3] RESTORED OK
+[t3-omit-S4] omitted:  1 file changed, 2 insertions(+), 3 deletions(-)
+t3-omit-S4 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.480s;FAIL;
+[t3-omit-S4] RESTORED OK
+[t3-omit-G1] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t3-omit-G1 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.413s;FAIL;
+[t3-omit-G1] RESTORED OK
+[t3-omit-G2] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t3-omit-G2 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.408s;FAIL;
+[t3-omit-G2] RESTORED OK
+[t3-omit-S5] omitted:  1 file changed, 5 deletions(-)
+t3-omit-S5 | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/modes/tty/console	0.421s;
+[t3-omit-S5] RESTORED OK
+[t3-code-only-base-tests] S1+S2 in, every test and golden as at e4b7c9b0:  1 file changed, 9 insertions(+), 2 deletions(-)
+t3-code-only-base-tests | cd <scratch>/kb9/t3 && go test -count=1 ./modes/tty/console | rc=1 | 1s | --- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.472s;FAIL;
+t4-base-deck | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=0 | 103s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	100.480s;
+t4-newtest-only | cd <scratch>/kb9/t4 && go test -count=1 -run ^TestSpokenWhenSaysYesterday$ -v ./app/internal/deck | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	0.405s;
+t4-complete | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=0 | 93s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	92.079s;
+[t4-omit-S1] omitted:  1 file changed, 3 deletions(-)
+t4-omit-S1 | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=1 | 107s | --- FAIL: TestSpokenWhenSaysYesterday (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/app/internal/deck	105.786s;FAIL;
+[t4-omit-S1] RESTORED OK
+[t4-omit-S4-test] omitted:  1 file changed, 42 deletions(-)
+t4-omit-S4-test | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=0 | 98s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	96.605s;
+[t4-omit-S4-test] RESTORED OK
+[t4-variant-24h] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t4-variant-24h | cd <scratch>/kb9/t4 && go test -count=1 -run ^TestSpokenWhenSaysYesterday$ ./app/internal/deck | rc=1 | 1s | --- FAIL: TestSpokenWhenSaysYesterday (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/app/internal/deck	0.399s;FAIL;
+[t4-variant-24h] RESTORED OK
+[t4-omit-S2] omitted:  1 file changed, 2 insertions(+), 5 deletions(-)
+t4-omit-S2 | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=0 | 97s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	95.874s;
+[t4-omit-S2] RESTORED OK
+[t4-omit-S3] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t4-omit-S3 | cd <scratch>/kb9/t4 && go test -count=1 ./app/internal/deck | rc=0 | 93s | ok  	github.com/branden-thompson/watchpost/app/internal/deck	92.605s;
+[t4-omit-S3] RESTORED OK
+t1-first-mapview | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty/mapview | rc=0 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.536s;
+t1-before-goldens | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty | rc=1 | 20s | --- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s);--- FAIL: TestEveryConfigFieldReachesTheModel (0.00s);--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);--- FAIL: TestSetupGoldenEveryTab (0.01s);--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.12s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.497s;FAIL;
+t1-update-golden | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty -run ^(TestEveryArrowRowsOutcomeIsPinned|TestEveryConfigFieldReachesTheModel|TestThePrefsSavedAreTheSettingsInEffect|TestSetupGoldenEveryTab|TestRouterUpdateIsTheSameUnderRandomMessages)$ -update-golden | rc=0 | 4s | ok  	github.com/branden-thompson/watchpost/modes/tty	3.659s;
+t1-complete-tty | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty | rc=0 | 19s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.472s;
+t1-complete-mapview | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty/mapview | rc=0 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.467s;
+t1-complete-app | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=0 | 47s | ok  	github.com/branden-thompson/watchpost/app	7.395s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.296s;ok  	github.com/branden-thompson/watchpost/platform/config	0.599s;
+ref-doc-tests | cd <scratch>/kb9/ref && go test -count=1 -run ^(TestExtendingNamesRealSymbols|TestWhereThingsHappenNamesRealSymbols)$ ./cmd/watchpost | rc=0 | 3s | ok  	github.com/branden-thompson/watchpost/cmd/watchpost	0.660s;
+[t1-omit-S1] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S1 | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=1 | 1s | FAIL	github.com/branden-thompson/watchpost/app [build failed];FAIL	github.com/branden-thompson/watchpost/app/internal/mapdata [build failed];ok  	github.com/branden-thompson/watchpost/platform/config	0.599s;FAIL;
+[t1-omit-S1] RESTORED OK
+[t1-omit-S1b] omitted:  1 file changed, 3 deletions(-)
+t1-omit-S1b | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=0 | 47s | ok  	github.com/branden-thompson/watchpost/app	7.715s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.484s;ok  	github.com/branden-thompson/watchpost/platform/config	0.595s;
+[t1-omit-S1b] RESTORED OK
+[t1-omit-S2a] omitted:  1 file changed, 3 deletions(-)
+t1-omit-S2a | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.456s;FAIL;
+[t1-omit-S2a] RESTORED OK
+[t1-omit-S2b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S2b | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.219s;FAIL;
+[t1-omit-S2b] RESTORED OK
+[t1-omit-S3a] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S3a | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=1 | 47s | --- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/app	7.447s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.572s;ok  	github.com/branden-thompson/watchpost/platform/config	0.558s;FAIL;
+[t1-omit-S3a] RESTORED OK
+[t1-omit-S3b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S3b | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=1 | 46s | --- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/app	7.412s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.654s;ok  	github.com/branden-thompson/watchpost/platform/config	0.600s;FAIL;
+[t1-omit-S3b] RESTORED OK
+[t1-omit-S4a] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S4a | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 0s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview [build failed];FAIL;
+[t1-omit-S4a] RESTORED OK
+[t1-omit-S4b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S4b | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestEveryConfigFieldReachesTheModel (0.00s);--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.872s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.013s;FAIL;
+[t1-omit-S4b] RESTORED OK
+[t1-omit-S4c] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S4c | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 1s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview [build failed];FAIL;
+[t1-omit-S4c] RESTORED OK
+[t1-omit-S4d] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S4d | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestEveryConfigFieldReachesTheModel (0.00s);--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.651s;--- FAIL: TestForecastDaysIsASetting (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	40.311s;FAIL;
+[t1-omit-S4d] RESTORED OK
+[t1-omit-S5a] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S5a | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.731s;--- FAIL: TestForecastDaysIsASetting (0.01s);--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	40.456s;FAIL;
+[t1-omit-S5a] RESTORED OK
+[t1-omit-S5b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S5b | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.765s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	40.689s;FAIL;
+[t1-omit-S5b] RESTORED OK
+[t1-omit-S5c] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S5c | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=0 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.730s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	40.735s;
+[t1-omit-S5c] RESTORED OK
+[t1-omit-S6a] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S6a | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.506s;FAIL;
+[t1-omit-S6a] RESTORED OK
+[t1-omit-S6b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S6b | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s);--- FAIL: TestEveryChipWordIsRead (0.00s);--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.28s);--- FAIL: TestEverySettingsRowIsRuledForItsSurface (0.00s);--- FAIL: TestSettingsFocusLineFollowsTheBalancedLayout (0.02s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.646s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.395s;FAIL;
+[t1-omit-S6b] RESTORED OK
+[t1-omit-S6c] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S6c | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 0s | FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed];FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview [build failed];FAIL;
+[t1-omit-S6c] RESTORED OK
+[t1-omit-S6d] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-S6d | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestEveryArrowRowChangesSomething (0.11s);--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s);--- FAIL: TestAnArrowOnASavedSettingMarksItForSaving (0.00s);--- FAIL: TestDownWalksAGroupAsItIsDrawn (0.00s);--- FAIL: TestSettingsFocusLineFollowsTheBalancedLayout (0.02s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.690s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.434s;FAIL;
+[t1-omit-S6d] RESTORED OK
+[t1-omit-S7] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S7 | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.09s);--- FAIL: TestEveryPickerNamesWhatItsArrowsChange (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.605s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.419s;FAIL;
+[t1-omit-S7] RESTORED OK
+[t1-omit-S8] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S8 | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestEveryArrowRowChangesSomething (0.12s);--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s);--- FAIL: TestSetupGoldenEveryTab (0.01s);--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.28s);--- FAIL: TestDownWalksAGroupAsItIsDrawn (0.00s);--- FAIL: TestSettingsFocusLineFollowsTheBalancedLayout (0.02s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.651s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.418s;FAIL;
+[t1-omit-S8] RESTORED OK
+[t1-omit-S9] omitted:  1 file changed, 2 deletions(-)
+t1-omit-S9 | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestEveryArrowRowChangesSomething (0.12s);--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.09s);--- FAIL: TestAnArrowOnASavedSettingMarksItForSaving (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.678s;--- FAIL: TestForecastDaysIsASetting (0.01s);--- FAIL: TestTheMapOpensItsDaysByTheSetting (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.009s;FAIL;
+[t1-omit-S9] RESTORED OK
+[t1-omit-S9w] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-S9w | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestEveryArrowRowChangesSomething (0.12s);--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s);--- FAIL: TestAnArrowOnASavedSettingMarksItForSaving (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.707s;--- FAIL: TestForecastDaysIsASetting (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	40.993s;FAIL;
+[t1-omit-S9w] RESTORED OK
+[t1-omit-S10i] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S10i | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.621s;--- FAIL: TestForecastDaysIsASetting (0.01s);--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	40.888s;FAIL;
+[t1-omit-S10i] RESTORED OK
+[t1-omit-S10ii] omitted:  1 file changed, 3 deletions(-)
+t1-omit-S10ii | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=0 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.591s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.228s;
+[t1-omit-S10ii] RESTORED OK
+[t1-omit-S11] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S11 | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.637s;--- FAIL: TestTheMapOpensItsDaysByTheSetting (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.339s;FAIL;
+[t1-omit-S11] RESTORED OK
+[t1-omit-S12b] omitted:  1 file changed, 1 deletion(-)
+t1-omit-S12b | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.24s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.572s;--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);--- FAIL: TestTheMenuIsTheHUMLEADsLayout (0.23s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.565s;FAIL;
+[t1-omit-S12b] RESTORED OK
+[t1-omit-S12c] omitted:  1 file changed, 2 deletions(-)
+t1-omit-S12c | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.32s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.689s;--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.469s;FAIL;
+[t1-omit-S12c] RESTORED OK
+[t1-omit-S12d] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-S12d | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.32s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.796s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.370s;FAIL;
+[t1-omit-S12d] RESTORED OK
+[t1-omit-S12e] omitted:  1 file changed, 2 deletions(-)
+t1-omit-S12e | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 44s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.758s;--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);--- FAIL: TestOnlyADetailRowReachesSwitchRowsFallThrough (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.648s;FAIL;
+[t1-omit-S12e] RESTORED OK
+[t1-omit-S12f] omitted:  1 file changed, 2 deletions(-)
+t1-omit-S12f | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.31s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.711s;--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.496s;FAIL;
+[t1-omit-S12f] RESTORED OK
+[t1-omit-S12h] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-S12h | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.33s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.755s;--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.597s;FAIL;
+[t1-omit-S12h] RESTORED OK
+[t1-omit-Ta] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Ta | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | --- FAIL: TestEveryConfigFieldReachesTheModel (0.00s);--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.720s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.655s;FAIL;
+[t1-omit-Ta] RESTORED OK
+[t1-omit-Tb] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Tb | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.652s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.235s;FAIL;
+[t1-omit-Tb] RESTORED OK
+[t1-omit-Tc] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Tc | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | --- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty	18.791s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.198s;FAIL;
+[t1-omit-Tc] RESTORED OK
+[t1-omit-Td] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Td | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=1 | 46s | --- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.00s);FAIL;FAIL	github.com/branden-thompson/watchpost/app	7.254s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.441s;ok  	github.com/branden-thompson/watchpost/platform/config	0.623s;FAIL;
+[t1-omit-Td] RESTORED OK
+[t1-omit-Te] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Te | cd <scratch>/kb9/t1 && go test -count=1 ./app ./app/internal/mapdata ./platform/config | rc=1 | 46s | --- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/app	7.706s;ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.284s;ok  	github.com/branden-thompson/watchpost/platform/config	0.521s;FAIL;
+[t1-omit-Te] RESTORED OK
+[t1-omit-Tf] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Tf | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 42s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.411s;--- FAIL: TestTheMenuIsTheHUMLEADsLayout (0.23s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.302s;FAIL;
+[t1-omit-Tf] RESTORED OK
+[t1-omit-Tg] omitted:  1 file changed, 1 insertion(+), 1 deletion(-)
+t1-omit-Tg | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=1 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.492s;--- FAIL: TestEveryBoxIsDrawnOnce (0.01s);FAIL;FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.310s;FAIL;
+[t1-omit-Tg] RESTORED OK
+[t1-omit-Th] omitted:  1 file changed, 87 deletions(-)
+t1-omit-Th | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=0 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.475s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.278s;
+[t1-omit-Th] RESTORED OK
+[t1-omit-Ti] omitted:  1 file changed, 1 insertion(+), 2 deletions(-)
+t1-omit-Ti | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty ./modes/tty/mapview | rc=0 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty	18.505s;ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.295s;
+[t1-omit-Ti] RESTORED OK
+[t1-D3] applied modes/tty/mapview/doc.go after leave-one-out
+t1-complete-D3-mapview | cd <scratch>/kb9/t1 && go test -count=1 ./modes/tty/mapview | rc=0 | 43s | ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.419s;
+t1-complete-D3-docs | cd <scratch>/kb9/t1 && go test -count=1 -run ^(TestExtendingNamesRealSymbols|TestWhereThingsHappenNamesRealSymbols)$ ./cmd/watchpost | rc=0 | 1s | ok  	github.com/branden-thompson/watchpost/cmd/watchpost	0.677s;

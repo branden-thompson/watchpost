@@ -19,6 +19,7 @@ import (
 	"github.com/branden-thompson/watchpost/modes/tty"
 	"github.com/branden-thompson/watchpost/platform/config"
 	"github.com/branden-thompson/watchpost/platform/httpx"
+	"github.com/branden-thompson/watchpost/platform/invariant"
 	"github.com/branden-thompson/watchpost/platform/render"
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
@@ -182,6 +183,18 @@ func (dk *Deck) FillConfig(c *tty.Config) {
 	c.RequestCard = dk.requestCard // THE OPERATOR'S REQUEST (R4); the root's lookup validates it
 }
 
+// withKeptRadio gives the player and the panel the radio's kept choices
+// (0.18.0 D-214): keptRadio's, and the panel's repeat and visualizer with the
+// hook that keeps them. The model is the deck's here alone, so hooks.go reads
+// none of it (0.19.6 D-129). keptRadio writes to the player, so with none the
+// model goes on as it was (0.19.6 D-145).
+func withKeptRadio(model tty.Dashboard, player *radioDeck, cfg config.Config) tty.Dashboard {
+	if err := invariant.Check(player != nil, "the radio's kept choices need a player to give them to"); err != nil {
+		return model
+	}
+	return model.WithRadioPrefs(keptRadio(player, cfg), saveRadioPrefs)
+}
+
 // Dress builds the radio player and gives the model its radio, voices and
 // cast, returning the model and the player's stop.
 //
@@ -195,7 +208,7 @@ func (dk *Deck) Dress(model tty.Dashboard) (tty.Dashboard, func()) {
 	}
 	mode := tty.ParseRadioMode(cfg.Radio.Mode)
 	player.voiceID, player.pref, player.fire, player.seismic, player.marine = cfg.Voice, mode, dk.fire, dk.seismic, dk.marine
-	model = keptRadio(player, model, cfg)
+	model = withKeptRadio(model, player, cfg)
 	// The whole cast, from the config: setCast validates it against this host
 	// OUTSIDE the player's lock and memoises the problems for [S] (P4).
 	player.setCast(castLoaded(cfg))

@@ -1,0 +1,6 @@
+--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s)
+    settings_kept_test.go:57: UIPrefs.MapForecastDays has no value other than its default here: the guard cannot see it kept
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.652s
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.235s
+FAIL

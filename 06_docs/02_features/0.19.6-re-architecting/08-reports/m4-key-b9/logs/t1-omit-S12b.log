@@ -1,0 +1,17 @@
+--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.24s)
+    router_trace_test.go:307: router-trace.golden differs from its golden at line 320:
+         want: "2.019 m18 surface=0 cmd=- frame=4ad4ae760e940e648f9ea091f3b7d1522a97d003405f8b9422f3a042dc5f48e2"
+          got: "2.019 m18 surface=0 cmd=- frame=f44db31fa4b4308ac95c470312a50172663177d434bd07701869ff83f6268143"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.572s
+--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s)
+    map_forecast_days_test.go:63: no row "forecast-days"
+--- FAIL: TestTheMenuIsTheHUMLEADsLayout (0.23s)
+    map_menu_test.go:65: the rows are
+        temperature uv air group:points wind waves buoys tides rain group:hazards quake fire alert alert-emergency alert-warnings alert-watches alert-advisories alert-statements alert-marine level borders water rivers names roads rail parks night
+        want
+        temperature uv air forecast-days group:points wind waves buoys tides rain group:hazards quake fire alert alert-emergency alert-warnings alert-watches alert-advisories alert-statements alert-marine level borders water rivers names roads rail parks night
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.565s
+FAIL

@@ -9,11 +9,11 @@ import (
 )
 
 // planned is the planned package of each app file and of each method, a
-// method row overriding its file (0.19.6 A-23, design AP). Since B7 every app
-// file is in its planned package, so the plan is the tree's own (treePlan);
-// a plan read from a file (-planned) is how a tree from before the moves is
-// measured, as the e57afeaf baseline was with the planned map B0.11 committed
-// and B7 deleted (0.19.6 A-79).
+// method row overriding its file (0.19.6 A-23, design AP). Every app file is
+// in its planned package, so the plan is the tree's own (treePlan); a plan
+// read from a file (-planned) measures a tree from before the moves, as the
+// e57afeaf baseline was measured with the planned map of its day (0.19.6
+// A-79).
 type planned struct {
 	file, method map[string]string
 }

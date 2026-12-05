@@ -2722,7 +2722,7 @@ surface. A row's mutants "after" were each applied with the row's test run.
 | `map_timing_test.go` (from `timing_test.go`) | `TestAWarmReopenReachesM5` | moved, setup, identifiers only | none | none |
 | `map_timing_test.go` (from `timing_test.go`) | `TestAnAskStopsListeningOnceSettled` | moved | none | none |
 | `map_timing_test.go` (from `timing_test.go`) | `TestM5IsReachedUnderAStreamOfData` | moved, setup, identifiers only | none | none |
-| `map_timing_test.go` (from `timing_test.go`) | `TestTheInstrumentChangesNothingItMeasures` | moved, assertion | none | none |
+| `map_timing_test.go` (from `timing_test.go`) | `TestTheInstrumentChangesNothingItMeasures` | moved, assertion | **narrowed**: it compared the whole frame and compares the map's window lines (red team RR F2; this row read "none"); the whole frame is held again by `modes/tty/timing_test.go:TestTheMapsInstrumentChangesNothingInTheFrame` (A-118) | none |
 | `map_timing_test.go` (from `timing_test.go`) | `TestTheMapClockSaysHowLateATickLanded` | moved | none | none |
 | `map_timing_test.go` (from `timing_test.go`) | `TestTheMapTimesItsAsks` | moved | none | none |
 | `map_timing_test.go` (from `timing_test.go`) | `countOf` | moved | none | none |
@@ -2742,7 +2742,7 @@ surface. A row's mutants "after" were each applied with the row's test run.
 | `map_vision_test.go` | 2 tests or helpers: `TestEveryRampTheMapDrawsPassesTheVisionCheck`, `paintedGround` | setup, identifiers only | none | none |
 | `map_window_test.go` | 3 tests or helpers: `TestTheMapIsCentredOnTheSelection`, `TestTheMapReleasesOnClose`, `settleMap` | setup, identifiers only | none | none |
 | `map_window_test.go` | `TestNoSelectionIsAStatedState` | setup | none | none |
-| `map_window_test.go` | `TestTheMapIsDrawnInUpdate` | assertion | none | none |
+| `map_window_test.go` | `TestTheMapIsDrawnInUpdate` | assertion | **narrowed**: it ran `View()` under the recorder and runs 5 of the frame's 16 map methods (red team RR F1; this row read "none"); all 16 again from BUILD's exit (A-118) | none |
 | `map_work_test.go` | 3 tests or helpers: `TestClosingTheMapJoinsItsWorkers`, `TestEveryCallButWorkIsOnTheUpdateGoroutine`, `TestTheMapAsksToBeDrawnWhenItSaysSo` | setup, identifiers only | none | none |
 | `memo_completeness_test.go` | 1 test or helper: `fixtureFor` | setup, identifiers only | none | none |
 | `modal_location_test.go` | 5 tests or helpers: `TestALookupDrawsAShimmeringRowBeforeItsDataLands`, `TestAPlaceWithoutAZipCanBeFavorited`, `TestFavoriteMutesAtTheWatchlistCap`, `TestLookupOpensDetailsOnTheLookedUpLocationFromTheFirstFrame`, `TestLookupWithEmptyRecentSurvivesAPriorityPublish` | setup, identifiers only | none | none |
@@ -2798,7 +2798,7 @@ surface. A row's mutants "after" were each applied with the row's test run.
 | `observer_map_window_test.go` (from `map_feed_test.go`) | `TestARecentPlacesAlertsReachTheMap` | moved, assertion | none | none |
 | `observer_map_window_test.go` (from `map_prop_draw_test.go`) | `TestHelpFitsWithThePropagationKeys` | moved | m415 | m415, caught |
 | `observer_map_window_test.go` (from `map_window_test.go`) | `TestHelpListsTheMapKey` | moved | none | none |
-| `observer_map_window_test.go` (from `map_alloc_test.go`) | `TestMapFrameAllocBudget` | moved, assertion | none | none |
+| `observer_map_window_test.go` (from `map_alloc_test.go`) | `TestMapFrameAllocBudget` | moved, assertion | **narrowed**: its two checks that a memo hit and a miss call no library left with the recorder, which the root cannot reach (red team RR F1; this row read "none"); held from BUILD's exit by the recorder over every method the frame calls (A-118) | none |
 | `observer_map_window_test.go` (from `map_golden_test.go`) | `TestMapWindowGoldens` | moved, setup | none | none |
 | `observer_map_window_test.go` (from `map_prop_alloc_test.go`) | `TestPropagationFrameAllocBudget` | moved, assertion | none | none |
 | `observer_map_window_test.go` (from `map_station_test.go`) | `TestTheConsoleOpensTheMapOnTheStation` | moved, assertion | m253, m254, m255 | m253, m254, m255, caught |
@@ -2906,7 +2906,7 @@ of the same role (`modes/tty/observer_map.go:toggleMap`), so none reaches past t
   4,975 keys, none lost; 365 keys excused. It reads so on D-111's fix (A-83).
 - **The graph**: the map reach reads the map's package and carries `mapview.Hooks`. M3 on the moved
   tree: map reach 17 (target at most 23), Dashboard methods 374 (374) in 37 files (38), Settings
-  reach 82 (83), console reach 0, the map's reach by type 0 (40). Hub fan-in is 41 against 39; B9
+  reach 82 (83), console reach 0, the map's reach by type 0 (40). Hub fan-in is 41 against 40 (D-41); B9
   reports it.
 - **The test inventory**'s moved tests are `06_docs/testinv/accept-B8.tsv`, B7's 864 keys and the
   map's 368, subtests included; B8's close runs it.
@@ -3482,7 +3482,7 @@ newest batch the log names. B9 moves no package; `as-built-packages.md` draws th
 trigger, as built): eight Linux shards, 984 to 2,047 s each, 1,071 mutants between them. `rejudge` left
 17 for macOS: four kept equivalents that survive on Linux (m43, mBM1, mBM2, mSC3) and the fifth, m16, which
 read SKIPPED, its race step's baseline not green on a loaded shard; m376, whose killer runs only where
-`say` is; and ten caught by a test other than the record's, the killers the batches moved or renamed
+`say` is; and eleven caught by a test other than the record's, the killers the batches moved or renamed
 (m127, m251, m262, m639 and m729, A-88; mK3, D-100; m744, m745 and m747; mAU2 and mW5). The macOS
 re-judge's baseline was red: the gate tests need GNU make, which the job did not install. `merge`
 refused its log, and no record was made. A-108 installs it; the sweep is dispatched again on B9's
@@ -3628,7 +3628,7 @@ gate.
 
 **The graph (M3), `make graph`:** OK, 11 figures, none above its baseline. Against D-27's targets:
 `Dashboard`'s methods 374 (at most 374) in 37 files (38); the map's reach 17 (23), by type 0 (40);
-Settings' reach 82 (83); the console's 0 (0). **Hub fan-in is 41 against at most 39** (70 at
+Settings' reach 82 (83); the console's 0 (0). **Hub fan-in is 41 against at most 40** (D-41; 70 at
 `e57afeaf`): the one target missed, as at B8, for REVIEW.
 
 **Gate time (M2).** B9's commit gates ran 1,539 to 5,811 s (`06_docs/verify-runs.md`). The closing
@@ -3698,3 +3698,87 @@ CI's full tier, numbers no ruling here has; it cites D-38 (A-114).
 | `cmd/watchpost/release_paths_test.go:TestPromoteRefusesASweepThatDidNotFinish` | an uncommitted record is promoted under the commit it judged | setup | none | none |
 
 **The gate on this:** `make verify` green, 2368 s; the commit's mutant tier, 7 of 1071 from 7 files.
+
+## B9 closed; BUILD's exit red team, ruled and fixed (D-128 to D-145, A-115 to A-120)
+
+**B9 closed, 2026-12-04,** on `f50d4938`: hosted CI run 47439556856 green on all five platforms, its
+Linux amd64 leg the full tier over 1,071 mutants (D-38's full gate on GitHub); `make ci-state` OK.
+`make p10` at the close: 0 live, 0 unmatched, 0 unratified (M6). M5's file length (P2-11) was not
+measured until the red team: six files over 1,000 lines grew, ruled D-130.
+
+**The red team.** Five blind reviewers on `e57afeaf..f50d4938`, each sent `06_docs/red-team-brief.md`'s
+template, the four axes and RR: 2 Critical, 28 Important, 45 Minor
+(`08-reports/red-team-build.md`, each report whole in `08-reports/reviewer-notes/build-*.md`). No
+behaviour defect. Seventeen forks were put to the HUM LEAD one at a time, D-128 to D-144, and D-145 on
+D-129's change; every other finding is fixed, filed or declined with its reason, A-115 to A-120.
+
+**M3 restated (D-128, D-129, D-136),** `make graph` on the fixed tool: the hub's fan-in 40 against
+D-41's 40, counted by file (D-27's blind spot: the deck still depends on the hub through
+`Deck.Dress`); `Dashboard` 374 methods in 37 files; the map's reach **32 against 23, MISSED**, `Env`
+and the hooks counted as A-42 says, the target's projection having left the hooks out; Settings' 82
+(83); the console's 0 (0); the map's reach by type 35 (40), through the root's seam file. **M4: B9's
+1 of 4 is the first attempt, MISSED (D-131).** M1's "no rise" is darwin/arm64's, the other legs held at
+the ×1.05 budgets (D-140); gcprobe's "none lost" is beyond D-82's 41 excused calls (RR F5).
+
+**What the fixes are.**
+- **The release path (D-134, PH P-1):** `tools/toolchain` is the one toolchain step of all three
+  workflows, `release.yml` included; `make toolchain` prints the export; gcprobe's refusal names it.
+- **The exit gate (A-115):** `cistate` holds every leg of `ci.yml`'s matrix and the full tier's step.
+- **The gate order (D-137):** the lints run before `vuln` and `race`, in `make verify` and in CI.
+- **The graph tool (D-128, D-136):** `Env` joins the map's row; the by-type figure reads the seam.
+- **The deck (D-129, A-116, D-145):** `keptRadio` returns the prefs; `withKeptRadio` gives them to the
+  model and checks its player.
+- **The frame's map guards (A-118):** the recorder runs all 16 methods the frame calls, listed once in
+  `modes/tty/mapview/testdata/frame-drawing.txt`, and the whole frame is compared with the timing hook
+  on and off.
+- **The trace's timers (D-139, A-117):** 230 held ticks carry their duration. Recorded at HEAD and at
+  `8fee8f28` with D-67's six walks, the goldens are byte-identical; a planted 601 ms fails.
+- **Verifiers that fail closed (A-119):** benchpair, `mutant-verdicts`, `mutant-scoped`, the UAT
+  test's skip (F-138 closed), `CycleIn`.
+- **The record:** the required reading's layout (D-144); the CHANGELOG (D-132); the newcomer docs'
+  rows and vocabulary, held by a new test; the as-built page, the drawings, 0.16.0's reading, the
+  citations and counts the red team found; F-243 to F-249 filed, F-240 given 0.19.7, F-108
+  re-pointed; M4's key's run log and outputs filed beside it.
+
+The stash `stash@{0}`, "WIP on (no branch): 61d93b7e … before B5", is the agent's work in progress
+on the flat layout from 2026-11-27, superseded by B5's moves and kept (PH P-9).
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `cmd/watchpost/gates_test.go:TestEveryWorkflowRunsTheGatesOnTheOneToolchain` | every workflow runs `go run ./tools/toolchain` before a gate; seen failing on the old `release.yml` | new claim | none | none |
+| `cmd/watchpost/docs_test.go:TestEveryPackageOfTheTwoTreesHasARow` | every package of the two trees has a row in `docs/architecture.md`; seen failing on three | new claim | none | none |
+| `cmd/watchpost/surfaces_test.go:roots` | the comment says the lists' sizes, not the batches | comment | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: `keptRadio`, `withKeptRadio`, `Dress`, `CycleIn` | golden | none | none |
+| `tools/internal/hostedci/hostedci_test.go:TestARunHoldsEveryLegAndTheFullTier` | a lost leg, a skipped or lost full tier refused; the workflow read | new claim | none | none |
+| `tools/internal/hostedci/hostedci_test.go:TestARunIsGreenWhenEveryLegIs` | its `Job` literals keyed, the struct having gained `Steps` | setup | none | none |
+| `tools/graph/main_test.go:planted` | a seam file planted; the map's reach 4 with `Env`, by type 1, fan-in 5; seen failing on the old rows | assertion | none | none |
+| `tools/benchpair/main_test.go:TestARowIsRead` | a delta or P it cannot read is refused | assertion added | none | none |
+| `app/internal/deck/radio_kept_test.go:TestTheKeptRadioReachesTheDeckAndThePanelAtLaunch` | through `withKeptRadio`, the same values; with no player the model as it was | assertion, setup | none | none |
+| `app/internal/deck/deck_surface_test.go:deckExports`, `app/sharedlock_test.go:loadLockTree`, `app/surface_test.go:TestTheMapDatasUnexportedTypesExportOnlyWhatIsListed`, `app/internal/deck/platform_sim_test.go` | comments in current state; `./app/...` | comment | none | none |
+| `modes/tty/mapview/map_window_test.go:TestTheMapIsDrawnInUpdate` | the recorder over all 16 methods the frame calls, from the list; seen failing on a planted call in `Notices` | assertion | none: widened | none |
+| `modes/tty/mapview/testdata/frame-drawing.txt` | the frame's 16 map methods, one list for both tests | testdata | none | none |
+| `modes/tty/observer_map_window_test.go:mapDrawing` | the list read from the file | setup | none | none |
+| `modes/tty/timing_test.go:TestTheMapsInstrumentChangesNothingInTheFrame` | the whole frame with the timing hook on and off; seen failing on a planted change to `Lines` | new claim | none | none |
+| `modes/tty/router_trace_test.go:traceReplyName`, `modes/tty/testdata/router-trace.golden` | a held tick's duration in the trace; the golden re-recorded, byte-identical at `8fee8f28` | assertion, golden | none: widened | none |
+| `modes/tty/console_uat_test.go:TestTheConsolesControlsStandAsideForAnOpenWindow` | `t.Fatal` where it skipped | assertion | none: widened | none |
+| `modes/tty/internal/controls/cycle_test.go:TestCycleInStepsAndWraps` | the wrap both ways, an unknown value, an empty list | new claim | none | none |
+
+**The gate's first run** FAILED (1,769 s) on four rules the fixes missed: the toolchain step as a
+shell script, which the shell ledger refuses without a ruling (`TestEveryShellScriptHasALedgerRow`),
+so it is the Go command `tools/toolchain`, held by its own tests and by the workflow guard, which
+fails on the old `release.yml`; `frame-drawing.txt` and the re-recorded trace on no batch's golden
+list, now `06_docs/testinv/goldens-B9.txt`; the controls' new test without its tree's `TestMain`; and
+the atlas not re-rendered.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/toolchain/main_test.go` | the platform's module named; the execute bits set | new claim | none | none |
+| `modes/tty/internal/controls/main_test.go:TestMain` | `ttytest.Main`, as every package under `modes/tty` | setup | none | none |
+
+`tools/toolchain`, a new package, read P10-05 density 0.75 over 4 functions against the default 2.0; its
+row was put to the HUM LEAD and ratified at 0.75 (D-146), and `make p10` reads 0 live, 0 unmatched, 0
+unratified. `toolchain` joins the gate test's `unlisted` table: it fetches and asserts nothing.
+
+**The gate's second run** FAILED in 36 s, the identity lint first under D-137's order: `tools/toolchain/main_test.go` spelled the toolchain module whole, which reads as an address; the test builds it in parts.
+
+**The gate on this:** `make verify` green, 4885 s; the commit's mutant tier, 622 of 1071 from 146 files.

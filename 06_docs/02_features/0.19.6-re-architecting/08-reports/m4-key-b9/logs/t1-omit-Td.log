@@ -1,0 +1,7 @@
+--- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.00s)
+    settings_kept_test.go:34: UIPrefs.MapForecastDays has no value other than its default here: the guard cannot see it kept
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app	7.254s
+ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.441s
+ok  	github.com/branden-thompson/watchpost/platform/config	0.623s
+FAIL

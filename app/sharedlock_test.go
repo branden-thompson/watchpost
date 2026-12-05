@@ -54,9 +54,8 @@ type lockTree struct {
 }
 
 // loadLockTree parses every non-test file under root. Each file's package is
-// its own clause's: since B7 every file of app is in the package the design
-// planned it for, so the planned map that placed them before is gone (0.19.6
-// A-79).
+// its own clause's: every file of app is in the package the design planned it
+// for, so no planned map places it (0.19.6 A-79).
 func loadLockTree(t *testing.T, root string) *lockTree {
 	t.Helper()
 	paths, err := declset.SourcePaths(root)

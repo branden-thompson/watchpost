@@ -1,0 +1,8 @@
+=== RUN   TestZZProbeUV
+    zz_probe_test.go:14: w=120 "UV INDEX │ LOW under 3            3 to 6             6 to 8             8 to 11            11 and above EXTREME"
+    zz_probe_test.go:14: w=68 "UV INDEX │ LOW under 3  3 to 6   6 to 8   8 to 11  11 and a EXTREME"
+    zz_probe_test.go:14: w=40 "UV INDEX │ LOW un 3  6  8  11 EXTREME"
+    zz_probe_test.go:14: w=30 ""
+--- PASS: TestZZProbeUV (0.24s)
+PASS
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	0.605s

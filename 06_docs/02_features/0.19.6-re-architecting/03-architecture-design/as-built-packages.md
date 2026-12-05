@@ -9,7 +9,7 @@ status: "LIVE — B0–B9: B9, the closing sweep and the REVIEW inputs, moves no
 
 # As built: the packages of modes/tty and app
 
-**This page is kept in step with the code, batch by batch.** The build log
+**This page is kept in step with the code, batch by batch:** `TestTheAsBuiltMapIsKeptInStep` holds the batch it names to the build log's newest, not each symbol it names to the code, so a reader checks a named symbol against its file (red team DQ-7). The build log
 (`04-development/build-log.md`) says what each batch moved, and the atlas draws from the diagram
 below (`go run ./tools/atlas`). The layout the release ends at is the plan's (`architecture.md`),
 which this page replaces batch by batch (package map §9).
@@ -43,13 +43,15 @@ flowchart TB
   RUN["app/internal/run — what one run shares: the user agent, the cache directories,<br/>the preference save, EveryTick, the locked copy, the request counts (0.19.6 B5)"]
   CONSOLE["modes/tty/console — the Broadcaster console: New(Opening),<br/>the messages Scoped names, the Mirror, the getters (0.19.6 B3)"] --> FRAME
   FRAME["modes/tty/internal/frame — what both surfaces and the map draw the same way:<br/>the masthead, the location row, the cursor, the shimmer's tick,<br/>the memo counters, the text helpers (0.19.6 B2); the window's chrome,<br/>a source's chip, the selection, the surface on screen (B8)"]
-  CONTROLS["modes/tty/internal/controls — the D-147 controls Settings and the map's<br/>Overlays menu draw: the marks, the ←→ chips and their blink,<br/>the picker's wrap, a notice's tone (0.19.6 D-25, B8)"] --> FRAME
+  CONTROLS["modes/tty/internal/controls — the 0.18.0 D-147 controls Settings and the map's<br/>Overlays menu draw: the marks, the ←→ chips and their blink,<br/>the picker's wrap, a notice's tone (0.19.6 D-25, B8)"] --> FRAME
   TTYT["modes/tty/internal/ttytest — test support: Main, the memo guards' engine<br/>(PerturbEach, Field), the helpers and the fixtures the tree's tests share,<br/>the command runner (0.19.6 B0, B2, B3, B8)"]
   APPT["app/internal/apptest — test support: Main and the run's own directories,<br/>the pure helpers and the race pair the tree's tests share (0.19.6 B0, B5)"]
   TTYT -. "imported by modes/tty's tests" .-> TTY
   TTYT -. "and by frame's" .-> FRAME
   TTYT -. "and by the console's" .-> CONSOLE
   TTYT -. "and by the map's" .-> MAPVIEW
+  APP -. "app's tests import the map" .-> MAPVIEW
+  DECK -. "and the deck's" .-> MAPVIEW
   APPT -. "imported by app's tests" .-> APP
   APPT -. "and by the deck's" .-> DECK
   APPT -. "and by the map data's" .-> MAPDATA
@@ -79,7 +81,9 @@ flowchart TB
   published snapshot (`platform/snapshot`) and the drawing layer (`platform/render`); both surfaces
   import it, so the compiler refuses the other direction. Its declared inputs are in its `doc.go`.
 - **The deck reads the root only through its Config.** `deck.New` takes the root's lock by pointer
-  and three funcs for the station, its pool and the listener's watchlist; the root reaches the deck
+  and seven funcs: the station, its pool and the listener's watchlist; the fire, seismic and marine
+  reports for a place; and `PersistUI`, Settings' save of the display preferences (red team DQ-6).
+  The root reaches the deck
   through `New`, its ten methods, `CastBlock` and `VoiceDir`, the tier `TestTheDecksExportedSurfaceIsHeld`
   holds. It imports nothing under `app` but `run`, and never the map data (`make lint-imports`).
   The root's two calls whose effect only a running app shows, `StationMoved` and `Attach`, are held

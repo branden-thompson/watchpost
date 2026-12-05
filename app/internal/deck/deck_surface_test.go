@@ -140,8 +140,8 @@ func sortedKeys(m map[string]bool) []string {
 }
 
 // deckExports is every exported package-level name, and every exported method
-// of an exported type, in the deck's files: the package's own, since B7 deleted
-// the planned map that placed them while they were app's (0.19.6 A-79).
+// of an exported type, in the deck's files: the package's own, each file in
+// the package its clause names (0.19.6 A-79).
 func deckExports(t *testing.T) []string {
 	t.Helper()
 	_, files, err := declset.Tree(".")

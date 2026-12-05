@@ -376,3 +376,4 @@ inlining	modes/tty/internal/controls	Itself	Itself[go.shape.uint8]	0	moved	the g
 type	string	990	moved	controls.Row's, the history rows' string that mapRowW built, which mapRowW still builds for the map's rows
 type	func(s tty.Surface) tea.Cmd	1	moved	Deck.FillConfig's, above: tty.Surface is the kit's Surface named by an alias, which the frame move line reads as frame.Surface
 type	mapReleaseMsg	1	moved	Model.Closed's, above: the release's message escaped at baseline in the root's tellMapClosed, which the move line reads as mapview.mapReleaseMsg, and escapes now in the map's own package, where the compiler writes it unqualified
+inlining	app/internal/deck	keptRadio	tty.Dashboard.WithRadioPrefs	0	moved	the panel's prefs given the model in withKeptRadio, which inlines the same call, so hooks.go reads no model (0.19.6 D-129)

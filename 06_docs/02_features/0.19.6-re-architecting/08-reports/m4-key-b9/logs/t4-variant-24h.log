@@ -1,0 +1,5 @@
+--- FAIL: TestSpokenWhenSaysYesterday (0.00s)
+    burst_words_test.go:31: 46 hours back, still yesterday: "on November 13 at One AM", want "yesterday at One AM"
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app/internal/deck	0.399s
+FAIL

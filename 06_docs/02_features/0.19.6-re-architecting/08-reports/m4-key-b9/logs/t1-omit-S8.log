@@ -1,0 +1,27 @@
+--- FAIL: TestEveryArrowRowChangesSomething (0.12s)
+    arrow_rows_test.go:47: row 39 (3) does not change on left
+    arrow_rows_test.go:47: row 39 (3) does not change on right
+--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s)
+    arrow_rows_test.go:80: setup-arrows.golden differs from its golden at line 35:
+         want: "row 29 left  flash=0 ui=true cast=false frame=01fa62abbe4f0965"
+          got: "row 29 left  flash=0 ui=true cast=false frame=dc7f700fe8759e62"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestSetupGoldenEveryTab (0.01s)
+    golden_test.go:296: setup-133x44-maps.golden differs from its golden at line 20:
+         want: "\x1b[38;5;250m   \x1b[97;1m›\x1b[38;5;250;22m    \x1b[38;5;141m●\x1b[38;5;250m    \x1b[38;2;255;77;77m1\x1b[38;5;250;48;2;29;40;48m│      \x1b[97mForecast days - \x1b[38;5;250m  \x1b[97;48;2;86;86;86;1m ← \x1b[38;5;250;48;2;29;40;48;22m Highs                                \x1b[97;48;2;86;86;86;1m → \x1b[38;5;250;48;2;29;40;48;22m                                  │\x1b[38;5;208;49mF \x1b[38;5;250m  \x1b[38;5;51m 63°F  \x1b[m  "
+          got: "\x1b[38;5;250m   \x1b[97;1m›\x1b[38;5;250;22m    \x1b[38;5;141m●\x1b[38;5;250m    \x1b[38;2;255;77;77m1\x1b[38;5;250;48;2;29;40;48m│      \x1b[97mRain Day 4+ -   \x1b[38;5;250m  \x1b[97;48;2;86;86;86;1m ← \x1b[38;5;250;48;2;29;40;48;22m Coarse                               \x1b[97;48;2;86;86;86;1m → \x1b[38;5;250;48;2;29;40;48;22m                                  │\x1b[38;5;208;49mF \x1b[38;5;250m  \x1b[38;5;51m 63°F  \x1b[m  "
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.28s)
+    router_trace_test.go:307: router-trace.golden differs from its golden at line 1103:
+         want: "4.202 m05 surface=0 cmd=- frame=a241cb6a1d771f5b60f846be88a1268f36259e363acecf92e3fc982d36f0f825"
+          got: "4.202 m05 surface=0 cmd=- frame=7ce1a4cf351ec605edcf5ebeb937559335e8bf25a1dda065d0a976a8e214468f"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestDownWalksAGroupAsItIsDrawn (0.00s)
+    setup_order_test.go:35: ↓ from row 38 (line 13) went to row 39, drawn above it (line 4)
+--- FAIL: TestSettingsFocusLineFollowsTheBalancedLayout (0.02s)
+    setup_ui_test.go:270: two columns: row 39 — the focus mark is not on line 4: "    Maps -             ←  Enabled                               → "
+    setup_ui_test.go:270: stacked: row 39 — the focus mark is not on line 3: "    Maps -             ←  Enabled                               → "
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.651s
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.418s
+FAIL

@@ -362,8 +362,10 @@ func (r *resolver) at(file string) (*checkedPkg, *ast.File) {
 	return c, c.files[abs]
 }
 
-// check type-checks one package, once. A package that does not check is nil:
-// its keys fall back to the compiler's text.
+// check type-checks one package, once. A package whose files cannot be read
+// or parsed is nil, its keys falling back to the compiler's text; one with
+// type errors keeps what the checker resolved, and an identifier it could not
+// resolve falls back the same way (red team CQ-14).
 func (r *resolver) check(path string) *checkedPkg {
 	if c, done := r.checked[path]; done {
 		return c
@@ -685,7 +687,7 @@ func stdlibKeyed(dir string) error {
 // a system go 1.27.4 (0.19.6 D-75).
 func keyedRoot(root string) error {
 	if !strings.HasPrefix(external(filepath.Join(root, "src", "slices", "slices.go")), "std/") {
-		return fmt.Errorf("the go on the path keeps its standard library at %s, outside the module cache's toolchain, where the baselines key it as std/: put that toolchain first on the path", root)
+		return fmt.Errorf("the go on the path keeps its standard library at %s, outside the module cache's toolchain, where the baselines key it as std/: run `make toolchain` and export what it prints (0.19.6 D-134)", root)
 	}
 	return nil
 }

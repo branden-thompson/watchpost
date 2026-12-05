@@ -443,3 +443,42 @@ func splitTreePackages(t *testing.T, root string) []string {
 
 // mapEntry is a backticked file name or prefix in a doc.go's map.
 var mapEntry = regexp.MustCompile("`([a-z0-9_]+(?:\\.go|\\*))`")
+
+// TestEveryPackageOfTheTwoTreesHasARow (red team BQ 1.4): docs/architecture.md,
+// which README's "Start here" sends a newcomer to first, has a row for every
+// package under modes/tty and app, test support included, so a package the
+// split adds is on the map the day it lands.
+func TestEveryPackageOfTheTwoTreesHasARow(t *testing.T) {
+	page, err := os.ReadFile("../../docs/architecture.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	packages := 0
+	for _, root := range []string{"modes/tty", "app"} { // the two trees (P10-02)
+		err := filepath.WalkDir(filepath.Join("../..", root), func(path string, d fs.DirEntry, err error) error {
+			if err != nil || !d.IsDir() {
+				return err
+			}
+			if d.Name() == "testdata" {
+				return filepath.SkipDir
+			}
+			gos, _ := filepath.Glob(filepath.Join(path, "*.go"))
+			if len(gos) == 0 {
+				return nil
+			}
+			packages++
+			rel, _ := filepath.Rel("../..", path)
+			rel = filepath.ToSlash(rel)
+			if !strings.Contains(string(page), "| `"+rel+"`") && !strings.Contains(string(page), "| `"+rel+"/`") {
+				t.Errorf("docs/architecture.md has no row for %s", rel)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if packages < 10 { // eleven today
+		t.Fatalf("COULD NOT RUN: %d packages found under the two trees", packages)
+	}
+}

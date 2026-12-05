@@ -327,7 +327,11 @@ func readTimes(raw []byte) (map[string]row, error) {
 		case len(rec) > 1 && rec[0] == "":
 			inTime = rec[1] == "sec/op"
 		case inTime && len(rec) > 0 && rec[0] != "geomean" && rec[0] != "":
-			rows[benchName(rec[0])] = parseRow(rec)
+			r, err := parseRow(rec)
+			if err != nil {
+				return nil, err
+			}
+			rows[benchName(rec[0])] = r
 		}
 	}
 	if err := invariant.Check(len(rows) > 0, "benchstat compared no benchmark's time"); err != nil {
@@ -346,20 +350,29 @@ func benchName(s string) string {
 	return s
 }
 
-// parseRow reads a sec/op row: name, base, CI, new, CI, vs base, P.
-func parseRow(rec []string) row {
+// parseRow reads a sec/op row: name, base, CI, new, CI, vs base, P. A delta
+// or a P it cannot read is an error, never a zero that reads as no change
+// (red team CQ-19): a benchstat that changed its form fails the run.
+func parseRow(rec []string) (row, error) {
 	if len(rec) < 7 || rec[3] == "" {
-		return row{}
+		return row{}, nil
 	}
-	p := 1.0
-	if v, ok := strings.CutPrefix(rec[6], "p="); ok {
-		p, _ = strconv.ParseFloat(strings.Fields(v)[0], 64)
+	v, ok := strings.CutPrefix(rec[6], "p=")
+	if !ok || len(strings.Fields(v)) == 0 {
+		return row{}, fmt.Errorf("benchstat's row %s has no P where one was read: %q", rec[0], rec[6])
+	}
+	p, err := strconv.ParseFloat(strings.Fields(v)[0], 64)
+	if err != nil {
+		return row{}, fmt.Errorf("benchstat's row %s has a P this cannot read: %w", rec[0], err)
 	}
 	if rec[5] == "~" {
-		return row{p: p, paired: true, same: true}
+		return row{p: p, paired: true, same: true}, nil
 	}
-	d, _ := strconv.ParseFloat(strings.TrimSuffix(strings.TrimPrefix(rec[5], "+"), "%"), 64)
-	return row{delta: d, p: p, paired: true}
+	d, err := strconv.ParseFloat(strings.TrimSuffix(strings.TrimPrefix(rec[5], "+"), "%"), 64)
+	if err != nil {
+		return row{}, fmt.Errorf("benchstat's row %s has a delta this cannot read: %w", rec[0], err)
+	}
+	return row{delta: d, p: p, paired: true}, nil
 }
 
 // judge is every benchmark both pairs show slower, and every base benchmark

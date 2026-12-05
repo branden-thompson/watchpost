@@ -82,12 +82,17 @@ func TestTheKeptRadioReachesTheDeckAndThePanelAtLaunch(t *testing.T) {
 		t.Fatal(err)
 	}
 	deck := &radioDeck{}
-	got := keptRadio(deck, model, cfg).RadioPrefs()
+	got := withKeptRadio(model, deck, cfg).RadioPrefs()
 	if got != (tty.RadioPrefs{Volume: 20, Repeat: tty.RepeatOne, Viz: true}) {
 		t.Errorf("the panel opens on %+v; the file holds 20, One, visualizer on", got)
 	}
 	if deck.relayDwell != 10*time.Minute || deck.relayLang != "es" {
 		t.Errorf("the deck has %v, %q; the file holds 10m, es", deck.relayDwell, deck.relayLang)
+	}
+	// With no player, nothing takes the choices and the model goes on as it
+	// was (0.19.6 D-145).
+	if got := withKeptRadio(model, nil, cfg).RadioPrefs(); got != model.RadioPrefs() {
+		t.Errorf("with no player the panel opens on %+v; want the model's own %+v", got, model.RadioPrefs())
 	}
 }
 

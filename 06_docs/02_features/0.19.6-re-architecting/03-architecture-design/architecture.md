@@ -26,9 +26,9 @@ Signatures and field lists are in the designs. This page carries no implementati
 |---|---|---|
 | `modes/tty` | the Router (the program's one model), the Observer's core (`Dashboard`), Settings, the windows, the key routing, the window stack, the post-update steps | `app`, `deck`, `mapdata`; `cmd/watchpost`'s tests only |
 | `modes/tty/console` | the Broadcaster console: `Broadcaster`, `New(Opening)`, `SetMirror`, its six messages | `modes/tty`, `app`, `deck` |
-| `modes/tty/mapview` | the map and its Propagation windows: `Model`, `Env`, `Want`, `Hooks`, the map's Settings rows and choices (D-25) | `modes/tty`, `app`, `mapdata` |
+| `modes/tty/mapview` | the map and its Propagation windows: `Model`, `Env`, `Want`, `Hooks`, the map's Settings rows and choices (D-25) | `modes/tty`, `mapdata`; `app`'s and the deck's tests only (red team DQ-16) |
 | `modes/tty/internal/frame` | the parts of a frame more than one package draws: masthead, cursor, tick, memo counters, the row, `NoTransmitter` (A-31, A-33) | `modes/tty`, `console`, `mapview` |
-| `modes/tty/internal/controls` | the D-147 controls: pickers, chips, toggles, their flash | `modes/tty`, `mapview` |
+| `modes/tty/internal/controls` | the 0.18.0 D-147 controls: pickers, chips, toggles, their flash | `modes/tty`, `mapview` |
 | `modes/tty/internal/ttytest` | the memo guard's engine and the pure test helpers | `_test.go` files under `modes/tty` only |
 | `app` | the composition root: `RunDashboard`, the pipelines, the pool, `commit`, the diagnostics | `cmd/watchpost` |
 | `app/internal/deck` | the shared deck, whole: the radio deck, the arbiter, MasterControl, the air scope and fences, the bed, the Director's executors, the Producer and Composer | `app` |
@@ -50,7 +50,7 @@ flowchart TD
   DECK --> TTY
   MAPDATA --> TTY
   APP --> CONSOLE[modes/tty/console]
-  APP --> MAPVIEW[modes/tty/mapview]
+  APP -. "app's and the deck's tests" .-> MAPVIEW[modes/tty/mapview]
   DECK --> CONSOLE
   MAPDATA --> MAPVIEW
   TTY --> CONSOLE

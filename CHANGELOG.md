@@ -10,6 +10,15 @@ All notable changes to Watchpost CLI. The format follows Keep a Changelog; versi
   build from source at the old floor, 1.26.10, carried it: `govulncheck` finds it reachable through the
   radio's streams. Every gate now also runs `govulncheck` under the floor's toolchain
   (`make vuln-floor`), so a floor below a standard-library fix fails the build.
+- **On Windows, the seen store and the radio diagnostic are the user's alone.** Windows has no file
+  mode bits, so the 0600 these files were written with gave others read access there; each is now
+  given an access list that grants the user full control and no one else anything, as Unix's 0600
+  does.
+
+### Fixed
+- **The Status window no longer shows a map host OK while it is failing.** A host whose last failure
+  and last answer carried the same clock time read OK; it now reads FAIL. Windows' coarse clock gave
+  the two one time whenever a host answered and failed in one burst, as map tiles do.
 
 ## [0.19.5] — 2026-11-11
 

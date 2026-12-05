@@ -1,0 +1,6 @@
+ok  	github.com/branden-thompson/watchpost/modes/tty	18.637s
+--- FAIL: TestTheMapOpensItsDaysByTheSetting (0.01s)
+    map_forecast_days_test.go:52: a < flip outlived a close: the map opened on the highs with lows chosen
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.339s
+FAIL

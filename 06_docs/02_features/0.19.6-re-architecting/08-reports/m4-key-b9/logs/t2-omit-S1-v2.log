@@ -1,0 +1,5 @@
+--- FAIL: TestSwitchingUVOnAsksForIt (0.25s)
+    map_airuv_test.go:46: the key row is "UV │ LOW under 3             3 to 6              6 to 8              8 to 11             11 and above EXTREME"; want UV's, low to extreme
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.350s
+FAIL

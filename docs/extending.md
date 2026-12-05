@@ -354,6 +354,10 @@ meant, and the failure prints the first line that differs. To accept a change:
   each batch's close and before any merge; CI and the release job run it. Run either at a low
   priority on a laptop: `taskpolicy -b nice -n 19 env GOFLAGS=-p=2 GOMAXPROCS=4 make verify` keeps
   it on the efficiency cores.
+- **The gates run on go1.27.4 from the module cache (0.19.6 D-75, D-134).** gcprobe's tree tests, in
+  `make race`, key the standard library `std/` only under the toolchain module and refuse any other
+  go, a system go1.27.4 included. `make toolchain` fetches it, sets its execute bits, and prints the
+  `export` line to run before `make verify`; every workflow runs the same `tools/toolchain`.
 - **The gate oracle needs GNU Make 3.82 or newer** — the make CI runs. macOS ships 3.81 (2006), which
   has no `.SHELLFLAGS`, so a Makefile silenced that way would pass here and fail on CI. `make verify`
   refuses to run the oracle under 3.81 and says so by name. On macOS: `brew install make`, then put

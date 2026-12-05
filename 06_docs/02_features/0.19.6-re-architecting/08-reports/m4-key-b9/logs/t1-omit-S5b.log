@@ -1,0 +1,11 @@
+--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s)
+    config_reach_test.go:101: prefs-saved.golden differs from its golden at line 2:
+         want: "{Theme: Units:metric Clock:24h ReduceMotion:true Maps:off MapDescription:instead MapScale:county MapNearbyKm:50 MapRadarSource:iem MapTempSource:open-meteo MapForecastDays:lows MapRainDetail:full MapUVCities:48 MapPropRadius:600 MapPropNoise:rural MapPropRefresh:on-demand MapPropNoReadings:corrected MapPropStations:none MapColourDepth:16 MapPlaybackMs:1000 MapRadarAhead:6 MapQuakeFeed:1.0_day MapLayers:map[radar:true] MapDetail:map[roads:false] MapDetailLevel:full}"
+          got: "{Theme: Units:metric Clock:24h ReduceMotion:true Maps:off MapDescription:instead MapScale:county MapNearbyKm:50 MapRadarSource:iem MapTempSource:open-meteo MapForecastDays: MapRainDetail:full MapUVCities:48 MapPropRadius:600 MapPropNoise:rural MapPropRefresh:on-demand MapPropNoReadings:corrected MapPropStations:none MapColourDepth:16 MapPlaybackMs:1000 MapRadarAhead:6 MapQuakeFeed:1.0_day MapLayers:map[radar:true] MapDetail:map[roads:false] MapDetailLevel:full}"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestASettingIsSavedAsItIsWhateverSavesIt (0.00s)
+    settings_kept_test.go:86: MapForecastDays was saved as ; on file it is lows
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.765s
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	40.689s
+FAIL

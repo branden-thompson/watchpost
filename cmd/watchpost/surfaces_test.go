@@ -24,13 +24,12 @@ import (
 // updateExported rewrites the roots' exported-name lists from the tree.
 var updateExported = flag.Bool("update-exported", false, "rewrite 06_docs/graph/exported-*.txt from the tree")
 
-// roots are the two packages 0.19.6 splits, the map data, whose entry point
-// left app's list with it at B7 (0.19.6 A-79), and the map, whose entry points
-// left modes/tty's with it at B8 (the deck's surface is its own test's): each
-// directory, its list, and a floor under the list against one that reads as
-// empty or truncated, below the 154 and 11 names each root lists at 0.19.6
-// B0.12, the map data's 15 at B7, and modes/tty's 99 and the map's 157 at B8,
-// so a batch that moves names out does not trip it.
+// roots are the two packages 0.19.6 splits, the map data and the map, each
+// with its own list of entry points (0.19.6 A-79; the deck's surface is its own
+// test's): each directory, its list, and a floor under the list against one
+// that reads as empty or truncated, set under the names each lists (`app` 6,
+// the map data 15, `modes/tty` 99, the map 157), so moving names out of a list
+// does not trip it.
 var roots = []struct {
 	dir, list string
 	floor     int

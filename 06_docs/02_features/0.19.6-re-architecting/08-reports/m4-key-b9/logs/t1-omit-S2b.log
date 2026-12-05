@@ -1,0 +1,8 @@
+# github.com/branden-thompson/watchpost/modes/tty [github.com/branden-thompson/watchpost/modes/tty.test]
+modes/tty/setup_ui.go:162:3: unknown field MapForecastDays in struct literal of type UIPrefs
+modes/tty/setup_ui.go:208:34: v.prefs.MapForecastDays undefined (type UIPrefs has no field or method MapForecastDays)
+modes/tty/settings_kept_test.go:30:71: unknown field MapForecastDays in struct literal of type UIPrefs
+modes/tty/settings_kept_test.go:61:128: want.MapForecastDays undefined (type UIPrefs has no field or method MapForecastDays)
+FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed]
+ok  	github.com/branden-thompson/watchpost/modes/tty/mapview	41.219s
+FAIL

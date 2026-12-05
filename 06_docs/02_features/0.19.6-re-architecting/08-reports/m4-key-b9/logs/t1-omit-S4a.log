@@ -1,0 +1,6 @@
+# github.com/branden-thompson/watchpost/modes/tty/mapview
+modes/tty/mapview/map_api.go:50:3: unknown field ForecastDays in struct literal of type Words
+modes/tty/mapview/map_choices.go:80:22: w.ForecastDays undefined (type Words has no field or method ForecastDays)
+FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed]
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview [build failed]
+FAIL

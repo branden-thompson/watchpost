@@ -37,15 +37,12 @@ jobs:
         with: { fetch-depth: 0 } # the release's record is named by the last tag
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with: { go-version: "1.27.4" }
-      - name: toolchain # the module cache's toolchain, as ci.yml's verify job sets it (0.19.6 D-75, A-92)
+      - name: toolchain # the module cache's toolchain, the one command every workflow runs (0.19.6 D-75, D-134)
         run: |
-          t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
-          go mod download "$t"
-          root="$(go env GOMODCACHE)/$t"
-          chmod -R a+x "$root/bin" "$root/pkg/tool"
+          root="$(go run ./tools/toolchain)"
           echo "$root/bin" >> "$GITHUB_PATH"
           echo "GOROOT=$root" >> "$GITHUB_ENV"
-      # The sweep exits 1 when a mutant survives, and seven kept equivalents
+      # The sweep exits 1 when a mutant survives, and five kept equivalents
       # survive by ruling: the record, not the exit, is the verdict, and the
       # merge refuses a log that did not finish.
       - name: sweep
@@ -70,12 +67,9 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with: { go-version: "1.27.4" }
-      - name: toolchain
+      - name: toolchain # the one command every workflow runs (0.19.6 D-134)
         run: |
-          t="golang.org/toolchain@v0.0.1-go1.27.4.$(go env GOOS)-$(go env GOARCH)"
-          go mod download "$t"
-          root="$(go env GOMODCACHE)/$t"
-          chmod -R a+x "$root/bin" "$root/pkg/tool"
+          root="$(go run ./tools/toolchain)"
           echo "$root/bin" >> "$GITHUB_PATH"
           echo "GOROOT=$root" >> "$GITHUB_ENV"
       # The gate oracle's tests need GNU Make >= 3.82 and refuse Apple's 3.81 by

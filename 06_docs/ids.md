@@ -1936,64 +1936,102 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-127 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team fork 19 (A-5, A-6, A-8, A-10): four words-path and visual changes |
 | D-128 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | a key is one half of a conversation |
 | D-128 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A window's ANSWER went to the wrong surface |
+| D-128 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team DQ-1 (Critical): M3's map reach. B9 reported 17 against at most 23, as met. tools/graph/f… |
+| D-128 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | M3's map reach, Env uncounted (DQ-1) |
 | D-128 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, tide stations. CO-OPS lists 3,499 tide-prediction stations, which watchpost reads daily… |
 | D-128 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | A closure round for the PLAN red team (round 1: eight reviewers, two Criticals, 19 forks ruled, a fix batch);… |
 | D-129 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | on the console, a place the station cannot reach is not a location |
+| D-129 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-6, BQ 1.1, DQ-3: M3's hub fan-in is 41 files using Dashboard against D-41's at most 40… |
+| D-129 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The hub's fan-in, 41 against D-41's 40 (CQ-6, BQ 1.1, DQ-3) |
 | D-129 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-34: with buoys and tides on, the map drew markers over no basemap - one overlay a station, hundreds … |
 | D-129 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correction to D-116's evidence (PLAN red team round 2, DN-1; the agent's error E-19): fork 8's figures came f… |
 | D-129a | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | "Broadcast Radius" again, from the other end of the same rule |
 | D-130 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the pool was never the test, and the fix is a debounce |
 | D-130 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | "Valid" meant the 25-slot pool, not the SERVICE RADIUS |
+| D-130 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team DQ-4, BQ 1.2, PH P-3: M5's P2-11 (01-objectives/project-brief.md:73), no file over 1,000 … |
+| D-130 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | M5's file length, six files grew (DQ-4, BQ 1.2, PH P-3) |
 | D-130 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-35: the radar the last thing drawn, about 15 s. Measured: the radar client at the default pace, a fr… |
 | D-130 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | Correction to D-109's evidence (round 2, CN1 and DN-1; E-19): fork 1's band-answer figures came from the same… |
 | D-131 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | a label that outlived its control |
 | D-131 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A label outlived the control it named |
+| D-131 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team BQ 1.3, DQ-9: M4's REVIEW gate (01-objectives/project-brief.md:72) is 4 of 4 first time, … |
+| D-131 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | A: MISSED at the first attempt; REVIEW traces four tasks and a fresh one |
 | D-131 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-36: with every layer on, the notes under the map were six lines - the MRMS note, each source's credi… |
 | D-131 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2, memory (persona N1, N2): A-29's shape (no-data and nearest-station per cell, per hour)… |
 | D-132 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the UP NEXT caption |
+| D-132 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team BQ 1.5, PH P-8: R1 (01-objectives/project-brief.md:79) makes a change of output a regress… |
+| D-132 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | A-96 against R1 (BQ 1.5, PH P-8) |
 | D-132 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-36's other notes: two never change - "MRMS radar's colours are approximate: its scale is read from its leg… |
 | D-132 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (PLAN lens N2): G10.4 would grade G-M3 and D-75's floor on the week that chose the hybr… |
 | D-133 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the two editions stop sharing a colour |
 | D-133 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Both editions wore one colour |
+| D-133 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-3: cmd/watchpost/union_decls_test.go:TestTheTwoTreesDeclarationsAreConserved hashes ev… |
+| D-133 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The union test after SHIP (CQ-3) |
 | D-133 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-36's badges: the mock's FIRE [FIRMS] names a service the map's fire does not read - its perimeters and inc… |
 | D-133 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (persona N6): with the cursor in 0.19.1 (D-110, D-122), 0.19.0 ships a Propagation mode… |
 | D-134 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the live state, and the box that borrows the bands' blue |
+| D-134 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team PH P-2 (P-1 the same gap in .github/workflows/release.yml): README.md asks for Go 1.26.11… |
+| D-134 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The toolchain on a clean clone (PH P-2, P-1) |
 | D-134 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-37, on batch 45's badges: the chips were three kinds - MRMS, IEM and HRRR on grounds of their own in… |
 | D-134 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (LN6, DN-7, CN2): the hours ahead's "typical error" had no value or subset, and one glo… |
 | D-135 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the Help window answers for the surface you are on |
 | D-135 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The help window answered for Observer, always |
+| D-135 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team BQ 2.1, RR F11: on Windows D-120's owner-only access list is applied with its error disca… |
+| D-135 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | Windows' privacy step fails in silence (BQ 2.1, RR F11) |
 | D-135 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-38: with every layer on, the place names were lost. The library placed every overlay's words - a buo… |
 | D-135 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (DN-6, LN7): FR-1.15's "hours today each band is expected open" had no stated source fo… |
 | D-136 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | "cell" meant cell |
+| D-136 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team DQ-5: M3's map reach by type (at most 40; 93 at e57afeaf) reads 0 by construction: tools/… |
+| D-136 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The map's reach by type reads 0 (DQ-5) |
 | D-136 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's second stage, wind gusts. Open-Meteo answers hourly gusts and each day's peak gust, NDFD wgust, in th… |
 | D-136 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (persona N8; read order is the HUM LEAD's): FR-3.1's order does not place the sentences… |
 | D-137 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the card's two facts, readable at a glance |
 | D-137 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | Status and data age were uncoloured |
+| D-137 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team BQ 4.1: make verify runs race, 20 to 30 minutes here, before lint and the lint- gates, wh… |
+| D-137 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | race before the lints (BQ 4.1) |
 | D-137 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's third stage, UV. The snapshot has a UV field nothing fills; Open-Meteo answers hourly UV index and ea… |
 | D-137 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (DN-10): the fix batch added the reach overlay to go-tuiMaps P7.1's M5 benchmark, which… |
 | D-138 | 0.16.0 | `0.16.0-broadcaster-ui/04-development/p7-build-log.md` | the notice nobody's eye stopped on |
 | D-138 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | The held-hazard notice was the least visible thing on the frame |
+| D-138 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-8: mapview.SettingsWant's SaveLast and Led (modes/tty/mapview/map_model.go:SettingsWan… |
+| D-138 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | SaveLast and Led keep an order no user sees (CQ-8) |
 | D-138 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's third stage, US AQI: nothing in watchpost reads it. Probed live, both keyless: Open-Meteo's air-quali… |
 | D-138 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN red team round 2 (Code, a recommendation): D-125 kept Options.Grid as a one-value typed choice so a fine… |
 | D-139 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:57` | Mentioned: The red team's findings (D-139 … D-147) are in Critical Analysis below. |
+| D-139 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team RR F3: the router trace names a timer command (tick, every, HeldTick) and not its duratio… |
+| D-139 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | Timer durations unpinned (RR F3) |
 | D-139 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-138's control and look. Asked: one row drawing both; two rows, the model's tint and the stations; one row w… |
 | D-139 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | PLAN gate: approve PLAN exit for watchpost 0.19.0, go-ionomaps v0.1.0 and go-tuiMaps v0.3.0 (08-reports/plan-… |
 | D-140 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:199` | Mentioned: 7 A requested in-radius location outside the pool was shown as scheduled, then silently vanished —… |
+| D-140 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team RR F9: M1's allocation pins fail any rise on darwin/arm64 alone; on the other four legs t… |
+| D-140 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | M1's "no rise" on darwin/arm64 alone (RR F9) |
 | D-140 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-137 and D-139's colours: the official UV and EPA AQI colours fail go-tuiMaps' checker on both grounds - the… |
 | D-140 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | The agent's decisions batched for veto (D-13): A-25, A-27, A-28, A-29, A-30 |
 | D-141 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:197` | Mentioned: 5 clipToWidth counted ANSI bytes as cells, so every bold span cost 8 phantom cells; cuts landed mi… |
+| D-141 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team BQ 3.2, DQ-12, PH P-5: the approved brief reads as before D-116. M7 asks for hosted full … |
+| D-141 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The brief and plan before D-116 (BQ 3.2, DQ-12, PH P-5) |
 | D-141 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-112's fourth stage, U2-39: the HUM LEAD's consolidated menu - MAP DETAILS / OVERLAYS: the performance warni… |
 | D-141 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | W0.0's measurement (D-111; go-ionomaps plan-dry-run/logs/w00-requests.log): with gzip asked, NOAA does not co… |
 | D-142 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:195` | Mentioned: 3 The held band counted CARDS (a burst of five read "1 HAZARD(S) HELD") and counted UNREADABLE one… |
+| D-142 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-11, CQ-12, names put to the HUM LEAD (standing: "present to me any misleading names yo… |
+| D-142 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | Names (CQ-11, CQ-12) |
 | D-142 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-39's radio group, one tint at a time: can it be none? Asked: space on the chosen clears it; a None row; al… |
 | D-142 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | W1.1's second half: "P10's checker learns to see a discarded ok" (C-P10). The checker is li-A2DH's CLI (a2dh … |
 | D-143 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:200` | Mentioned: 8 ClassEmergency — the leave-now tone — was silenceable through a config migration, with no row to… |
+| D-143 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-7: app/sharedlock_test.go:lockTree checks D-16's shared lock by deriving types from th… |
+| D-143 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The shared lock's checker (CQ-7) |
 | D-143 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-39's group headers, ← Enabled →: what Disabled does. Asked: hides the group and remembers its ticks; ticks… |
 | D-143 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | W1.2: FR-6.5 says each dataset has a byte bound beside its time retention. The Data tab offers up to 5 years.… |
+| D-144 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | BUILD-exit red team CQ-1, DQ-2, DQ-10, BQ 3.1, PH P-5: 00-REQUIRED-READING.md:24, read at every session start… |
+| D-144 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | The required reading's layout (CQ-1, DQ-2, DQ-10, BQ 3.1, PH P-5) |
 | D-144 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-39's detail presets, the mock's All / Minimal / Full / Custom, against D-82's four levels - Essential, Wea… |
 | D-144 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps P2, L-2.1: where the muf preset's colour classes break, which decides what each colour on the Prop… |
+| D-145 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | make p10 fails on D-129's change: the deck's density row (app/internal/deck/air_boundary.go:53, ratified at 0… |
+| D-145 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | D-129's new function took the deck's P10 density under its floor |
 | D-145 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-27, deferred here: "there's A LOT of fires", fire sub-filters and an overlay cap. Fire is three overlays a… |
 | D-145 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps P2, L-2.1: where the fof2 preset's classes break. foF2 runs about 1 to 15 MHz and decides near-ver… |
+| D-146 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-134's toolchain step is the Go command tools/toolchain/main.go:fetch, the shell ledger refusing a new scrip… |
+| D-146 | 0.19.6 | `0.19.6-re-architecting/08-reports/red-team-build.md` | D-134's toolchain step as a Go command, a new package under P10-05's default |
 | D-146 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | U2-39's performance warning at the menu's top, and D-133's line under the map |
 | D-146 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps P2, L-2.1: the muf and fof2 presets' colours. Both run dark violet to pale, higher frequency light… |
 | D-147 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md:57` | Mentioned: The red team's findings (D-139 … D-147) are in Critical Analysis below. |
@@ -2702,6 +2740,12 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-112 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The slowest package restated, and the race run's timeout raised by its own rule (implementation plan, B9). Un… |
 | A-113 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The promote test reads an uncommitted record at the commit it judged. cmd/watchpost/release_paths_test.go:Tes… |
 | A-114 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | B9's hosted CI cites D-38. The implementation plan's B9 item cited "D-128, D-129" for full CI and not quick, … |
+| A-115 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The exit gate reads the full gate on every platform (BUILD-exit red team CQ-18). tools/internal/hostedci/host… |
+| A-116 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-129 as built. app/internal/deck/hooks.go:keptRadio returns the panel's prefs; the model is given them by ap… |
+| A-117 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-139 as built. A held tick's reply carries its duration (modes/tty/router_trace_test.go:traceReplyName): 230… |
+| A-118 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | The frame's map guards whole again (BUILD-exit red team RR F1, RR F2). modes/tty/mapview/testdata/frame-drawi… |
+| A-119 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Verifiers that fail closed (BUILD-exit red team CQ-16, CQ-19 to CQ-22). tools/benchpair/main.go:parseRow refu… |
+| A-120 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What waits for REVIEW (BUILD-exit red team). REVIEW moves code under D-130 (the four files shrunk) and D-142 … |
 
 ## F
 
@@ -2848,7 +2892,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | F-105 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DC-docs-comments.md:131` | Mentioned: F-105 cites onRestored (deleted, as F-108 itself says). |
 | F-106 |  | `follow-ups.md` | TruncateCells returns its input UNCUT when given a non-SGR escape (platform/render/text.go): the scanner term… |
 | F-107 |  | `follow-ups.md` | SpliceCells has a caller now (modes/tty/map_boxes.go), and its doc says it never changes the row's width, whi… |
-| F-108 |  | `follow-ups.md` | Three surfaces say something the code does not do. (a) modes/tty/card_window.go:82 tells the operator a dropp… |
+| F-108 |  | `follow-ups.md` | Three surfaces say something the code does not do. (a) modes/tty/card_window.go:84 tells the operator a dropp… |
 | F-109 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:56` | Mentioned: I3 docs Three reconciliation successors do not carry the property; one hid a real hole FIXED for t… |
 | F-110 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/build-report.md` | A lapsed hazard suppressed its live siblings: the composer declined the whole burst if any ref had lapsed |
 | F-110 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md` | (found by the fix) |
@@ -2874,7 +2918,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | F-133 |  | `follow-ups.md` | lint-ledger.sh --self-test carries a private copy of its own rule list — six probes against six rules, nothin… |
 | F-136 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/gate-layer-rounds.md:164` | Mentioned: (records): F-143, F-136, F-145, F-146, F-147, F-123, F-144, F-141, F-148. Deferred to 0.16.5 with a |
 | F-137 |  | `follow-ups.md` | AP-HIST-01 by the rule, not the phrase list. ~123 lines of production comment narrate a past the reader will … |
-| F-138 |  | `follow-ups.md` | One verifier passes on an unconfirmed proof point: modes/tty/console/broadcaster_uat_test.go skips when its f… |
+| F-138 | 0.19.5 | `0.19.5-quality-pass/02-analysis/lens-DC-docs-comments.md:126` | Mentioned: F-138: one t.Skip is left (broadcaster_uat_test.go:345); turning it into t.Fatal closes the row. |
 | F-139 |  | `follow-ups.md` | A P10 gate arm that cannot fail on any platform CI runs, printing skipped (checked on windows) while the matr… |
 | F-140 |  | `follow-ups-closed.md` | A ratified P10 exemption names a symbol that does not exist — app/radio_queue.go · stopDwell. The narrowing s… |
 | F-141 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/gate-layer-rounds.md:164` | Mentioned: (records): F-143, F-136, F-145, F-146, F-147, F-123, F-144, F-141, F-148. Deferred to 0.16.5 with a |
@@ -2974,6 +3018,13 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | F-240 |  | `follow-ups.md` | No leg reads the Windows compiler's decisions. gcprobe holds each platform's escapes and inlinings to baselin… |
 | F-241 |  | `follow-ups.md` | The map's frame recorder counts radar cells in truecolor alone. modes/tty/mapview/map_framelog.go:presetCells… |
 | F-242 |  | `follow-ups.md` | Windows pays for reading the environment on every frame. third_party/go-studs/rendering/formatter.go:DetectTe… |
+| F-243 |  | `follow-ups.md` | A failed privacy step is silent on both systems. The seen store and the radio diagnostic discard the error of… |
+| F-244 |  | `follow-ups.md` | Two fields keep a batch's order no user can see. modes/tty/mapview/map_model.go:SettingsWant's SaveLast and S… |
+| F-245 |  | `follow-ups.md` | M1's "no rise" holds on darwin/arm64 alone. tools/pins/main.go:judge fails any rise only on the platform the … |
+| F-246 |  | `follow-ups.md` | The shared lock's check derives types by hand. app/sharedlock_test.go:lockTree follows livePipelines.mu from … |
+| F-247 |  | `follow-ups.md` | A CAUGHT by an instrument reads as a behaviour held. mAA3 and mAA4 are CAUGHT by gcprobe's compiler test alon… |
+| F-248 |  | `follow-ups.md` | "Startup" is package inits. 0.19.6's startup figure (06_docs/perf/startup-903717b1.txt) is the inits' total, … |
+| F-249 |  | `follow-ups.md` | Windows' leg reports green over the gates it does not run. D-119 keeps the harness Unix's: 15 CI steps carry … |
 
 ## S
 
@@ -3267,11 +3318,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:205` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:224` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

@@ -1,0 +1,5 @@
+--- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s)
+    broadcaster_golden_test.go:72: the UP NEXT box draws no stamped DATA PULL line; this golden would pin the empty one again
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.480s
+FAIL

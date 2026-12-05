@@ -1,0 +1,20 @@
+--- FAIL: TestEveryArrowRowChangesSomething (0.12s)
+    arrow_rows_test.go:47: row 39 (3) does not change on left
+    arrow_rows_test.go:47: row 39 (3) does not change on right
+--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.09s)
+    arrow_rows_test.go:80: setup-arrows.golden differs from its golden at line 55:
+         want: "row 39 left  flash=0 ui=true cast=false frame=3b800b30c68d5ded"
+          got: "row 39 left  flash=1 ui=false cast=true frame=7f29370ed1dfc719"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestAnArrowOnASavedSettingMarksItForSaving (0.00s)
+    picker_words_test.go:68: row 39 moved on left and is not marked for saving: closing Settings would lose it
+    picker_words_test.go:68: row 39 moved on right and is not marked for saving: closing Settings would lose it
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.678s
+--- FAIL: TestForecastDaysIsASetting (0.01s)
+    map_forecast_days_test.go:23: the Forecast days row: handled false, {Dirty:false Touched:false Settled:false LayerAt:0 LayerAtSet:false Note: NoteRow:0 NoteTone:0 NoteSet:false Save:false SaveLast:false Led:[<nil> <nil> <nil>]}; want it handled and marked for saving
+--- FAIL: TestTheMapOpensItsDaysByTheSetting (0.01s)
+    map_forecast_days_test.go:44: with lows chosen, the map opened on the days' highs
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.009s
+FAIL

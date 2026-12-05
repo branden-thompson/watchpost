@@ -168,6 +168,9 @@ func traceReplyName(t *testing.T, msg tea.Msg) string {
 	want := reflect.TypeOf(msg).Name()
 	for i, r := range traceReplies { // bounded by the list (P10-02)
 		if r == want {
+			if h, ok := msg.(ttytest.HeldTick); ok { // a timer the trace runs at once, by its duration (0.19.6 D-139)
+				return fmt.Sprintf("r%02d@%s", i, h.After)
+			}
 			return fmt.Sprintf("r%02d", i)
 		}
 	}

@@ -1,0 +1,5 @@
+# 0.19.6 B9's re-recorded and added goldens under the two trees' testdata (A-33), at BUILD's exit
+# the router trace with each held tick's duration, byte-identical at 8fee8f28 (0.19.6 D-139, A-117)
+modes/tty/testdata/router-trace.golden
+# the map methods the frame calls, one list for the frame's guard and the map's (0.19.6 A-118)
+modes/tty/mapview/testdata/frame-drawing.txt

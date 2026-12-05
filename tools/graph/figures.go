@@ -12,9 +12,9 @@ import (
 // directory named), the files whose declarations are the model, and the
 // carrier types whose every field it reads counts as reach.
 //
-// A BATCH THAT MOVES AN AREA'S FILES EDITS ITS ROW: the prefixes follow the
-// files, and a carrier the move adds (the map's Env and Hooks, B4) joins the
-// row in the same commit, so the count is of the same thing before and after.
+// A CHANGE THAT MOVES AN AREA'S FILES EDITS ITS ROW: the prefixes follow the
+// files, and a carrier the move adds joins the row in the same commit, so the
+// count is of the same thing before and after.
 type area struct {
 	name     string
 	readers  []string // path prefixes of the area's non-test files
@@ -26,11 +26,12 @@ type area struct {
 var modelFiles = []string{"modes/tty/dashboard.go", "modes/tty/dashboard_choices.go"}
 
 // areas are M3's reach figures (JN P2-3, MS-9, CK), keyed as 0.19.6 D-44 rules.
-// The map's hooks left Config for Hooks in B4.2 (0.19.6 D-77), so Hooks is
-// the map's carrier: a hook read is counted as it was when it was Config's.
-// The map's files are modes/tty/mapview's since B8's move, Hooks with them.
+// The map's files are modes/tty/mapview's, and it reads the model through two
+// carriers: Hooks, the hooks that were Config's fields (0.19.6 D-77), and Env,
+// the values the root hands it each call. Each field of either counts, as a
+// hook read counted when it was Config's (0.19.6 A-42, D-128).
 var areas = []area{
-	{name: "map reach (symbols of the model's files)", readers: []string{"modes/tty/mapview/map_"}, model: modelFiles, carriers: []string{module + "/modes/tty/mapview.Hooks"}},
+	{name: "map reach (symbols of the model's files)", readers: []string{"modes/tty/mapview/map_"}, model: modelFiles, carriers: []string{module + "/modes/tty/mapview.Hooks", module + "/modes/tty/mapview.Env"}},
 	{name: "Settings reach (symbols of the model's files)", readers: []string{"modes/tty/setup"}, model: modelFiles},
 	{name: "console reach (symbols of dashboard.go)", readers: []string{"modes/tty/console/broadcaster"}, model: []string{"modes/tty/dashboard.go"}},
 }
@@ -42,8 +43,12 @@ type byType struct {
 	types   []string
 }
 
-// mapByType is the map's reach by type (MS-9).
-var mapByType = byType{readers: []string{"modes/tty/mapview/map_"}, types: []string{"Dashboard", "Config", "mapChoices", "uiChoices", "radioChoices", "setupState"}}
+// mapByType is the map's reach by type (MS-9), counted through the seam as
+// 0.19.6 D-27's 40 was projected: the members of the model's types the root's
+// seam file reads to build the map's Env and apply its Want, since mapview
+// cannot import the model's package and its own files read none (0.19.6
+// D-136). A seam file added beside it needs its own prefix here.
+var mapByType = byType{readers: []string{"modes/tty/observer_map"}, types: []string{"Dashboard", "Config", "mapChoices", "uiChoices", "radioChoices", "setupState"}}
 
 // reads says whether a file is one of an area's non-test readers. A prefix
 // names files in its own directory only: modes/tty/setup is not

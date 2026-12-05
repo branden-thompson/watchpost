@@ -1177,7 +1177,7 @@ func (Dashboard).wrapModal 07372c4a88f4
 func (Dashboard).wrapModalAt 31ced0e6522e
 func (Dashboard).writeBody 8d015b8e88e5
 func (Deck).Attach 977e68778e95
-func (Deck).Dress 04c74c0f7088
+func (Deck).Dress be171ac28dda
 func (Deck).FillConfig 34ffe721d04f
 func (Deck).SetLocations 8fc0a6259b76
 func (Deck).StartDirector d38150b3ca0e
@@ -2191,7 +2191,7 @@ func ChipFace 44a54bd87e38
 func ChipKnown 15522cdccf1b
 func ClearedNote 2545f28071dd
 func ClockOf a4d14ff548f8
-func CycleIn 7df9ee10a0cb
+func CycleIn b515c7ab6914
 func DataAsOf 20946a53c35d
 func EraseRune 4e6c9be5ff8b
 func EveryTick adce75ee57d5
@@ -2552,7 +2552,7 @@ func joinColumns 80fedfe2f3b1
 func joinForecast 19c63604e749
 func joinSpans 53e7d701d6fe
 func keptCopy ff81154a4219
-func keptRadio 7b57f55df3ab
+func keptRadio b9e921cdfdf7
 func keptSeqs 353dde7247b0
 func kindFirst 01f64f6824d9
 func landKey 7b126d410bed
@@ -3038,6 +3038,7 @@ func windowKeysOf fda63ae8d957
 func windowLayers 7161f18c4921
 func withAir 3eb686b4f9fa
 func withChips 26f7ec867e87
+func withKeptRadio 807e0bef8c41
 func withModelRain fb5234228275
 func withNote 95c92f04d3e8
 func withPool 80288f1c987c

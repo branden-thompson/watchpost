@@ -30,6 +30,11 @@ func (d Dashboard) mapLine() int { return d.width + d.frame() + mapInner() }
 
 func mapInner() int { return 1 }
 `,
+	"modes/tty/observer_map.go": `package tty
+
+// mapEnv is the planted seam: the root reads the model to hand the map.
+func mapEnv(d Dashboard) int { return d.width }
+`,
 	"modes/tty/map_draw_test.go": `package tty
 
 import "testing"
@@ -140,14 +145,15 @@ func TestTheFiguresOnAPlantedTree(t *testing.T) {
 		got[f.name] = f.value
 	}
 	for name, want := range map[string]int{
-		"hub fan-in (files using Dashboard)":             4, // dashboard.go, map_draw.go, mapview/map_env.go, app/app.go
+		"hub fan-in (files using Dashboard)":             5, // dashboard.go, map_draw.go, observer_map.go, mapview/map_env.go, app/app.go
 		"Dashboard methods":                              2,
 		"Dashboard method files":                         2,
 		"MS-7 tests reaching the map's unexported code":  2,
 		"MS-7 C3, moves with the code":                   1,
 		"MS-7 C4, cannot be served":                      1,
 		"app unexported crossings under the planned map": 1,
-		"map reach (symbols of the model's files)":       3, // Dashboard, .width and frame, from map_draw.go
+		"map reach (symbols of the model's files)":       4, // from mapview/map_env.go: Dashboard, Config, .Cfg, and .Width through the carrier Env (0.19.6 D-128)
+		"map reach by type":                              1, // .width, read by the root's seam file to hand the map (0.19.6 D-136)
 	} {
 		if got[name] != want {
 			t.Errorf("%s = %d; want %d", name, got[name], want)

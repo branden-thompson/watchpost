@@ -409,3 +409,6 @@ says exactly what passed.
 | 2026-12-04T19:42:56Z | 903717b1 | fb26f8941abb | verify | green | 1672 |
 | 2026-12-04T21:53:34Z | 2b418111 | 03e9c7a5fa92 | verify | FAILED (exit 2) | 1960 |
 | 2026-12-04T22:34:36Z | 2b418111 | 428d7cea7e2a | verify | green | 2368 |
+| 2026-12-05T02:00:00Z | f50d4938 | a44b1eb156d3 | verify | FAILED (exit 2) | 1769 |
+| 2026-12-05T02:06:44Z | f50d4938 | 592f8a1b58cb | verify | FAILED (exit 2) | 36 |
+| 2026-12-05T03:29:03Z | f50d4938 | 0a5a9de9ca65 | verify | green | 4885 |

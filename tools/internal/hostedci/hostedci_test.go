@@ -29,7 +29,7 @@ func TestTheRepositoryIsTheModulesPath(t *testing.T) {
 // names the run, the commit and each red leg.
 func TestARunIsGreenWhenEveryLegIs(t *testing.T) {
 	sha := "e6100852f6d090e8079771163aadd507f36ac20d"
-	ok, skip := Job{"verify (ubuntu-24.04)", "success"}, Job{"release", "skipped"}
+	ok, skip := Job{Name: "verify (ubuntu-24.04)", Conclusion: "success"}, Job{Name: "release", Conclusion: "skipped"}
 	if err := Green(Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha, Jobs: []Job{ok, skip}}); err != nil {
 		t.Errorf("every leg green: %v", err)
 	}
@@ -38,7 +38,7 @@ func TestARunIsGreenWhenEveryLegIs(t *testing.T) {
 		want []string
 	}{
 		{Run{ID: 7, Status: "in_progress", HeadSha: sha, Jobs: []Job{ok}}, []string{"run 7", "e6100852", "in_progress"}},
-		{Run{ID: 7, Status: "completed", Conclusion: "failure", HeadSha: sha, Jobs: []Job{ok, {"verify (windows-latest)", "failure"}, {"verify (macos-latest)", "cancelled"}}},
+		{Run{ID: 7, Status: "completed", Conclusion: "failure", HeadSha: sha, Jobs: []Job{ok, {Name: "verify (windows-latest)", Conclusion: "failure"}, {Name: "verify (macos-latest)", Conclusion: "cancelled"}}},
 			[]string{"verify (windows-latest): failure", "verify (macos-latest): cancelled"}},
 		{Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha}, []string{"no jobs"}},
 		{Run{ID: 7, Status: "completed", Conclusion: "success", HeadSha: sha, Jobs: []Job{skip}}, []string{"skipped every job"}},
@@ -105,5 +105,46 @@ func TestTheRunsAreReadFromGh(t *testing.T) {
 	gh = func(...string) ([]byte, error) { return nil, errors.New("gh run: HTTP 401") }
 	if _, err := Busy("o/r", "b"); err == nil || !strings.Contains(err.Error(), "401") {
 		t.Errorf("gh refused: %v", err)
+	}
+}
+
+// TestARunHoldsEveryLegAndTheFullTier (red team CQ-18): the legs and the full
+// tier's step are read from the workflow's text, and a run that lost a leg, or
+// skipped or failed the full tier's step, is refused by name, though every job
+// it has is green. A workflow whose matrix or step cannot be read is an error.
+func TestARunHoldsEveryLegAndTheFullTier(t *testing.T) {
+	wf := []byte("    strategy:\n      matrix:\n        os: [ubuntu-24.04, windows-latest]\n    steps:\n      - name: mutant-check\n        if: >-\n          matrix.os == 'ubuntu-24.04' && (x)\n")
+	w, err := Expected(wf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(w.Legs, ",") != "verify (ubuntu-24.04),verify (windows-latest)" || w.Full != "verify (ubuntu-24.04)" || w.FullStep != "mutant-check" {
+		t.Fatalf("read %+v from the workflow", w)
+	}
+	full := func(c string) Job {
+		return Job{Name: "verify (ubuntu-24.04)", Conclusion: "success", Steps: []Step{{Name: "make race", Conclusion: "success"}, {Name: "mutant-check", Conclusion: c}}}
+	}
+	win := Job{Name: "verify (windows-latest)", Conclusion: "success"}
+	if err := Complete(Run{ID: 9, Jobs: []Job{full("success"), win}}, w); err != nil {
+		t.Errorf("every leg and the full tier green: %v", err)
+	}
+	for _, c := range []struct {
+		name string
+		jobs []Job
+		want string
+	}{
+		{"a lost leg", []Job{full("success")}, "verify (windows-latest) did not run green"},
+		{"the full tier skipped", []Job{full("skipped"), win}, "mutant-check step on verify (ubuntu-24.04) is skipped"},
+		{"the full tier's leg lost", []Job{win}, "is absent"},
+	} {
+		err := Complete(Run{ID: 9, Jobs: c.jobs}, w)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v; want %q", c.name, err, c.want)
+		}
+	}
+	for _, bad := range []string{"steps:\n  - name: mutant-check\n", "os: [a]\n", "os: [a]\n- name: mutant-check\n"} {
+		if _, err := Expected([]byte(bad)); err == nil {
+			t.Errorf("%q read as a workflow", bad)
+		}
 	}
 }

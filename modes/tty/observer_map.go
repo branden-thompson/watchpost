@@ -91,9 +91,10 @@ func (d Dashboard) applyMapWant(w mapview.Want, cmd tea.Cmd) (Dashboard, tea.Cmd
 	return d, tea.Batch(cmd, then)
 }
 
-// applyMapAsks does what the map asked, in the order the map's code asked
-// it: the Settings window's state, the window stack, the selection, the
-// scroll, the touch, and the save.
+// applyMapAsks does what the map asked, in this fixed order, whatever order
+// the map asked in: the Settings window's state, the window stack, the
+// selection, the scroll, the touch, and the save. A Want merges its asks into
+// flags, so the order is this function's and no caller's (red team CQ-13).
 func (d Dashboard) applyMapAsks(w mapview.Want, cmd tea.Cmd) (Dashboard, tea.Cmd) {
 	s := w.Settings
 	if s.Dirty {

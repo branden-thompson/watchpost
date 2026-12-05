@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"strings"
 )
 
@@ -29,6 +30,87 @@ type Run struct {
 type Job struct {
 	Name       string `json:"name"`
 	Conclusion string `json:"conclusion"`
+	Steps      []Step `json:"steps"`
+}
+
+// Step is one step of a job, which a job's own conclusion does not show: a
+// step skipped by its own condition leaves its job "success".
+type Step struct {
+	Name       string `json:"name"`
+	Conclusion string `json:"conclusion"`
+}
+
+// Want is what a green run holds beyond every job's success (red team CQ-18):
+// each leg the workflow's matrix names, and the full tier's step run on its
+// leg (0.19.6 D-38, D-116).
+type Want struct {
+	Legs     []string // the job names the matrix makes, each present and green
+	Full     string   // the leg the full tier runs on
+	FullStep string   // the step that runs it there, green
+}
+
+// Expected is the Want a CI workflow's text makes: "verify (<os>)" for each os
+// of its matrix, and the mutant-check step on the one leg its condition names.
+// A workflow it cannot read so is an error, never an empty Want.
+func Expected(workflow []byte) (Want, error) {
+	text := string(workflow)
+	m := matrixOS.FindStringSubmatch(text)
+	if m == nil {
+		return Want{}, errors.New("the CI workflow names no matrix os list: the legs a run must hold cannot be read")
+	}
+	var w Want
+	for _, os := range strings.Split(m[1], ",") { // bounded by the matrix (P10-02)
+		if os = strings.TrimSpace(os); os != "" {
+			w.Legs = append(w.Legs, "verify ("+os+")")
+		}
+	}
+	at := strings.Index(text, "- name: "+fullStep)
+	if at < 0 {
+		return Want{}, fmt.Errorf("the CI workflow has no %s step: the full tier cannot be read", fullStep)
+	}
+	leg := fullLeg.FindStringSubmatch(text[at:])
+	if leg == nil {
+		return Want{}, fmt.Errorf("the CI workflow's %s step names no leg", fullStep)
+	}
+	w.Full, w.FullStep = "verify ("+leg[1]+")", fullStep
+	return w, nil
+}
+
+// fullStep is the CI step that runs the whole mutant corpus (0.19.6 D-38).
+const fullStep = "mutant-check"
+
+var (
+	matrixOS = regexp.MustCompile(`(?m)^\s*os: \[([^\]]+)\]`)
+	fullLeg  = regexp.MustCompile(`matrix\.os == '([^']+)'`)
+)
+
+// Complete says what a run lacks of a Want, or nothing: a leg it should hold
+// and does not, by name, and the full tier's step when it did not succeed on
+// its leg, skipped included.
+func Complete(r Run, w Want) error {
+	jobs := map[string]Job{}
+	for _, j := range r.Jobs { // bounded by the jobs (P10-02)
+		jobs[j.Name] = j
+	}
+	var lack []string
+	for _, l := range w.Legs { // bounded by the matrix (P10-02)
+		if j, ok := jobs[l]; !ok || j.Conclusion != "success" {
+			lack = append(lack, l+" did not run green")
+		}
+	}
+	step := "absent"
+	for _, s := range jobs[w.Full].Steps { // bounded by the leg's steps (P10-02)
+		if s.Name == w.FullStep {
+			step = s.Conclusion
+		}
+	}
+	if step != "success" {
+		lack = append(lack, fmt.Sprintf("the full tier's %s step on %s is %s", w.FullStep, w.Full, step))
+	}
+	if len(lack) > 0 {
+		return fmt.Errorf("run %d on %s is not the full gate on every platform: %s", r.ID, short(r.HeadSha), strings.Join(lack, "; "))
+	}
+	return nil
 }
 
 // gh runs the GitHub CLI and returns what it printed.

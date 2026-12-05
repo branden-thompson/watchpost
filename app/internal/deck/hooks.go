@@ -126,16 +126,16 @@ func saveRadioMode(mode tty.RadioMode) error {
 	return run.SavePreference(func(cfg *config.Config) { cfg.Radio.Mode = mode.Key() })
 }
 
-// keptRadio gives the player and the panel the radio's kept choices (0.18.0 D-214):
-// the relay's pacing and language, the volume before anything plays, and the
-// panel's repeat and visualizer with the hook that keeps them.
-func keptRadio(player *radioDeck, model tty.Dashboard, cfg config.Config) tty.Dashboard {
+// keptRadio gives the player the radio's kept choices (0.18.0 D-214), the
+// relay's pacing and language and the volume before anything plays, and
+// returns the panel's, which deck.go's withKeptRadio gives the model.
+func keptRadio(player *radioDeck, cfg config.Config) tty.RadioPrefs {
 	player.relayDwell, player.relayLang = relayPrefsFrom(cfg)
 	prefs := radioPrefsFrom(cfg)
 	if player.engine != nil {
 		player.SetVolume(prefs.Volume)
 	}
-	return model.WithRadioPrefs(prefs, saveRadioPrefs)
+	return prefs
 }
 
 // defaultVolume is the radio's volume with none kept.

@@ -1,8 +1,8 @@
 # M4's fresh key on `e4b7c9b0`: summary
 
 Built by KB9 for 0.19.6 REVIEW, one key per task beside this file (`t1-…` to `t4-…`), each task done on a
-`git archive` of `e4b7c9b0` and every site left out once. Every run: `<scratch>/kb9/runs.log`; outputs:
-`<scratch>/kb9/logs/`. 78 `go test` runs, one at a time (two of them void and re-run, as `runs.log` says). The task statements are `tasks.md`'s, unchanged.
+`git archive` of `e4b7c9b0` and every site left out once. Every run: `runs.log` beside this file; outputs:
+`logs/` (filed from the builder's scratch at BUILD's exit, red team PH P-11). 78 `go test` runs, one at a time (two of them void and re-run, as `runs.log` says). The task statements are `tasks.md`'s, unchanged.
 
 | Task | Sites | NO GUARD (finished change's tests) | No guard at `e4b7c9b0` (fresh change) | Sites with no doc route | Wrong routes met | Moved package since `e57afeaf` |
 |---|---|---|---|---|---|---|

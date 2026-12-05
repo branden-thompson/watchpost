@@ -1,0 +1,6 @@
+# github.com/branden-thompson/watchpost/app/internal/mapdata
+app/internal/mapdata/feeds.go:168:26: cfg.MapForecastDays undefined (type config.Config has no field or method MapForecastDays)
+FAIL	github.com/branden-thompson/watchpost/app [build failed]
+FAIL	github.com/branden-thompson/watchpost/app/internal/mapdata [build failed]
+ok  	github.com/branden-thompson/watchpost/platform/config	0.599s
+FAIL

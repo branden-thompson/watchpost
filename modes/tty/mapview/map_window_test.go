@@ -18,6 +18,7 @@ import (
 
 	"github.com/branden-thompson/watchpost/modes/tty/internal/ttytest"
 	"github.com/branden-thompson/watchpost/platform/declset"
+	"github.com/branden-thompson/watchpost/platform/term"
 )
 
 // settleMap runs the map's work as Bubble Tea would - each Work command's
@@ -70,8 +71,37 @@ func TestTheMapIsDrawnInUpdate(t *testing.T) {
 	}
 	calls := &[]string{}
 	d.mapModel.mapPane.calls = calls
-	e := d.mapEnv()
-	_, _, _, _, _ = d.mapModel.Lines(WindowMap, e.Opts, e), d.mapModel.Title(e), d.mapModel.BadgeWords(e), d.mapModel.WindowLines(e), d.mapModel.MemoKey(e)
+	mm, e, sv := d.mapModel, d.mapEnv(), SettingsView{}
+	drawing := map[string]func(){ // every method the frame calls (testdata/frame-drawing.txt)
+		"AlertsShown":       func() { _ = mm.AlertsShown() },
+		"AppendStatusNotes": func() { _ = mm.AppendStatusNotes(nil, e) },
+		"BadgeWords":        func() { _ = mm.BadgeWords(e) },
+		"DetailLines":       func() { _, _ = mm.DetailLines(e.Opts, sv, nil, 0) },
+		"HelpNotes":         func() { _ = mm.HelpNotes(false) },
+		"Keys":              func() { _ = mm.Keys() },
+		"KeysInto":          func() { mm.KeysInto(term.KeyMap{}, e) },
+		"LayerLines":        func() { _, _ = mm.LayerLines(e.Opts, sv, e) },
+		"LayersNotice":      func() { _ = mm.LayersNotice() },
+		"Lines":             func() { _ = mm.Lines(WindowMap, e.Opts, e) },
+		"MemoKey":           func() { _ = mm.MemoKey(e) },
+		"Notices":           func() { _ = mm.Notices(0) },
+		"SettingLines":      func() { _, _ = mm.SettingLines(e.Opts, sv, nil, 0, e) },
+		"TilesHeld":         func() { _ = mm.TilesHeld() },
+		"Title":             func() { _ = mm.Title(e) },
+		"WindowLines":       func() { _ = mm.WindowLines(e) },
+	}
+	listed := frameDrawing(t)
+	if len(listed) != len(drawing) {
+		t.Errorf("the frame's drawing lists %d methods and this test runs %d: %v", len(listed), len(drawing), listed)
+	}
+	for _, name := range listed { // bounded by the list (P10-02)
+		run, ok := drawing[name]
+		if !ok {
+			t.Errorf("the frame calls the map's %s and this test does not run it with the recorder on", name)
+			continue
+		}
+		run()
+	}
 	if len(*calls) != 0 {
 		t.Errorf("the map's drawing called the library: %v", *calls)
 	}
@@ -169,4 +199,21 @@ func TestMapTestsReachNoSocket(t *testing.T) {
 			}
 		}
 	}
+}
+
+// frameDrawing is the map's methods the Dashboard's frame calls, the list the
+// root's TestTheFrameReachesTheMapOnlyThroughItsDrawing holds the frame to.
+func frameDrawing(t *testing.T) []string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("testdata", "frame-drawing.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, l := range strings.Split(string(b), "\n") { // bounded by the file (P10-02)
+		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
+			names = append(names, l)
+		}
+	}
+	return names
 }

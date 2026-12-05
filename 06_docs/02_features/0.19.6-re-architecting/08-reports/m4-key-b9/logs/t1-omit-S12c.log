@@ -1,0 +1,45 @@
+--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.32s)
+    router_trace_test.go:307: router-trace.golden differs from its golden at line 320:
+         want: "2.019 m18 surface=0 cmd=- frame=4ad4ae760e940e648f9ea091f3b7d1522a97d003405f8b9422f3a042dc5f48e2"
+          got: "2.019 m18 surface=0 cmd=- frame=4e793fcfd590b56acd468dd96ef9f18a8a4a305530cfd2e494f0c9166d023433"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.689s
+--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s)
+    map_forecast_days_test.go:66: the menu has no Forecast days picker:
+        ┌─ MAP DETAILS / OVERLAYS ───────────────┐
+        │ OVERLAYS                               │
+        │   ● Temperature    [←] Actual     [→]  │
+        │   ○ UV Index                           │
+        │   ○ Air Quality                        │
+        │ › [✔] Forecast days                    │
+        │                                        │
+        │   Data Points      [←] Enabled    [→]  │
+        │   [ ] Wind           [ ] Waves         │
+        │   [ ] Buoys          [ ] Tides         │
+        │   [ ] Rain & snow                      │
+        │                                        │
+        │   Hazards          [←] Enabled    [→]  │
+        │   [✔] Quakes                           │
+        │   [✔] Fire         [←] All        [→]  │
+        │                                        │
+        │   Alert Areas      [←] Enabled    [→]  │
+        │   [✔] Emergency      [✔] Warnings      │
+        │   [✔] Watches        [✔] Advisories    │
+        │   [✔] Statements     [✔] Marine        │
+        │                                        │
+        │ MAP DETAIL                             │
+        │   Preset:          [←] Standard   [→]  │
+        │   [✔] Borders        [✔] Lakes         │
+        │   [✔] Rivers         [✔] Place names   │
+        │   [✔] Major roads    [ ] Rail          │
+        │   [ ] Parks          [ ] Day / night   │
+        │                                        │
+        │   Rail from county zoom, Parks from    │
+        │   state zoom.                          │
+        │                                        │
+        │ [↑↓] move [←→] choose [space] switch   │
+        └────────────────────────────────────────┘
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.469s
+FAIL

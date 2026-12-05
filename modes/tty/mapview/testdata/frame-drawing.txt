@@ -1,0 +1,21 @@
+# The map's methods the Dashboard's frame calls (0.19.6 D-83, red team RR F1), one a line. The
+# root's TestTheFrameReachesTheMapOnlyThroughItsDrawing holds every call the frame makes on the
+# map to this list, and the map's TestTheMapIsDrawnInUpdate runs every name on it with the
+# library's recorder on, so a method the frame starts calling is drawn without the library or
+# fails one of the two.
+AlertsShown
+AppendStatusNotes
+BadgeWords
+DetailLines
+HelpNotes
+Keys
+KeysInto
+LayerLines
+LayersNotice
+Lines
+MemoKey
+Notices
+SettingLines
+TilesHeld
+Title
+WindowLines

@@ -1,0 +1,7 @@
+--- FAIL: TestASavedSettingIsTheSettingAfterARestart (0.01s)
+    settings_kept_test.go:60: UIPrefs.MapForecastDays is not handed back to the window here: the guard cannot see it kept
+FAIL
+FAIL	github.com/branden-thompson/watchpost/app	7.706s
+ok  	github.com/branden-thompson/watchpost/app/internal/mapdata	45.284s
+ok  	github.com/branden-thompson/watchpost/platform/config	0.521s
+FAIL

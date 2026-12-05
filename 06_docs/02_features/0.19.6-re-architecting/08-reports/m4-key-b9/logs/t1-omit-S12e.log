@@ -1,0 +1,9 @@
+ok  	github.com/branden-thompson/watchpost/modes/tty	18.758s
+--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s)
+    map_forecast_days_test.go:82: space did not move the row back to the highs, or wrote it as a detail switch: {Maps:on Description:with Scale:state NearbyKm:15 Layers:map[] Detail:map[forecast-days:false] DetailLevel:weather RadarSource: RadarAhead:3 QuakeFeed:2.5_week TempSource: ForecastDays:lows RainDetail: UVCities:24 PropRadius:400 PropNoise: PropRefresh: PropNoReadings: PropStations: ColourDepth: PlaybackMs:0 PropagationAck:0}
+    map_forecast_days_test.go:85: the menu saved [{Maps:on Description:with Scale:state NearbyKm:15 Layers:map[] Detail:map[] DetailLevel:weather RadarSource: RadarAhead:3 QuakeFeed:2.5_week TempSource: ForecastDays:lows RainDetail: UVCities:24 PropRadius:400 PropNoise: PropRefresh: PropNoReadings: PropStations: ColourDepth: PlaybackMs:0 PropagationAck:0} {Maps:on Description:with Scale:state NearbyKm:15 Layers:map[] Detail:map[forecast-days:false] DetailLevel:weather RadarSource: RadarAhead:3 QuakeFeed:2.5_week TempSource: ForecastDays:lows RainDetail: UVCities:24 PropRadius:400 PropNoise: PropRefresh: PropNoReadings: PropStations: ColourDepth: PlaybackMs:0 PropagationAck:0}]; want a second save with the highs
+--- FAIL: TestOnlyADetailRowReachesSwitchRowsFallThrough (0.00s)
+    map_menu_guard_test.go:70: the kinds switchRow's fall-through takes are [menuDetail menuDays]; want only menuDetail, every other kind its own case
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.648s
+FAIL

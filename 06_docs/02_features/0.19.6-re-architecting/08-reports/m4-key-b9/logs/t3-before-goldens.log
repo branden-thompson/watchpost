@@ -1,0 +1,8 @@
+--- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s)
+    broadcaster_golden_test.go:76: console-160x74-standby-datapull-plain.golden differs from its golden at line 19:
+         want: "   ┃              ┃   DATA PULL: 09/11/26  5:45:00 PM  (2 MIN AGO)                             ┃   ┃                                                         ┃  "
+          got: "   ┃              ┃   DATA PULL: 5:45:00 PM  (2 MIN AGO)                                       ┃   ┃                                                         ┃  "
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.468s
+FAIL

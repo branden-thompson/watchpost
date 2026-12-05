@@ -1,0 +1,39 @@
+ok  	github.com/branden-thompson/watchpost/modes/tty	18.492s
+--- FAIL: TestEveryBoxIsDrawnOnce (0.01s)
+    map_menu_test.go:163: the box "Forecast days" is drawn 0 times:
+        ┌─ MAP DETAILS / OVERLAYS ───────────────┐
+        │ OVERLAYS                               │
+        │ › ● Temperature    [←] Actual     [→]  │
+        │   ○ UV Index                           │
+        │   ○ Air Quality                        │
+        │   Forecast days:   [←] Highs      [→]  │
+        │                                        │
+        │   Data Points      [←] Enabled    [→]  │
+        │   [ ] Wind           [ ] Waves         │
+        │   [ ] Buoys          [ ] Tides         │
+        │   [ ] Rain & snow                      │
+        │                                        │
+        │   Hazards          [←] Enabled    [→]  │
+        │   [✔] Quakes                           │
+        │   [✔] Fire         [←] All        [→]  │
+        │                                        │
+        │   Alert Areas      [←] Enabled    [→]  │
+        │   [✔] Emergency      [✔] Warnings      │
+        │   [✔] Watches        [✔] Advisories    │
+        │   [✔] Statements     [✔] Marine        │
+        │                                        │
+        │ MAP DETAIL                             │
+        │   Preset:          [←] Standard   [→]  │
+        │   [✔] Borders        [✔] Lakes         │
+        │   [✔] Rivers         [✔] Place names   │
+        │   [✔] Major roads    [ ] Rail          │
+        │   [ ] Parks          [ ] Day / night   │
+        │                                        │
+        │   Rail from county zoom, Parks from    │
+        │   state zoom.                          │
+        │                                        │
+        │ [↑↓] move [←→] choose [space] switch   │
+        └────────────────────────────────────────┘
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	41.310s
+FAIL

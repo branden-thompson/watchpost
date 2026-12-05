@@ -1,0 +1,13 @@
+# github.com/branden-thompson/watchpost/modes/tty/mapview
+modes/tty/mapview/map_api.go:50:38: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_boxes.go:755:69: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_choices.go:80:3: unknown field mapForecastLows in struct literal of type mapChoices
+modes/tty/mapview/map_pane.go:331:24: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_pane.go:1066:136: nd.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_pane.go:1066:158: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_settings.go:152:136: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_temp.go:566:5: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+modes/tty/mapview/map_temp.go:567:24: mm.mapForecastLows undefined (type Model has no field or method mapForecastLows)
+FAIL	github.com/branden-thompson/watchpost/modes/tty [build failed]
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview [build failed]
+FAIL

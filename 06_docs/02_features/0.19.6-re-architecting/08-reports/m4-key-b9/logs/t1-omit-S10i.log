@@ -1,0 +1,8 @@
+ok  	github.com/branden-thompson/watchpost/modes/tty	18.621s
+--- FAIL: TestForecastDaysIsASetting (0.01s)
+    map_forecast_days_test.go:26: after the row's arrow: the Setting lows true, drawn lows false; want both
+--- FAIL: TestTheOverlaysMenuMovesForecastDays (0.01s)
+    map_forecast_days_test.go:74: after →: the Setting lows true, drawn lows false; want both
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/mapview	40.888s
+FAIL

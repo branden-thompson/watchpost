@@ -38,7 +38,7 @@ func TestTheRootsUnexportedTypesExportOnlyWhatIsListed(t *testing.T) {
 }
 
 // TestTheMapDatasUnexportedTypesExportOnlyWhatIsListed: the same, in the map
-// data's non-test files, whose three moved there with it at B7 (0.19.6 A-79).
+// data's non-test files, which hold three of them (0.19.6 A-79).
 func TestTheMapDatasUnexportedTypesExportOnlyWhatIsListed(t *testing.T) {
 	unexportedSurfaceHeld(t, "internal/mapdata", "answeredFor")
 }

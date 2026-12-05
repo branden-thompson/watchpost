@@ -1,0 +1,28 @@
+--- FAIL: TestEveryArrowRowsOutcomeIsPinned (0.08s)
+    arrow_rows_test.go:80: setup-arrows.golden differs from its golden at line 35:
+         want: "row 29 left  flash=0 ui=true cast=false frame=dc7f700fe8759e62"
+          got: "row 29 left  flash=0 ui=true cast=false frame=01fa62abbe4f0965"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestEveryConfigFieldReachesTheModel (0.00s)
+    config_reach_test.go:77: model-from-config.golden differs from its golden at line 36:
+         want: "mapHooks=&{NewMap:<nil> MapFeed:<nil> MapRadar:<nil> MapTemperature:<nil> ClearMapData:<nil> MapDisk:<nil> MapCost:<nil> MapAreaName:<nil> PlaceNear:<nil> FindPlace:<nil> PropagationUpdate:<nil> SavePropagationAck:<nil> Timed:<nil> MapFrame:<nil> MapFrameText:false MapProblem:<nil> MapClosed:<nil>}"
+          got: "mapForecastLows=false"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestThePrefsSavedAreTheSettingsInEffect (0.00s)
+    config_reach_test.go:101: prefs-saved.golden differs from its golden at line 1:
+         want: "{Theme: Units:imperial Clock:12h ReduceMotion:false Maps:on MapDescription:with MapScale:state MapNearbyKm:15 MapRadarSource: MapTempSource: MapRainDetail: MapUVCities:24 MapPropRadius:400 MapPropNoise: MapPropRefresh: MapPropNoReadings: MapPropStations: MapColourDepth: MapPlaybackMs:0 MapRadarAhead:3 MapQuakeFeed:2.5_week MapLayers:map[] MapDetail:map[] MapDetailLevel:weather}"
+          got: "{Theme: Units:imperial Clock:12h ReduceMotion:false Maps:on MapDescription:with MapScale:state MapNearbyKm:15 MapRadarSource: MapTempSource: MapForecastDays: MapRainDetail: MapUVCities:24 MapPropRadius:400 MapPropNoise: MapPropRefresh: MapPropNoReadings: MapPropStations: MapColourDepth: MapPlaybackMs:0 MapRadarAhead:3 MapQuakeFeed:2.5_week MapLayers:map[] MapDetail:map[] MapDetailLevel:weather}"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestSetupGoldenEveryTab (0.01s)
+    golden_test.go:296: setup-133x44-maps.golden differs from its golden at line 20:
+         want: "\x1b[38;5;250m   \x1b[97;1m›\x1b[38;5;250;22m    \x1b[38;5;141m●\x1b[38;5;250m    \x1b[38;2;255;77;77m1\x1b[38;5;250;48;2;29;40;48m│      \x1b[97mRain Day 4+ -   \x1b[38;5;250m  \x1b[97;48;2;86;86;86;1m ← \x1b[38;5;250;48;2;29;40;48;22m Coarse                               \x1b[97;48;2;86;86;86;1m → \x1b[38;5;250;48;2;29;40;48;22m                                  │\x1b[38;5;208;49mF \x1b[38;5;250m  \x1b[38;5;51m 63°F  \x1b[m  "
+          got: "\x1b[38;5;250m   \x1b[97;1m›\x1b[38;5;250;22m    \x1b[38;5;141m●\x1b[38;5;250m    \x1b[38;2;255;77;77m1\x1b[38;5;250;48;2;29;40;48m│      \x1b[97mForecast days - \x1b[38;5;250m  \x1b[97;48;2;86;86;86;1m ← \x1b[38;5;250;48;2;29;40;48;22m Highs                                \x1b[97;48;2;86;86;86;1m → \x1b[38;5;250;48;2;29;40;48;22m                                  │\x1b[38;5;208;49mF \x1b[38;5;250m  \x1b[38;5;51m 63°F  \x1b[m  "
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+--- FAIL: TestRouterUpdateIsTheSameUnderRandomMessages (3.12s)
+    router_trace_test.go:307: router-trace.golden differs from its golden at line 320:
+         want: "2.019 m18 surface=0 cmd=- frame=f44db31fa4b4308ac95c470312a50172663177d434bd07701869ff83f6268143"
+          got: "2.019 m18 surface=0 cmd=- frame=4ad4ae760e940e648f9ea091f3b7d1522a97d003405f8b9422f3a042dc5f48e2"
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty	18.497s
+FAIL

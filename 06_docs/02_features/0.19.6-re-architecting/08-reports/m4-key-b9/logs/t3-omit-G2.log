@@ -1,0 +1,8 @@
+--- FAIL: TestTheConsoleGoldenDrawsADataPull (0.00s)
+    broadcaster_golden_test.go:76: console-160x74-standby-datapull-colour.golden differs from its golden at line 19:
+         want: "   \x1b[0;38;5;250;48;2;29;40;48m┃\x1b[0;1;97;48;2;66;94;122m              \x1b[0;38;5;250;48;2;29;40;48m┃   DATA PULL: 09/11/26  5:45:00 PM  \x1b[38;5;77m(2 MIN AGO)\x1b[0;38;5;250;48;2;29;40;48m                             ┃\x1b[0;38;5;250m   ┃                                                         ┃  "
+          got: "   \x1b[0;38;5;250;48;2;29;40;48m┃\x1b[0;1;97;48;2;66;94;122m              \x1b[0;38;5;250;48;2;29;40;48m┃   DATA PULL: 5:45:00 PM  \x1b[38;5;77m(2 MIN AGO)\x1b[0;38;5;250;48;2;29;40;48m                                       ┃\x1b[0;38;5;250m   ┃                                                         ┃  "
+        If the change is intended, re-run with -update-golden and record why in the release's build log.
+FAIL
+FAIL	github.com/branden-thompson/watchpost/modes/tty/console	0.408s
+FAIL
