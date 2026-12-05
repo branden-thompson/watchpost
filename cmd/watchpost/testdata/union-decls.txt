@@ -1309,7 +1309,7 @@ func (Model).MotionChanged 317f91904477
 func (Model).Notices a7cb4901ec0e
 func (Model).Opened c5b6d660e427
 func (Model).PartlyCleared cecf52343db0
-func (Model).Press 8adbef69f1ac
+func (Model).Press 30f09318a37d
 func (Model).PropAgeShown b9e012a87654
 func (Model).Redrawn 6c094c0b1d95
 func (Model).RefreshCost 574a98049b51
@@ -1473,7 +1473,7 @@ func (Model).mapWindowKey b2c4e1ab80b9
 func (Model).mapWorkCmd 85a7943c4813
 func (Model).mark 914c26275799
 func (Model).markFound 1407e031c827
-func (Model).menuApplied 2c0728089036
+func (Model).menuApplied cebc28d0a6fb
 func (Model).menuCellPair ef7d7c648953
 func (Model).menuFlashFor 56fc029d1795
 func (Model).menuRowLine 2a215aecaaad
@@ -1491,10 +1491,10 @@ func (Model).noteLines 9012c21aeb3a
 func (Model).noteRowCount 446c72f08edd
 func (Model).notesYield 8d9188111076
 func (Model).onMapKey d057e905a551
-func (Model).onPropAckKey b1e0c8af1d3f
-func (Model).onPropChartKey 2617534fe767
+func (Model).onPropAckKey 436c2afd4df2
+func (Model).onPropChartKey c73098c80c19
 func (Model).onPropFindKey 567e5ecec12d
-func (Model).onPropFreqKey af397a35b2c4
+func (Model).onPropFreqKey 4fac12d009cc
 func (Model).openPropAck b66f1731dbd5
 func (Model).openPropChart 2ed848a57b7d
 func (Model).openPropEntry 030c5a44bcd7
@@ -1505,7 +1505,7 @@ func (Model).outsideStated b0d2734235d2
 func (Model).outsideText 41f9bf821395
 func (Model).overlayRows 0aa05a625453
 func (Model).overlaysBox 026954ba50aa
-func (Model).overlaysMenuKey 205c822b4d5b
+func (Model).overlaysMenuKey 815dafe9976f
 func (Model).overlaysText a8d015a53ac2
 func (Model).panOrCross c936926ee6eb
 func (Model).pickFeels 6bf78703be85

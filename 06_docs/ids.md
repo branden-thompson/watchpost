@@ -2043,12 +2043,15 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-148 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-40, HUM LEAD: credits were said in two windows - About's "Data Provided by", the station's sources, … |
 | D-148 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-147's search: the MUF ramp as one smooth curve in OKLCh, lightness in even steps, no colour set on its own;… |
 | D-149 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:46` | Mentioned: C1 code A request at the window's own default slot (15) was silently dropped — scheduleIndex refus… |
+| D-149 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-142 renames app/internal/run to app/internal/runshare. Two P10 ledger rows are keyed to the old path: app/i… |
 | D-149 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-41: the menu's performance warning showed with no overlay on - "A warning with an over-sensitive flo… |
 | D-149 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | D-148's foF2 "from the MUF curve, frequency for frequency" cannot be done with seven distinct colours: foF2's… |
 | D-150 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:51` | Mentioned: I3 code The fence rule had a FOURTH call site (refreshStandby) the remediation missed FIXED — D-150 |
+| D-150 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | make p10's golangci-lint leg was blind. The other harness project's record (li-A2DH, enforce-engine Amendment… |
 | D-150 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | UAT-2 U2-42: the Status window's MAP block still read as credits - hosts and what they are sent - and did not… |
 | D-150 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps A-5, a bug in shipped watchpost 0.18.0 (go-tuiMaps v0.2.0): rain totals of 50.8 mm (2 inches) and … |
 | D-151 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:52` | Mentioned: I4 code A resolver failure was reported as "this place does not exist", and disabled the retry FIX… |
+| D-151 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-150's ledger rows, 84, drafted and dry-run in a scratch worktree: with them a2dh p10 check reads 0 live, sc… |
 | D-151 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-150's MAP STATUS replaces the per-host text of the Status window's MAP block - which is also FR-9.4's discl… |
 | D-151 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | When UAT of the Propagation mode starts. HUM LEAD: "let me know when I can start to UAT these changes - just … |
 | D-152 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:54` | Mentioned: I6 code requestedCap's eviction order contradicted its justification FIXED — D-152 |
@@ -2749,6 +2752,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-119 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | Verifiers that fail closed (BUILD-exit red team CQ-16, CQ-19 to CQ-22). tools/benchpair/main.go:parseRow refu… |
 | A-120 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What waits for REVIEW (BUILD-exit red team). REVIEW moves code under D-130 (the four files shrunk) and D-142 … |
 | A-121 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-147's remediation, the agent's choices. (1) CQ-9: the eleven names are unexported (alertCategories, alertCa… |
+| A-122 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-150's fixes, the agent's choices. (1) gcprobe: tools/gcprobe/main.go:compare reads its inputs in tools/gcpr… |
 
 ## F
 
@@ -3028,6 +3032,8 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | F-247 |  | `follow-ups.md` | A CAUGHT by an instrument reads as a behaviour held. mAA3 and mAA4 are CAUGHT by gcprobe's compiler test alon… |
 | F-248 |  | `follow-ups.md` | "Startup" is package inits. 0.19.6's startup figure (06_docs/perf/startup-903717b1.txt) is the inits' total, … |
 | F-249 |  | `follow-ups.md` | Windows' leg reports green over the gates it does not run. D-119 keeps the harness Unix's: 15 CI steps carry … |
+| F-250 |  | `follow-ups.md` | 21 functions over P10-04's bounds, held at their e57afeaf figures. make p10's linter leg was blind under go1.… |
+| F-251 |  | `follow-ups.md` | a2dh p10 check reads a capped linter. Its generated golangci-lint config keeps the defaults max-issues-per-li… |
 
 ## S
 
@@ -3321,11 +3327,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:226` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

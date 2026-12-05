@@ -290,13 +290,13 @@ func (mm Model) Press(w Window, key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Wan
 	case WindowMap:
 		return mm.onMapKey(key, e)
 	case WindowPropAck:
-		mm, cmd, want = mm.onPropAckKey(key, e)
+		mm, want = mm.onPropAckKey(key, e)
 	case WindowPropChart:
-		mm, cmd, want = mm.onPropChartKey(key)
+		mm, want = mm.onPropChartKey(key)
 	case WindowPropFind:
 		mm, cmd, want = mm.onPropFindKey(key, e)
 	case WindowPropFreq:
-		mm, cmd, want = mm.onPropFreqKey(key)
+		mm, want = mm.onPropFreqKey(key)
 	default:
 		return mm, nil, Want{}, false
 	}

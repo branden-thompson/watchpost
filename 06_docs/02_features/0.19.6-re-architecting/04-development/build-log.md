@@ -3822,3 +3822,31 @@ with `go run` or `go test` alone.
 | `06_docs/mutants/m131_closing_the_acknowledgement_records_nothing.py`, `06_docs/mutants/m385_focus_stays_in_the_finder.py` | the anchors name `stepAckAsk` and `stepFoundRecentre` | anchor | none | the same mutation, re-judged by the commit's tier |
 
 **The gate on this:** `make verify` green, 4,862 s; the commit's mutant tier, 618 of 1071 from 34 files.
+
+## The P10 linter leg seen again (D-150, D-151)
+
+`make p10` after the commit above failed with 39 live findings, and on `30ab9416`, which had read
+0/0/0, with 40. The golangci-lint and staticcheck builds on the path had analysed nothing under
+go1.27.4 while `a2dh p10 check` reported both RAN; the pinned v2.15.0 replaced them on 2026-12-05, and
+every 0/0/0 of this release was blind on that leg (D-150). `make lint`, pinned through `go run`, was
+never blind. Uncapped, the leg finds 149 findings in the files the release changed; `a2dh` reads a
+random subset, since its config keeps golangci-lint's caps (F-251).
+
+D-150 ruled the new fixed and the inherited ledgered. Ten new findings are fixed in code (A-122): gcprobe's
+`compare`, `typeOf` and `readExcused` split and an unused parameter dropped, `pins`' `readBaseline` split,
+`wires`' TG-6 scenario moved to the edge cases, and four map handlers no longer return a command that is
+always nil. `Model.Answer`, first counted new, is the moved `Dashboard.routeMap` at its `e57afeaf`
+complexity, and `ttytest`'s `unsafe` and `panic` are D-62's setter; both went to the ledger with the
+inherited. The HUM LEAD ratified 84 rows (D-151), dry-run first in a scratch worktree: 21 functions held
+at their `e57afeaf` figures (F-250), 5 inherited `reflect` and `panic` uses, 3 test-support rows, and 55
+per-file rows for read-only tables. `tools/p10floor` now refuses a report whose linter leg did not run
+or read nothing.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `tools/p10floor/main_test.go:TestARowUnderItsFloorFails` | three cases, a blind, a skipped and a missing linter leg; every other case's report carries a leg that read 125 | assertion | none: widened | none |
+| `tools/wires/selftest.go:edgeScenarios` | TG-6's exported-sentinel scenario, moved from `enumScenarios` unchanged | test data | none | none |
+| `06_docs/mutants/m130_any_key_closes_the_acknowledgement.py`, `m131_closing_the_acknowledgement_records_nothing.py`, `m134_the_acknowledgement_cannot_be_scrolled.py`, `m205_a_bad_frequency_closes_silently.py` | the anchors read `return mm, Want{`, the handlers' new results | anchor | none | the same mutations, re-judged by the commit's tier |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: the four handlers, `Model.Press` and `Model.overlaysMenuKey`, their callers | golden | none | none |
+
+**The gate on this:** `make verify` green, 4781 s; the commit's mutant tier, 621 of 1071 from 20 files.

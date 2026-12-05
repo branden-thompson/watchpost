@@ -1066,14 +1066,15 @@ func (mm Model) overlaysMenuKey(key string, e Env) (Model, tea.Cmd, Want, bool) 
 		nd, focus := nd.followMenuFocus(e)
 		return nd, nil, w.and(focus), true
 	}
-	nd, cmd, applied, _ := nd.menuApplied(mm, e)
-	return nd, cmd, w.and(applied), true
+	nd, applied := nd.menuApplied(mm, e)
+	return nd, nil, w.and(applied), true
 }
 
-// menuApplied puts a switch made in the menu on the map, d the window before
-// it: the temperature drawn or taken off at once, UV and air quality asked
-// only while on, the choice saved, the feed asked again.
-func (mm Model) menuApplied(before Model, e Env) (Model, tea.Cmd, Want, bool) {
+// menuApplied puts a switch made in the menu on the map, against
+// before, the window as it was: the temperature drawn or taken off at once, UV
+// and air quality asked only while on, the choice saved, the feed asked again; what it
+// asks goes in the Want, the save first.
+func (mm Model) menuApplied(before Model, e Env) (Model, Want) {
 	mm = mm.timeFrom("overlay", e)
 	mm = mm.setTemp(e) // temperature switched: drawn at once from what is held (0.18.0 D-99), or taken off
 	var temp tea.Cmd
@@ -1084,7 +1085,7 @@ func (mm Model) menuApplied(before Model, e Env) (Model, tea.Cmd, Want, bool) {
 	mm, feed := mm.askFeed(e)
 	focused, w := mm.followMenuFocus(e)
 	w.Settings.Save, w.Settings.Led = true, [3]tea.Cmd{mm.mapWorkCmd(e), feed, temp} // the choice saved, first in the batch; radar is R's, not the menu's (0.18.0 D-94)
-	return focused, nil, w, true
+	return focused, w
 }
 
 // mapWindowKey is a key that works on the window itself, with a map or

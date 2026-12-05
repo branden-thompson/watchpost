@@ -51,17 +51,17 @@ func (mm Model) openPropAck() Want { return Want{Open: WindowPropAck} }
 // onPropAckKey is the acknowledgement's keyboard: Enter or Esc closes it
 // and records it seen (0.19.0 D-46, D-81); the Observer's scroll keys read it at
 // the floor; every other key does nothing.
-func (mm Model) onPropAckKey(key tea.KeyPressMsg, e Env) (Model, tea.Cmd, Want) {
+func (mm Model) onPropAckKey(key tea.KeyPressMsg, e Env) (Model, Want) {
 	switch key.String() {
 	case "enter", "esc":
 	default:
 		if act, ok := e.Keys.Lookup(key.String()); ok {
-			return mm, nil, Want{ModalNav: act} // scrolling only: it is no way out
+			return mm, Want{ModalNav: act} // scrolling only: it is no way out
 		}
-		return mm, nil, Want{}
+		return mm, Want{}
 	}
 	mm.ackSeen = propAckVersion
-	return mm, nil, Want{Close: true, Then: stepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
+	return mm, Want{Close: true, Then: stepAckAsk} // closed, then the mode's first update (0.19.0 D-81)
 }
 
 // ackAsked is the acknowledgement seen and closed: the mode's first update

@@ -30,7 +30,7 @@ type scenario struct {
 	want []string // "Set.Member", sorted
 }
 
-// selfTestScenarios is the whole table, assembled from the three groups
+// selfTestScenarios is the whole table, assembled from the groups
 // below — split because a 182-line literal is past P10-04's bound, and because
 // the groups are genuinely different questions.
 func selfTestScenarios() []scenario {
@@ -44,30 +44,6 @@ func selfTestScenarios() []scenario {
 // enumScenarios cover a sentinel-bounded const block.
 func enumScenarios() []scenario {
 	return []scenario{
-		{
-			name: "an exported sentinel is still a closed set (0.19.6 TG-6)",
-			src: `package probe
-
-type Mode int
-
-const (
-	Calm Mode = iota
-	Storm
-
-	NumModes
-)
-
-func current() Mode { return Calm }
-
-func describe(m Mode) string {
-	if m == Calm {
-		return "calm"
-	}
-	return "other"
-}
-`,
-			want: []string{"Mode.Storm"},
-		},
 		{
 			name: "a sentinel enum, one member of each kind",
 			src: `package probe
@@ -162,9 +138,34 @@ func perform(e Effect) string {
 	}
 }
 
-// edgeScenarios are the cases that decide what counts as a use at all.
+// edgeScenarios are the cases that decide what counts as a use at all, and
+// as a closed set.
 func edgeScenarios() []scenario {
 	return []scenario{
+		{
+			name: "an exported sentinel is still a closed set (0.19.6 TG-6)",
+			src: `package probe
+
+type Mode int
+
+const (
+	Calm Mode = iota
+	Storm
+
+	NumModes
+)
+
+func current() Mode { return Calm }
+
+func describe(m Mode) string {
+	if m == Calm {
+		return "calm"
+	}
+	return "other"
+}
+`,
+			want: []string{"Mode.Storm"},
+		},
 		{
 			name: "a mention inside another declaration is not a use",
 			src: `package probe

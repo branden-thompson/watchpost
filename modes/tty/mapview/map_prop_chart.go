@@ -486,24 +486,24 @@ func (mm Model) inPropagation(e Env) bool {
 // closes it, back to the map; its own previous and next target keys - the
 // arrows by default (0.19.0 D-256) - move the target its day is drawn for; the page
 // keys scroll; every other key does nothing.
-func (mm Model) onPropChartKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
+func (mm Model) onPropChartKey(key tea.KeyPressMsg) (Model, Want) {
 	k := key.String()
 	if act, ok := mm.mapKeys.Lookup(k); k == "esc" || (ok && act == actMapChart) {
-		return mm, nil, Want{Close: true}
+		return mm, Want{Close: true}
 	}
 	if act, ok := mm.chartBindings().Lookup(k); ok && act == actChartPrev {
 		mm.mapPane.propChartRow = max(mm.mapPane.propChartRow-1, 0)
-		return mm, nil, Want{}
+		return mm, Want{}
 	}
 	if act, ok := mm.chartBindings().Lookup(k); ok && act == actChartNext {
 		mm.mapPane.propChartRow = min(mm.mapPane.propChartRow+1, len(mm.mapPane.propChart.key.targets()))
-		return mm, nil, Want{}
+		return mm, Want{}
 	}
 	switch k {
 	case "pgup":
-		return mm, nil, Want{ModalNav: "nav-up"}
+		return mm, Want{ModalNav: "nav-up"}
 	case "pgdown":
-		return mm, nil, Want{ModalNav: "nav-down"}
+		return mm, Want{ModalNav: "nav-down"}
 	}
-	return mm, nil, Want{}
+	return mm, Want{}
 }

@@ -7,7 +7,10 @@
 // measures, so its floor is written at that figure (D-277). A row's reason
 // may also hold one file to a floor of its own, "app/x.go FLOOR 0.33", for a
 // file the harness can only match to its package's row (0.19.6 D-61): that
-// file is held to its own figure, and every other file to the row's.
+// file is held to its own figure, and every other file to the row's. And it
+// refuses a report whose golangci-lint leg read nothing: a build of the linter
+// that cannot load the module's Go analyses nothing, and a2dh reported it RAN
+// with no finding, so every 0/0/0 on that leg was blind (0.19.6 D-150).
 //
 //	go run ./tools/p10floor P10_JSON
 //	go run ./tools/p10floor --self-test
@@ -57,6 +60,36 @@ func floorFor(reason, file string) []string {
 	return floor.FindStringSubmatch(rest)
 }
 
+// linter is the leg whose run must read something: the tree holds findings its
+// ledger exempts, so a run that reads none did not look (0.19.6 D-150).
+const linter = "golangci-lint"
+
+// rawCount is a leg's count of what it read, from its detail.
+var rawCount = regexp.MustCompile(`^([0-9]+) raw finding`)
+
+// toolRun is the part of a2dh's account of one leg this reads.
+type toolRun struct {
+	Tool   string `json:"tool"`
+	Status string `json:"status"`
+	Detail string `json:"detail"`
+}
+
+// blind is why the linter's leg cannot be trusted, "" when it ran and read
+// something.
+func blind(tools []toolRun) string {
+	for _, r := range tools { // bounded by the report (P10-02)
+		if r.Tool != linter {
+			continue
+		}
+		m := rawCount.FindStringSubmatch(r.Detail)
+		if r.Status != "RAN" || m == nil || m[1] == "0" {
+			return fmt.Sprintf("p10floor: the %s leg is %s, %q: a leg that reads nothing in a tree whose ledger exempts its findings did not look - check the linter on the path loads this module's Go (0.19.6 D-150)", linter, r.Status, r.Detail)
+		}
+		return ""
+	}
+	return "p10floor: the P10 report has no " + linter + " leg (0.19.6 D-150)"
+}
+
 // finding is the part of a2dh's finding this reads.
 type finding struct {
 	File         string `json:"file"`
@@ -84,7 +117,7 @@ func run(args []string, out, errOut io.Writer) int {
 		if err := selfTest(); err != nil {
 			return fail(1, "p10floor SELF-TEST FAILED:", err)
 		}
-		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, a row held to its own floor beside one it mentions, an unread figure refused (OK)")
+		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, a row held to its own floor beside one it mentions, an unread figure refused, a blind linter leg refused (OK)")
 		return 0
 	}
 	b, err := os.ReadFile(args[0])
@@ -93,10 +126,14 @@ func run(args []string, out, errOut io.Writer) int {
 	}
 	var report struct {
 		Findings []finding `json:"findings"`
+		Tools    []toolRun `json:"tools"`
 	}
 	err = json.Unmarshal(b, &report)
 	if err != nil {
 		return fail(2, "p10floor: the P10 report is not JSON:", err)
+	}
+	if why := blind(report.Tools); why != "" {
+		return fail(1, why)
 	}
 	held, under, floorless, err := judge(report.Findings)
 	if err != nil {
@@ -158,8 +195,12 @@ func over(message string) string {
 
 // selfTest proves the instrument can fail in this tree: a planted row under
 // its floor is refused, one at its floor passes, one with no floor is named,
-// and a finding whose figure does not read is an error.
+// a finding whose figure does not read is an error, and a linter leg that
+// read nothing, or is missing, is refused.
 func selfTest() error {
+	if err := blindSelfTest(); err != nil {
+		return err
+	}
 	row := func(density, reason string) finding {
 		return finding{File: "planted/p.go", RuleID: densityRule, Message: "P10-05: invariant density " + density + " < 2.0", Exempted: true, ExemptReason: reason}
 	}
@@ -190,6 +231,22 @@ func selfTest() error {
 	_, _, _, err = judge([]finding{{File: "planted/p.go", RuleID: densityRule, Message: "no figure", Exempted: true, ExemptReason: "FLOOR 0.43"}})
 	if err == nil {
 		return errors.New("a finding with no figure passed")
+	}
+	return nil
+}
+
+// blindSelfTest proves the linter leg's check can fail: a leg that read
+// something passes, and one that read nothing, one skipped and none at all
+// are refused (0.19.6 D-150).
+func blindSelfTest() error {
+	seen := toolRun{Tool: linter, Status: "RAN", Detail: "125 raw finding(s), 9 linters"}
+	if why := blind([]toolRun{seen}); why != "" {
+		return fmt.Errorf("a linter leg that read 125 was refused: %s", why)
+	}
+	for _, planted := range [][]toolRun{{{Tool: linter, Status: "RAN", Detail: "0 raw finding(s), 9 linters"}}, {{Tool: linter, Status: "SKIPPED", Detail: "absent"}}, nil} { // the three planted legs (P10-02)
+		if blind(planted) == "" {
+			return fmt.Errorf("a blind linter leg passed: %v", planted)
+		}
 	}
 	return nil
 }

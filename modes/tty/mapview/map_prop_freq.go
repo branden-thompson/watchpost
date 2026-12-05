@@ -235,23 +235,23 @@ func (mm Model) propFreqLines(o render.Opts) []string {
 // onPropFreqKey is the entry's keyboard: printable keys build what is
 // typed, so no binding fires mid-typing; Enter draws it, or with nothing
 // typed clears the frequency held; Esc leaves it as it was.
-func (mm Model) onPropFreqKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
+func (mm Model) onPropFreqKey(key tea.KeyPressMsg) (Model, Want) {
 	switch key.String() {
 	case "enter":
 		q := strings.TrimSpace(mm.mapPane.propFreqQuery)
 		if q == "" {
 			mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = 0, ""
-			return mm, nil, Want{Close: true, Then: stepSetPropRender}
+			return mm, Want{Close: true, Then: stepSetPropRender}
 		}
 		mhz, label, ok := parsePropFreq(q)
 		if !ok {
 			mm.mapPane.propFreqErr = errFreqWords
-			return mm, nil, Want{}
+			return mm, Want{}
 		}
 		mm.mapPane.propFreqMHz, mm.mapPane.propFreqLabel = mhz, label
-		return mm, nil, Want{Close: true, Then: stepRender}
+		return mm, Want{Close: true, Then: stepRender}
 	case "esc":
-		return mm, nil, Want{Close: true}
+		return mm, Want{Close: true}
 	case "backspace":
 		mm.mapPane.propFreqQuery = frame.EraseRune(mm.mapPane.propFreqQuery)
 	default:
@@ -260,5 +260,5 @@ func (mm Model) onPropFreqKey(key tea.KeyPressMsg) (Model, tea.Cmd, Want) {
 		}
 	}
 	mm.mapPane.propFreqErr = ""
-	return mm, nil, Want{}
+	return mm, Want{}
 }

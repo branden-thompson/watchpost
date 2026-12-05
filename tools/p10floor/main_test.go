@@ -13,7 +13,8 @@ import (
 // passes; a file a row holds to its own floor is held to that one, and every
 // other file to the row's (0.19.6 D-61); a firing row stating no floor fails,
 // named with what it measures (D-277); a live finding is not this check's; a finding whose figure cannot
-// be read, or a report that is not JSON, fails closed.
+// be read, or a report that is not JSON, fails closed; a report whose linter
+// leg read nothing, or has none, fails (0.19.6 D-150).
 func TestARowUnderItsFloorFails(t *testing.T) {
 	row := func(file, density, reason string) string {
 		return `{"file":"` + file + `","rule_id":"P10-05-INVARIANT-DENSITY","message":"P10-05: invariant density ` + density + ` < 2.0 across 9 changed function(s)","exempted":true,"exempt_reason":"` + reason + `"}`
@@ -33,9 +34,16 @@ func TestARowUnderItsFloorFails(t *testing.T) {
 		{"a live finding", `{"file":"a/a.go","rule_id":"P10-05-INVARIANT-DENSITY","message":"invariant density 0.10","exempted":false,"exempt_reason":"FLOOR 0.43"}`, 0, "0 density row(s)"},
 		{"another rule", `{"file":"a/a.go","rule_id":"P10-01-CONTROL-FLOW","message":"recursion","exempted":true,"exempt_reason":"FLOOR 0.43"}`, 0, "0 density row(s)"},
 		{"no figure measured", `{"file":"a/a.go","rule_id":"P10-05-INVARIANT-DENSITY","message":"P10-05: density unreadable","exempted":true,"exempt_reason":"FLOOR 0.43"}`, 2, "states no density"},
+		{"a blind linter leg", row("a/a.go", "0.43", "FLOOR 0.43 over 339") + `],"tools":[{"tool":"golangci-lint","status":"RAN","detail":"0 raw finding(s), 9 linters"}`, 1, "leg is RAN"},
+		{"a skipped linter leg", row("a/a.go", "0.43", "FLOOR 0.43 over 339") + `],"tools":[{"tool":"golangci-lint","status":"SKIPPED","detail":"absent"}`, 1, "leg is SKIPPED"},
+		{"no linter leg", row("a/a.go", "0.43", "FLOOR 0.43 over 339") + `],"tools":[`, 1, "has no golangci-lint leg"},
 	} {
 		p := filepath.Join(t.TempDir(), "p10.json")
-		if err := os.WriteFile(p, []byte(`{"findings":[`+c.findings+`]}`), 0o600); err != nil {
+		report := `{"findings":[` + c.findings + `]}`
+		if !strings.Contains(c.findings, `"tools"`) {
+			report = `{"findings":[` + c.findings + `],"tools":[{"tool":"golangci-lint","status":"RAN","detail":"125 raw finding(s), 9 linters"}]}`
+		}
+		if err := os.WriteFile(p, []byte(report), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		var out, errOut bytes.Buffer

@@ -238,17 +238,11 @@ func readBaseline(path string) (*baseline, error) {
 		case len(f) == 2 && strings.HasPrefix(f[0], "# "):
 			b.meta(strings.TrimPrefix(f[0], "# "), f[1])
 		case len(f) == 5 && f[0] != "label":
-			counted := f[3] == "-" && f[4] == "-"
-			var n [4]uint64
-			for i := range n { // the four figures (P10-02)
-				if counted && i >= 2 {
-					continue
-				}
-				if n[i], err = strconv.ParseUint(f[i+1], 10, 64); err != nil {
-					return nil, fmt.Errorf("%s: %q: %v", path, line, err)
-				}
+			s, err := readSpan(f)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %q: %v", path, line, err)
 			}
-			b.pins[f[0]] = span{n[0], n[1], n[2], n[3], counted}
+			b.pins[f[0]] = s
 		}
 	}
 	complete := b.runs > 0 && b.platform != "" && b.goVer != "" && len(b.pins) > 0
@@ -256,6 +250,23 @@ func readBaseline(path string) (*baseline, error) {
 		return nil, err
 	}
 	return b, nil
+}
+
+// readSpan is one pin's row: its label, then its least and most counts and
+// bytes, the bytes "-" where the pin holds its count alone.
+func readSpan(f []string) (span, error) {
+	counted := f[3] == "-" && f[4] == "-"
+	var n [4]uint64
+	for i := range n { // the four figures (P10-02)
+		if counted && i >= 2 {
+			continue
+		}
+		var err error
+		if n[i], err = strconv.ParseUint(f[i+1], 10, 64); err != nil {
+			return span{}, err
+		}
+	}
+	return span{n[0], n[1], n[2], n[3], counted}, nil
 }
 
 // meta reads one header line.
