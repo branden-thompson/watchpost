@@ -2055,6 +2055,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | D-151 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | D-150's MAP STATUS replaces the per-host text of the Status window's MAP block - which is also FR-9.4's discl… |
 | D-151 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | When UAT of the Propagation mode starts. HUM LEAD: "let me know when I can start to UAT these changes - just … |
 | D-152 | 0.16.0 | `0.16.0-broadcaster-ui/08-reports/red-team-build.md:54` | Mentioned: I6 code requestedCap's eviction order contradicted its justification FIXED — D-152 |
+| D-152 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-130's shrinks lower two ratified density floors with no function body changed. Moving app/internal/deck/rad… |
 | D-152 | 0.18.0 | `observer-maps/02-analysis/rulings.md` | GitHub #9, HUM LEAD: "We need to expose the <ctrl+d> diagnostics in the normal build (the ARE YOU SURE - give… |
 | D-152 | 0.19.0 | `propagation-overlays/02-analysis/rulings.md` | go-tuiMaps P2.1's full gate failed only on its vulnerability scans: GO-2026-6617 (an HTTP/2 crash from an HPA… |
 | D-153 | 0.16.0 | `0.16.0-broadcaster-ui/05-debugging/README.md:18` | Mentioned: A gate that failed once and cannot be explained F-101, closed at 0.18.0's BUILD exit Closed, unexp… |
@@ -2753,6 +2754,7 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 | A-120 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | What waits for REVIEW (BUILD-exit red team). REVIEW moves code under D-130 (the four files shrunk) and D-142 … |
 | A-121 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-147's remediation, the agent's choices. (1) CQ-9: the eleven names are unexported (alertCategories, alertCa… |
 | A-122 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-150's fixes, the agent's choices. (1) gcprobe: tools/gcprobe/main.go:compare reads its inputs in tools/gcpr… |
+| A-123 | 0.19.6 | `0.19.6-re-architecting/02-analysis/rulings.md` | D-130's shrinks and check, the agent's choices. (1) Each production file sheds a whole section into a file of… |
 
 ## F
 
@@ -3327,11 +3329,11 @@ of its design files, not rows here: `docs/where-things-happen.md`'s prefix table
 
 | ID | Release | Where | Subject |
 |---|---|---|---|
-| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
-| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F3 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:230` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F4 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:230` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F5 | 0.9.0 | `multi-voice-support/08-reports/red-team-build-round3.md:210` | Mentioned: S-4 config.Path() accepts a relative XDG_CONFIG_HOME — the exact failure S-F5 already fixed for th… |
 | S-F6 | 0.9.0 | `multi-voice-support/08-reports/red-team-plan-director.md:13` | Mentioned: plaintext.Line escape stripping, S-F6) and the 0600/0700 seen-store are untouched; the only new |
-| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:229` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
+| S-F8 | 0.9.0 | `0.19.6-re-architecting/02-analysis/rulings.md:230` | Mentioned: A-47 2026-11-20 D-50's families, as built (B1.6). (1) PD-, S- and a UAT round's U1-, U2- join tool… |
 | S-F9 | 0.9.0 | `propagation-overlays/02-analysis/rulings.md:461` | Mentioned: A-64 2026-10-17 F-216's choices (batch 35): (1) every workflow's actions re-pinned by commit to re… |
 | S-F10 | 0.9.0 | `watchpost-performance-quality-pass/02-analysis/lens-L4-caching-memoization.md:45` | Mentioned: L4-F1 UNBOUNDED The disk tier is never pruned and carries a dead-format graveyard: 1,376 files / 1… |
 

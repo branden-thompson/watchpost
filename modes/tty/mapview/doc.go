@@ -36,6 +36,7 @@
 //	`map_hooks.go`                             the hooks app fills, the map's way to its data
 //	`map_pane.go`, `map_parts.go`              the map window's pane and the parts it draws one way in every mode
 //	`map_boxes.go`                             what sits over the map: the Description box, the controls, the Overlays menu, the title
+//	`map_feed.go`                              the map's feed: each lane asked for, the lanes merged, what landed drawn
 //	`map_scrub.go`                             the rows under the map: the legend, the notes, the timeline, the region keys, the chips
 //	`map_radar.go`, `map_playback.go`          the radar's loop and its legend, and the playback speed
 //	`map_temp.go`                              the temperature and Forecast mode's fields, and their legend

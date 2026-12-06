@@ -3887,3 +3887,46 @@ it. The current maps, F-248 and the required reading say the new names; the reco
 | `cmd/watchpost/testdata/union-decls.txt` | re-captured: the renamed method, the field's struct and their users | golden | none | none |
 
 **The gate on this:** `make verify` green, 5107 s; the commit's mutant tier, 618 of 1071 from 19 files.
+
+## D-130's shrinks and its check (D-152, A-123)
+
+P2-11 says no file over 1,000 lines grows; four production files had, and D-130 brings each back to at
+most its `e57afeaf` size before SHIP, held from then by a check. Each sheds a whole section into a file
+of its own, chosen so that no function or table a P10 row is keyed to moves (A-123):
+
+| File | `e57afeaf` | Before | After | The section, and where it went |
+|---|---|---|---|---|
+| `modes/tty/console/broadcaster.go` | 1,646 | 1,762 | 1,348 | the card lane, its box, titles, tone and ground: `broadcaster_card.go` |
+| `app/internal/deck/radio.go` | 1,346 | 1,371 | 1,257 | the radio diagnostic, its writer, name, path and rotation: `radio_debuglog.go` |
+| `modes/tty/mapview/map_pane.go` | 1,694 | 1,709 | 1,488 | the feed, asked for by lane, merged and drawn: `map_feed.go` |
+| `modes/tty/setup.go` | 1,021 | 1,024 | 971 | the cast's save, into the existing `setup_cast.go` |
+| `tools/gcprobe/main.go` | none | 1,294 | 937 | reading counts across renames and moves: `moves.go` |
+| `cmd/watchpost/gates_test.go` | 853 | 1,029 | 762 | the run-selector check: `runselector_test.go` |
+
+The last two D-130 did not name: both newly passed 1,000 lines in 0.19.6, which the check refuses, so
+they are split the same way. Every move is whole declarations, bodies and comments unchanged; the
+imports follow. The two package maps (`modes/tty/console/doc.go`, `modes/tty/mapview/doc.go`) gain a
+row for each new file, and `docs/where-things-happen.md`'s diagnostic row cites `radio_debuglog.go`.
+Thirteen mutants follow their code: eleven on the card lane to `broadcaster_card.go`, m557 and m567 to
+`runselector_test.go`, the mutations unchanged.
+
+**The floors (D-152).** P10 counts a function in a file it cannot pair with `origin/main` as changed,
+so the moved functions joined the measured sets with no check: the deck read 0.65 over 83 against its
+0.66, the map 0.42 over 476 against its 0.43. The HUM LEAD re-ratified both at those figures ("A:
+re-ratify both (Recommended)"); the other four packages kept or raised theirs.
+
+**The check.** `cmd/watchpost/file_length_test.go:TestNoGoFileGrowsPastItsLength` reads every Go file
+the index holds: one `cmd/watchpost/testdata/long-files.tsv` lists at most its row, any other at most
+1,000 lines; a row whose file is gone or back under the line is stale. The rows are the twelve files
+over 1,000 at this commit. Seen failing on the tree with `radio.go`'s row lowered by one and an
+unlisted `setup.go` padded past the line, both caught, and on its three planted cases.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `cmd/watchpost/file_length_test.go:TestNoGoFileGrowsPastItsLength` | every tracked Go file at most its row, or 1,000 lines; seen failing on the tree and on three plants | new claim | none | none |
+| `cmd/watchpost/testdata/long-files.tsv` | the twelve files over 1,000 lines at this commit, with their lengths | golden | none | none |
+| `cmd/watchpost/runselector_test.go` | `runSelector` to `TestTheRunSelectorGuardCatchesAnEmptySelection`, moved from `gates_test.go` whole | moved | none | none |
+| `06_docs/mutants/m780_the_card_rule_loses_its_badge.py`, `mAD1_a_fabricated_card_loses_its_mark.py`, `mAD2_the_mark_follows_the_headline.py`, `mAL5_the_box_title_is_not_a_modal_title.py`, `mAV2_every_window_wears_its_cards_ground.py`, `mR3_an_alert_card_is_painted_by_its_lead_not_its_worst.py`, `mR4_an_alert_card_stops_matching_the_events_window.py`, `mR5_the_operators_own_cards_look_like_the_stations.py`, `mR6_an_empty_slot_is_painted_as_a_card.py`, `mS1_the_takeover_loses_its_border_title.py`, `mT4_the_card_loses_its_kind.py` | the path reads `modes/tty/console/broadcaster_card.go` | anchor | none | the same mutations, re-judged by the commit's tier |
+| `06_docs/mutants/m557_a_tagged_test_counts_without_its_tag.py`, `m567_the_race_flag_builds_nothing.py` | the path reads `cmd/watchpost/runselector_test.go` | anchor | none | the same mutations, re-judged by the commit's tier |
+
+**The gate on this:** `make verify` green, 5232 s; the commit's mutant tier, 695 of 1071 from 35 files. Two runs before it failed at the cache-clean step (`06_docs/verify-runs.md`, 22:09 and 00:08), each because another go process shared the build cache; this run used a cache of its own.

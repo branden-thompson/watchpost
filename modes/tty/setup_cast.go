@@ -6,8 +6,13 @@ package tty
 // A two-way radio: one voice for everything, or a cast. The cast is a MODE —
 // switching back to Single Voice keeps the assignments unread rather than
 // clearing them, so switching forward restores the whole cast (MVS-D-25).
+//
+// The group's save is here too: a change marks the cast touched, and the
+// window's close writes the cast and the tones alone (castApplyCmd).
 
 import (
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/branden-thompson/watchpost/modes/tty/internal/controls"
 	"github.com/branden-thompson/watchpost/platform/render"
 )
@@ -275,4 +280,58 @@ func (d Dashboard) previewOffer(id setupRowID) (Dashboard, bool) {
 	d.setup.note = name + " not installed - press p again to download (" + voiceDownloadSize + ")"
 	d.setup.noteRow = id
 	return d.settled(), false
+}
+
+// castTouched marks the cast or tone state changed. Every writer of either
+// goes through it; the write itself happens when the window closes.
+func (d Dashboard) castTouched() Dashboard {
+	d.setup.castDirty = true
+	return d.settled()
+}
+
+// castApplyCmd writes the cast and the tone state — and NOTHING else. It is
+// deliberately not setupFinishCmd: the location and the FIRMS key are typed
+// values, and a half-typed key must never be committed because a checkbox
+// elsewhere in the window moved.
+func (d Dashboard) castApplyCmd() tea.Cmd {
+	if !d.setup.castDirty {
+		return nil
+	}
+	setCast, cast := d.cfg.SetCast, d.castForSave()
+	setTones, tones := d.cfg.SetTones, ToneState{Mode: d.setup.toneMode, Muted: d.setup.mutedClassKeys()}
+	if setCast == nil && setTones == nil {
+		return nil
+	}
+	return func() tea.Msg {
+		if setCast != nil {
+			if err := setCast(cast); err != nil {
+				return castSavedMsg{err: err}
+			}
+		}
+		if setTones != nil {
+			if err := setTones(tones); err != nil {
+				return castSavedMsg{err: err}
+			}
+		}
+		return castSavedMsg{cast: cast, tones: tones}
+	}
+}
+
+// applyCastSaved records an apply-on-close's outcome.
+func (d Dashboard) applyCastSaved(v castSavedMsg) Dashboard {
+	if v.err != nil {
+		d.setup.err = "could not save: " + v.err.Error()
+		return d.settled()
+	}
+	// What was WRITTEN becomes the config the window opens with, so a re-open
+	// shows the file rather than the launch-time cast (UAT bug #2).
+	d.cfg.Cast, d.cfg.Tones = v.cast, v.tones
+	return d
+}
+
+// castSavedMsg is an apply-on-close outcome.
+type castSavedMsg struct {
+	cast  CastView
+	tones ToneState
+	err   error
 }

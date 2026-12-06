@@ -18,6 +18,7 @@
 //	`broadcaster_air.go`        the air box: what is on the air, and the bed under it
 //	`broadcaster_upnext.go`     UP NEXT and the takeover beside it
 //	`broadcaster_slots.go`      the ten slots, drawn always, and the card in each
+//	`broadcaster_card.go`       a card in its lane: the row, the box and its rule, the titles, tone and ground
 //	`broadcaster_manifest.go`   a card as a manifest: what it is doing, how fresh, what is in it
 //	`broadcaster_detail.go`     a card's own window, the drill-down the manifest defers to
 //	`broadcaster_lineup.go`     the running order as the table's rows

@@ -418,3 +418,6 @@ says exactly what passed.
 | 2026-12-05T18:10:25Z | 442a5a01 | 94dddeb92f3e | verify | green | 4781 |
 | 2026-12-05T19:03:50Z | 7baf4596 | 340d2f70bf34 | verify | green | 2864 |
 | 2026-12-05T20:32:46Z | 53bfd64c | 20c377a52e49 | verify | green | 5107 |
+| 2026-12-05T22:09:26Z | 9b110ac5 | 1ea6d70f62e9 | verify | FAILED (exit 2) | 5703 |
+| 2026-12-06T00:08:57Z | 9b110ac5 | 1ea6d70f62e9 | verify | FAILED (exit 2) | 5202 |
+| 2026-12-06T01:36:41Z | 9b110ac5 | 1ea6d70f62e9 | verify | green | 5232 |
