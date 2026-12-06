@@ -40,7 +40,12 @@ func (ix *index) outsideTheDeck(pl *planned, file string) []string {
 	}
 	seen := map[string]bool{}
 	out := map[string]bool{}
-	for len(stack) > 0 { // bounded by app's test functions: each is visited once (P10-02)
+	// Each pass pops one push; a function is expanded once, and each use in it
+	// pushes at most once, so the pushes are the start plus the index's uses.
+	for range len(stack) + len(ix.uses) { // bounded by the pushes (P10-02)
+		if len(stack) == 0 {
+			break
+		}
 		k := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		if seen[k] {

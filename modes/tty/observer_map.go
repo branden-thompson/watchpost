@@ -133,7 +133,7 @@ func (d Dashboard) applyMapAsks(w mapview.Want, cmd tea.Cmd) (Dashboard, tea.Cmd
 		if s.SaveLast {
 			cmd = tea.Batch(cmd, save)
 		} else {
-			cmd = tea.Batch(save, cmd, s.SavesFirst[0], s.SavesFirst[1], s.SavesFirst[2]) // one batch, the save first, as the map's code batched it
+			cmd = tea.Batch(save, cmd, s.AfterSave[0], s.AfterSave[1], s.AfterSave[2]) // one batch, the save first, as the map's code batched it
 		}
 	}
 	return d, cmd

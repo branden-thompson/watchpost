@@ -1,8 +1,9 @@
-# Every tracked Go file over 1,000 lines, and the most lines it may hold
-# (0.19.6 D-130, P2-11): a file past 1,000 lines may not grow, and no file
-# newly passes 1,000. Held by cmd/watchpost's TestNoGoFileGrowsPastItsLength.
-# A file that shrinks keeps its row until a commit lowers it; a file back
-# under 1,000 lines loses its row.
+# Every tracked Go file of watchpost's own over 1,000 lines, and the lines it
+# holds (0.19.6 D-130, P2-11): a file past 1,000 lines may not grow, and no
+# file newly passes 1,000. Held by cmd/watchpost's
+# TestNoGoFileGrowsPastItsLength, each file at exactly its row: a commit that
+# shrinks one lowers its row, and a file back under 1,000 lines loses it.
+# third_party is upstream's and left out (0.19.6 A-124).
 app/internal/deck/executors_test.go	1466
 app/internal/deck/radio.go	1257
 app/internal/deck/severe_read_test.go	1206
@@ -14,4 +15,3 @@ modes/tty/mapview/map_pane.go	1488
 modes/tty/router.go	1243
 platform/httpx/httpx.go	1007
 platform/lineup/director.go	1168
-third_party/go-studs/components/data_table_row.go	1090

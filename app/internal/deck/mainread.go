@@ -178,7 +178,7 @@ func (d *radioDeck) readCard(ctx context.Context, label string, segs []synth.Seg
 	// the end is how this read reports itself finished.
 	src, err := synth.NewSource(voice, func(context.Context) ([]synth.Segment, error) { return segs, nil },
 		func(seg synth.Segment, spoken time.Duration) {
-			d.debugLog(fmt.Sprintf("read segment key=%q spoken=%s", seg.Key, spoken.Round(time.Millisecond)))
+			radioDebugLog(fmt.Sprintf("read segment key=%q spoken=%s", seg.Key, spoken.Round(time.Millisecond)))
 			d.setDetailTimed(seg.Text, spoken)
 		})
 	if err != nil {

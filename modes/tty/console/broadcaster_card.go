@@ -2,7 +2,6 @@ package console
 
 // broadcaster_card.go — how the console draws a card in its lane: the lane's
 // row, the box and its rule, the card's titles, tone and ground (0.16.0 D-52).
-// Moved from broadcaster.go whole, to hold that file to its size (0.19.6 D-130).
 
 import (
 	"strings"

@@ -835,7 +835,7 @@ func (Dashboard).apiSummary 0f8160e852bf
 func (Dashboard).applyCastSaved d67dfbd74981
 func (Dashboard).applyCommitted 4a556a8f38fe
 func (Dashboard).applyHistoryCleared d44d22fd1ae4
-func (Dashboard).applyMapAsks f8c84dfe40c3
+func (Dashboard).applyMapAsks 312d1e7ceb31
 func (Dashboard).applyMapWant 39310c5c41b4
 func (Dashboard).applyOnCloseCmds f034ff95fec1
 func (Dashboard).applyRadioStatus 6c6c5f53fd0b
@@ -1473,7 +1473,7 @@ func (Model).mapWindowKey b2c4e1ab80b9
 func (Model).mapWorkCmd 85a7943c4813
 func (Model).mark 914c26275799
 func (Model).markFound 1407e031c827
-func (Model).menuApplied 4dcc97b862bb
+func (Model).menuApplied c47137852581
 func (Model).menuCellPair ef7d7c648953
 func (Model).menuFlashFor 56fc029d1795
 func (Model).menuRowLine 2a215aecaaad
@@ -1642,7 +1642,7 @@ func (Model).stepPropAhead a38d90667b1f
 func (Model).stepSource e1101c0fad15
 func (Model).stepWords a97e51710088
 func (Model).stopPropagation bee017fddb27
-func (Model).switchMode 8d37e10fcc62
+func (Model).switchMode 01af7efd0575
 func (Model).switchRow a1cd97e2e753
 func (Model).tempAnchor 3d321a2be2a1
 func (Model).tempFace 32f641cca164
@@ -1739,7 +1739,7 @@ func (Router).typingInAWindow 386a78294e00
 func (Router).update cee6ab7589be
 func (SettingsView).flashFor 033707986415
 func (Tone).Code 52a0384f34a2
-func (Want).and 3cd97d18afa5
+func (Want).and 8d353b8330dd
 func (aheadFetch).clock e619c6d271f0
 func (aheadFetch).standIn 3eb32679e810
 func (aheadFetch).take ee0a7c3759fb
@@ -1995,8 +1995,7 @@ func (radioDeck).buildVoice 8c13d462c6e2
 func (radioDeck).canInstall 412494308bee
 func (radioDeck).castChanged 153358f9f77d
 func (radioDeck).clock a8b3f17d317d
-func (radioDeck).cycleEnded 4423903d9799
-func (radioDeck).debugLog 5f1de9b5042c
+func (radioDeck).cycleEnded d4179678cf57
 func (radioDeck).defaultVoice 3c68dd48165a
 func (radioDeck).discard 8ab68405f4e0
 func (radioDeck).discoverVoices 110ee426ed16
@@ -2008,9 +2007,9 @@ func (radioDeck).installVoice 3fd5777850b9
 func (radioDeck).label a4b6148b2ede
 func (radioDeck).listVoices 82d04506f17f
 func (radioDeck).live 464d5b9cba2d
-func (radioDeck).logStatus ba0e92bbf2e4
+func (radioDeck).logStatus c10e04034c91
 func (radioDeck).monitorHasTheAir f12ef184cf35
-func (radioDeck).needsRead ca29f2887428
+func (radioDeck).needsRead 812bce533372
 func (radioDeck).noteDirectories 0b883a7a0f27
 func (radioDeck).onClipSpent b69704758bfa
 func (radioDeck).onSilence 3fd4d5cea68f
@@ -2022,7 +2021,7 @@ func (radioDeck).play cf015776cc87
 func (radioDeck).playing a811b8210531
 func (radioDeck).pushStatus 1c5175c62f61
 func (radioDeck).rawVoice d0f21d547f3d
-func (radioDeck).readCard b115a5bcc80a
+func (radioDeck).readCard 4ebf42fee276
 func (radioDeck).readCast 441ea3a82afa
 func (radioDeck).readSynth 0c5847cfaced
 func (radioDeck).reading a325d964407a
@@ -2043,7 +2042,7 @@ func (radioDeck).silentCandidates cd112c18ce13
 func (radioDeck).softChanged e9e3bbcc8d8e
 func (radioDeck).startBackgroundInstall 2e32fe705ce4
 func (radioDeck).startStation f963a142044f
-func (radioDeck).startSynth 6a8859bdaeb8
+func (radioDeck).startSynth 22d384018a7a
 func (radioDeck).stationFor 09a3cbdb227d
 func (radioDeck).stop 67794532addd
 func (radioDeck).stopMonitor 8e583a5391a0
@@ -2052,7 +2051,7 @@ func (radioDeck).stopStation a835b2083e5a
 func (radioDeck).synthReason bdfa77684f1b
 func (radioDeck).synthSource d6faddeb1f50
 func (radioDeck).tell 7f3cd5df825c
-func (radioDeck).tone 5881084716a6
+func (radioDeck).tone ca9ed9912dd2
 func (radioDeck).tones d70c7c749a4a
 func (radioDeck).tune ad4538dfe5bf
 func (radioDeck).tuneCallsign d984455a8af5
@@ -2184,7 +2183,7 @@ func Answers 81135e9cbe9a
 func ArmShimmer 4c65a5548a8e
 func CacheDir 2fe4a0fecac4
 func CastBlock 616ab56eb3c1
-func CenterText 87350ca25b05
+func CenterText a1a528520a0e
 func CheckMark b0c34f9fd5f4
 func ChipFace 44a54bd87e38
 func ChipKnown 15522cdccf1b
@@ -2364,7 +2363,6 @@ func chosenOn 85eff2f73060
 func citiesFrom 921446dee328
 func classKeyOf 08cfa530c7d1
 func classRowOrder 2a9a2d5fb3ca
-func clipToWidth 1412b9449e2b
 func clockFrom 5f8eb641535a
 func clockRow a13a8733de78
 func closeOnExit d4114f5956e4
@@ -3119,7 +3117,7 @@ type RepeatMode c73bb194a925
 type Router c3f64ccadc35
 type Row c3d400581146
 type SettingsView c14b684c9183
-type SettingsWant 957d70c57064
+type SettingsWant 6903e4c4e42f
 type SevereMsg 7a5a9497d6a2
 type SevereReadingMsg 9c6a9dcc61fe
 type SevereRecord 995176b06d3d

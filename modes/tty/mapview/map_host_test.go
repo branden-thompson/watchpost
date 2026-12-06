@@ -513,8 +513,11 @@ func (h host) applyMapWant(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 
 // applyMapAsks does what the map asked, in the Dashboard's order: the window
 // stack, the selection, the scroll, and the save, first or last in the
-// call's batch. The Settings window's own state, its focus and notes, is the
-// Dashboard's, which a map test reads through the root's tests.
+// call's batch. A touch is the one ask out of that order: it marks the window
+// dirty beside Dirty, first, where the Dashboard settles it after the scroll.
+// The host keeps a note's text; its row and tone, the layers row and the
+// settle are the Settings window's, the Dashboard's, which a map test reads
+// through the root's tests.
 func (h host) applyMapAsks(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 	s := w.Settings
 	if s.Dirty || s.Touched {
@@ -548,7 +551,7 @@ func (h host) applyMapAsks(w Want, cmd tea.Cmd) (host, tea.Cmd) {
 		if s.SaveLast {
 			cmd = tea.Batch(cmd, save)
 		} else {
-			cmd = tea.Batch(save, cmd, s.SavesFirst[0], s.SavesFirst[1], s.SavesFirst[2]) // one batch, the save first, as the Dashboard batches it
+			cmd = tea.Batch(save, cmd, s.AfterSave[0], s.AfterSave[1], s.AfterSave[2]) // one batch, the save first, as the Dashboard batches it
 		}
 	}
 	return h, cmd

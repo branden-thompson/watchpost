@@ -189,7 +189,7 @@ func TestTheFiguresOnAPlantedTree(t *testing.T) {
 			t.Errorf("the test reading a root field outside the allowlist is %s, root out %v", row.class, row.rootOut)
 		}
 	}
-	if got := ix.unreadExports(); strings.Join(got, " ") != "StepUnread" {
+	if got, err := ix.unreadExports(); err != nil || strings.Join(got, " ") != "StepUnread" {
 		t.Errorf("the map's exports no file outside reads are %v; want StepUnread alone", got)
 	}
 	if len(crossed) != 1 || !strings.Contains(crossed[0], "helper") {
@@ -226,7 +226,7 @@ func TestCheckFailsARise(t *testing.T) {
 	dir := plantedTree(t)
 	base := filepath.Join(t.TempDir(), "figures.tsv")
 	var o, e bytes.Buffer
-	if code := run([]string{"record", "-dir", dir, "-out", base}, &out{w: &o}, &out{w: &e}); code != 0 {
+	if code := run([]string{"record", "-dir", dir, "-out", base, "-at", "planted"}, &out{w: &o}, &out{w: &e}); code != 0 {
 		t.Fatalf("record exited %d: %s", code, e.String())
 	}
 	raw, err := os.ReadFile(base)
@@ -245,6 +245,14 @@ func TestCheckFailsARise(t *testing.T) {
 	code := run([]string{"check", "-dir", dir, "-baseline", base}, &out{w: &o}, &out{w: &e})
 	if code == 0 || !strings.Contains(o.String(), "FAIL Dashboard methods rose: 2, against 1") || strings.Contains(o.String(), "FAIL MS-7") {
 		t.Errorf("check exited %d:\n%s", code, o.String())
+	}
+	o.Reset()
+	code = run([]string{"check", "-read", "-dir", dir, "-baseline", base}, &out{w: &o}, &out{w: &e})
+	if code != 0 || !strings.Contains(o.String(), "FAIL Dashboard methods rose: 2, against 1") || !strings.Contains(o.String(), "graph: read - ") {
+		t.Errorf("check -read exited %d, or did not report the rise:\n%s", code, o.String())
+	}
+	if !strings.HasPrefix(string(raw), "# graph: 0.19.6's figures, recorded by tools/graph on planted;") {
+		t.Errorf("the baseline's header does not name its commit: %q", strings.SplitN(string(raw), "\n", 2)[0])
 	}
 }
 
@@ -291,7 +299,7 @@ func TestADeckOnlyTestReachesTheDeckAlone(t *testing.T) {
 	base := filepath.Join(t.TempDir(), "figures.tsv")
 	var o, e bytes.Buffer
 	plan := filepath.Join(dir, plantedPlan)
-	if code := run([]string{"record", "-dir", dir, "-planned", plan, "-out", base}, &out{w: &o}, &out{w: &e}); code != 0 {
+	if code := run([]string{"record", "-dir", dir, "-planned", plan, "-out", base, "-at", "planted"}, &out{w: &o}, &out{w: &e}); code != 0 {
 		t.Fatalf("record exited %d: %s", code, e.String())
 	}
 	o.Reset()

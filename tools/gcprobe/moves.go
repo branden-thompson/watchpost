@@ -2,8 +2,7 @@ package main
 
 // moves.go — how a count keyed to e57afeaf's tree is read against the split
 // trees: renames.tsv's renamed functions, moves.tsv's moved packages, and the
-// names a move re-qualifies. Moved from main.go whole, so no file newly passes
-// 1,000 lines (0.19.6 D-130).
+// names a move re-qualifies.
 
 import (
 	"fmt"

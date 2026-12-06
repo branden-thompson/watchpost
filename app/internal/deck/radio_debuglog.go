@@ -2,8 +2,7 @@ package deck
 
 // radio_debuglog.go — the radio diagnostic WATCHPOST_DEBUG_RADIO turns on: its
 // one writer, the file's name and place under the cache root, and its
-// rotation. Moved from radio.go whole, to hold that file to its size (0.19.6
-// D-130).
+// rotation.
 
 import (
 	"fmt"
@@ -16,16 +15,12 @@ import (
 	"github.com/branden-thompson/watchpost/platform/snapshot"
 )
 
-// debugLog appends one timestamped line to the file named by
+// radioDebugLog appends one timestamped line to the file named by
 // WATCHPOST_DEBUG_RADIO (diagnostic, opt-in, off by default): engine
 // statuses, the synth's segments as they reach the air, and why a cycle
-// ended. The one writer for the radio diagnostic.
-func (d *radioDeck) debugLog(line string) { radioDebugLog(line) }
-
-// radioDebugLog is the package-level form. The ticker writes the `breaking:`
-// entry of the M4 live instrument (perf-protocol.md §1 item 2) and has no deck,
-// so the body lives here and the deck method delegates — one writer, two
-// callers, rather than two implementations of the same file format.
+// ended. The one writer for the radio diagnostic: the deck and the ticker
+// both call it, the ticker for the `breaking:` entry of the M4 live
+// instrument (perf-protocol.md §1 item 2).
 func radioDebugLog(line string) {
 	if path := radioDebugPath(); path != "" {
 		writeRadioDebug(path, line)
@@ -62,8 +57,8 @@ const (
 // Anything else falls back to the default name rather than failing, because a
 // diagnostic that refuses to start is a diagnostic nobody collects.
 //
-// The rule is debugAddr's, one file down: the environment may choose the
-// harmless half of the decision and nothing else.
+// The rule is the debug server's (app/debug.go:debugAddr): the environment
+// may choose the harmless half of the decision and nothing else.
 func radioDebugName(v string) string {
 	if v == "" || v == "1" || len(v) > radioDebugNameMax {
 		return "radio"

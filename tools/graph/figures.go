@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"go/types"
 	"path"
 	"slices"
@@ -155,8 +156,12 @@ const mapView = module + "/modes/tty/mapview"
 // directory reads, tests included: its exported package-level names and its
 // exported types' exported methods, each as symName writes it. A type is read
 // where a member of it or a value of it is: the root reads StepNone, a Step,
-// without naming the type.
-func (ix *index) unreadExports() []string {
+// without naming the type. A tree whose map package exports nothing cannot be
+// read for this figure, and says so.
+func (ix *index) unreadExports() ([]string, error) {
+	if len(ix.mapExports) == 0 {
+		return nil, fmt.Errorf("%s exports nothing in the tree under %s: the figure cannot be read", mapView, ix.dir)
+	}
 	read := map[string]bool{}
 	for _, u := range ix.uses { // bounded by the uses (P10-02)
 		if u.obj.Pkg().Path() == mapView && !strings.HasPrefix(u.file, "modes/tty/mapview/") {
@@ -172,7 +177,7 @@ func (ix *index) unreadExports() []string {
 		}
 	}
 	slices.Sort(out)
-	return out
+	return out, nil
 }
 
 // namedIn is the name of t's named type, through a pointer, when the package

@@ -87,6 +87,7 @@ var unlisted = exempt(&exemptionTable{
 		"test-inventory":    "a 0.19.6 code batch's proof that a move lost no test (D-36): it runs app's and modes/tty's suites in three modes, by hand, once per batch, and compares each test's outcome with the committed baseline",
 		"tree-free":         "it ASKS whether a gate run is in flight and reports; it asserts nothing about the code",
 		"lint-update":       "it REWRITES the golangci baseline; it is the opposite of a gate, and running it on a gate path would erase the ratchet",
+		"graph-m3":          "it READS M3's figures against e57afeaf's baseline and reports any rise with exit 0 (0.19.6 D-154); `make graph` holds the release's own baseline on every gate path",
 		"toolchain":         "it FETCHES the go the gates run on and prints the line to export (0.19.6 D-134); it asserts nothing, and every workflow runs its command before a gate",
 		"hooks":             "it INSTALLS the pre-push hook (git config core.hooksPath); it asserts nothing, and the hook's tests all run under race on every gate path (0.19.0 W0.1)",
 		"verify-docs":       "the docs lane's entry (RD-12): tools/docslane refuses before runlog starts, so a refused lane is never logged, then verify-docs-gates runs under treelock and runlog; local only, as verify-docs-gates",

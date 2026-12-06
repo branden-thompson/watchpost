@@ -1,4 +1,4 @@
-# graph: 0.19.6 M3's figures (B0.12), recorded by tools/graph; check holds each at or below
+# graph: 0.19.6's figures, recorded by tools/graph on 442a5a01; check holds each at or below
 figure	value
 hub fan-in (files using Dashboard)	40
 Dashboard methods	374

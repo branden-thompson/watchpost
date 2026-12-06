@@ -40,3 +40,34 @@ scripts/quality/exposure-identities.local.txt
 /alertrec
 /authoring
 /treelock
+# And `go build` inside a tool's own directory leaves its binary there, under the
+# directory's name (0.19.6 A-124, red team PH-1).
+/tools/alertrec/alertrec
+/tools/atlas/atlas
+/tools/authoring/authoring
+/tools/benchpair/benchpair
+/tools/cistate/cistate
+/tools/docslane/docslane
+/tools/dupes/dupes
+/tools/finaltag/finaltag
+/tools/gateoracle/gateoracle
+/tools/gcprobe/gcprobe
+/tools/geotrim/geotrim
+/tools/graph/graph
+/tools/ids/ids
+/tools/internaltrees/internaltrees
+/tools/mutantmap/mutantmap
+/tools/nwrtable/nwrtable
+/tools/p10floor/p10floor
+/tools/perfsum/perfsum
+/tools/pins/pins
+/tools/plancode/plancode
+/tools/prehook/prehook
+/tools/prepush/prepush
+/tools/reachscore/reachscore
+/tools/runlog/runlog
+/tools/slope/slope
+/tools/testinv/testinv
+/tools/toolchain/toolchain
+/tools/treelock/treelock
+/tools/wires/wires

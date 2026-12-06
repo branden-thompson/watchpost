@@ -1,4 +1,4 @@
-# graph: 0.19.6 M3's figures (B0.12), recorded by tools/graph; check holds each at or below
+# graph: 0.19.6's figures, recorded by tools/graph on e57afeaf; M3 reads the tree against them (make graph-m3)
 figure	value
 hub fan-in (files using Dashboard)	70
 Dashboard methods	752

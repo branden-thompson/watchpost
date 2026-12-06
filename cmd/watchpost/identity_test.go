@@ -25,7 +25,6 @@ package main
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -103,14 +102,7 @@ var reservedForDocs = regexp.MustCompile(`(?i)@(example\.(com|org|net)|[a-z0-9.-
 // identity-gate: scans the index for every class.
 func TestThePublishedTreeNamesNoPersonOrMachine(t *testing.T) {
 	root := filepath.Join("..", "..")
-	out, err := exec.Command("git", "-C", root, "ls-files", "-z").Output()
-	if err != nil {
-		t.Fatalf("git ls-files: %v — this check measures nothing without it", err)
-	}
-	paths := strings.Split(strings.TrimRight(string(out), "\x00"), "\x00")
-	if len(paths) < 100 {
-		t.Fatalf("the index holds %d files; this check has lost its subject", len(paths))
-	}
+	paths := trackedFiles(t, root, 100)
 
 	rules := identityRules(t) // once: the same table for every file
 	var scanned int

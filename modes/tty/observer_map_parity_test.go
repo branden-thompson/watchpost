@@ -29,8 +29,11 @@ var anyOrder = []string{"Touched"}
 // applier to the Dashboard's: every field of Want and SettingsWant but Then
 // and Settings, which carry the step and the rest, is read by the Dashboard's
 // applyMapAsks, and by the host's unless hostIgnores lists it; the asks both
-// read come in the same order. Seen failing on a planted host that drops an
-// ask and on one that reorders two.
+// read come in the same order, and hostIgnores lists nothing the host reads.
+// It reads names, not effects: an applier that reads an ask and does
+// something else with it passes (0.19.6 D-155). Seen failing on a planted
+// host that drops an ask, one that reorders two, one that reads a listed
+// ask, and a read off another value.
 func TestTheTwoWantAppliersReadTheSameAsksInTheSameOrder(t *testing.T) {
 	fields := wantFields(t, "mapview/map_model.go")
 	prod := applierReads(t, readSource(t, "observer_map.go"), fields)
@@ -51,6 +54,14 @@ func TestTheTwoWantAppliersReadTheSameAsksInTheSameOrder(t *testing.T) {
 	if len(parityFaults(prod, swapped, fields)) == 0 {
 		t.Error("COULD NOT RUN: a host that swaps Close and Nav passed")
 	}
+	listed := slices.DeleteFunc(slices.Clone(prod), func(s string) bool { return s != "LayerAt" && !slices.Contains(host, s) })
+	if len(parityFaults(prod, listed, fields)) == 0 {
+		t.Error("COULD NOT RUN: a host that reads an ask hostIgnores lists passed")
+	}
+	elsewhere := []byte("package p\nfunc (h host) applyMapAsks(w Want, cmd int) {\n\ts := w.Settings\n\t_, _, _, _, _ = w.Close, w.Open, s.Dirty, w.Nav, w.ModalNav\n\t_ = h.ScrollSet\n}\n")
+	if slices.Contains(applierReads(t, elsewhere, fields), "ScrollSet") {
+		t.Error("COULD NOT RUN: a ScrollSet read off another value counted as the ask's")
+	}
 }
 
 // parityFaults is what the host's reads, against the Dashboard's, leave out
@@ -63,6 +74,8 @@ func parityFaults(prod, host, fields []string) []string {
 			out = append(out, "the Dashboard's applyMapAsks never reads Want's "+f)
 		case !slices.Contains(host, f) && !slices.Contains(hostIgnores, f):
 			out = append(out, "the test host's applyMapAsks never reads Want's "+f+": apply it there, or list it in hostIgnores with why")
+		case slices.Contains(host, f) && slices.Contains(hostIgnores, f):
+			out = append(out, "hostIgnores lists "+f+", which the test host's applyMapAsks reads: take it off the list")
 		}
 	}
 	ordered := func(reads []string) []string {
@@ -87,7 +100,11 @@ func wantFields(t *testing.T, file string) []string {
 		if !ok || ts.Name.Name != "Want" && ts.Name.Name != "SettingsWant" {
 			return true
 		}
-		for _, fl := range ts.Type.(*ast.StructType).Fields.List { // bounded by the struct (P10-02)
+		st, ok := ts.Type.(*ast.StructType)
+		if !ok {
+			t.Fatalf("COULD NOT RUN: %s's %s is no longer a struct", file, ts.Name.Name)
+		}
+		for _, fl := range st.Fields.List { // bounded by the struct (P10-02)
 			for _, name := range fl.Names { // bounded by the field list (P10-02)
 				if name.Name != "Then" && name.Name != "Settings" {
 					out = append(out, name.Name)
@@ -103,7 +120,9 @@ func wantFields(t *testing.T, file string) []string {
 }
 
 // applierReads is the Want fields a file's applyMapAsks reads, each once, in
-// the order it first reads them.
+// the order it first reads them. A read counts only through the applier's
+// Want parameter or the local it binds to that Want's Settings, so a field of
+// the same name on anything else is not a read of the ask.
 func applierReads(t *testing.T, src []byte, fields []string) []string {
 	t.Helper()
 	f := parseSource(t, "applier.go", src)
@@ -113,8 +132,13 @@ func applierReads(t *testing.T, src []byte, fields []string) []string {
 		if !ok || fd.Name.Name != "applyMapAsks" {
 			continue
 		}
+		bases := wantNames(fd)
 		ast.Inspect(fd.Body, func(n ast.Node) bool {
-			if sel, ok := n.(*ast.SelectorExpr); ok && slices.Contains(fields, sel.Sel.Name) && !slices.Contains(out, sel.Sel.Name) {
+			sel, ok := n.(*ast.SelectorExpr)
+			if !ok || !slices.Contains(fields, sel.Sel.Name) || slices.Contains(out, sel.Sel.Name) {
+				return true
+			}
+			if base, ok := sel.X.(*ast.Ident); ok && slices.Contains(bases, base.Name) {
 				out = append(out, sel.Sel.Name)
 			}
 			return true
@@ -124,6 +148,34 @@ func applierReads(t *testing.T, src []byte, fields []string) []string {
 		t.Fatalf("COULD NOT RUN: an applyMapAsks read %d of Want's fields: %v", len(out), out)
 	}
 	return out
+}
+
+// wantNames is the names an applier reads its Want through: its first
+// parameter, and each local assigned that parameter's Settings.
+func wantNames(fd *ast.FuncDecl) []string {
+	params := fd.Type.Params.List
+	if len(params) == 0 || len(params[0].Names) == 0 {
+		return nil
+	}
+	w := params[0].Names[0].Name
+	names := []string{w}
+	ast.Inspect(fd.Body, func(n ast.Node) bool {
+		as, ok := n.(*ast.AssignStmt)
+		if !ok || len(as.Lhs) != 1 || len(as.Rhs) != 1 {
+			return true
+		}
+		sel, ok := as.Rhs[0].(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "Settings" {
+			return true
+		}
+		x, isW := sel.X.(*ast.Ident)
+		id, isLocal := as.Lhs[0].(*ast.Ident)
+		if isW && isLocal && x.Name == w {
+			names = append(names, id.Name)
+		}
+		return true
+	})
+	return names
 }
 
 // readSource is a file of the package's directory.

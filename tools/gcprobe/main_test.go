@@ -226,6 +226,23 @@ func TestAnExcuseCoversItsKeyAlone(t *testing.T) {
 	}
 }
 
+// TestAnExcuseNamesAClass holds 0.19.6 D-160: a line of each class the list
+// may hold reads, and one of any other class is refused. Seen failing with
+// unwrapped left out of the classes.
+func TestAnExcuseNamesAClass(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "excused.tsv")
+	for class, ok := range map[string]bool{"moved": true, "seam": true, "unwrapped": true, "inlined": false} { // bounded by the four (P10-02)
+		line := "inlining\tapp/internal/deck\tradioDeck.tone\t(*radioDeck).debugLog\t0\t" + class + "\tthe wrapper is gone\n"
+		if err := os.WriteFile(file, []byte(line), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		ex, err := readExcused(file, "darwin/arm64")
+		if got := err == nil && len(ex) == 1; got != ok {
+			t.Errorf("a line of class %q read %v (%v); want %v", class, got, err, ok)
+		}
+	}
+}
+
 // TestAnExcuseHoldsOnItsPlatformsAlone holds 0.19.6 D-116: a line that ends
 // with platforms is read on those alone, so an excuse the compiler needs on
 // arm64 is not stale on amd64; a line without them holds everywhere, and a

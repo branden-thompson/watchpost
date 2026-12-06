@@ -1084,7 +1084,7 @@ func (mm Model) menuApplied(before Model, e Env) (Model, Want) {
 	mm = mm.renderMap(e)
 	mm, feed := mm.askFeed(e)
 	focused, w := mm.followMenuFocus(e)
-	w.Settings.Save, w.Settings.SavesFirst = true, [3]tea.Cmd{mm.mapWorkCmd(e), feed, temp} // the choice saved, first in the batch; radar is R's, not the menu's (0.18.0 D-94)
+	w.Settings.Save, w.Settings.AfterSave = true, [3]tea.Cmd{mm.mapWorkCmd(e), feed, temp} // the choice saved, first in the batch; radar is R's, not the menu's (0.18.0 D-94)
 	return focused, w
 }
 

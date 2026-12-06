@@ -632,7 +632,7 @@ func (d *radioDeck) needsRead(ref snapshot.LocationRef, why string, gen uint64) 
 	// the diagnostic is on, because the concatenation is pure cost otherwise
 	// (the shape radioDebugOn exists for).
 	if radioDebugOn() {
-		d.debugLog(needsReadLine(stage, fresh, ref, why))
+		radioDebugLog(needsReadLine(stage, fresh, ref, why))
 	}
 	if !fresh {
 		return // the listener stopped, or moved on: this need is about a location nobody is on
@@ -692,7 +692,7 @@ func (d *radioDeck) startSynth(ref snapshot.LocationRef, why string, gen uint64)
 		return d.segments(ctx, ref, synth.VoiceToken, report.Everything())
 	},
 		func(seg synth.Segment, spoken time.Duration) {
-			d.debugLog(fmt.Sprintf("segment key=%q spoken=%s", seg.Key, spoken.Round(time.Millisecond))) // WATCHPOST_DEBUG_RADIO: which segment the stream reached (UAT 2026-08-28: a cycle that ended before its tail)
+			radioDebugLog(fmt.Sprintf("segment key=%q spoken=%s", seg.Key, spoken.Round(time.Millisecond))) // WATCHPOST_DEBUG_RADIO: which segment the stream reached (UAT 2026-08-28: a cycle that ended before its tail)
 			d.setDetailTimed(seg.Text, spoken)
 		})
 	if err != nil {
@@ -930,7 +930,7 @@ func (d *radioDeck) tone(class cast.Class) time.Duration {
 		return 0 // the class is muted: no tone. The WORDS always read (MVS-D-26).
 	}
 	if radioDebugOn() {
-		d.debugLog("tone:" + class.Key()) // the live M4 instrument (perf-protocol.md §1 item 2)
+		radioDebugLog("tone:" + class.Key()) // the live M4 instrument (perf-protocol.md §1 item 2)
 	}
 	tone := alertTonePCM(class)
 	_ = d.engine.PreviewAside(synth.ToneRate, bytes.NewReader(tone)) // the attention tone never drives the bars
@@ -1142,7 +1142,7 @@ func (d *radioDeck) cycleEnded(st player.Status, src liveSource) (ended bool, vo
 	if err := src.Err(); err != nil {
 		voiceErr = err.Error()
 	}
-	d.debugLog(fmt.Sprintf("cycle-end source-err=%q", voiceErr))
+	radioDebugLog(fmt.Sprintf("cycle-end source-err=%q", voiceErr))
 	return voiceErr == "", voiceErr
 }
 
@@ -1150,7 +1150,7 @@ func (d *radioDeck) cycleEnded(st player.Status, src liveSource) (ended bool, vo
 // log: the state, the mount, the error and the title — what "nothing after
 // 90 seconds" needs to become a cause. Never a secret: mounts are public URLs.
 func (d *radioDeck) logStatus(st player.Status) {
-	d.debugLog(fmt.Sprintf("%-12s mount=%q err=%q title=%q vol=%d", st.State, st.Mount, st.Err, st.Title, st.Volume))
+	radioDebugLog(fmt.Sprintf("%-12s mount=%q err=%q title=%q vol=%d", st.State, st.Mount, st.Err, st.Title, st.Volume))
 }
 
 // needsReadLine is the diagnostic's record of one need. IT NAMES THE PLACE,

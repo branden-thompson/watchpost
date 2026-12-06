@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -22,11 +21,14 @@ import (
 // not grow, and no file may newly pass it (0.19.6 D-130).
 const longFileLines = 1000
 
-// TestNoGoFileGrowsPastItsLength holds every tracked Go file to its length:
-// a file testdata/long-files.tsv lists at most its row, any other at most
-// longFileLines; a row whose file is gone or back under the line is stale.
-// Seen failing on a planted file past the line, one over its row, and a row
-// whose file is gone.
+// TestNoGoFileGrowsPastItsLength holds every tracked Go file of watchpost's
+// own to its length: a file testdata/long-files.tsv lists at exactly its row,
+// so a file that shrinks lowers its row in the same commit and cannot grow
+// back into it, any other at most longFileLines; a row whose file is gone or
+// back under the line is stale. third_party is upstream's, synced and not
+// split, and is left out as the repository's other checks leave it (0.19.6
+// A-124). Seen failing on planted files past the line, over and under their
+// rows, and on stale rows; a file at its row and one at the line pass.
 func TestNoGoFileGrowsPastItsLength(t *testing.T) {
 	caps := readLongFiles(t, filepath.Join("testdata", "long-files.tsv"))
 	for _, f := range lengthFaults(goFileLengths(t, filepath.Join("..", "..")), caps) { // bounded by the faults (P10-02)
@@ -35,19 +37,24 @@ func TestNoGoFileGrowsPastItsLength(t *testing.T) {
 	planted := []struct {
 		name          string
 		lengths, caps map[string]int
+		faults        int
 	}{
-		{"an unlisted file past the line", map[string]int{"a.go": longFileLines + 1}, map[string]int{}},
-		{"a listed file over its row", map[string]int{"b.go": 1201}, map[string]int{"b.go": 1200}},
-		{"a row whose file is gone", map[string]int{}, map[string]int{"c.go": 1200}},
+		{"an unlisted file past the line", map[string]int{"a.go": longFileLines + 1}, map[string]int{}, 1},
+		{"an unlisted file at the line", map[string]int{"a.go": longFileLines}, map[string]int{}, 0},
+		{"a listed file at its row", map[string]int{"b.go": 1200}, map[string]int{"b.go": 1200}, 0},
+		{"a listed file over its row", map[string]int{"b.go": 1201}, map[string]int{"b.go": 1200}, 1},
+		{"a listed file under its row", map[string]int{"b.go": 1199}, map[string]int{"b.go": 1200}, 1},
+		{"a row whose file is gone", map[string]int{}, map[string]int{"c.go": 1200}, 1},
+		{"a row whose file is back under the line", map[string]int{"c.go": longFileLines}, map[string]int{"c.go": 1200}, 1},
 	}
 	for _, p := range planted { // bounded by the plants (P10-02)
-		if len(lengthFaults(p.lengths, p.caps)) == 0 {
-			t.Errorf("COULD NOT RUN: %s passed", p.name)
+		if got := len(lengthFaults(p.lengths, p.caps)); got != p.faults {
+			t.Errorf("COULD NOT RUN: %s: %d fault(s), want %d", p.name, got, p.faults)
 		}
 	}
 }
 
-// lengthFaults is each file over its length, and each row with no file over
+// lengthFaults is each file off its length, and each row with no file over
 // the line to hold.
 func lengthFaults(lengths, caps map[string]int) []string {
 	var out []string
@@ -57,6 +64,8 @@ func lengthFaults(lengths, caps map[string]int) []string {
 		switch {
 		case listed && n > limit:
 			out = append(out, fmt.Sprintf("%s is %d lines, over its %d in testdata/long-files.tsv: a file past %d lines may not grow (0.19.6 D-130)", path, n, limit, longFileLines))
+		case listed && n < limit && n > longFileLines:
+			out = append(out, fmt.Sprintf("%s is %d lines, under its %d in testdata/long-files.tsv: lower its row to %d, so the file cannot grow back (0.19.6 A-124)", path, n, limit, n))
 		case !listed && n > longFileLines:
 			out = append(out, fmt.Sprintf("%s is %d lines, past %d: split it; no file newly passes the line (0.19.6 D-130)", path, n, longFileLines))
 		}
@@ -69,8 +78,8 @@ func lengthFaults(lengths, caps map[string]int) []string {
 	return out
 }
 
-// readLongFiles is the rows of the baseline: a path and the most lines it
-// may hold, past longFileLines.
+// readLongFiles is the rows of the baseline: a path and the lines it holds,
+// past longFileLines.
 func readLongFiles(t *testing.T, path string) map[string]int {
 	t.Helper()
 	b, err := os.ReadFile(path)
@@ -83,38 +92,29 @@ func readLongFiles(t *testing.T, path string) map[string]int {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		n, err := 0, error(nil)
-		if len(f) == 2 {
-			n, err = strconv.Atoi(f[1])
+		if len(f) != 2 {
+			t.Fatalf("%s:%d: want a path, a tab and a length, got %q", path, i+1, line)
 		}
-		if len(f) != 2 || err != nil || n <= longFileLines {
-			t.Fatalf("%s:%d: want a path, a tab and a length past %d, got %q", path, i+1, longFileLines, line)
+		n, err := strconv.Atoi(f[1])
+		if err != nil || n <= longFileLines {
+			t.Fatalf("%s:%d: want a length past %d, got %q", path, i+1, longFileLines, f[1])
 		}
 		caps[f[0]] = n
-	}
-	if len(caps) < 5 {
-		t.Fatalf("COULD NOT RUN: %s holds %d rows", path, len(caps))
 	}
 	return caps
 }
 
-// goFileLengths is the line count of every Go file the index holds.
+// goFileLengths is the line count of every Go file of watchpost's own the
+// index holds, third_party left out.
 func goFileLengths(t *testing.T, root string) map[string]int {
 	t.Helper()
-	out, err := exec.Command("git", "-C", root, "ls-files", "-z", "--", "*.go").Output()
-	if err != nil {
-		t.Fatalf("git ls-files: %v — this check measures nothing without it", err)
-	}
 	lengths := map[string]int{}
-	for _, p := range strings.Split(strings.TrimRight(string(out), "\x00"), "\x00") { // bounded by the index (P10-02)
+	for _, p := range trackedFiles(t, root, 300, "*.go", ":!third_party") { // bounded by the index (P10-02)
 		b, err := os.ReadFile(filepath.Join(root, p))
 		if err != nil {
 			t.Fatal(err)
 		}
 		lengths[p] = bytes.Count(b, []byte("\n"))
-	}
-	if len(lengths) < 300 {
-		t.Fatalf("COULD NOT RUN: the index holds %d Go files", len(lengths))
 	}
 	return lengths
 }

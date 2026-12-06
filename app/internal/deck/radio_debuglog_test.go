@@ -19,7 +19,7 @@ func TestRadioDebugLogCarriesStatusesAndSegments(t *testing.T) {
 	path := radioDebugTo(t, "1")
 	d := &radioDeck{}
 	d.logStatus(player.Status{State: player.Playing, Title: "x"})
-	d.debugLog(`segment key="tail:Samantha" spoken=` + (1500 * time.Millisecond).String())
+	radioDebugLog(`segment key="tail:Samantha" spoken=` + (1500 * time.Millisecond).String())
 	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +39,7 @@ func TestRadioDebugLogCarriesStatusesAndSegments(t *testing.T) {
 	if err := os.Unsetenv("WATCHPOST_DEBUG_RADIO"); err != nil {
 		t.Fatal(err)
 	}
-	d.debugLog("nothing")
+	radioDebugLog("nothing")
 	if b2, _ := os.ReadFile(path); string(b2) != string(b) {
 		t.Fatal("unset: no writes")
 	}

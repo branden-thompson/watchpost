@@ -82,7 +82,7 @@ report:
 ## Every finding, and what became of it
 
 Findings that more than one reviewer raised are grouped under one row, with every source cited.
-"REVIEW" means the item rides with REVIEW's move commits (A-120).
+"REVIEW" means the item rides with REVIEW's move commits (A-120). D-147 then moved every such item, and D-130's shrinks and the baselines, into BUILD's remediation batch: `red-team-remediation.md` is its red team and its dispositions.
 
 | Finding | Reviewers | Severity | Disposition |
 |---|---|---|---|

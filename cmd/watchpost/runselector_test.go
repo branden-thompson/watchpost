@@ -3,8 +3,7 @@
 package main
 
 // runselector_test.go — every `go test -run` in a recipe selects a test that
-// builds where the recipe runs it (FR-8). Moved from gates_test.go whole, so
-// no file newly passes 1,000 lines (0.19.6 D-130).
+// builds where the recipe runs it (FR-8).
 
 import (
 	"fmt"

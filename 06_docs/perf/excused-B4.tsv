@@ -1,7 +1,8 @@
 # 0.19.6 B4.3's reviewed list for gcprobe (D-82): each key no rename in renames.tsv can carry, the count it
 # may reach - an escape's or a type's most, an inlined call's least - its class and why. "moved": the same
 # escape or inlined call in a function carved from the old one, or under its model's renamed type; "seam": a
-# call the map's seam made a field read, or an ask the Dashboard applies once. A key outside the list, or past
+# call the map's seam made a field read, or an ask the Dashboard applies once; "unwrapped": a wrapper that is
+# gone, its callers calling what it called, the call it inlined now made directly (0.19.6 D-160). A key outside the list, or past
 # its count, still fails, and so does a line no key needs (tools/gcprobe, TestAnExcuseCoversItsKeyAlone).
 # A line may end with the platforms it holds on, comma-separated, where the compiler decided differently at the
 # baseline: the three modalKeyFor lines, since on amd64 the baseline's modalKeyFor never inlined those calls (0.19.6 D-116).
@@ -377,3 +378,10 @@ type	string	990	moved	controls.Row's, the history rows' string that mapRowW buil
 type	func(s tty.Surface) tea.Cmd	1	moved	Deck.FillConfig's, above: tty.Surface is the kit's Surface named by an alias, which the frame move line reads as frame.Surface
 type	mapReleaseMsg	1	moved	Model.Closed's, above: the release's message escaped at baseline in the root's tellMapClosed, which the move line reads as mapview.mapReleaseMsg, and escapes now in the map's own package, where the compiler writes it unqualified
 inlining	app/internal/deck	keptRadio	tty.Dashboard.WithRadioPrefs	0	moved	the panel's prefs given the model in withKeptRadio, which inlines the same call, so hooks.go reads no model (0.19.6 D-129)
+inlining	app/internal/deck	radioDeck.cycleEnded	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	app/internal/deck	radioDeck.logStatus	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	app/internal/deck	radioDeck.needsRead	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	app/internal/deck	radioDeck.readCard	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	app/internal/deck	radioDeck.startSynth	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	app/internal/deck	radioDeck.tone	(*radioDeck).debugLog	0	unwrapped	the wrapper is gone (D-153): the caller calls radioDebugLog, which never inlined, as the wrapper's inlined body did
+inlining	modes/tty/internal/frame	CenterText	clipToWidth	0	unwrapped	the wrapper is gone (D-153): CenterText calls render.TruncateCells, which never inlined, as the wrapper's inlined body did

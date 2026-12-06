@@ -319,8 +319,10 @@ runsh="$root/06_docs/mutants/run.sh"
 # THE UNION IS NO KILLER (0.19.6 D-84). It hashes every declaration under app
 # and modes/tty, so it fails on every mutant there: at the `./...` step it read
 # a kept equivalent as CAUGHT, and would read any survivor in those trees the
-# same way. Every step leaves it out.
-export MUTANT_SKIP='^TestTheTwoTreesDeclarationsAreConserved$'
+# same way. Every step leaves it out. NOR IS THE FILE-LENGTH CHECK (0.19.6
+# A-124): it holds twelve files at their lengths, so a mutant that adds a line
+# to one fails it, and mSC3, a kept equivalent, would read CAUGHT the same way.
+export MUTANT_SKIP='^(TestTheTwoTreesDeclarationsAreConserved|TestNoGoFileGrowsPastItsLength)$'
 worker() {
 	cd "$work/w$1"
 	while :; do

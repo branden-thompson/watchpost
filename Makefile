@@ -1,5 +1,5 @@
 # watchpost — build & quality gates (architecture.md §7/§10; C-4: binaries to ./dist)
-.PHONY: verify-full toolchain hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph property speed-budget quality-bench bench-pair p10 ci-state hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
+.PHONY: verify-full toolchain hooks lint-plan-code test-say quality promote-verdicts mutant-scoped test-inventory wires wires-selftest dupes dupes-selftest mutant-anchors mutant-verdicts cache-clean build lint lint-update mutant-policy test race verify verify-gates verify-docs verify-docs-gates treelock-selftest tree-free fmt vet tidy vuln vuln-floor lint-imports lint-watermark lint-authoring gate-controls mutant-check release-matrix clean alloc-budget pins-selftest graph graph-m3 property speed-budget quality-bench bench-pair p10 ci-state hygiene test-platforms vet-tags lint-identity install-test pty-severe journey
 
 BINARY := watchpost
 DIST   := dist
@@ -662,12 +662,20 @@ alloc-budget:
 # Dashboard's methods, each area's reach into the model, the map's reach by
 # type, app's unexported crossings under the planned map and the map's exports
 # no file outside reads at or below 06_docs/graph/figures-0.19.6.tsv, recorded
-# at 0.19.6's BUILD close so the release's gains hold (D-147); M3 measures
-# against figures-e57afeaf.tsv, recorded on e57afeaf. MS-7's counts are
-# reported beside theirs. Its own tests show it failing on a planted
-# pass-through and a planted rise.
+# on 442a5a01 at 0.19.6's BUILD close so the release's gains hold (D-147).
+# MS-7's counts are reported beside theirs. Its own tests show it failing on a
+# planted pass-through and a planted rise. Blind spots of the map's exports no
+# file outside reads: exported struct fields are not counted, methods named
+# Init, Update, View, String or Error are left out by name, and a root test
+# counts as a reader.
 graph:
 	go -C tools/graph run . check -dir ../.. -baseline ../../06_docs/graph/figures-0.19.6.tsv
+
+# M3 READ AGAINST e57afeaf (0.19.6 B0.12): the same figures against
+# figures-e57afeaf.tsv, reported and not held, since e57afeaf had no map
+# package for the newer figures to count. graph holds the release's figures.
+graph-m3:
+	go -C tools/graph run . check -read -dir ../.. -baseline ../../06_docs/graph/figures-e57afeaf.tsv
 
 # And the comparator can still fail: against the committed baseline, every pin
 # at its maximum passes and each planted fault fails.
@@ -742,7 +750,7 @@ p10:
 	@mkdir -p $(DIST)
 	@$(A2DH) p10 check --json > $(P10_OUT) || { [ -f .a2dh.yml ] || echo "p10: this tree has no .a2dh.yml, the harness's configuration - set the harness up (a2dh init) and run make p10 again"; echo "p10: the P10 check failed - its live findings, or the reason it could not run, are in $(P10_OUT); fix each and run make p10 again"; exit 1; }
 	@./scripts/quality/p10-unmatched.sh $(P10_OUT)
-	@go run ./tools/p10floor $(P10_OUT)
+	@go run ./tools/p10floor -config .a2dh.yml -ledger .a2dh-p10-exemptions.yml -uncapped $(P10_OUT)
 	@./scripts/quality/ledger-ratified.sh
 	@python3 ./scripts/quality/p10-ledger-mirror.py
 	@./scripts/quality/lint-ledger.sh

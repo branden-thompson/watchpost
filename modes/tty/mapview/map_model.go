@@ -224,7 +224,7 @@ type SettingsWant struct {
 	NoteSet    bool
 	Save       bool       // the save runs, its command first in the batch
 	SaveLast   bool       // and last instead
-	SavesFirst [3]tea.Cmd // the call's commands the save leads, in the one batch with it
+	AfterSave  [3]tea.Cmd // the call's commands the save leads, in the one batch with it
 }
 
 // wantTouched is the map after a Setting changed: the Settings window marks
@@ -267,7 +267,7 @@ func (w Want) and(v Want) Want {
 		s.Note, s.NoteRow, s.NoteTone, s.NoteSet = t.Note, t.NoteRow, t.NoteTone, true
 	}
 	if t.Save {
-		s.Save, s.SaveLast, s.SavesFirst = true, t.SaveLast, t.SavesFirst
+		s.Save, s.SaveLast, s.AfterSave = true, t.SaveLast, t.AfterSave
 	}
 	return w
 }

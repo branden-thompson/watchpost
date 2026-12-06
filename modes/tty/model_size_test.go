@@ -9,10 +9,9 @@ import (
 )
 
 // modelSizes are the models' sizes on a 64-bit platform at 0.19.6's BUILD
-// close, so the release's gains hold (D-147, red team PH P-6); at DISCOVER
-// (PB-2) Router was 7,136 bytes and Dashboard 6,584. Each is copied into and
-// out of every call on a value receiver, and a field that moves by value into
-// two places shows here first.
+// close, so the release's gains hold (D-147, red team PH P-6). Each is
+// copied into and out of every call on a value receiver, and a field that
+// moves by value into two places shows here first.
 var modelSizes = map[string]uintptr{"Router": 7_032, "Dashboard": 6_480, "Broadcaster": 472, "mapModel": 3_440}
 
 // TestTheModelsAreNoLarger is 0.19.6 D-28's "model sizes not larger": a batch

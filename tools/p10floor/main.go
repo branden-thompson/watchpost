@@ -7,18 +7,22 @@
 // measures, so its floor is written at that figure (D-277). A row's reason
 // may also hold one file to a floor of its own, "app/x.go FLOOR 0.33", for a
 // file the harness can only match to its package's row (0.19.6 D-61): that
-// file is held to its own figure, and every other file to the row's. And it
-// refuses a report whose golangci-lint leg read nothing: a build of the linter
-// that cannot load the module's Go analyses nothing, and a2dh reported it RAN
-// with no finding, so every 0/0/0 on that leg was blind (0.19.6 D-150).
+// file is held to its own figure, and every other file to the row's.
 //
-//	go run ./tools/p10floor P10_JSON
+// It refuses a report whose legs did not look (legs.go: 0.19.6 D-150, D-154),
+// holds a function ratified at its size to that size (ceiling.go: A-124), and
+// with -uncapped checks the linters on the path are the versions the ledger
+// was ratified against and runs them again without their caps, refusing a
+// finding in the diff no row covers (uncapped.go: D-158, A-124).
+//
+//	go run ./tools/p10floor [-config .a2dh.yml] [-ledger LEDGER -uncapped] P10_JSON
 //	go run ./tools/p10floor --self-test
 package main
 
 import (
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -64,30 +68,11 @@ func floorFor(reason, file string) []string {
 // ledger exempts, so a run that reads none did not look (0.19.6 D-150).
 const linter = "golangci-lint"
 
-// rawCount is a leg's count of what it read, from its detail.
-var rawCount = regexp.MustCompile(`^([0-9]+) raw finding`)
-
 // toolRun is the part of a2dh's account of one leg this reads.
 type toolRun struct {
 	Tool   string `json:"tool"`
 	Status string `json:"status"`
 	Detail string `json:"detail"`
-}
-
-// blind is why the linter's leg cannot be trusted, "" when it ran and read
-// something.
-func blind(tools []toolRun) string {
-	for _, r := range tools { // bounded by the report (P10-02)
-		if r.Tool != linter {
-			continue
-		}
-		m := rawCount.FindStringSubmatch(r.Detail)
-		if r.Status != "RAN" || m == nil || m[1] == "0" {
-			return fmt.Sprintf("p10floor: the %s leg is %s, %q: a leg that reads nothing in a tree whose ledger exempts its findings did not look - check the linter on the path loads this module's Go (0.19.6 D-150)", linter, r.Status, r.Detail)
-		}
-		return ""
-	}
-	return "p10floor: the P10 report has no " + linter + " leg (0.19.6 D-150)"
 }
 
 // finding is the part of a2dh's finding this reads.
@@ -99,7 +84,7 @@ type finding struct {
 	ExemptReason string `json:"exempt_reason"`
 }
 
-var errUsage = errors.New("usage: p10floor P10_JSON | --self-test")
+var errUsage = errors.New("usage: p10floor [-config .a2dh.yml] [-ledger LEDGER -uncapped] P10_JSON | --self-test")
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -110,32 +95,75 @@ func run(args []string, out, errOut io.Writer) int {
 		_, _ = fmt.Fprintln(errOut, words...)
 		return code
 	}
-	if len(args) != 1 {
-		return fail(2, errUsage)
-	}
-	if args[0] == "--self-test" {
+	if len(args) == 1 && args[0] == "--self-test" {
 		if err := selfTest(); err != nil {
 			return fail(1, "p10floor SELF-TEST FAILED:", err)
 		}
-		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, a row held to its own floor beside one it mentions, an unread figure refused, a blind linter leg refused (OK)")
+		_, _ = fmt.Fprintln(out, "p10floor self-test: a row under its floor refused, one at it passed, a file held to its own floor, a row held to its own floor beside one it mentions, an unread figure refused, legs that did not look refused, a function over its ratified size refused, an uncovered finding refused (OK)")
 		return 0
 	}
-	b, err := os.ReadFile(args[0])
+	fs := flag.NewFlagSet("p10floor", flag.ContinueOnError)
+	fs.SetOutput(errOut)
+	config := fs.String("config", "", "the harness configuration whose `root:` lines name the Go roots beside the repository's")
+	ledger := fs.String("ledger", "", "the exemption ledger the uncapped leg matches findings to")
+	uncappedLeg := fs.Bool("uncapped", false, "run the linters again without their caps (0.19.6 D-158)")
+	if err := fs.Parse(args); err != nil || fs.NArg() != 1 || *uncappedLeg && *ledger == "" {
+		return fail(2, errUsage)
+	}
+	report, roots, err := readReport(fs.Arg(0), *config)
 	if err != nil {
 		return fail(2, "p10floor:", err)
 	}
-	var report struct {
-		Findings []finding `json:"findings"`
-		Tools    []toolRun `json:"tools"`
+	if faults := legFaults(report.Tools, roots); len(faults) > 0 {
+		return fail(1, strings.Join(faults, "\n"))
 	}
-	err = json.Unmarshal(b, &report)
-	if err != nil {
-		return fail(2, "p10floor: the P10 report is not JSON:", err)
+	code := judgeReport(report.Findings, out, fail)
+	if code != 0 || !*uncappedLeg {
+		return code
 	}
-	if why := blind(report.Tools); why != "" {
+	if why := versionFault(); why != "" {
 		return fail(1, why)
 	}
-	held, under, floorless, err := judge(report.Findings)
+	judged, faults, err := uncappedFaults(".", report.Base, *ledger, roots)
+	if err != nil {
+		return fail(2, "p10floor: the uncapped leg:", err)
+	}
+	if len(faults) > 0 {
+		return fail(1, fmt.Sprintf("p10floor: %d finding(s) in the diff no ledger row covers:\n  %s", len(faults), strings.Join(faults, "\n  ")))
+	}
+	_, _ = fmt.Fprintf(out, "p10floor: the uncapped leg judged %d finding(s) in the diff, each covered by a row\n", judged)
+	return 0
+}
+
+// report is the part of a2dh's JSON this reads.
+type report struct {
+	Findings []finding `json:"findings"`
+	Tools    []toolRun `json:"tools"`
+	Base     string    `json:"base"`
+}
+
+// readReport reads the P10 report, and the Go roots the configuration
+// declares when one is named.
+func readReport(path, config string) (report, []string, error) {
+	var r report
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return r, nil, err
+	}
+	if err := json.Unmarshal(b, &r); err != nil {
+		return r, nil, fmt.Errorf("the P10 report is not JSON: %w", err)
+	}
+	if config == "" {
+		return r, nil, nil
+	}
+	roots, err := declaredRoots(config)
+	return r, roots, err
+}
+
+// judgeReport holds the density rows to their floors and the sized rows to
+// their sizes, and says what it held.
+func judgeReport(findings []finding, out io.Writer, fail func(int, ...any) int) int {
+	held, under, floorless, err := judge(findings)
 	if err != nil {
 		return fail(2, "p10floor:", err)
 	}
@@ -145,7 +173,11 @@ func run(args []string, out, errOut io.Writer) int {
 	if len(floorless) > 0 {
 		return fail(1, fmt.Sprintf("p10floor: %d firing density row(s) state no floor (D-277) - write each row's floor at the figure below, \"FLOOR x.xx over n changed functions\", as an A-row for the HUM LEAD's veto:\n  %s", len(floorless), strings.Join(floorless, "\n  ")))
 	}
-	_, _ = fmt.Fprintf(out, "p10floor: %d density row(s) at or over their floors\n", held)
+	sized, over := ceilingFaults(findings)
+	if len(over) > 0 {
+		return fail(1, fmt.Sprintf("p10floor: %d function(s) over the size their rows were ratified at (0.19.6 A-124):\n  %s", len(over), strings.Join(over, "\n  ")))
+	}
+	_, _ = fmt.Fprintf(out, "p10floor: %d density row(s) at or over their floors, %d sized function(s) at or under their sizes\n", held, sized)
 	return 0
 }
 
@@ -195,11 +227,13 @@ func over(message string) string {
 
 // selfTest proves the instrument can fail in this tree: a planted row under
 // its floor is refused, one at its floor passes, one with no floor is named,
-// a finding whose figure does not read is an error, and a linter leg that
-// read nothing, or is missing, is refused.
+// a finding whose figure does not read is an error; and each of legs.go,
+// ceiling.go and uncapped.go shows its own check failing on planted input.
 func selfTest() error {
-	if err := blindSelfTest(); err != nil {
-		return err
+	for _, check := range []func() error{legsSelfTest, ceilingSelfTest, uncappedSelfTest} { // bounded by the checks (P10-02)
+		if err := check(); err != nil {
+			return err
+		}
 	}
 	row := func(density, reason string) finding {
 		return finding{File: "planted/p.go", RuleID: densityRule, Message: "P10-05: invariant density " + density + " < 2.0", Exempted: true, ExemptReason: reason}
@@ -231,22 +265,6 @@ func selfTest() error {
 	_, _, _, err = judge([]finding{{File: "planted/p.go", RuleID: densityRule, Message: "no figure", Exempted: true, ExemptReason: "FLOOR 0.43"}})
 	if err == nil {
 		return errors.New("a finding with no figure passed")
-	}
-	return nil
-}
-
-// blindSelfTest proves the linter leg's check can fail: a leg that read
-// something passes, and one that read nothing, one skipped and none at all
-// are refused (0.19.6 D-150).
-func blindSelfTest() error {
-	seen := toolRun{Tool: linter, Status: "RAN", Detail: "125 raw finding(s), 9 linters"}
-	if why := blind([]toolRun{seen}); why != "" {
-		return fmt.Errorf("a linter leg that read 125 was refused: %s", why)
-	}
-	for _, planted := range [][]toolRun{{{Tool: linter, Status: "RAN", Detail: "0 raw finding(s), 9 linters"}}, {{Tool: linter, Status: "SKIPPED", Detail: "absent"}}, nil} { // the three planted legs (P10-02)
-		if blind(planted) == "" {
-			return fmt.Errorf("a blind linter leg passed: %v", planted)
-		}
 	}
 	return nil
 }

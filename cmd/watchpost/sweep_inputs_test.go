@@ -58,8 +58,10 @@ func TestTheSweepRefusesInputsItCannotHonour(t *testing.T) {
 
 // TestTheSweepLeavesTheUnionOut is 0.19.6 D-84: the union fails on every
 // mutant under app and modes/tty, so a catch of its says only that the source
-// changed. The sweep's MUTANT_SKIP must name it, by the name the function has,
-// so a rename that the pattern misses fails here.
+// changed, and the file-length check fails on every mutant that adds a line to
+// a file it holds at its length (A-124). The sweep's MUTANT_SKIP must name
+// both, by the names the functions have, so a rename that the pattern misses
+// fails here.
 func TestTheSweepLeavesTheUnionOut(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join("..", "..", sweepScript))
 	if err != nil {
@@ -69,10 +71,12 @@ func TestTheSweepLeavesTheUnionOut(t *testing.T) {
 	if m == nil {
 		t.Fatalf("%s sets no MUTANT_SKIP, so the union can catch a mutant", sweepScript)
 	}
-	full := runtime.FuncForPC(reflect.ValueOf(TestTheTwoTreesDeclarationsAreConserved).Pointer()).Name()
-	name := full[strings.LastIndex(full, ".")+1:]
-	if !regexp.MustCompile(string(m[1])).MatchString(name) {
-		t.Fatalf("%s skips %q, which does not match the union's name %s", sweepScript, m[1], name)
+	for _, fn := range []func(*testing.T){TestTheTwoTreesDeclarationsAreConserved, TestNoGoFileGrowsPastItsLength} { // bounded by the two (P10-02)
+		full := runtime.FuncForPC(reflect.ValueOf(fn).Pointer()).Name()
+		name := full[strings.LastIndex(full, ".")+1:]
+		if !regexp.MustCompile(string(m[1])).MatchString(name) {
+			t.Errorf("%s skips %q, which does not match %s", sweepScript, m[1], name)
+		}
 	}
 }
 

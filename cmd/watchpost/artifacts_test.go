@@ -63,16 +63,24 @@ var largeAllowed = exempt(&exemptionTable{
 // extension rather than listed one by one, so adding a screenshot needs no edit.
 const sizeFloor = 400_000
 
-func TestNoTrackedBinaries(t *testing.T) {
-	root := filepath.Join("..", "..")
-	out, err := exec.Command("git", "-C", root, "ls-files", "-z").Output()
+// trackedFiles is the index's paths under root that match the pathspecs, all
+// of them with none; fewer than least means the check lost its subject.
+func trackedFiles(t *testing.T, root string, least int, pathspec ...string) []string {
+	t.Helper()
+	out, err := exec.Command("git", append([]string{"-C", root, "ls-files", "-z", "--"}, pathspec...)...).Output()
 	if err != nil {
 		t.Fatalf("git ls-files: %v — this check measures nothing without it", err)
 	}
 	paths := strings.Split(strings.TrimRight(string(out), "\x00"), "\x00")
-	if len(paths) < 100 {
+	if len(paths) < least {
 		t.Fatalf("the index holds %d files; this check has lost its subject", len(paths))
 	}
+	return paths
+}
+
+func TestNoTrackedBinaries(t *testing.T) {
+	root := filepath.Join("..", "..")
+	paths := trackedFiles(t, root, 100)
 
 	for _, p := range paths { // bounded by the index (P10-02)
 		if p == "" {

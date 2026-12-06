@@ -5,7 +5,6 @@ import (
 	"go/ast"
 	"go/types"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/packages"
@@ -79,17 +78,18 @@ func load(dir string) (*index, error) {
 			ix.file(p, f, name)
 		}
 	}
-	if len(ix.uses) == 0 || len(ix.tests) == 0 || len(ix.mapExports) == 0 {
-		return nil, fmt.Errorf("the trees under %s indexed no use, no test or no map export: the load is broken", abs)
+	if len(ix.uses) == 0 || len(ix.tests) == 0 {
+		return nil, fmt.Errorf("the trees under %s indexed no use or no test: the load is broken", abs)
 	}
 	ix.plan = ix.treePlan()
 	return ix, nil
 }
 
 // exportsOf is a package's exported package-level names and its exported
-// types' exported methods, "Type.Name" for a method. A method that an
+// types' exported methods, "Type.Name" for a method. A method with a name an
 // interface from another module asks for (tea.Model's Update, fmt.Stringer's
-// String) is left out: it is read through the interface.
+// String) is left out BY NAME, whether or not it implements one: it is read
+// through the interface, and one called directly is not counted.
 func exportsOf(p *types.Package) []string {
 	var out []string
 	for _, n := range p.Scope().Names() { // bounded by the package's scope (P10-02)
@@ -103,7 +103,7 @@ func exportsOf(p *types.Package) []string {
 			continue
 		}
 		for i := range named.NumMethods() { // bounded by the type's methods (P10-02)
-			if m := named.Method(i); m.Exported() && !slices.Contains(interfaceMethods, m.Name()) {
+			if m := named.Method(i); m.Exported() && !interfaceName(m.Name()) {
 				out = append(out, n+"."+m.Name())
 			}
 		}
@@ -111,9 +111,15 @@ func exportsOf(p *types.Package) []string {
 	return out
 }
 
-// interfaceMethods are the method names interfaces from outside the module
-// ask for, so their readers call them through the interface.
-var interfaceMethods = []string{"Init", "Update", "View", "String", "Error"}
+// interfaceName says whether a method's name is one an interface from outside
+// the module asks for, so its readers call it through the interface.
+func interfaceName(name string) bool {
+	switch name {
+	case "Init", "Update", "View", "String", "Error":
+		return true
+	}
+	return false
+}
 
 // rel is a path relative to the root, slash-separated.
 func (ix *index) rel(path string) string {
@@ -155,28 +161,40 @@ func (ix *index) file(p *packages.Package, f *ast.File, name string) {
 		if isFunc && fn != nil {
 			encl = ix.symName(fn)
 		}
-		ast.Inspect(d, func(n ast.Node) bool {
-			if id, ok := n.(*ast.Ident); ok {
-				if o := p.TypesInfo.Uses[id]; o != nil && o.Pkg() != nil && strings.HasPrefix(o.Pkg().Path(), module) {
-					ix.uses = append(ix.uses, use{file: name, test: test, obj: o, decl: ix.rel(p.Fset.Position(o.Pos()).Filename), encl: encl})
-				}
-			}
-			return true
-		})
+		ix.usesIn(p, d, use{file: name, test: test, encl: encl})
 		if !isFunc {
 			continue
 		}
 		if recv := recvOf(fn); fn != nil && recv != "" && !test {
-			recv = p.PkgPath + "." + recv
-			if ix.methodDecl[recv] == nil {
-				ix.methodDecl[recv] = map[string]int{}
-			}
-			ix.methodDecl[recv][name]++
+			ix.methodIn(p.PkgPath+"."+recv, name)
 		}
 		if test && p.Types.Name() == "tty" && fd.Recv == nil && fd.Body != nil {
 			ix.testFunc(p, fd, name)
 		}
 	}
+}
+
+// usesIn indexes every use in one declaration of the module's objects, each
+// as at: its file, whether a test, and its enclosing function.
+func (ix *index) usesIn(p *packages.Package, d ast.Decl, at use) {
+	ast.Inspect(d, func(n ast.Node) bool {
+		if id, ok := n.(*ast.Ident); ok {
+			if o := p.TypesInfo.Uses[id]; o != nil && o.Pkg() != nil && strings.HasPrefix(o.Pkg().Path(), module) {
+				u := at
+				u.obj, u.decl = o, ix.rel(p.Fset.Position(o.Pos()).Filename)
+				ix.uses = append(ix.uses, u)
+			}
+		}
+		return true
+	})
+}
+
+// methodIn counts one method of recv declared in file.
+func (ix *index) methodIn(recv, file string) {
+	if ix.methodDecl[recv] == nil {
+		ix.methodDecl[recv] = map[string]int{}
+	}
+	ix.methodDecl[recv][file]++
 }
 
 // testFunc indexes one function of a tty test file.

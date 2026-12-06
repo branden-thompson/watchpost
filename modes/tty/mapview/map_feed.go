@@ -1,8 +1,7 @@
 package mapview
 
 // map_feed.go — the map's feed: asking for each lane, merging the lanes'
-// answers and drawing what landed. Moved from map_pane.go whole, to hold that
-// file to its size (0.19.6 D-130).
+// answers and drawing what landed.
 
 import (
 	"context"

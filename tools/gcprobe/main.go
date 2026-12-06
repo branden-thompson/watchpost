@@ -854,10 +854,12 @@ type excuse struct {
 	class     string
 }
 
-// excuseClasses are the two kinds of key 0.19.6 D-82 lets the list hold: code carved
-// into new functions or under a renamed type, and calls the map's seam made
-// field reads or asks the Dashboard applies.
-var excuseClasses = map[string]bool{"moved": true, "seam": true}
+// excuseClasses are the kinds of key the list may hold: code carved into new
+// functions or under a renamed type, and calls the map's seam made field reads
+// or asks the Dashboard applies (0.19.6 D-82); and a wrapper that is gone, its
+// callers calling what it called, so the call it inlined is the same call
+// made directly (D-160).
+var excuseClasses = map[string]bool{"moved": true, "seam": true, "unwrapped": true}
 
 // readExcused reads the reviewed list's lines that hold on plat: "escape|inlining
 // <TAB>pkg<TAB>function<TAB>type-or-callee<TAB>count<TAB>class<TAB>why" or
@@ -910,7 +912,7 @@ func parseExcuse(path, line, plat string) (excuse, bool, error) {
 	}
 	n, err := strconv.Atoi(count)
 	if err != nil || !excuseClasses[e.class] || strings.TrimSpace(f[why]) == "" {
-		return e, false, fmt.Errorf("%s: %q needs a count, a class (moved or seam) and why", path, line)
+		return e, false, fmt.Errorf("%s: %q needs a count, a class (moved, seam or unwrapped) and why", path, line)
 	}
 	e.count = n
 	if len(f) == why+1 {

@@ -3899,9 +3899,9 @@ of its own, chosen so that no function or table a P10 row is keyed to moves (A-1
 | `modes/tty/console/broadcaster.go` | 1,646 | 1,762 | 1,348 | the card lane, its box, titles, tone and ground: `broadcaster_card.go` |
 | `app/internal/deck/radio.go` | 1,346 | 1,371 | 1,257 | the radio diagnostic, its writer, name, path and rotation: `radio_debuglog.go` |
 | `modes/tty/mapview/map_pane.go` | 1,694 | 1,709 | 1,488 | the feed, asked for by lane, merged and drawn: `map_feed.go` |
-| `modes/tty/setup.go` | 1,021 | 1,024 | 971 | the cast's save, into the existing `setup_cast.go` |
-| `tools/gcprobe/main.go` | none | 1,294 | 937 | reading counts across renames and moves: `moves.go` |
-| `cmd/watchpost/gates_test.go` | 853 | 1,029 | 762 | the run-selector check: `runselector_test.go` |
+| `modes/tty/setup.go` | 1,021 | 1,024 | 970 | the cast's save, into the existing `setup_cast.go` |
+| `tools/gcprobe/main.go` | none | 1,294 | 936 | reading counts across renames and moves: `moves.go` |
+| `cmd/watchpost/gates_test.go` | 853 | 1,029 | 759 | the run-selector check: `runselector_test.go` |
 
 The last two D-130 did not name: both newly passed 1,000 lines in 0.19.6, which the check refuses, so
 they are split the same way. Every move is whole declarations, bodies and comments unchanged; the
@@ -3930,3 +3930,83 @@ unlisted `setup.go` padded past the line, both caught, and on its three planted 
 | `06_docs/mutants/m557_a_tagged_test_counts_without_its_tag.py`, `m567_the_race_flag_builds_nothing.py` | the path reads `cmd/watchpost/runselector_test.go` | anchor | none | the same mutations, re-judged by the commit's tier |
 
 **The gate on this:** `make verify` green, 5232 s; the commit's mutant tier, 695 of 1071 from 35 files. Two runs before it failed at the cache-clean step (`06_docs/verify-runs.md`, 22:09 and 00:08), each because another go process shared the build cache; this run used a cache of its own.
+
+## The remediation's red team, ruled and fixed (D-153 to D-160, A-124)
+
+**The red team.** Five blind reviewers read `git diff --cached 30ab9416`, the batch to the staged D-130
+change, while that change's gate ran, each sent `06_docs/red-team-brief.md`'s template on one axis:
+0 Critical, 9 Important, 49 Minor (`08-reports/red-team-remediation.md`, each report whole in
+`08-reports/reviewer-notes/remediation-*.md`). No behaviour defect: every split a pure move, every
+rename a token rename. Eight forks went to the HUM LEAD one at a time, D-153 to D-160; the rest are the
+agent's fixes, A-124.
+
+**What changed.**
+- **The pass-throughs (D-153, D-160):** `clipToWidth` and the deck's `debugLog` are gone, their callers
+  calling what they called; `Mark`, `Label`, `CacheDir` and RR F8's mutex stay, each with its reason.
+  gcprobe's seven keys for the two wrappers are excused at 0 under a new class, `unwrapped`: the
+  compiler never inlined `radioDebugLog` (cost 128) or `render.TruncateCells`, so each caller makes the
+  same call it made through the inlined wrapper.
+- **`tools/graph` under P10 (D-154, D-159):** declared a root in `.a2dh.yml`; `interfaceMethods` is a
+  function, `index.file` and `check` split, the two worklist loops bounded by their pushes, the six older
+  tables ratified by file. It reads M3 against `e57afeaf` again, held by nothing (`make graph-m3`), and
+  a baseline names the commit it was recorded on.
+- **`make p10` (D-158, A-124):** `tools/p10floor` holds every golangci-lint leg, one per Go root, to
+  reading something, the repository's staticcheck leg to its three, a function ratified at its size to
+  that size, and the linters to the versions the ledger was ratified against; it runs them again
+  uncapped and refuses any finding in the diff no row covers.
+- **The parity test (D-155):** a read counts only through the applier's own Want; a stale ignore row
+  fails; it says it reads names, not effects.
+- **`AfterSave` (D-156)**, and the map's floor's account corrected (D-157).
+- **The length check (A-124):** each listed file at exactly its row, `third_party` left out, no row
+  minimum; the sweep leaves it out with the union (RR F1).
+
+**`make p10`, recorded.** On `9b110ac5`: 0 live, 0 unmatched, 0 unratified; golangci-lint read 115 raw
+findings across nine linters, staticcheck 3, go vet 0, the P10 analyzers 48, and `tools/graph` was
+SKIPPED as a nested module. With this commit, the same, and `tools/graph`'s own legs: golangci-lint 6,
+staticcheck 0, the analyzers 0; the uncapped leg judged 67 findings in the diff, each covered; 24 density
+rows at or over their floors; 21 sized functions at or under their sizes. A blind golangci-lint leg,
+planted by stripping its findings from the report, fails `scripts/quality/p10-unmatched.sh` with 270
+rows matching nothing, so the leg's floor that mattered was staticcheck's.
+
+**The counts, each with its scope (DQ F8).** Uncapped today, with the harness's linters: 262 findings
+in the tree, 193 of them package-level tables; 145 in the files the release changed; 67 in the
+declarations its diff touches, which is what P10 judges. D-150's 39 and 40 were the capped leg's live
+findings on two trees, a subset by construction; its 149 and 187 were uncapped counts on the tree before
+A-122's fixes, and are not re-derivable now.
+
+D-130's table above read 971, 937 and 762 for `setup.go`, gcprobe's `main.go` and `gates_test.go`; each is
+970, 936 and 759 on `60fe0e9f`, and the table now says so (DQ F3, PH-7).
+
+**Three verdicts, and how (DQ F10).** The model sizes hold on all five platforms because
+`modes/tty/model_size_test.go:TestTheModelsAreNoLarger` runs on every hosted leg; the run on
+`53bfd64c` carries `442a5a01`'s sizes. D-151's scratch dry run is replaced by `make p10` above. The four
+other splits' packages, measured with this commit: `modes/tty/console` 0.43 over 67 against its 0.41,
+`modes/tty` 0.27 over 181 against 0.26, `tools/gcprobe` 1.00 over 53 against 0.98, and the deck 0.66
+over 86 against 0.65.
+
+**A correction (RR F2).** This batch's tables say a re-pointed mutant is "re-judged by the commit's
+tier". The commit's tier vets that a mutant applies, compiles and is not inert; it runs no killer. The
+scoped sweep from `30ab9416` below judges them.
+
+| Line | What | Kind | Assertion weakened | Mutant effect |
+|---|---|---|---|---|
+| `modes/tty/observer_map_parity_test.go:TestTheTwoWantAppliersReadTheSameAsksInTheSameOrder` | a read counts only through the applier's Want or its Settings local; a stale `hostIgnores` row fails; a planted listed ask and a read off another value, each seen failing | assertion | none: narrowed reads, two plants added | none |
+| `modes/tty/observer_map_parity_test.go:wantFields` | fails, not panics, when Want is no struct | assertion | none | none |
+| `modes/tty/mapview/map_host_test.go:host.applyMapAsks` | reads `AfterSave`; its comment names the touch out of order and the asks it leaves | rename, comment | none | none |
+| `modes/tty/internal/frame/clip_ansi_test.go` | both tests clip through `CenterText`, which takes the clip branch at every width they use | call | none: the same clip, through its one caller | none |
+| `app/internal/deck/radio_debuglog_test.go:TestRadioDebugLogCarriesStatusesAndSegments` | calls `radioDebugLog` | call | none | none |
+| `modes/tty/model_size_test.go:modelSizes` | the comment's DISCOVER figures deleted | comment | none | none |
+| `cmd/watchpost/file_length_test.go:TestNoGoFileGrowsPastItsLength` | each listed file at exactly its row; `third_party` left out; seven plants, the boundaries among them; seen failing on a row one above its file | assertion | `third_party` no longer held (BQ F5, A-124 (4)) | none |
+| `cmd/watchpost/testdata/long-files.tsv` | `third_party`'s row dropped; eleven rows | golden | as above | none |
+| `cmd/watchpost/artifacts_test.go:trackedFiles` | the index read once for three checks | helper | none | none |
+| `cmd/watchpost/identity_test.go:TestThePublishedTreeNamesNoPersonOrMachine` | reads the index through `trackedFiles` | call | none | none |
+| `cmd/watchpost/sweep_inputs_test.go:TestTheSweepLeavesTheUnionOut` | the skip list must name the length check too | assertion | none: widened | none |
+| `cmd/watchpost/runselector_test.go` | the header's history deleted | comment | none | none |
+| `tools/graph/main_test.go:TestCheckFailsARise` | `record -at`; `check -read` reports the rise and exits 0; the header names its commit | assertion | none: widened | none |
+| `tools/graph/main_test.go:TestTheFiguresOnAPlantedTree` | `unreadExports` returns an error | call | none | none |
+| `tools/p10floor/main_test.go:TestARowUnderItsFloorFails` | a staticcheck leg in every report; a function at and over its size; staticcheck under its floor; a declared root with no leg; `-uncapped` without a ledger | assertion | none: widened | none |
+| `tools/gcprobe/main_test.go:TestAnExcuseNamesAClass` | each class reads and another is refused; seen failing without `unwrapped` | new claim | none | none |
+| `cmd/watchpost/testdata/union-decls.txt` | re-captured: `AfterSave`, `CenterText`, `radioDebugLog`'s callers | golden | none | none |
+| `cmd/watchpost/gates_test.go:unlisted` | `graph-m3` declared on no gate path: it reads M3 against `e57afeaf` and exits 0; the first gate on this change failed on its absence | exemption row | none: `make graph` still holds the release's baseline | none |
+
+**The gate on this:** `make verify` green, 4859 s; the commit's mutant tier, 715 of 1071 from 61 files. The run before it failed in 1,821 s on `TestEveryGateShapedTargetIsListedOrExempt`: `graph-m3` was on no list, and its `unlisted` row is the fix.

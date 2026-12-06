@@ -138,7 +138,12 @@ func (ix *index) reachOf(t *testFunc) map[types.Object]bool {
 	out := map[types.Object]bool{}
 	seen := map[*testFunc]bool{}
 	stack := []*testFunc{t}
-	for len(stack) > 0 { // bounded by the test package's functions: each is visited once (P10-02)
+	// Each pass pops one push; a function is expanded once, and each use in it
+	// pushes at most once, and a test function's uses are among the index's.
+	for range 1 + len(ix.uses) { // bounded by the pushes (P10-02)
+		if len(stack) == 0 {
+			break
+		}
 		f := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
 		if seen[f] {

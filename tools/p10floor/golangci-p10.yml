@@ -1,0 +1,42 @@
+# The P10 linters as the harness configures them (li-A2DH
+# 07_codebase/internal/p10/p10.go), with both of golangci-lint's caps off, so
+# the uncapped leg reads every finding (0.19.6 D-158, F-251). A change to the
+# harness's linters or their settings is a change here.
+version: "2"
+run:
+  relative-path-mode: wd
+  tests: false
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+linters:
+  default: none
+  enable:
+    - funlen
+    - gocyclo
+    - errcheck
+    - unparam
+    - forbidigo
+    - gochecknoglobals
+    - ineffassign
+    - wastedassign
+    - depguard
+  settings:
+    funlen:
+      lines: 60
+      statements: 40
+    gocyclo:
+      min-complexity: 15
+    errcheck:
+      check-blank: false
+    forbidigo:
+      forbid:
+        - pattern: ^panic$
+    depguard:
+      rules:
+        p10:
+          deny:
+            - pkg: unsafe
+              desc: "P10-09: unsafe is banned in P10 scope"
+            - pkg: reflect
+              desc: "P10-09: reflect is banned-or-justified in P10 scope"

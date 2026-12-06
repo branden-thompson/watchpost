@@ -109,6 +109,8 @@ func dispatch(args []string, stdout, stderr *out) int {
 	tests := fs.String("tests", "", "record: also write MS-7's test functions and their classes here")
 	crossings := fs.String("crossings", "", "record: also write app's unexported crossings here")
 	baseline := fs.String("baseline", "", "check: the figures to hold the tree to")
+	at := fs.String("at", "", "record: the commit the tree is, written into the baseline's header")
+	readOnly := fs.Bool("read", false, "check: read each figure against the baseline and hold none, M3's reading against e57afeaf")
 	classes := fs.String("classes", "", "derive-allow: the design's tests-fn-MS.tsv")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
@@ -135,9 +137,9 @@ func dispatch(args []string, stdout, stderr *out) int {
 	case "derive-allow":
 		return deriveAllow(ix, *classes, *outFile, stdout, stderr)
 	case "record":
-		return record(ix, *outFile, *tests, *crossings, stdout, stderr)
+		return record(ix, recording{*outFile, *tests, *crossings, *at}, stdout, stderr)
 	}
-	return check(ix, *baseline, stdout, stderr)
+	return check(ix, *baseline, !*readOnly, stdout, stderr)
 }
 
 // ---- recording and checking ---------------------------------------------------
@@ -165,6 +167,10 @@ func measure(ix *index) ([]figure, *ms7, []string, error) {
 	for name := range seam { // bounded by the file (P10-02)
 		allow[name] = true // a seam name is the path to the model or what the Env carries, as the names it stands for were
 	}
+	unread, err := ix.unreadExports()
+	if err != nil {
+		return nil, nil, nil, err
+	}
 	methods, files := ix.dashboardMethods()
 	m := ix.ms7(cross, allow)
 	crossed := ix.crossings(ix.plan)
@@ -182,15 +188,21 @@ func measure(ix *index) ([]figure, *ms7, []string, error) {
 		figure{"MS-7 C3, moves with the code", m.count("C3")},
 		figure{"MS-7 C4, cannot be served", m.count("C4")},
 		figure{"app unexported crossings under the planned map", len(crossed)},
-		figure{"map exports no file outside reads", len(ix.unreadExports())},
+		figure{"map exports no file outside reads", len(unread)},
 	)
 	return figs, m, crossed, nil
 }
 
+// recording is where record writes, and the commit it names.
+type recording struct {
+	path, tests, crossings, at string
+}
+
 // record writes the figures, and the lists behind two of them.
-func record(ix *index, path, tests, crossings string, stdout, stderr *out) int {
-	if path == "" {
-		stderr.say("graph: record needs -out <file>")
+func record(ix *index, r recording, stdout, stderr *out) int {
+	path, tests, crossings := r.path, r.tests, r.crossings
+	if path == "" || r.at == "" {
+		stderr.say("graph: record needs -out <file> and -at <commit>")
 		return 2
 	}
 	figs, m, crossed, err := measure(ix)
@@ -199,7 +211,7 @@ func record(ix *index, path, tests, crossings string, stdout, stderr *out) int {
 		return 1
 	}
 	var b strings.Builder
-	b.WriteString("# graph: 0.19.6 M3's figures (B0.12), recorded by tools/graph; check holds each at or below\nfigure\tvalue\n")
+	fmt.Fprintf(&b, "# graph: 0.19.6's figures, recorded by tools/graph on %s; check holds each at or below\nfigure\tvalue\n", r.at)
 	for _, f := range figs { // bounded by the figures (P10-02)
 		fmt.Fprintf(&b, "%s\t%d\n", f.name, f.value)
 	}
@@ -223,8 +235,10 @@ func record(ix *index, path, tests, crossings string, stdout, stderr *out) int {
 }
 
 // check holds the tree's figures to a baseline: none may rise, and every
-// baseline figure must still be measured.
-func check(ix *index, path string, stdout, stderr *out) int {
+// baseline figure must still be measured. Unheld, it reads them against the
+// baseline and fails on none: M3's reading against e57afeaf, whose tree had
+// no map package for the newer figures to count.
+func check(ix *index, path string, hold bool, stdout, stderr *out) int {
 	base, err := readFigures(path)
 	if err != nil {
 		stderr.say("graph: %v", err)
@@ -259,6 +273,22 @@ func check(ix *index, path string, stdout, stderr *out) int {
 			failed++
 		}
 	}
+	failed += ix.deckOnlyFaults(stdout)
+	if !hold {
+		stdout.say("graph: read - %d figures against %s, %d of them above it or not in it; held by figures-0.19.6.tsv, not by this", len(figs), path, failed)
+		return 0
+	}
+	if failed > 0 {
+		return 1
+	}
+	stdout.say("graph: OK - %d figures, none above its baseline", len(figs))
+	return 0
+}
+
+// deckOnlyFaults reports each deck-only test file's reach outside the deck,
+// and is how many reaches it found.
+func (ix *index) deckOnlyFaults(stdout *out) int {
+	failed := 0
 	for _, f := range deckOnlyTests { // bounded by the list (P10-02)
 		outside := ix.outsideTheDeck(ix.plan, f)
 		for _, o := range outside { // bounded by the findings (P10-02)
@@ -269,11 +299,7 @@ func check(ix *index, path string, stdout, stderr *out) int {
 			stdout.say("graph: %-52s deck-only", f)
 		}
 	}
-	if failed > 0 {
-		return 1
-	}
-	stdout.say("graph: OK - %d figures, none above its baseline", len(figs))
-	return 0
+	return failed
 }
 
 // reported says whether a figure is reported and not held: MS-7's counts
