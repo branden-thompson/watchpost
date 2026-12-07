@@ -4,7 +4,7 @@ date: 2026-11-15
 phase: PLAN
 sev: SEV-0
 authority: HUM LEAD
-status: "APPROVED at the PLAN gate (D-33), after the plan red team (`../08-reports/red-team-plan.md`) and the pilot (`../08-reports/pilot-report.md`). No code: signatures, test descriptions, file paths and order only (0.18.0 D-13)."
+status: "APPROVED at the PLAN gate (D-33), amended at BUILD's exit (D-141), after the plan red team (`../08-reports/red-team-plan.md`) and the pilot (`../08-reports/pilot-report.md`). No code: signatures, test descriptions, file paths and order only (0.18.0 D-13)."
 ---
 
 # Implementation plan
@@ -15,7 +15,9 @@ status: "APPROVED at the PLAN gate (D-33), after the plan red team (`../08-repor
 nothing. Batch 0 builds every instrument before any code moves; B1 fixes the docs M4's before found
 wrong; B2 to B8 each move one seam in a prep commit and a move commit; B9 runs the closing sweep. About
 24 full gates, about 16 hours at the 2,408-second median (restated from D-18's 18 by the red team,
-BQ-11).
+BQ-11). As built (D-141): 13 local full gates, 11 of them green, and from D-116 hosted full CI on every
+pushed tip; 71 green and 44 failed commit gates from DISCOVER to B9's close, about 73 and 21 hours,
+and D-147's remediation six commits more, each on its own gate (`06_docs/verify-runs.md`).
 
 **For ratification at this gate** (the tables are at the end):
 - M3's targets, as D-27 set them;
@@ -122,9 +124,9 @@ listed re-recordings is a regression, never a ruling candidate (A-29).
 | B6 | `app`: the deck (`internal/deck`), whole, with RM's slice 2 | 4, 3 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's and B5's did (A-68), and the sweep's report one (D-100)) | the shared deck moves as one unit (K-3) |
 | B7 | `app`: the map data (`internal/mapdata`) | 5, 4 and the closing `verify-full` (planned 2, 2: the close took a commit of its own, as B4's to B6's did (A-68), the shared lock's finding on B6 one (A-78), and D-104's rename one, so the move changed no declaration) | after the deck, so the shared lock's seams are proved once |
 | B8 | `modes/tty`: the map's 2b and the controls (`mapview`, `internal/controls`) | 10, 7 and the closing `verify-full` (planned 3, 3: the prep's record took a commit of its own (A-81), gcprobe's two findings one each, the first with a commit for its mirror (D-111, A-85), D-105's rename one after the move, as ruled, and the close one of its own, as B4's to B7's did (A-68)) | last: its net is the most rewritten (RR F12) |
-| B9 | the closing sweep, the figures, the REVIEW inputs | 1, 1 | the release's verdict against A-3 |
+| B9 | the closing sweep, the figures, the REVIEW inputs | 7, and the full gate on GitHub (planned 1, 1: the sweep's workflow (A-106), M4's trace and its fixes (A-109), the index (D-126), the paired wall time in rounds (D-127), the figures, the sweep's record; before it, D-116's five platforms in 12 commits) | the release's verdict against A-3 |
 
-24 full gates, plus a scoped sweep in each code batch and the closing sweep. RM's slice 4 is done:
+24 full gates planned, plus a scoped sweep in each code batch and the closing sweep; 13 local full gates as built, and hosted full CI from D-116 (D-141). RM's slice 4 is done:
 package map §8 records RM-1's table and RM-5's end state (`../02-analysis/lens-RM-role-model.md:438`).
 
 ---
@@ -449,4 +451,5 @@ path into `m4-key/` (0.19.5 batch 43).
 ## What this plan does not do
 
 D-2 proper and everything A-8 lists (0.19.7, D-11); any Charm or Bubble Tea upgrade (C-9); any
-behaviour change (R1); any package outside `modes/tty` and `app` (scope).
+behaviour change but R1's two exceptions (D-132); any package outside `modes/tty` and `app` but
+`platform/private` (D-120, D-141).

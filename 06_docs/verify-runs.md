@@ -423,3 +423,4 @@ says exactly what passed.
 | 2026-12-06T01:36:41Z | 9b110ac5 | 1ea6d70f62e9 | verify | green | 5232 |
 | 2026-12-06T02:12:08Z | 60fe0e9f | 37eda5cffca0 | verify | FAILED (exit 2) | 1821 |
 | 2026-12-06T03:37:18Z | 60fe0e9f | 52ce590766b9 | verify | green | 4859 |
+| 2026-12-07T01:08:43Z | cf02edcb | 37891d1f7e0b | verify-docs | green | 575 |

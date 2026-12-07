@@ -3,7 +3,7 @@ title: "0.19.6 re-architecting — project brief"
 date: 2026-11-14
 phase: DISCOVER
 sev: SEV-0
-status: "APPROVED (D-13), amended (D-18)"
+status: "APPROVED (D-13), amended (D-18, D-141)"
 ---
 
 # 0.19.6 — project brief
@@ -11,7 +11,7 @@ status: "APPROVED (D-13), amended (D-18)"
 ## In short
 
 0.19.6 splits `modes/tty` and `app` into smaller packages along their seams, and users notice
-nothing: no output, sound or timing changes (R1). The new packages' names, M3's targets, P10's
+nothing: no output, sound or timing changes (R1), but for the two exceptions D-132 rules. The new packages' names, M3's targets, P10's
 re-key table, M4's four tasks and the CLAUDE.md question (D-5) are ruled at PLAN. D-2 proper, and
 everything A-8 lists, is out: it is 0.19.7.
 
@@ -72,12 +72,15 @@ after, at REVIEW.
 | M4 | 2, traceability: a reader can follow a behaviour to its code | **The blind trace** (JN P2-8, 0.19.5 D-24's method) | A before: the same four tasks, blind, on `e57afeaf` at PLAN, and a midpoint after B1, so REVIEW's delta is the split's (D-29), graded against JN's leave-one-out key. A REVIEW gate: four tasks fixed at PLAN, one with no walkthrough (a legend key) and one crossing a new package boundary (a map Setting), graded against a fresh hidden key by a reviewer with a junior persona. 4 of 4 pass first time; a fail is fixed before SHIP or ruled. |
 | M5 | 2, understandability: names, docs and APIs say what the code is | **The guards against gaming M3 and M4** (JN P2-1, P2-4, P2-5, P2-7, P2-9, P2-10, P2-11) | Zero exported names added whose only users outside their package are tests (P2-5); the three that exist today, `ChipKnown`, `SameOverlay` and `FireAll`, are held by a test that lists exactly them (D-26). The package graph is a DAG drawn in the atlas, each edge with its reason (P2-7). Every docs-to-code check green, the file-map test deriving its packages (P2-9). Every new package has a vocabulary row and the user's or the role's word as its name (P2-10). Each package's size at the close is recorded at REFLECT, and every later REFLECT reports against it (D-17); no file passes 1,000 lines that is under it today, and none over it grows (P2-11). The front doors of `modes/tty` and `app` grow only by the new packages' entry points (P2-4). |
 | M6 | 3, best practice and P10 | **The gates that hold the house rules** | `make p10`, a local gate outside `required-gates.txt`, green at the end of every batch, with its summary in the batch's build log (A-7), with D-10's re-key table ratified at PLAN exit and each new package's density row ratified in the batch that creates it (D-31); each `New` that calls another `New` a ratified P10-01 row, no method sharing a bare name with one it calls (D-32). The import rules gated (batch 0 item 9). `lint-authoring` green. No surviving alias into the split trees (C-4, GP-11); `internal/` for every package nothing outside its parent imports (C-5); no new lock (D-16). `govulncheck` green at the floor and at the toolchain (D-12). |
-| M7 | 4, no regression | **The regression net** | `make verify` green at every batch, MAKE_EXIT and "ALL GATES GREEN" read, and hosted full CI green on both systems before SHIP. Every golden and both byte-identical traces unchanged (batch 0 item 6). The same test inventory with and without `-tags property` and `-race`, and the union declaration set conserved (item 5). No pin's assertions change except to read the same value through production API (D-14): the same killers in the scoped sweep, an outcome-equal inventory, and each batch's table of changed test lines. Each batch's mutants re-vetted by a scoped sweep, its list derived (A-11), compared mutant by mutant with A-3's record read from `7c5e5772` (C-12, A-9). The closing full sweep matches A-3's: every A-3 mutant keeps its class or is re-ruled, every new mutant is caught, and none has no evidence. |
+| M7 | 4, no regression | **The regression net** | `make verify` green at every batch, MAKE_EXIT and "ALL GATES GREEN" read, and hosted full CI green on all five platforms the release publishes before SHIP (D-116), read by `make ci-state`. Every golden and both byte-identical traces unchanged (batch 0 item 6). The same test inventory with and without `-tags property` and `-race`, and the union declaration set conserved (item 5). No pin's assertions change except to read the same value through production API (D-14): the same killers in the scoped sweep, an outcome-equal inventory, and each batch's table of changed test lines. Each batch's mutants re-vetted by a scoped sweep, its list derived (A-11), compared mutant by mutant with A-3's record read from `7c5e5772` (C-12, A-9). The closing full sweep matches A-3's: every A-3 mutant keeps its class or is re-ruled, every new mutant is caught, and none has no evidence. |
 
 ## Requirements
 
 - **R1** No behaviour changes. A change that alters output, sound or timing is a regression in
-  0.19.6, not a ruling candidate; the audible changes D-2 would make are 0.19.7's (D-11).
+  0.19.6, not a ruling candidate; the audible changes D-2 would make are 0.19.7's (D-11). Its two
+  exceptions are D-132's: the Status window reads FAIL for a map host whose failure and answer share
+  a clock tick (A-96), and Windows makes the seen store and the radio diagnostic the user's alone
+  (D-120).
 - **R2** Batch 0 lands before any code moves (package map §4), each instrument seen failing before it
   passes.
 - **R3** Each code batch is two commits (RX-13), and 2b three (A-13): prep in place, then move
@@ -108,7 +111,11 @@ D-9), the kit `modes/tty/internal/frame`, `modes/tty/internal/controls` (D-25) a
 1.26.11 (D-12). RM's slices 1 to 4: F-158's owed test, the voice cluster moved whole, the vocabulary
 corrected, RM-1's table recorded (C-10). The docs, diagrams, gate tools and ledgers that name what
 moves, and the doc-against-code disagreements and misleading names found by RC-7, RM-8 and JN-5, each
-fixed in the batch that moves its code.
+fixed in the batch that moves its code. Added by D-116 to D-127 (D-141): every platform the release
+publishes in CI, the harness's gates on the four Unix legs (D-116, D-119); `platform/private`, the
+owner-only file on Windows (D-120, D-121); the exit gate that reads hosted CI (D-118); the full sweep
+as a GitHub workflow (D-39); the record's index reading release-qualified citations (D-126); the
+paired wall time in rounds (D-127).
 
 **Out:** D-2 proper and everything A-8 lists, which are 0.19.7 (D-11). Re-implementing any part of
 Charm (D-3). A Charm or Bubble Tea upgrade (C-9). New features. Splitting any other package.

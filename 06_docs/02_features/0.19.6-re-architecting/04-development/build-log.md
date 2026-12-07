@@ -4010,3 +4010,29 @@ scoped sweep from `30ab9416` below judges them.
 | `cmd/watchpost/gates_test.go:unlisted` | `graph-m3` declared on no gate path: it reads M3 against `e57afeaf` and exits 0; the first gate on this change failed on its absence | exemption row | none: `make graph` still holds the release's baseline | none |
 
 **The gate on this:** `make verify` green, 4859 s; the commit's mutant tier, 715 of 1071 from 61 files. The run before it failed in 1,821 s on `TestEveryGateShapedTargetIsListedOrExempt`: `graph-m3` was on no list, and its `unlisted` row is the fix.
+
+## The remediation's mutants, judged (RR F1, RR F2)
+
+**The scoped sweep** (`make mutant-scoped BATCH_BASE=30ab9416` on `cf02edcb`, 1,072 s): its baseline
+green; 52 of 52 CAUGHT, 0 SURVIVED, 0 NO EVIDENCE, each by A-3's killer, so no killer moved. The
+comparator made 13 reports, every one an anchor whose function moved whole into the file A-123 named,
+the function's name and the killer unchanged: m557 and m567 to `cmd/watchpost/runselector_test.go`, and
+m780, mAD1, mAD2, mAL5, mAV2, mR3, mR4, mR5, mR6, mS1 and mT4 to
+`modes/tty/console/broadcaster_card.go`. `SCOPED_PATHS` maps whole files, and both files the sections
+left still hold the rest of their code, so no map names a section's move; read as B4's carve was. This is
+the kill verdict the batch's tables owed each re-pointed mutant.
+
+**mSC3 alone** (`MUTANT_ONLY=mSC3_ scripts/quality/mutant-verdicts.sh` with A-3's killers, 1,804 s):
+SURVIVED, as its ruling keeps it. Its two lines in `modes/tty/router.go` take the file past its row, so
+before A-124 (3) the length check would have caught it at the sweep's `./...` step, as the union did
+before D-84.
+
+## BUILD exits (D-161)
+
+The BUILD report went to the HUM LEAD again on 2026-12-06, in full, after hosted CI on `cf02edcb` read
+green on all five platforms (run 47604255773, `make ci-state`). The answer: "proceed per plan". BUILD
+exits and REVIEW opens, verification only (D-147). The report is filed as presented
+(`08-reports/build-report.md`); A-110 to A-124 stand; D-141's delta is applied to the brief and the
+plan; the required reading says REVIEW.
+
+**The gate on this:** `make verify-docs` green, 575 s: the docs lane, the change Markdown alone.
